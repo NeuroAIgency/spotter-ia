@@ -2,6 +2,8 @@
 
 Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de SimHub, en Windows, con Assetto Corsa, iRacing, Le Mans Ultimate, Automobilista 2 y RaceRoom.
 
+**[Ver la web y oírlo hablar](https://neuroaigency.github.io/spotter-ia/)**
+
 ![La bola: escucha, piensa y se convierte en su voz](bola.png)
 
 ## Qué hace
@@ -40,6 +42,7 @@ La voz se procesa en tu PC. Lo que preguntas, junto con los datos de la carrera,
 | `plugin/` | El plugin de SimHub |
 | `piezas/` | Los componentes para Dash Studio |
 | `assettocorsa/` | La app para Assetto Corsa |
+| `docs/` | La web |
 | `instalador/` | El instalador, las instrucciones y los plugins compilados |
 
 Para compilar `plugin/` y `piezas/` hace falta tener SimHub: `dotnet build -p:SimHub="ruta de SimHub"`. Para publicar una versión, `./publicar.sh`.
