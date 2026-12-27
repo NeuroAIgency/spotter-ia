@@ -1,0 +1,14 @@
+# Compilados, paquetes y cosas de este PC
+*.zip
+.DS_Store
+__pycache__/
+bin/
+obj/
+prueba/voces/
+prueba/*.db*
+prueba/*.json
+pruebas/
+detalle.html
+infografia.html
+spotter-ia.png
+spotter-ia-detalle.png

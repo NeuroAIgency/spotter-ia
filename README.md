@@ -1,0 +1,45 @@
+# Spotter IA
+
+Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de SimHub, en Windows, con Assetto Corsa, iRacing, Le Mans Ultimate, Automobilista 2 y RaceRoom.
+
+![La bola: escucha, piensa y se convierte en su voz](bola.png)
+
+## Qué hace
+
+- **Spotter:** coches a los lados, banderas y limitador, al instante.
+- **Ingeniero:** le hablas con un botón del volante y contesta por radio. Lleva la gasolina, la estrategia y los rivales, y al acabar te hace un informe.
+- **Coche:** analiza cómo conduces, te corrige curva a curva y propone reglajes. En Assetto Corsa los pone él.
+- **Boxes:** cambia la parada en Assetto Corsa, iRacing y Le Mans Ultimate.
+- **Dash Studio:** piezas y botones para tus propios dashboards de SimHub.
+
+## Qué necesitas
+
+- Windows 10 u 11 y SimHub.
+- Un plan de ChatGPT que incluya Codex. No usa API de pago.
+- Para los reglajes automáticos en Assetto Corsa, Custom Shaders Patch.
+
+## Instalar
+
+1. Baja [SpotterIA.zip](https://github.com/NeuroAIgency/spotter-ia/releases/latest/download/SpotterIA.zip).
+2. Botón derecho, «Extraer todo». No lo abras desde dentro del ZIP.
+3. Abre `INSTALAR.bat` y sigue los pasos. La primera vez tarda de 10 a 20 minutos.
+
+Las instrucciones completas están en `INSTRUCCIONES.txt`, dentro del ZIP.
+
+Después se actualiza solo: baja las versiones nuevas sin que estés en pista y las instala al abrir SimHub. Si una no arranca, vuelve a la anterior. Se puede desactivar en la pestaña Revisión.
+
+## Privacidad
+
+La voz se procesa en tu PC. Lo que preguntas, junto con los datos de la carrera, se envía a ChatGPT a través de tu cuenta. Tu historial y tus voces no salen de tu PC.
+
+## Carpetas
+
+| Carpeta | Qué es |
+|---|---|
+| `prueba/` | El programa: motor en Python y pantalla web |
+| `plugin/` | El plugin de SimHub |
+| `piezas/` | Los componentes para Dash Studio |
+| `assettocorsa/` | La app para Assetto Corsa |
+| `instalador/` | El instalador, las instrucciones y los plugins compilados |
+
+Para compilar `plugin/` y `piezas/` hace falta tener SimHub: `dotnet build -p:SimHub="ruta de SimHub"`. Para publicar una versión, `./publicar.sh`.

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotter con IA</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--fondo:#0b0e12;--panel:#141920;--alto:#1c232c;--linea:#28313c;--texto:#eef2f6;--suave:#8e9aa8;--ambar:#ffb000;--verde:#3ecf6b;--rojo:#ff5a4d;--azul:#4aa8ff;
+    --num:Bahnschrift,"DIN Alternate","Roboto Condensed",system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--fondo);color:var(--texto);font:15px/1.4 "Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--linea)}
+  h1{font:700 19px var(--num);letter-spacing:.5px;white-space:nowrap}
+  h1 b{color:var(--ambar)}
+  .pastilla{padding:5px 12px;border-radius:99px;background:var(--alto);color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pastilla.bien{color:var(--verde)}
+  #volumen{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--suave);white-space:nowrap;font-variant-numeric:tabular-nums}
+  #volumen input{width:130px;accent-color:var(--ambar)}
+  nav{position:relative;display:flex;gap:4px;padding:8px 18px 0;border-bottom:1px solid var(--linea)}
+  nav button{background:none;border:0;color:var(--suave);font:600 15px "Segoe UI",system-ui,sans-serif;padding:8px 14px 10px;cursor:pointer;border-bottom:3px solid transparent}
+  nav button{transition:color .2s}nav button[aria-selected=true],nav button:hover{color:var(--texto)}
+  #subrayado{position:absolute;left:0;top:0;height:3px;border-radius:3px 3px 0 0;background:var(--ambar);transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  main{flex:1;min-height:0;padding:14px 18px;overflow:auto}
+  section{display:none}section.activa{display:block}
+  .rejilla{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .caja{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:12px 14px;min-width:0}
+  h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--suave);margin-bottom:8px}
+  .grande{font:700 44px/1 var(--num)}
+  .medio{font:700 24px/1.1 var(--num)}
+  .nota{color:var(--suave);font-size:12px}
+  .par{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid var(--alto)}
+  .par span{color:var(--suave)}.par b{font:600 15px var(--num);text-align:right}
+  .ruedas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rueda{background:var(--alto);border-radius:8px;padding:8px 10px}
+  .rueda b{font:700 24px var(--num)}
+  .barra{height:6px;border-radius:3px;background:var(--linea);overflow:hidden;margin:4px 0}
+  .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .26s linear,background-color .4s}
+  .pedal{display:grid;grid-template-columns:78px 1fr 34px;gap:8px;align-items:center;margin-top:5px;font-size:12px;color:var(--suave)}
+  .pedal .barra{height:9px;margin:0}
+  #plan{font-size:15px}
+  #plan .medio{display:block;margin-bottom:4px}
+  .alerta{color:var(--rojo)}.ok{color:var(--verde)}.aviso{color:var(--ambar)}
+  #registro{height:190px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:3px}
+  #registro div{color:var(--suave)}
+  #registro div.dicho{color:var(--texto);font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;color:var(--suave);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;position:sticky;top:-14px;background:var(--fondo)}
+  .caja th{position:static;background:none}
+  td{padding:6px 8px;border-bottom:1px solid var(--alto);font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.yo td{background:#2b2410;color:var(--ambar);font-weight:700}
+  #todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 18px;margin-top:10px}
+  #propuesta{max-height:430px;overflow:auto}#propuesta .zona{color:var(--ambar);font-size:13px;margin-top:10px}#propuesta small{display:block;color:var(--suave);font-size:12px}#propuesta .par span{color:var(--texto)}
+  #todo .par span{overflow-wrap:anywhere;font-size:12px}#todo .par b{font-size:15px;overflow-wrap:anywhere}
+  input[type=text],input[type=password],select,textarea{width:100%;background:var(--alto);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:9px 11px;font:15px "Segoe UI",system-ui,sans-serif}
+  textarea{resize:vertical;min-height:110px}
+  .boton{background:var(--alto);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:9px 16px;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+  .boton.principal{background:var(--ambar);border-color:var(--ambar);color:#1a1200}
+  .boton:disabled{opacity:.45;cursor:default}
+  .boton.activo{border-color:var(--ambar);color:var(--ambar)}
+  .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  label.marca{display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:10px}
+  input[type=checkbox]{width:17px;height:17px;accent-color:var(--ambar)}
+  :focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+  #guion{font-size:19px;line-height:1.6;background:var(--alto);border-radius:10px;padding:16px 18px;margin:10px 0}
+  .paso{margin:14px 0}
+  #clonPasos{list-style:none;display:grid;gap:4px;margin-bottom:12px}
+  #clonPasos li{display:flex;gap:10px;color:var(--suave)}
+  #clonPasos li b{width:18px;text-align:center}
+  #clonPasos li.ahora{color:var(--texto);font-weight:600}
+  #clonPasos li.hecho b{color:var(--verde)}#clonPasos li.ahora b{color:var(--ambar)}
+  #clonError{white-space:pre-wrap}
+  #acciones td{white-space:normal;vertical-align:middle}#acciones td:last-child{text-align:right;white-space:nowrap}
+  #acciones .boton{padding:6px 12px;margin-left:6px}
+  #acciones .espera{color:var(--ambar);font-weight:700}
+  [hidden]{display:none!important}
+  .faceta{display:grid;grid-template-columns:130px 1fr 34px 60px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--alto)}
+  .faceta .barra{height:8px;margin:0}.faceta b{font:600 19px var(--num);text-align:right}
+  .faceta .barra i{background:#c98500}
+  .comprobacion{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--alto)}.comprobacion>b{font-size:17px;text-align:center}
+  .comprobacion .bien{color:var(--verde)}.comprobacion .mal{color:var(--rojo)}.comprobacion .aviso{color:var(--ambar)}.comprobacion .espera{color:var(--suave)}
+  #hayFallo{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rojo);margin-left:7px;vertical-align:middle}
+  .enlace{background:none;border:0;padding:0;font:inherit;color:var(--azul);cursor:pointer;text-align:left}
+  #sesionCaja{border-top:1px solid var(--linea);margin-top:12px;padding-top:6px}
+  #consejo,.consejo{position:absolute;pointer-events:none;background:var(--alto);border:1px solid var(--linea);border-radius:8px;padding:8px 10px;font-size:12px;white-space:pre-line;z-index:2}
+  .recuerdo{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--alto)}
+  .recuerdo button{background:none;border:0;color:var(--suave);cursor:pointer;font-size:15px;padding:2px 6px}
+  .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  @media(max-width:900px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 6}}
+  @media(max-width:620px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}#volumen{margin-left:0}header{flex-wrap:wrap}}
+  .pastilla{transition:color .4s}
+  .grande{display:inline-block}
+  .sube{animation:sube 1.4s ease-out}.baja{animation:baja 1.4s ease-out}.brilla{animation:brilla 1.4s ease-out}
+  @keyframes sube{0%,40%{color:var(--verde)}}@keyframes baja{0%,40%{color:var(--rojo)}}@keyframes brilla{0%,40%{color:var(--ambar)}}
+  .boton{transition:transform .12s,background-color .18s,border-color .18s}.boton:hover:not(:disabled){border-color:var(--suave)}.boton:active:not(:disabled){transform:scale(.96)}
+  #rpm.corta{background:var(--rojo)}
+  /* La franja de la radio: baja en reposo, crece cuando pasa algo. */
+  main{margin-bottom:60px}
+  #presencia{position:fixed;left:0;right:0;bottom:0;height:60px;border-top:1px solid var(--linea);background:#090b0e;overflow:hidden;pointer-events:none;z-index:3;transition:height .42s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+  #presencia.crecida{height:172px}
+  #presencia.crecida{border-color:transparent;box-shadow:0 -14px 40px 6px rgba(5,7,9,.75)}
+  #bola{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #bolaBoton{position:absolute;left:8px;top:0;width:60px;height:60px;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none;pointer-events:auto}
+  #presencia.crecida #bolaBoton{pointer-events:none}
+  #subtitulo{position:absolute;left:78px;right:18px;top:0;height:60px;display:flex;align-items:center;color:var(--suave);pointer-events:none}
+  #presencia.crecida #subtitulo{left:24px;right:24px;top:116px;height:48px;justify-content:center;text-align:center;display:block;font-size:17px;line-height:24px;color:var(--texto)}
+  #subtitulo span{opacity:.32;transition:opacity .16s}#subtitulo span.ya{opacity:1}
+  #subtitulo.fallo{color:var(--ambar)!important}#subtitulo.urgente{font-weight:700;color:#ffb3ab!important}
+  /* Lo que pasa alrededor del coche se ve por el borde, sin leer nada. */
+  .lado{position:fixed;top:0;bottom:0;width:130px;pointer-events:none;opacity:0;transition:opacity .12s;z-index:5}.lado.hay{opacity:1;animation:cerca .7s ease-in-out infinite alternate}
+  #ladoIzq{left:0;background:linear-gradient(90deg,rgba(255,90,77,.6),transparent)}#ladoDer{right:0;background:linear-gradient(-90deg,rgba(255,90,77,.6),transparent)}
+  @keyframes cerca{to{opacity:.55}}
+  #marco{position:fixed;inset:0;pointer-events:none;z-index:4;--b:transparent;box-shadow:inset 0 0 0 3px var(--b),inset 0 0 46px -6px var(--b);opacity:0;transition:opacity .3s}
+  #marco:not([data-b=""]){opacity:1}#marco[data-b=amarilla]{--b:#ffd21f;animation:ondea .8s ease-in-out infinite alternate}#marco[data-b=azul]{--b:#2f8dff;animation:ondea .8s ease-in-out infinite alternate}#marco[data-b=naranja]{--b:#ff7a18}#marco[data-b=negra]{--b:#fff}#marco[data-b=cuadros]{--b:#eef2f6}
+  @keyframes ondea{to{opacity:.45}}
+  .comprobacion>b{display:inline-block}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  body.quieto *{animation:none!important;transition:none!important}
+  #hayNueva{border:0;font:600 15px "Segoe UI",system-ui,sans-serif;background:#2b2410;color:var(--ambar);cursor:pointer}
+</style>
+<body>
+<header>
+  <h1>SPOTTER <b>IA</b></h1>
+  <div class="pastilla" id="conexion">Arrancando...</div>
+  <button class="pastilla" id="hayNueva" hidden></button>
+  <label id="volumen" title="Volumen de la voz"><span id="volumenTexto">Voz 100 %</span><input type="range" id="volumenSel" min="0" max="200" step="10" aria-label="Volumen de la voz"></label>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="carrera" aria-selected="true">Carrera</button>
+  <button role="tab" data-t="rivales">Rivales</button>
+  <button role="tab" data-t="telemetria">Telemetría</button>
+  <button role="tab" data-t="coche">Coche</button>
+  <button role="tab" data-t="piloto">Piloto</button>
+  <button role="tab" data-t="ingeniero">Ingeniero</button>
+  <button role="tab" data-t="botones">Botones</button>
+  <button role="tab" data-t="voz">Mi voz</button>
+  <button role="tab" data-t="revision">Revisión<i id="hayFallo" hidden></i></button>
+  <i id="subrayado"></i>
+</nav>
+<main>
+  <section id="carrera" class="activa">
+    <div class="rejilla">
+      <div class="caja c3"><h2>Posición</h2><div class="grande" id="posicion">–</div><div class="nota" id="coches"></div></div>
+      <div class="caja c3"><h2>Vuelta</h2><div class="grande" id="vuelta">–</div><div class="nota" id="quedan"></div></div>
+      <div class="caja c3"><h2>Tiempos</h2>
+        <div class="par"><span>Actual</span><b id="actual">–</b></div>
+        <div class="par"><span>Última</span><b id="ultima">–</b></div>
+        <div class="par"><span>Mejor</span><b id="mejor">–</b></div></div>
+      <div class="caja c3"><h2>Coche</h2><div><span class="grande" id="marcha">–</span> <span class="medio" id="velocidad"></span></div>
+        <div class="barra"><i id="rpm"></i></div><div class="nota" id="coche"></div></div>
+
+      <div class="caja c4"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
+        <div class="barra"><i id="nivel"></i></div>
+        <div class="par"><span>Consumo por vuelta</span><b id="consumo">–</b></div>
+        <div class="par"><span>Vueltas que puedes dar</span><b id="autonomia">–</b></div></div>
+      <div class="caja c4"><h2>Plan del ingeniero</h2><div id="plan"></div>
+        <div id="paradaCaja" style="margin-top:10px;border-top:1px solid var(--linea);padding-top:10px"><p class="nota" id="paradaPuesta"></p>
+          <div class="fila" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" id="paradaLitros" placeholder="Litros" aria-label="Litros a repostar" style="width:76px;flex:none"><select id="paradaGomas" aria-label="Neumáticos"><option value="">Gomas: igual</option><option value="ninguna">Sin gomas</option><option value="todas">Las cuatro</option><option value="delanteras">Delanteras</option><option value="traseras">Traseras</option></select><button class="boton" id="paradaPoner">Poner</button></div>
+          <div class="fila"><button class="boton" id="puestoSalida">¿En qué puesto salgo?</button></div>
+          <label class="marca"><input type="checkbox" id="paradaAuto">Que la IA la deje puesta en el juego</label></div></div>
+      <div class="caja c4"><h2>Neumáticos</h2><div class="ruedas" id="ruedas"></div></div>
+
+      <div class="caja c4"><h2>Pedales y pista</h2><div id="pedales"></div>
+        <div class="par" style="margin-top:8px"><span>Aire / asfalto</span><b id="temperaturas">–</b></div>
+        <div class="par"><span>Bandera</span><b id="bandera">–</b></div></div>
+      <div class="caja c8"><h2>Radio</h2><div id="registro" aria-live="polite"></div>
+        <div class="fila"><span class="nota">Para hablar, mantén <b id="tecla">...</b></span>
+          <button class="boton" id="cambiar" style="margin-left:auto">Cambiar botón</button></div></div>
+    </div>
+  </section>
+
+  <section id="rivales">
+    <table><thead><tr><th>Pos</th><th>Piloto</th><th>Coche</th><th>Con respecto a ti</th><th>En pista</th><th>Última</th><th>Mejor</th><th>Paradas</th></tr></thead><tbody id="filas"></tbody></table>
+    <p class="nota" id="sinRivales">Todavía no llegan datos de rivales.</p>
+  </section>
+
+  <section id="telemetria">
+    <input type="text" id="filtro" placeholder="Buscar un dato: fuel, tyre, lap..." aria-label="Buscar un dato">
+    <p class="nota" id="cuantos"></p>
+    <div id="todo"></div>
+  </section>
+
+  <section id="coche">
+    <div class="rejilla">
+      <div class="caja c5"><h2>Reglaje</h2>
+        <p class="nota" id="cocheConexion"></p>
+        <div class="fila" role="radiogroup" aria-label="Quién ajusta el coche">
+          <button class="boton" id="modoYo" role="radio">Lo pongo yo</button><button class="boton" id="modoIa" role="radio">Lo pone la IA</button></div>
+        <div id="propuesta" style="margin-top:14px"></div>
+        <div class="fila"><button class="boton principal" id="cocheAplicar">Aplicar</button><button class="boton" id="cocheDeshacer">Deshacer</button></div>
+        <div class="fila" style="margin-top:18px"><button class="boton" id="cochePedir">¿Qué le toco?</button><button class="boton" id="cocheCrear">Créame un reglaje</button></div>
+      </div>
+      <div class="caja c7"><h2>Cómo va el coche</h2><table><thead><tr><th>Curvas</th><th>Entrada</th><th>Medio</th><th>Salida</th></tr></thead><tbody id="equilibrio"></tbody></table>
+        <p class="nota" id="equilibrioNota" style="margin-top:8px"></p><p class="nota" id="progreso" style="margin-top:4px"></p></div>
+      <div class="caja c5"><h2>Dónde pierdes tiempo</h2><div id="perdidas"></div>
+        <div class="fila"><button class="boton" id="cocheConducir">Explícamelo</button></div>
+        <label class="marca"><input type="checkbox" id="entrenador">Entrenador: corrígeme al salir de cada curva (en práctica)</label></div>
+      <div class="caja c7"><h2>Tu forma de conducir</h2><div id="habitos"></div></div>
+    </div>
+  </section>
+
+  <section id="piloto">
+    <div class="rejilla">
+      <div class="caja c5"><div class="fila" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><input type="text" id="pilotoNombre" maxlength="40" aria-label="Tu nombre" placeholder="Tu nombre"><p class="nota" id="pilotoResumen" style="margin-top:6px"></p></div>
+          <div style="text-align:right;flex:none"><span class="grande" id="pilotoNota">–</span><span class="nota"> /100</span><p class="nota" id="pilotoCambio"></p></div></div>
+        <div id="radar" style="height:270px;margin-top:8px"></div>
+        <div class="fila nota" id="radarLeyenda" style="justify-content:center;margin:0"></div></div>
+      <div class="caja c7"><h2>Tus notas</h2><div id="facetas"></div><p class="nota" id="facetasNota" style="margin-top:10px"></p></div>
+      <div class="caja c12"><h2>Tu evolución</h2><div id="evolucion" style="position:relative;height:190px"></div></div>
+      <div class="caja c7"><h2>Récords por circuito y coche</h2><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Circuito</th><th>Coche</th><th>Récord</th><th>Vueltas</th><th>Punto débil</th></tr></thead><tbody id="records"></tbody></table></div></div>
+      <div class="caja c5"><h2>Lo que sé de ti</h2><div id="recuerdos"></div>
+        <div class="fila"><input type="text" id="recuerdoNuevo" maxlength="200" placeholder="Por ejemplo: prefiero un coche que subvire" style="flex:1;min-width:0" aria-label="Algo que deba recordar"><button class="boton" id="recordar">Recordar</button></div></div>
+      <div class="caja c12"><h2>Tus sesiones</h2><p class="nota" id="sinSesiones">Aquí irán quedando tus sesiones, vuelta a vuelta.</p>
+        <div style="max-height:260px;overflow:auto"><table><thead><tr><th>Cuándo</th><th>Circuito</th><th>Coche</th><th>Tipo</th><th>Vueltas</th><th>Mejor</th><th>Puesto</th></tr></thead><tbody id="sesiones"></tbody></table></div>
+        <div id="sesionCaja" hidden><div class="fila" style="justify-content:space-between"><b id="sesionTitulo"></b><span><button class="boton" id="sesionCsv">Guardar para Excel</button> <button class="boton" id="sesionCerrar">Cerrar</button></span></div>
+          <p class="nota" id="sesionDatos"></p><p id="sesionInforme" style="margin:10px 0;max-width:75ch"></p>
+          <div id="sesionGrafica" style="position:relative;height:200px;margin-top:8px"></div>
+          <p class="nota">Tiempo de cada vuelta. Los puntos huecos no son válidos. Las que pasan por boxes no se miden.</p><p class="nota" id="sesionMensaje" role="status"></p></div></div>
+      <div class="caja c5"><h2>Lo que más corres</h2><div id="favoritos"></div></div>
+      <div class="caja c7"><h2>Reglajes que hemos probado</h2><div id="historialReglajes"></div></div>
+    </div>
+  </section>
+
+  <section id="ingeniero">
+    <div class="rejilla">
+      <div class="caja c7"><h2>Personaje</h2>
+        <div class="fila" id="presets" style="margin:0 0 10px"></div>
+        <textarea id="personalidad" maxlength="1500" aria-label="Personalidad del ingeniero"></textarea>
+        <div class="fila"><button class="boton principal" id="aplicar">Aplicar</button><button class="boton" id="presentarse">Que se presente</button>
+          <span class="nota" id="frases"></span></div></div>
+      <div class="caja c5"><h2>Voz</h2><select id="vozSel" aria-label="Voz"></select>
+        <label class="marca"><input type="checkbox" id="efecto">Sonido de radio</label>
+        <h2 style="margin-top:18px">Cuánto habla por su cuenta</h2>
+        <select id="nivelSel" aria-label="Cuánto habla">
+          <option value="mudo">Nada: solo cuando le pregunto</option>
+          <option value="callado">Poco: estrategia, golpes y última vuelta</option>
+          <option value="normal">Normal: además comenta lo que pasa</option>
+          <option value="charlatan">Mucho: parte cada 3 vueltas</option>
+        </select>
+        <label class="marca"><input type="checkbox" id="silencio">No molestar: que no comente nada hasta que lo quite</label>
+        <label class="marca"><input type="checkbox" id="avisos">Avisos de coches a los lados y banderas</label>
+        <label class="marca"><input type="checkbox" id="animaciones" checked>Animaciones (quítalas si el juego va justo)</label></div>
+      <div class="caja c12"><h2>Sonido</h2>
+        <div class="rejilla">
+          <div class="c6"><label class="nota" for="audioEntrada">Micrófono: por dónde te oye</label><select id="audioEntrada" style="margin-top:4px"></select>
+            <div class="fila"><button class="boton" data-audio="audio_entrada">Probar: grabar y escuchar</button></div></div>
+          <div class="c6"><label class="nota" for="audioSalida">Salida: por dónde habla</label><select id="audioSalida" style="margin-top:4px"></select>
+            <div class="fila"><button class="boton" data-audio="audio_salida">Probar: que hable</button><button class="boton" data-audio="audio_lista">Buscar de nuevo</button></div></div>
+        </div>
+        <p class="aviso" id="audioMensaje" role="status" style="margin-top:10px"></p></div>
+    </div>
+  </section>
+
+  <section id="botones">
+    <p class="nota" id="mandos"></p>
+    <table><thead><tr><th>Acción</th><th>Botón asignado</th><th></th></tr></thead><tbody id="acciones"></tbody></table>
+    <p class="nota" style="margin-top:12px">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
+  </section>
+
+  <section id="voz">
+    <div class="caja" style="max-width:720px"><h2>Crear mi voz</h2>
+      <ol id="clonPasos"></ol>
+      <p class="aviso" id="clonMensaje" role="status"></p>
+      <p class="alerta" id="clonError" role="alert"></p>
+      <div id="pasoInicio" class="paso"><p>El ingeniero puede hablar con tu voz. La primera vez son unos 15 minutos en total; las siguientes, menos de 2. Necesitas Internet y unos 2 GB libres.</p>
+        <div class="fila"><button class="boton principal" data-clon="preparar">Empezar</button></div></div>
+      <div id="pasoPermiso" hidden>
+        <p>El clonador es gratis, pero su creador pide una cuenta en Hugging Face. Usa la misma cuenta en los tres pasos:</p>
+        <div class="paso"><b>1.</b> Entra o regístrate (te mandan un correo para confirmar). Vuelve a esa página, rellena lo que pida y pulsa el botón de aceptar. Debe decir que ya tienes acceso.<div class="fila"><button class="boton" data-enlace="permiso">Abrir esa página</button></div></div>
+        <div class="paso"><b>2.</b> Pulsa <b>Create new token</b>, elige arriba <b>Read</b> (no Fine-grained), ponle cualquier nombre y créala. Cópiala entera: empieza por hf_ y solo se ve una vez.<div class="fila"><button class="boton" data-enlace="clave">Abrir esa página</button></div></div>
+        <div class="paso"><b>3.</b> Pégala aquí. Se guarda solo en tu PC; no se la pases a nadie.
+          <div class="fila"><input type="password" id="clave" aria-label="Clave de Hugging Face" style="max-width:420px"><button class="boton principal" id="comprobar">Comprobar</button></div></div></div>
+      <div id="pasoGrabar" hidden>
+        <p>Sin ruido ni música, a un palmo del micrófono. Pulsa Grabar, lee el texto entero con el tono que quieras que tenga y pulsa Parar.</p>
+        <div id="guion"></div>
+        <div class="fila"><button class="boton principal" id="grabar" data-clon="grabar">Grabar</button><div class="barra" id="nivelCaja" style="flex:1;max-width:260px;height:10px"><i id="nivelMicro"></i></div></div>
+        <div class="fila" style="margin-top:16px"><input type="text" id="nombre" value="Mi voz" maxlength="30" aria-label="Nombre de la voz" style="max-width:260px">
+          <button class="boton" id="crear">Crear voz</button></div>
+        <label class="marca"><input type="checkbox" id="permiso">Es mi voz, o tengo permiso de quien habla</label></div>
+    </div>
+  </section>
+
+  <section id="revision">
+    <div class="rejilla">
+      <div class="caja c7"><h2>Qué funciona</h2><div id="comprobaciones"></div>
+        <div class="fila"><button class="boton" id="recomprobar">Comprobar ChatGPT otra vez</button></div></div>
+      <div class="caja c5"><h2>Si algo falla</h2>
+        <p>Guarda un informe y envíalo. Dice qué estaba pasando, sin tener que hacer capturas.</p>
+        <div class="fila"><button class="boton principal" id="informe">Guardar informe</button></div>
+        <p class="nota" id="informeMensaje" role="status" style="margin-top:8px"></p>
+        <p class="nota" style="margin-top:12px">Lleva el registro con lo que habéis dicho por radio, tus ajustes y los datos de la sesión, con los nombres de los rivales. No lleva claves, voces, grabaciones ni tu historial.</p>
+        </div>
+      <div class="caja c12"><h2>Versión</h2>
+        <p><b id="versionActual"></b> <span class="nota" id="versionEstado"></span></p>
+        <div class="fila"><button class="boton principal" id="actualizarYa" hidden>Actualizar ahora</button><button class="boton" id="buscarVersion">Buscar versión nueva</button></div>
+        <p class="aviso" id="versionMensaje" role="status" style="margin-top:8px"></p>
+        <div id="versionNotas" class="nota" style="white-space:pre-line;max-width:80ch;margin-top:8px"></div>
+        <label class="marca"><input type="checkbox" id="actualizarSola">Actualizar solo: baja las versiones nuevas sin que estés en pista y las instala al abrir SimHub</label></div>
+    </div>
+  </section>
+</main>
+<footer id="presencia" data-e=""><canvas id="bola" aria-hidden="true"></canvas><button id="bolaBoton" aria-label="Mantén pulsado para hablar"></button><p id="subtitulo" aria-live="polite"></p></footer>
+<div id="marco" data-b=""></div><div id="ladoIzq" class="lado"></div><div id="ladoDer" class="lado"></div>
+<script src="/bola.js"></script>
+<script src="/vida.js"></script>
+<script src="/piloto.js"></script>
+<script src="/sesiones.js"></script>
+<script>
+const TOKEN = new URLSearchParams(location.search).get("t");
+const $ = id => document.getElementById(id);
+let pestana = "carrera", ultimo = null, editando = false;
+
+function el(etiqueta, texto, clase) {
+  const e = document.createElement(etiqueta);
+  if (texto !== undefined && texto !== null) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+const poner = (id, v) => { const t = v === null || v === undefined || v === "" ? "–" : String(v); if ($(id).textContent !== t) $(id).textContent = t; };
+const enviar = (ruta, datos) => fetch(ruta, {method: "POST", headers: {"X-Token": TOKEN}, body: JSON.stringify(datos)});
+const hueco = v => v === null ? "–" : `${Math.abs(v).toFixed(1)} s ${v < 0 ? "delante" : "detrás"}`;
+
+const NOMBRES = ["Delantera izq.", "Delantera der.", "Trasera izq.", "Trasera der."];
+const ruedas = NOMBRES.map(n => {
+  const caja = el("div", null, "rueda"), valor = el("b", "–"), barra = el("div", null, "barra"), i = el("i"), pie = el("div", null, "nota");
+  barra.append(i); caja.append(el("div", n, "nota"), valor, barra, pie); $("ruedas").append(caja);
+  return {valor, i, pie};
+});
+const pedales = ["Acelerador", "Freno", "Embrague"].map(n => {
+  const fila = el("div", null, "pedal"), barra = el("div", null, "barra"), i = el("i"), v = el("span");
+  if (n === "Freno") i.style.background = "var(--rojo)";
+  if (n === "Embrague") i.style.background = "var(--azul)";
+  barra.append(i); fila.append(el("span", n), barra, v); $("pedales").append(fila);
+  return {i, v};
+});
+
+function pintarPlan(p, c) {
+  const caja = $("plan"), lineas = [];
+  if (!c) lineas.push(["Sal a pista y aquí verás la estrategia.", "nota"]);
+  else if (!p) lineas.push(["Necesito estar en carrera y un par de vueltas para hacer las cuentas.", "nota"]);
+  else if (!p.hay_que_parar) {
+    const justo = p.vais_muy_justos_hay_que_ahorrar;
+    lineas.push(["Sin paradas", justo ? "medio aviso" : "medio ok"],
+      [p.combustible_que_sobra < 0 ? `Faltan ${-p.combustible_que_sobra} de combustible: hay que ahorrar.` :
+       justo ? `Muy justos, sobran ${p.combustible_que_sobra}: ahorra.` : `Te sobran ${p.combustible_que_sobra} de combustible.`, ""]);
+  } else {
+    lineas.push([`Parar en la vuelta ${p.parar_al_final_de_la_vuelta}`, "medio aviso"],
+      [`Motivo: ${p.motivo}. Ventana: vueltas ${p.ventana_de_parada[0]} a ${p.ventana_de_parada[1]}.`, ""]);
+    if (p.repostar) lineas.push([`Repostar ${p.repostar}${p.paradas_minimas > 1 ? ` (mínimo ${p.paradas_minimas} paradas)` : ""}.`, ""]);
+    if (p.neumaticos) lineas.push([`Neumáticos: ${p.neumaticos}.`, ""]);
+  }
+  if (p && p.goma_que_quedaria_en_meta_sin_cambiar !== undefined) lineas.push([`Goma en meta sin cambiar: ${p.goma_que_quedaria_en_meta_sin_cambiar} %.`, "nota"]);
+  const firma = JSON.stringify(lineas);
+  if (caja.dataset.firma === firma) return;
+  caja.dataset.firma = firma;
+  caja.replaceChildren(...lineas.map(([t, k]) => el("div", t, k))); enCascada([...caja.children]);
+}
+
+function pintarCarrera(c) {
+  const v = c || {};
+  numero("posicion", v.posicion ? "P" + v.posicion : null, true);
+  poner("coches", v.coches ? `de ${v.coches} coches` : v.sesion || " ");
+  numero("vuelta", v.vuelta ? (v.vueltas > 1 ? `${v.vuelta}/${v.vueltas}` : v.vuelta) : null);
+  poner("quedan", v.quedan_vueltas ? `quedan ${v.quedan_vueltas} vueltas` : v.tiempo ? `quedan ${v.tiempo}` : " ");
+  for (const k of ["actual", "consumo", "autonomia"]) poner(k, v[k]);
+  rodar($("ultima"), v.ultima || "–", 1); rodar($("mejor"), v.mejor || "–", 1, "brilla");
+  if ($("marcha").textContent !== (v.marcha || "–")) { poner("marcha", v.marcha); animar($("marcha"), [{transform: "scale(1.22)"}, {transform: "none"}], 170); }
+  poner("velocidad", c ? `${v.velocidad} ${v.unidad_velocidad === "MPH" ? "mph" : "km/h"}` : null);
+  $("rpm").style.width = v.rpm_max ? Math.min(100, 100 * v.rpm / v.rpm_max) + "%" : "0"; $("rpm").classList.toggle("corta", v.rpm_max > 0 && v.rpm / v.rpm_max > .95);
+  poner("coche", c ? [v.coche, v.circuito].filter(Boolean).join(" · ") : " ");
+  poner("combustible", c ? v.combustible : null);
+  poner("deposito", v.deposito ? `de ${v.deposito}` : " ");
+  $("nivel").style.width = v.deposito ? Math.min(100, 100 * v.combustible / v.deposito) + "%" : "0";
+  (v.ruedas || [{}, {}, {}, {}]).forEach((r, i) => {
+    ruedas[i].valor.textContent = r.goma ? r.goma + " %" : "–";
+    ruedas[i].i.style.width = (r.goma || 0) + "%";
+    ruedas[i].i.style.background = r.goma < 30 ? "var(--rojo)" : r.goma < 60 ? "var(--ambar)" : "var(--verde)";
+    ruedas[i].pie.textContent = [r.temp && r.temp + " °", r.presion && "presión " + r.presion, r.freno && "freno " + r.freno + " °"].filter(Boolean).join(" · ") || " ";
+  });
+  [v.acelerador, v.freno, v.embrague].forEach((x, i) => { pedales[i].i.style.width = (x || 0) + "%"; pedales[i].v.textContent = Math.round(x || 0); });
+  poner("temperaturas", c ? `${v.aire} ° / ${v.pista} °` : null);
+  poner("bandera", c ? (v.boxes ? "En boxes" : v.bandera) : null);
+}
+
+function pintarRivales(lista) {
+  $("sinRivales").hidden = lista.length > 0;
+  reordenar($("filas"), lista.map(r => ({k: r.nombre + "|" + r.coche, clase: r.yo ? "yo" : "", celdas: [r.pos, r.nombre, r.coche, r.yo ? "" : hueco(r.hueco), r.yo ? "" : hueco(r.pista), r.ultima || "–", r.mejor || "–",
+    (r.paradas ?? "–") + (r.boxes ? " · en boxes" : "")]})));
+}
+
+function pintarTodo(pares) {
+  const q = $("filtro").value.trim().toLowerCase();
+  const claves = Object.keys(pares || {}).filter(k => k.toLowerCase().includes(q));
+  $("cuantos").textContent = pares ? `${claves.length} datos en directo de SimHub` : "Sin datos todavía.";
+  $("todo").replaceChildren(...claves.map(k => {
+    const fila = el("div", null, "par");
+    fila.append(el("span", k.replace(/^NewData\./, "")), el("b", pares[k] === null ? "–" : String(pares[k])));
+    return fila;
+  }));
+}
+
+function opciones(select, lista, valor) {
+  const firma = lista.join("|");
+  if (select.dataset.firma !== firma) { select.dataset.firma = firma; select.replaceChildren(...lista.map(n => el("option", n))); }
+  if (document.activeElement !== select) select.value = valor;
+}
+
+function pintarAjustes(a) {
+  opciones($("vozSel"), a.voces, a.voz);
+  if (document.activeElement !== $("nivelSel")) $("nivelSel").value = a.nivel;
+  $("efecto").checked = a.radio; $("avisos").checked = a.avisos; $("silencio").checked = a.silencio;
+  if (document.activeElement !== $("volumenSel")) $("volumenSel").value = a.volumen;
+  poner("volumenTexto", `Voz ${a.volumen} %`);
+  if (!editando) $("personalidad").value = a.personalidad;
+  if (!$("presets").childElementCount) Object.keys(a.presets).forEach(n => {
+    const b = el("button", n, "boton"); b.type = "button";
+    b.onclick = () => { editando = false; $("personalidad").value = ultimo.ajustes.presets[n]; enviar("/api/ajuste", {personalidad: ultimo.ajustes.presets[n]}); };
+    $("presets").append(b);
+  });
+  [...$("presets").children].forEach(b => b.classList.toggle("activo", a.presets[b.textContent] === a.personalidad));
+  poner("frases", "Comentarios: " + a.frases);
+}
+
+const filasBoton = {};
+function pintarBotones(b) {
+  $("mandos").textContent = b.mandos.length ? "Conectado: " + b.mandos.join(", ") : "No veo ningún volante ni mando. Puedes usar el teclado.";
+  b.lista.forEach(a => {
+    let f = filasBoton[a.id];
+    if (!f) {
+      const tr = el("tr"), nombre = el("td"), acciones = el("td");
+      nombre.append(el("div", a.nombre), el("div", a.nota, "nota"));
+      f = filasBoton[a.id] = {boton: el("td"), asignar: el("button", "Asignar", "boton"), quitar: el("button", "Quitar", "boton"), probar: el("button", "Probar", "boton")};
+      const mandar = que => enviar("/api/boton", {que, accion: a.id});
+      f.asignar.onclick = () => mandar(f.esperando ? "cancelar" : "asignar");
+      f.quitar.onclick = () => mandar("quitar");
+      f.probar.onclick = () => mandar("pulsar");
+      f.probar.hidden = a.id === "hablar";
+      acciones.append(f.probar, f.quitar, f.asignar); tr.append(nombre, f.boton, acciones); $("acciones").append(tr);
+    }
+    f.esperando = b.asignando === a.id;
+    f.boton.textContent = f.esperando ? "Pulsa ahora el botón..." : a.boton || "–";
+    f.boton.className = f.esperando ? "espera" : "";
+    f.asignar.textContent = f.esperando ? "Cancelar" : a.boton ? "Cambiar" : "Asignar";
+    f.quitar.hidden = !a.boton || f.esperando;
+  });
+}
+
+const HABITOS = {a_fondo_por_ciento: ["A fondo", " %"], sin_gas_ni_freno_por_ciento: ["Sin gas ni freno", " %"], gas_y_freno_a_la_vez_por_ciento: ["Gas y freno a la vez", " %"],
+  abs_actuando_por_ciento: ["ABS actuando", " %"], tc_actuando_por_ciento: ["Control de tracción actuando", " %"], diferencia_entre_sus_vueltas_segundos: ["Variación entre vueltas", " s"]};
+const parDe = (a, b) => { const d = el("div", null, "par"); d.append(el("span", a), el("b", b)); return d; };
+const LADO = /_([LR])([FR])$/;
+function filasDeCambios(cambios) {
+  // Las dos ruedas de un eje se cuentan juntas, salvo que lleven valores distintos.
+  const filas = []; let zona = null;
+  cambios.forEach(x => {
+    const m = LADO.exec(x.name || ""), otra = m && cambios.find(y => y.name === x.name.slice(0, -2) + (m[1] === "L" ? "R" : "L") + m[2]), iguales = otra && otra.de === x.de && otra.a === x.a;
+    if (iguales && m[1] === "R") return;
+    if (x.area && x.area !== zona) { zona = x.area; filas.push(el("div", zona[0].toUpperCase() + zona.slice(1), "zona")); }
+    const d = parDe(x.nombre + (m && !iguales ? (m[1] === "L" ? " izq." : " der.") : ""), x.cambio || `${x.de} → ${x.a}`);
+    if (x.por) d.firstChild.append(el("small", x.por)); filas.push(d);
+  });
+  return filas;
+}
+function pintarCoche(c) {
+  const a = c.analisis, eq = a.equilibrio_del_coche;
+  poner("cocheConexion", c.conectado ? `Conectado con Assetto Corsa: ${c.coche}. ` + (c.impuesto ? "Esta sesión no deja cambiar el reglaje." : c.editable ? "Listo para cambiar." : "Para aplicar, abre el menú de reglajes en boxes.")
+    : c.instalada ? "Abre Assetto Corsa para que pueda ver y cambiar el reglaje." : "Puedo aconsejarte en cualquier juego. Ponerlo yo solo, en Assetto Corsa con Custom Shaders Patch.");
+  $("modoIa").classList.toggle("activo", c.automatico); $("modoYo").classList.toggle("activo", !c.automatico);
+  $("modoIa").setAttribute("aria-checked", c.automatico); $("modoYo").setAttribute("aria-checked", !c.automatico);
+  poner("progreso", c.progreso); $("entrenador").checked = c.entrenador;
+  const p = c.propuesta, firma = JSON.stringify([p, c.esperando]);
+  if ($("propuesta").dataset.firma !== firma) {
+    $("propuesta").dataset.firma = firma;
+    const filas = !p ? [el("div", "Sin cambios pendientes.", "nota")] : filasDeCambios(p.cambios);
+    if (c.esperando) filas.push(el("div", "Esperando a que abras el menú de reglajes en boxes.", "aviso"));
+    $("propuesta").replaceChildren(...filas); enCascada(filas);
+  }
+  $("cocheAplicar").disabled = !p || !p.aplicable || c.esperando;
+  $("cocheDeshacer").disabled = !c.deshacer && !c.esperando;
+  $("cocheDeshacer").textContent = c.esperando ? "Cancelar" : "Deshacer";
+  const conDatos = eq && typeof eq === "object";
+  $("equilibrio").replaceChildren(...(conDatos ? ["lentas", "medias", "rápidas"] : []).map(t => {
+    const tr = el("tr"); tr.append(el("td", t[0].toUpperCase() + t.slice(1)));
+    ["entrada", "medio", "salida"].forEach(f => { const v = (eq[`${f} de curvas ${t}`] || "–").replace(/ \(.*/, ""); tr.append(el("td", v, v.includes("mucho") ? "alerta" : v.includes("vira") ? "aviso" : v === "neutro" ? "ok" : "")); });
+    return tr;
+  }));
+  poner("equilibrioNota", conDatos ? `Con ${a.vueltas_analizadas} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.` : typeof eq === "string" ? eq : "Da dos o tres vueltas limpias, sin pasar por boxes.");
+  const per = a.donde_mas_pierde || [];
+  $("perdidas").replaceChildren(...(per.length ? per.map(x => parDe(`Curva ${x.curva}` + (x.causa ? `: ${x.causa}` : ""), `+${x.segundos.toFixed(2)} s`)) : [el("div", a.vueltas_analizadas ? "Tu última vuelta es la mejor o casi." : "Aún no hay vueltas.", "nota")]));
+  $("habitos").replaceChildren(...Object.entries(HABITOS).filter(([k]) => a.habitos && a.habitos[k] !== undefined).map(([k, [n, u]]) => parDe(n, a.habitos[k] + u)));
+}
+
+function pintarSonido(s) {
+  [["audioEntrada", s.entrada, "El micrófono que use Windows"], ["audioSalida", s.salida, "La salida que use Windows"]].forEach(([id, d, defecto]) => {
+    const lista = [["", defecto], ...d.lista.map(n => [n, n]), ...(d.falta ? [[d.elegido, d.elegido + " (desconectado)"]] : [])];
+    const firma = JSON.stringify(lista), sel = $(id);
+    if (sel.dataset.firma !== firma) { sel.dataset.firma = firma; sel.replaceChildren(...lista.map(([v, t]) => { const o = el("option", t); o.value = v; return o; })); }
+    if (document.activeElement !== sel) sel.value = d.elegido;
+    sel.disabled = s.ocupado;
+  });
+  poner("audioMensaje", s.mensaje || " ");
+  document.querySelectorAll("[data-audio]").forEach(b => b.disabled = s.ocupado);
+}
+
+function pintarClon(c) {
+  $("pasoInicio").hidden = c.paso !== "inicio" || c.ocupado;
+  $("pasoPermiso").hidden = c.paso !== "permiso" || (c.ocupado && !c.error);
+  $("pasoGrabar").hidden = c.paso !== "grabar" || c.ocupado;
+  const firma = JSON.stringify(c.pasos);
+  if ($("clonPasos").dataset.firma !== firma) {
+    $("clonPasos").dataset.firma = firma;
+    $("clonPasos").replaceChildren(...c.pasos.map((p, i) => {
+      const li = el("li", null, p.estado);
+      li.append(el("b", p.estado === "hecho" ? "✓" : i + 1), el("span", p.nombre), el("span", p.estado === "hecho" ? "" : p.tiempo, "nota"));
+      return li;
+    }));
+  }
+  const reloj = c.segundos >= 60 ? `${Math.floor(c.segundos / 60)} min ${c.segundos % 60} s` : `${c.segundos} s`;
+  $("clonMensaje").textContent = c.mensaje + (c.mensaje && (c.ocupado || c.grabando) ? ` Van ${reloj}.` : "");
+  $("clonMensaje").className = c.lista ? "ok" : "aviso";
+  $("clonError").textContent = c.error;
+  $("nivelCaja").hidden = !c.grabando;
+  $("nivelMicro").style.width = 100 * c.nivel + "%";
+  $("nivelMicro").style.background = c.nivel > 0.97 ? "var(--rojo)" : c.nivel < 0.05 ? "var(--ambar)" : "var(--verde)";
+  $("guion").textContent = c.texto;
+  $("grabar").textContent = c.grabando ? "Parar" : "Grabar";
+  $("crear").disabled = c.ocupado || c.grabando || !c.grabado;
+  document.querySelectorAll("#voz .boton:not(#crear)").forEach(b => b.disabled = c.ocupado);
+}
+
+function pintar(e) {
+  ultimo = e;
+  poner("conexion", e.conexion[0].toUpperCase() + e.conexion.slice(1));
+  $("conexion").classList.toggle("bien", e.leyendo);
+  poner("tecla", e.boton || "(sin asignar)");
+  pintarCarrera(e.carrera);
+  pintarPlan(e.plan, e.carrera);
+  $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
+  poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
+  apilar($("registro"), e.registro, l => /^(Tú|Ingeniero|Spotter)/.test(l) ? "dicho" : "");
+  if ($("animaciones") !== document.activeElement) $("animaciones").checked = e.animaciones; Bola.viva(e.animaciones); document.body.classList.toggle("quieto", !e.animaciones);
+  if (pestana === "rivales") pintarRivales(e.rivales);
+  if (pestana === "telemetria") pintarTodo(e.telemetria);
+  pintarAjustes(e.ajustes);
+  pintarBotones(e.botones);
+  pintarCoche(e.coche);
+  pintarSonido(e.sonido);
+  if (e.piloto) { pintarPiloto(e.piloto); pintarSesiones(e.piloto.lista); }
+  if (e.revision) pintarRevision(e.revision);
+  pintarVersion(e.actualizacion);
+  const falla = !["bien", "comprobando", "entrando"].includes(e.nube.estado); $("hayFallo").hidden = !falla; $("hayFallo").title = falla ? e.nube.detalle : "";
+  pintarClon(e.clon);
+}
+
+async function pedir() {
+  try {
+    const r = await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}});
+    pintar(await r.json());
+  } catch (err) {
+    poner("conexion", "El motor se ha parado. Reinicia SimHub.");
+    $("conexion").classList.remove("bien");
+  }
+  setTimeout(pedir, pestana === "telemetria" ? 500 : 250);
+}
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  pestana = b.dataset.t;
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("activa", s.id === pestana));
+});
+$("cambiar").onclick = () => enviar("/api/boton", {que: "asignar", accion: "hablar"});
+$("volumenSel").oninput = e => enviar("/api/ajuste", {volumen: +e.target.value});
+$("volumenSel").onchange = e => e.target.blur();
+[["cocheAplicar", "setup_aplicar"], ["cocheDeshacer", "setup_deshacer"], ["cochePedir", "setup"], ["cocheCrear", "setup_crear"], ["cocheConducir", "conduccion"]].forEach(([b, a]) => $(b).onclick = () => enviar("/api/boton", {que: "pulsar", accion: a}));
+$("paradaPoner").onclick = () => { const d = {}, l = parseFloat($("paradaLitros").value.replace(",", ".")); if (l >= 0) d.litros = l; if ($("paradaGomas").value) d.gomas = $("paradaGomas").value; if (Object.keys(d).length) enviar("/api/ajuste", {parada: d}); $("paradaLitros").value = ""; $("paradaGomas").value = ""; };
+$("puestoSalida").onclick = () => enviar("/api/boton", {que: "pulsar", accion: "puesto_salida"});
+$("paradaAuto").onchange = e => enviar("/api/ajuste", {parada_automatica: e.target.checked});
+$("entrenador").onchange = () => enviar("/api/boton", {que: "pulsar", accion: "entrenador"});
+$("modoYo").onclick = () => enviar("/api/ajuste", {reglaje_automatico: false});
+$("modoIa").onclick = () => enviar("/api/ajuste", {reglaje_automatico: true});
+document.querySelectorAll("[data-audio]").forEach(b => b.onclick = () => enviar("/api/accion", {que: b.dataset.audio}));
+$("audioEntrada").onchange = e => { enviar("/api/ajuste", {audio_entrada: e.target.value}); e.target.blur(); };
+$("audioSalida").onchange = e => { enviar("/api/ajuste", {audio_salida: e.target.value}); e.target.blur(); };
+$("silencio").onchange = e => enviar("/api/ajuste", {silencio: e.target.checked});
+$("presentarse").onclick = () => enviar("/api/accion", {que: "presentarse"});
+$("personalidad").oninput = () => editando = true;
+$("aplicar").onclick = () => { enviar("/api/ajuste", {personalidad: $("personalidad").value}); editando = false; };
+$("vozSel").onchange = e => enviar("/api/ajuste", {voz: e.target.value});
+$("efecto").onchange = e => enviar("/api/ajuste", {radio: e.target.checked});
+$("nivelSel").onchange = e => enviar("/api/ajuste", {nivel: e.target.value});
+$("avisos").onchange = e => enviar("/api/ajuste", {avisos: e.target.checked});
+document.querySelectorAll("[data-clon]").forEach(b => b.onclick = () => enviar("/api/clon", {que: b.dataset.clon}));
+document.querySelectorAll("[data-enlace]").forEach(b => b.onclick = () => enviar("/api/accion", {que: "enlace", cual: b.dataset.enlace}));
+const comprobar = () => enviar("/api/clon", {que: "clave", clave: $("clave").value});
+$("comprobar").onclick = comprobar;
+$("clave").onpaste = () => setTimeout(comprobar, 0);
+$("crear").onclick = () => enviar("/api/clon", {que: "crear", nombre: $("nombre").value, permiso: $("permiso").checked});
+addEventListener("pagehide", () => navigator.sendBeacon("/api/adios", JSON.stringify({t: TOKEN})));
+pedir();
+</script>
+</body>
+</html>

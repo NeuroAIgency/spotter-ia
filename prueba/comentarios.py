@@ -1,0 +1,195 @@
+"""Lo que el ingeniero dice por su cuenta."""
+import hashlib
+import json
+import random
+import string
+import threading
+import time
+
+import ajustes
+import simhub
+
+# tipo: (prioridad, qué pasa, huecos permitidos, frases de reserva)
+SUCESOS = {
+    "salida": (2, "Se acaba de dar la salida de la carrera", (), (
+        "¡Venga, que ya estamos! Cabeza en las primeras curvas.", "¡Semáforo verde! Sin prisas, que esto es largo.")),
+    "adelantamiento": (2, "El piloto acaba de adelantar a otro", ("piloto", "posicion"), (
+        "¡Toma ya! {piloto} fuera, vas {posicion}.", "¡Qué adelantamiento! Ya eres {posicion}.",
+        "Limpio y por dentro. {piloto} ni lo ha visto.")),
+    "puesto_perdido": (2, "Otro piloto acaba de adelantarle", ("piloto", "posicion"), (
+        "Nos ha pasado {piloto}. Tranquilo, que se la devolvemos.", "Vamos {posicion}. No pasa nada, pégate a {piloto}.")),
+    "mejor_vuelta": (1, "Acaba de hacer su mejor vuelta personal", ("tiempo",), (
+        "¡Vueltón! {tiempo}, tu mejor de hoy.", "Eso es, {tiempo}. Así sí.")),
+    "cazando": (1, "Tiene al de delante a menos de un segundo", ("piloto",), (
+        "Tienes a {piloto} a tiro, menos de un segundo.", "Ya hueles a {piloto}. Paciencia y busca el hueco.")),
+    "presion": (1, "El de detrás está a menos de un segundo", ("piloto",), (
+        "Ojo, {piloto} detrás y muy cerca.", "{piloto} te está respirando en la nuca. Cubre el interior.")),
+    "rival_a_boxes": (1, "Un rival cercano entra a boxes", ("piloto",), (
+        "{piloto} entra a boxes. Aprieta ahora.", "Se mete {piloto} en el pit. Pista libre, a volar.")),
+    "plan_combustible": (3, "Con la gasolina que tiene no llega al final y le propones parada", ("vuelta", "cantidad"), (
+        "Atento: con esta gasolina no llegamos. Paramos en la vuelta {vuelta} y cargamos {cantidad}.",
+        "Te cuento el plan: entra al final de la vuelta {vuelta}, metemos {cantidad} y hasta meta.")),
+    "plan_gomas": (3, "Las gomas no aguantan hasta el final y le propones parada", ("vuelta",), (
+        "Las gomas no llegan. Paramos en la vuelta {vuelta} y ponemos nuevas.",)),
+    "plan_sin_paradas": (2, "Llega al final sin parar", (), (
+        "Buenas noticias: llegamos con lo que hay, no paramos.", "Cuentas hechas: ni una parada. Cuida las gomas.")),
+    "entra_ya": (3, "Tiene que entrar a boxes al final de esta vuelta", (), (
+        "Box, box. Entra al final de esta vuelta.", "Esta vuelta entramos. Box, box.")),
+    "salida_de_boxes": (1, "Acaba de salir de boxes", (), (
+        "Ya estás fuera. Ojo con las gomas frías.", "Buena parada. Primera vuelta con calma.")),
+    "gomas_gastadas": (2, "Los neumáticos están muy gastados", ("porcentaje",), (
+        "Las gomas están al {porcentaje} por ciento. Mímalas.",)),
+    "golpe": (3, "El coche acaba de recibir un golpe con daños", (), (
+        "¡Ay, ese golpe! El coche está tocado, dime si va raro.", "Hemos pillado daños. Con cuidado.")),
+    "ultima_vuelta": (3, "Empieza la última vuelta", ("posicion",), (
+        "¡Última vuelta! Vas {posicion}, tráelo a casa.", "Queda una. Sin tonterías, que vas {posicion}.")),
+    "meta": (2, "Acaba de cruzar la meta", ("posicion",), (
+        "¡Bandera a cuadros! Acabas {posicion}. Buen trabajo.", "Se acabó. {posicion} en meta, para celebrar o aprender.")),
+}
+NIVELES = {"mudo": (99, 0), "callado": (3, 0), "normal": (1, 6), "charlatan": (1, 3)}  # prioridad mínima, parte cada N vueltas
+
+
+def huecos(frase):
+    return {campo for _, campo, _, _ in string.Formatter().parse(frase) if campo is not None}
+
+
+def validar_banco(banco):
+    """Se queda solo con las frases que se pueden rellenar sin fallar."""
+    bueno = {}
+    for tipo, (_, _, permitidos, _) in SUCESOS.items():
+        frases = []
+        for f in banco.get(tipo) or []:
+            try:
+                if isinstance(f, str) and 0 < len(f) <= 180 and huecos(f) <= set(permitidos):
+                    frases.append(f)
+            except ValueError:
+                pass
+        if frases:
+            bueno[tipo] = frases
+    return bueno
+
+
+def pedido_de_banco(personalidad):
+    lista = "\n".join(f'- "{t}": {d}. Huecos: {", ".join("{%s}" % h for h in p) or "ninguno"}'
+                      for t, (_, d, p, _) in SUCESOS.items())
+    return f"""Eres el ingeniero de pista de un piloto en un simulador. Este es tu personaje:
+{personalidad}
+
+Escribe lo que dirías por radio, en español de España, ante cada suceso. Cinco frases distintas por suceso, cortas
+(como mucho 120 caracteres), habladas, con tu carácter y sin repetir la misma muletilla en todas.
+Los huecos entre llaves se rellenan solos; usa únicamente los indicados en cada suceso y no inventes datos.
+{{posicion}} es un número: escribe por ejemplo "vas el {{posicion}}". {{cantidad}} ya incluye la unidad.
+
+Sucesos:
+{lista}
+
+Responde solo con un objeto JSON: cada clave es el nombre del suceso y su valor una lista de cinco frases.
+No ejecutes comandos ni leas archivos."""
+
+
+class Comentarista:
+    def __init__(self, carpeta, decir, pedir, ocupado, apuntar):
+        self.carpeta, self.decir, self.pedir, self.ocupado, self.apuntar = carpeta, decir, pedir, ocupado, apuntar
+        self.banco = {}
+        self.cola = []
+        self.cerrojo = threading.Lock()
+        self.ultimas = {}
+        self.ultima_vez = -1e9
+        self.ultimo_parte = 0
+        self.estado_banco = "frases de serie"
+        self._personaje = None
+
+    # --- frases -------------------------------------------------------------
+    def cargar_banco(self, personalidad):
+        """Usa el banco guardado de ese personaje o pide uno nuevo en segundo plano."""
+        huella = hashlib.sha1(personalidad.encode("utf-8")).hexdigest()[:12]
+        self._personaje = huella
+        ruta = self.carpeta / f"frases_{huella}.json"
+        if ruta.exists():
+            self.banco = validar_banco(ajustes.leer_json(ruta, {}, dict))
+            if self.banco:
+                self.estado_banco = "frases con su personalidad"
+                return
+        self.banco = {}
+        self.estado_banco = "preparando las frases de su personalidad..."
+
+        def tarea():
+            try:
+                texto = self.pedir(pedido_de_banco(personalidad))
+                banco = validar_banco(json.loads(texto[texto.index("{"):texto.rindex("}") + 1]))
+                if not banco:
+                    raise ValueError("respuesta sin frases")
+                ajustes.guardar_json(ruta, banco)
+                if self._personaje == huella:
+                    self.banco, self.estado_banco = banco, "frases con su personalidad"
+            except Exception as e:
+                if self._personaje == huella:
+                    self.estado_banco = "frases de serie (no se han podido crear las suyas)"
+                print("Frases del personaje:", str(e)[:200])
+
+        threading.Thread(target=tarea, daemon=True).start()
+
+    def frase(self, tipo, datos):
+        opciones = self.banco.get(tipo) or list(SUCESOS[tipo][3])
+        libres = [f for f in opciones if f != self.ultimas.get(tipo)] or opciones
+        elegida = self.ultimas[tipo] = random.choice(libres)
+        valores = dict(datos)
+        if "tiempo" in valores:
+            t = simhub.segundos(valores["tiempo"])
+            valores["tiempo"] = f"{int(t // 60)} {int(t % 60):02d} con {int(t * 10 % 10)}"
+        return elegida.format(**valores)
+
+    # --- cola de voz ----------------------------------------------------------
+    def anotar(self, sucesos, nivel, unidad="litros", ahora=None):
+        ahora = time.monotonic() if ahora is None else ahora
+        minima = NIVELES.get(nivel, NIVELES["normal"])[0]
+        for s in sucesos:
+            tipo, datos = s["tipo"], dict(s["datos"])
+            prioridad = SUCESOS[tipo][0]
+            if prioridad < minima:
+                continue
+            if "litros" in datos:
+                datos["cantidad"] = f"{datos.pop('litros')} {unidad}"
+            self.encolar(prioridad, self.frase(tipo, datos), ahora)
+
+    def encolar(self, prioridad, texto, ahora=None):
+        with self.cerrojo:
+            self.cola.append((prioridad, time.monotonic() if ahora is None else ahora, texto))
+
+    def vaciar(self):
+        with self.cerrojo:
+            self.cola = []
+
+    def siguiente(self, ahora):
+        """La frase más importante que sigue teniendo sentido decir, o None si no toca."""
+        with self.cerrojo:
+            # Lo urgente aguanta 40 segundos; un adelantamiento contado tarde ya no vale.
+            self.cola = [c for c in self.cola if ahora - c[1] <= (40 if c[0] >= 3 else 12)]
+            if not self.cola or self.ocupado() or (ahora - self.ultima_vez < 6 and max(c[0] for c in self.cola) < 3):
+                return None
+            elegido = max(self.cola, key=lambda c: (c[0], -c[1]))
+            self.cola.remove(elegido)
+            return elegido[2]
+
+    def tocar_parte(self, nivel, vuelta):
+        cada = NIVELES.get(nivel, NIVELES["normal"])[1]
+        if vuelta < self.ultimo_parte:
+            self.ultimo_parte = 0
+        if cada and vuelta - self.ultimo_parte >= cada:
+            self.ultimo_parte = vuelta
+            return True
+        return False
+
+    def bucle(self):
+        while True:
+            time.sleep(0.2)
+            texto = self.siguiente(time.monotonic())
+            if not texto:
+                continue
+            print("Ingeniero:", texto)
+            self.apuntar("Tú", texto)
+            try:
+                self.decir(texto)
+            except Exception as e:
+                print("No he podido hablar:", e)
+            self.ultima_vez = time.monotonic()

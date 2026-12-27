@@ -1,0 +1,77 @@
+"""Respuestas inmediatas a los botones, sin pasar por la IA."""
+import re
+
+SIN_DATOS = "Todavía no me llegan datos del juego."
+
+
+def coma(numero):
+    return f"{numero:.1f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def gasolina(lector, carrera):
+    n = lector.datos["NewData"]
+    hay, consumo = n.get("Fuel") or 0, carrera.consumo(lector)
+    unidad = "galones" if "Gal" in str(n.get("FuelUnit")) else "litros"
+    texto = f"Quedan {coma(hay)} {unidad}"
+    if not consumo:
+        return texto + ". Aún no sé cuánto gastas por vuelta."
+    texto += f", para {coma(hay / consumo)} vueltas."
+    plan = carrera.plan
+    if plan and "combustible_que_falta_para_acabar" in plan:
+        texto += f" Faltan {coma(plan['combustible_que_falta_para_acabar'])} para acabar."
+    elif plan and plan.get("combustible_que_sobra", -1) >= 0:
+        texto += f" Llegas, y sobran {coma(plan['combustible_que_sobra'])}."
+    return texto
+
+
+def neumaticos(lector, carrera):
+    n = lector.datos["NewData"]
+    di, dd, ti, td = (round(n.get("TyreWear" + r) or 0) for r in ("FrontLeft", "FrontRight", "RearLeft", "RearRight"))
+    if not (di and dd and ti and td):
+        return "Este juego no me está dando el estado de las gomas."
+    return f"Goma que queda: delante, {di} izquierda y {dd} derecha. Detrás, {ti} y {td} por ciento."
+
+
+def rivales(lector, carrera):
+    _, delante, detras = lector.vecinos()
+    partes = []
+    for lado, rival in (("Delante", delante), ("Detrás", detras)):
+        hueco = rival.get("RelativeGapToPlayer") if rival else None
+        if hueco is not None:
+            partes.append(f"{lado}, {rival.get('Name')} a {coma(abs(hueco))} segundos.")
+    return " ".join(partes) or "No veo a nadie cerca."
+
+
+def estrategia(lector, carrera):
+    plan = carrera.plan
+    if not plan:
+        return "Aún no tengo plan: necesito estar en carrera y un par de vueltas."
+    if not plan["hay_que_parar"]:
+        if "vais_muy_justos_hay_que_ahorrar" in plan:
+            return "No paramos, pero vas muy justo de gasolina. Hay que ahorrar."
+        return "No hace falta parar."
+    texto = f"Paramos al final de la vuelta {plan['parar_al_final_de_la_vuelta']}."
+    if plan.get("repostar"):
+        texto += f" Repostamos {plan['repostar']}."
+    if plan.get("neumaticos"):
+        texto += f" Gomas: {plan['neumaticos']}."
+    return texto
+
+
+FRASES = {"gasolina": gasolina, "neumaticos": neumaticos, "rivales": rivales, "estrategia": estrategia}
+
+
+# Cuando ChatGPT no contesta, lo que se puede saber sin él se dice igual.
+SIN_IA = (("gasolina", r"gasolina|combustible|dep[oó]sito|fuel|litros?|\bllego\b|llegamos"), ("estrategia", r"\bparo\b|paramos|parada|boxes|estrategia|\bplan\b"),
+          ("neumaticos", r"\bgomas?\b|neum[aá]ticos?|ruedas?"), ("rivales", r"delante|detr[aá]s|rival|qui[eé]n|distancia|hueco|segundos"))
+
+
+def sin_ia(pregunta, lector, carrera):
+    if not lector.jugando():
+        return None
+    cual = next((c for c, patron in SIN_IA if re.search(patron, pregunta, re.I)), None)
+    return FRASES[cual](lector, carrera) if cual else None
+
+
+def responder(cual, lector, carrera):
+    return FRASES[cual](lector, carrera) if lector.jugando() else SIN_DATOS

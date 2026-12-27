@@ -1,0 +1,311 @@
+﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 20)
+Los tiempos son aproximados y dependen de tu conexión y tu PC.
+
+
+1. INSTALAR O ACTUALIZAR (la primera vez de 10 a 20 minutos; actualizar, de 1 a 3)
+-----------------------------------------------------------------------------------
+1. Botón derecho en el ZIP, "Extraer todo". No lo abras desde dentro del ZIP.
+2. En la carpeta nueva, abre INSTALAR.bat. Si Windows avisa: "Más información" y "Ejecutar de todas formas".
+3. Si te pide cerrar SimHub: icono junto al reloj, botón derecho, Salir. Luego pulsa Intro en la ventana negra.
+4. Pasan 6 pasos. No cierres la ventana negra aunque parezca parada: hay descargas grandes.
+5. Si se abre el navegador, entra con tu cuenta de ChatGPT. Solo pasa la primera vez.
+6. Busca Assetto Corsa y le añade la app "Spotter IA". Si no lo encuentra, te pide la carpeta.
+7. Si Windows pide permiso para copiar el plugin, acepta.
+8. Pone INSTALADO y se abre SimHub.
+9. Si SimHub pregunta por el plugin nuevo "Spotter IA", actívalo y marca que salga en el menú de la izquierda.
+
+Al actualizar no pierdes tus botones, tu personaje ni tus voces.
+
+DESPUÉS SE ACTUALIZA SOLO
+   No hace falta volver a bajar nada. Busca versiones nuevas en Internet, las baja cuando no estás en pista y las instala la
+   próxima vez que abras SimHub. Arriba sale "Versión nueva" y en la pestaña Revisión, qué trae.
+   "Actualizar ahora"       La instala sin esperar. Se queda sin radio unos segundos.
+   "Cambiar el plugin"      Sale pocas veces, cuando cambia la parte que vive en SimHub. Cierra SimHub, Windows te pide permiso
+                            y se vuelve a abrir solo. Mientras no lo hagas, lo demás funciona.
+   Si una versión nueva no arranca, a la tercera vuelve sola a la anterior.
+   Si no quieres que lo haga, quita "Actualizar solo" en Revisión.
+
+
+2. USARLO
+---------
+1. Abre SimHub. El spotter arranca solo.
+2. Entra en "Spotter IA", en el menú de la izquierda. Tarda de 10 a 40 segundos en estar listo.
+3. Oirás "Prueba de radio": ya funciona.
+4. Entra al juego y sal a pista. Arriba debe poner "Leyendo" y el nombre del juego.
+5. Mantén el botón de hablar, espera el pitido, pregunta y suelta. Contesta en unos 5 a 10 segundos.
+Se apaga al cerrar SimHub.
+
+Si te equivocas o tienes prisa, vuelve a pulsar y pregunta otra cosa: deja lo anterior y contesta a lo último.
+"Callar" corta lo que esté diciendo y también lo que esté pensando.
+
+LA BOLA DE ABAJO (en todas las pestañas)
+   Pequeña y naranja      Radio lista.
+   Azul                   Te está escuchando y se mueve con tu voz.
+   Al rojo, con chispas   Está pensando. Debajo sale lo que te ha entendido.
+   Onda naranja           Es su voz, con subtítulos.
+   Onda roja              Es el spotter.
+   También puedes hablarle manteniendo pulsada la bola con el ratón.
+   Los bordes de la pantalla se iluminan en rojo por el lado donde tienes un coche, y del color de la bandera que haya.
+   Si el juego va justo de rendimiento, quita "Animaciones" en la pestaña Ingeniero.
+
+AVISOS DEL SPOTTER (al instante, sin gastar ChatGPT)
+   Coche a la izquierda o a la derecha, a los dos lados, si sigue ahí cada 5 segundos, y libre.
+   Bandera amarilla, pista despejada, azul, negra y de reparación. Gasolina para dos vueltas.
+   "Vas rápido en boxes" y "Quita el limitador", en los juegos que dan ese dato.
+   Mientras avisa, el ingeniero baja la voz para que lo oigas.
+
+SIN CHATGPT
+   Si no hay Internet, se cierra tu sesión o llegas al límite de uso, te lo dice y sigue dándote gasolina, gomas, rivales y plan.
+   Si se ha cerrado la sesión, entra otra vez desde la pestaña Revisión.
+
+
+3. LAS PESTAÑAS
+---------------
+Carrera      Tus datos en directo, el plan de paradas y lo que se dice por radio.
+Rivales      Clasificación, distancias y tiempos de todos.
+Telemetría   Todo lo que manda SimHub, con buscador.
+Coche        Cómo va el coche, dónde pierdes tiempo y el reglaje.
+Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
+Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y qué altavoces usa.
+Botones      Qué hace cada botón.
+Mi voz       Hacer que hable con tu voz.
+Revisión     Qué funciona y qué no, versiones nuevas, y guardar un informe si algo falla. Un punto rojo avisa de que ChatGPT no va.
+Arriba a la derecha está el volumen de la voz, de 0 a 200 %.
+
+MICRÓFONO Y ALTAVOCES (pestaña Ingeniero, abajo, Sonido)
+   Elige por dónde te oye y por dónde habla. Al cambiarlo se prueba solo: con la salida dice una frase, y con el
+   micrófono te graba 3 segundos después del pitido y te los pone para que oigas cómo le llegas.
+   Puedes dejar el juego por los altavoces y al ingeniero por los cascos, por ejemplo.
+   Si enchufas algo con el programa abierto, pulsa "Buscar de nuevo".
+   Si el que elegiste se desconecta, usa el de Windows y sigue funcionando.
+
+Al cambiar de personaje, sus frases propias tardan alrededor de 1 minuto en crearse la primera vez.
+Mientras, usa otras normales.
+
+
+4. LA ESTRATEGIA
+----------------
+Solo funciona en carrera y necesita un par de vueltas para saber cuánto gastas.
+Te dice en qué vuelta parar, cuánto repostar y si cambiar gomas.
+No elige el compuesto ni sabe si va a llover: esos datos no le llegan.
+
+EDITAR LA PARADA EN DIRECTO
+   Pídeselo como a un ingeniero, mientras conduces:
+      "Sin cambio de neumáticos y cárgame 22 litros"      "Cambia las cuatro gomas"      "Solo gasolina, echa 40 litros"
+      "Ponme lo justo para llegar"      "Llena el depósito"      "Repárame el coche"
+   Las órdenes cortas y claras se cumplen al momento; las demás tardan unos segundos, porque las piensa ChatGPT.
+   Lo cambia en el menú de boxes del juego, comprueba que lo ha aceptado y te lo confirma. Si no, te lo dice.
+   También desde la pestaña Carrera, con botones, o con una ruleta para subir y bajar litros (pestaña Botones).
+   "Que la IA la deje puesta en el juego": mantiene la parada al día con el plan ella sola. Si tú pides algo concreto,
+   manda lo tuyo hasta que pares.
+
+   Funciona en Assetto Corsa (con la app Spotter IA y un Custom Shaders Patch reciente), iRacing y Le Mans Ultimate.
+   En Automobilista 2 y RaceRoom te lo dice, pero lo pones tú: no dejan cambiarlo desde fuera.
+   Assetto Corsa cambia siempre las cuatro gomas, no solo un eje.
+
+"¿EN QUÉ PUESTO SALGO?"
+   Compara parar con gomas y sin gomas y te dice en qué puesto saldrías. Necesita rivales en pista.
+   Aprende cuánto se pierde en cada circuito viendo las paradas de todos. Hasta que ve la primera, avisa de que es aproximado.
+
+
+5. BOTONES Y RULETAS
+--------------------
+1. Pestaña Botones. En la acción que quieras, pulsa Asignar.
+2. Tienes 15 segundos para pulsar el botón, la cruceta o la tecla, o girar la ruleta.
+3. Para el volumen con una ruleta: asigna un sentido de giro a "Subir la voz" y el otro a "Bajar la voz".
+4. Con "Probar" compruebas cualquier acción sin usar el volante.
+
+Las consultas de gasolina, gomas, rivales y plan contestan al momento y no gastan ChatGPT.
+También puedes asignarlo todo desde SimHub, en "Controls and events". Para "Hablar", elige el tipo "During".
+No pongas el mismo botón en los dos sitios: contaría doble.
+
+
+6. REGLAJE DEL COCHE Y TU CONDUCCIÓN
+------------------------------------
+QUÉ HACE
+   Analiza tus vueltas limpias: si el coche subvira o sobrevira al entrar, en medio y al salir de las curvas
+   lentas, medias y rápidas; en qué curvas pierdes tiempo; y cómo usas gas, freno, ABS y control de tracción.
+   Necesita 2 o 3 vueltas seguidas sin pasar por boxes. Las curvas se cuentan desde la meta: curva 1, 2, 3...
+
+ENTRENADOR CURVA A CURVA (casilla en la pestaña Coche, o un botón)
+   En práctica, al salir de cada curva te dice qué has hecho peor que en tu mejor vuelta: "Curva 5: aceleras 46 metros tarde",
+   "frenas 12 metros antes", "pasas 9 por hora más lento". Necesita una vuelta limpia antes, para comparar.
+
+SI LA PESTAÑA COCHE NO SE LLENA
+   Debajo de la tabla pone "Vuelta en curso" y, si una vuelta no cuenta, el motivo: pasaste por boxes, empezó a media vuelta...
+
+CÓMO USARLO
+   Háblale normal: "el coche me subvira al entrar", "se me va de atrás al acelerar", "¿dónde pierdo tiempo?",
+   "créame un reglaje". O usa los botones de la pestaña Coche, que también puedes asignar al volante.
+   En prácticas y clasificación te dice cada vuelta el tiempo y dónde lo pierdes. Cuando vuelves a boxes tras
+   3 vueltas o más, te hace un repaso y te propone cambios.
+
+CUÁNTO CAMBIA
+   Una queja o "¿Qué le toco?"      Hasta 6 cambios, en las zonas del coche que tengan que ver con lo que falla.
+   "Créame un reglaje"              Reglaje completo, de 8 a 14 cambios. Vale el botón o pedírselo hablando: "hazme un setup para Monza".
+   Puede tocar todo lo que deje el coche: alerones, muelles, alturas, topes, amortiguadores, caídas, convergencias, presiones,
+   diferencial, frenos, marchas y barras. No toca gasolina, compuesto, lastre ni limitadores.
+   Por radio te dice cuántos son y en qué zonas. La lista, con el motivo de cada uno, está en la pestaña Coche.
+   Cuanto más concreto seas, mejor acierta: en qué curvas (lentas o rápidas) y cuándo (al frenar, en medio o al dar gas).
+
+QUIÉN PONE LOS CAMBIOS (se elige en la pestaña Coche o con el botón "¿Quién ajusta el coche?")
+   "Lo pongo yo"      Te dice qué cambiar. Lo pones tú, o pulsas Aplicar y lo pone él.
+   "Lo pone la IA"    En cuanto propone algo, lo deja preparado para ponerlo solo.
+
+ASSETTO CORSA (con Custom Shaders Patch), PASO A PASO
+   1. Con el programa abierto, entra en práctica con tu coche y elige el reglaje del que quieras partir.
+      En la pestaña Coche debe poner "Conectado con Assetto Corsa".
+   2. Da 3 vueltas limpias y dile cómo notas el coche, o pulsa "¿Qué le toco?". Para uno completo, "Créame un reglaje".
+   3. Vuelve a boxes y abre el menú de reglajes del juego. Ahí se pone solo en 1 o 2 segundos.
+      El juego solo deja cambiarlo en ese menú, no conduciendo.
+   4. Dice "Hecho". Queda guardado con el nombre "Spotter IA", en la carpeta de ese circuito.
+   5. Sal, da otras 3 vueltas y cuéntale qué ha mejorado y qué no. Empieza por uno completo y luego afina con quejas concretas.
+   No toca tus otros reglajes. Lo que llevabas antes queda como "Spotter IA (copia anterior)".
+   "Deshacer" vuelve a lo anterior. Mientras espera a boxes, el mismo botón cancela.
+   Nunca se sale de los límites del coche. Si la carrera o el servidor imponen el reglaje, no se puede cambiar.
+
+EN LOS DEMÁS JUEGOS
+   Te aconseja qué cambiar, pero lo pones tú. Si un juego no da los datos del volante, se guía por lo que le cuentas.
+
+TEN EN CUENTA
+   Es un ayudante, no una ciencia exacta. Si un cambio va peor, deshaz y díselo.
+
+
+7. TU PERFIL DE PILOTO
+----------------------
+El ingeniero te va conociendo. Se guarda solo en tu PC y sirve para todos los juegos.
+
+LAS NOTAS (de 0 a 100, con tus 10 últimas sesiones; las recientes pesan más)
+   Ritmo             Tu mejor vuelta frente a la del más rápido de tu clase. Necesita rivales en pista.
+   Consistencia      Lo iguales que son tus vueltas limpias. Necesita 4.
+   Frenada           Si frenas siempre en el mismo sitio. Necesita 4 vueltas.
+   Neumáticos        Cuánto ritmo pierdes en una tanda de 6 vueltas o más.
+   Defensa           Veces que aguantas con un rival a menos de un segundo detrás. Necesita 3 duelos.
+   Adelantamientos   Veces que lo completas cuando estás a menos de un segundo. Necesita 3 duelos.
+   La nota total sale con tres o más. Donde pone "faltan datos" es que aún no hay suficientes: no se inventa nada.
+   La evolución empieza a salir a partir de la segunda sesión.
+
+TUS SESIONES
+   Cada sesión se guarda con el tiempo de cada vuelta. Pulsa el circuito para ver la gráfica y el informe, o "Guardar para Excel".
+   Al acabar una carrera te hace un informe por radio: cómo ha ido, qué ha costado más y en qué trabajar. Queda guardado ahí.
+   Si tienes puesto "Nada" o "Poco" en cuánto habla, guarda solo los números.
+
+LO QUE RECUERDA
+   Circuitos y coches que más usas, récords, la curva donde sueles perder, y qué reglajes de la IA te hicieron ir más rápido.
+   Cuando vuelves a un circuito con el mismo coche, te dice tu récord y qué se te daba mal.
+   Si le cuentas algo tuyo hablando ("me gusta que el coche subvire", "quiero bajar de 1:46"), lo apunta.
+   En "Lo que sé de ti" puedes ver todo, añadir cosas o pulsar Olvidar.
+   Cuando le preguntas, ese resumen se envía a ChatGPT junto con los datos de la carrera.
+
+
+8. WIDGETS Y DASHBOARDS EN DASH STUDIO
+--------------------------------------
+Se hacen en el propio SimHub, en Dash Studio, como cualquier otro dashboard. La IA no los crea: los montas tú.
+
+PONER UNA PIEZA YA HECHA
+   1. En SimHub, Dash Studio: crea un dashboard nuevo o edita uno tuyo.
+   2. En la barra de componentes del editor, pulsa "Quick components" y entra en "Spotter IA".
+   3. Elige una:
+         Estrategia   Vuelta de parada, litros, puesto con gomas y sin gomas, plan, parada puesta en el juego
+         Conducción   Entrenador, dónde más pierdes, reglaje propuesto
+         Piloto       Tu nota, tu récord y una barra por cada nota
+         Radio        Estado, volumen y lo último que ha dicho
+         Botones      Hablar, gasolina, plan, parada, entrenador, reglaje... 26 en total
+   4. Muévela, estírala y cámbiale color, letra o tamaño como a cualquier componente. Para tocar lo de dentro, búscalo en la
+      lista de componentes de la pantalla.
+   Son componentes normales de SimHub: funcionan en el PC, en el móvil y en pantallas de volante.
+   Los botones funcionan al tocarlos, sin asignar nada. El de "Hablar" va con un toque para empezar y otro para terminar.
+
+HACERLO DESDE CERO
+   Pon un texto, una barra, una aguja o lo que quieras, abre la fórmula de su valor y busca "SpotterPlugin":
+      Estrategia   .Plan  .HayQueParar  .VueltaDeParada  .Repostar  .PuestoConGomas  .PuestoSinGomas  .ParadaPuesta
+      Conducción   .Curva  .DondePierdes  .ReglajePropuesto  .Record
+      Notas        .Nota  .NotaRitmo  .NotaConsistencia  .NotaFrenada  .NotaNeumaticos  .NotaDefensa  .NotaAdelantamientos
+      Radio        .Estado  .UltimaFrase  .Volumen  .Datos
+      Valen 1 si está activado y 0 si no:  .EntrenadorActivo  .AvisosActivos  .NoMolestarActivo  .ParadaAutomatica
+   Un botón tuyo: añade "Button" y en "TriggerAction" elige una acción de SpotterPlugin.
+   Velocidad, marcha, gomas, rivales y lo demás del juego ya los da SimHub.
+
+   Los puestos y el plan salen solo en carrera; si hay varias clases, el puesto es el de tu clase.
+   Los datos del ingeniero están vacíos o a cero si el spotter no está en marcha.
+
+
+9. CREAR MI VOZ, PASO A PASO (la primera vez unos 15 minutos; después, menos de 2)
+----------------------------------------------------------------------------------
+Necesitas Internet, un micrófono y unos 2 GB libres. Hazlo con el juego cerrado.
+La pantalla marca en qué paso estás y cuánto tiempo lleva. No cierres SimHub mientras tanto.
+
+PASO 1. Instalar el clonador (de 1 a 5 minutos, solo la primera vez)
+   Pestaña "Mi voz", botón Empezar. Se hace solo.
+
+PASO 2. Permiso de Hugging Face (unos 5 minutos, solo la primera vez)
+   Es gratis. Usa la MISMA cuenta en todo.
+   a) Pulsa el primer "Abrir esa página". Regístrate o entra. Si es cuenta nueva, confirma el correo que te mandan.
+   b) Vuelve a esa misma página ya con la sesión iniciada. Rellena lo que pida y pulsa el botón de aceptar.
+      Tiene que decir que ya tienes acceso. Este es el paso que más se olvida.
+   c) Pulsa el segundo "Abrir esa página". "Create new token", tipo Read (NO Fine-grained), un nombre cualquiera y crear.
+   d) Copia la clave entera. Empieza por hf_ y solo se ve una vez. Si la pierdes, crea otra.
+   e) Pégala en el programa. Se comprueba sola.
+   La clave es como una contraseña: no se la mandes a nadie ni salga en capturas.
+
+PASO 3. Descargar y comprobar el modelo (220 MB, de 1 a 5 minutos, solo la primera vez)
+   Se hace solo. Si no puede clonar, lo dice aquí, antes de que grabes nada.
+
+PASO 4. Grabar (medio minuto)
+   Sitio en silencio, a un palmo del micrófono. Pulsa Grabar, lee el texto entero y pulsa Parar.
+   La barra verde debe moverse al hablar. En rojo, estás demasiado cerca; en amarillo, casi no te oye.
+   Lee con la energía que quieras que tenga el ingeniero: copia también el tono.
+   Debe poner "Grabación buena". Si no, dice por qué: repite.
+
+PASO 5. Copiar y probar (de 10 segundos a 1 minuto)
+   Escribe un nombre, marca la casilla y pulsa Crear voz.
+   Oirás: "Hola, así es como sueno con tu voz. ¿Salimos a pista?"
+   Pone "Lista" y ya está puesta. Para cambiarla: pestaña Ingeniero, Voz.
+
+Solo puedes clonar tu voz o la de alguien que te haya dado permiso.
+Si no te convence, repite desde el paso 4 leyendo con más ganas y menos ruido.
+
+SI FALLA, SALE EN ROJO:
+   "Eso no parece una clave"            No la copiaste entera, o copiaste su nombre.
+   "Esa clave no vale"                  Crea otra y pégala.
+   "Es de tipo Fine-grained"            Crea otra de tipo Read.
+   "No ha aceptado las condiciones"     Repite el paso 2b con la cuenta que te indica.
+   "No puedo conectar"                  Internet, o Hugging Face caído. Reintenta.
+   "No se oye nada"                     Elige otro micrófono en Ingeniero, Sonido.
+   "Suena saturado"                     Aléjate o baja el volumen del micrófono.
+   "Es muy corto"                       Lee el texto entero.
+   "El clonador se ha cerrado solo"     Manda una captura de ese mensaje.
+
+
+10. CADA JUEGO
+-------------
+Assetto Corsa     Si no salen rivales, activa en SimHub la integración con el juego.
+Automobilista 2   Opciones, Sistema, Shared Memory: "Project CARS 2".
+iRacing           El desgaste de gomas solo cambia al parar en boxes. No informa de daños.
+Le Mans Ultimate  Es probable que no informe de daños.
+
+
+11. SI ALGO NO VA
+----------------
+LO PRIMERO: pestaña Revisión. Lo que sale con una cruz roja dice qué hay que hacer.
+Si no se arregla, pulsa "Guardar informe" y envía el ZIP que deja en tu Escritorio. Vale más que una captura.
+Lleva lo que habéis dicho por radio, tus ajustes y los datos de la sesión con los nombres de los rivales. No lleva claves, voces,
+grabaciones ni tu historial.
+
+"Spotter IA" no sale en SimHub       Mira en los ajustes de plugins de SimHub que esté activado y visible en el menú.
+"Falta instalar el spotter"          Abre INSTALAR.bat y deja que termine.
+"No encuentro SimHub"                El puerto web de SimHub tiene que ser el 8888.
+No te oye o no lo oyes                Ingeniero, Sonido: elige el micrófono y la salida, y pulsa Probar.
+No oye el botón                      Asígnalo otra vez en Botones. Si el juego va como administrador, abre SimHub igual.
+No contesta la IA                    Mira ChatGPT en Revisión: te dice si es la sesión, el límite de uso o Internet.
+Habla demasiado                      Ingeniero, "Cuánto habla", o asigna un botón a "No molestar".
+No pone el reglaje                   Assetto Corsa abierto, en boxes y en el menú de reglajes. Mira qué dice la pestaña Coche.
+No sale "Spotter IA" en Dash Studio  Cierra SimHub, abre INSTALAR.bat otra vez y mira que no dé error al copiar el plugin.
+La pantalla sale vacía               Desactiva el plugin y abre SIN_PLUGIN.bat: va en su propia ventana.
+Cualquier otra cosa                  Guarda el informe en Revisión y di qué juego era.
+
+
+12. QUITARLO
+------------
+Cierra SimHub, borra SpotterIA.dll y SpotterIA.Piezas.dll de su carpeta, borra la carpeta SpotterIA de %LOCALAPPDATA% (ahí están también tu perfil y tus voces)
+y, en Assetto Corsa, la carpeta apps\lua\SpotterIA.

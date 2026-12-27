@@ -1,0 +1,5 @@
+*.dll binary
+*.png binary
+instalador/INSTRUCCIONES.txt -text
+instalador/*.bat -text
+instalador/*.ps1 -text

@@ -1,0 +1,860 @@
+import argparse
+import collections
+import ctypes
+import itertools
+import json
+import os
+import queue
+import sys
+import tempfile
+import threading
+import time
+import wave
+from pathlib import Path
+
+import numpy as np
+
+import ajustes
+import audio
+import botones
+import comentarios
+import conduccion
+import estrategia
+import nube
+import parada
+import personalidades
+import piloto
+import rapidas
+import reglaje
+import simhub
+import voces
+
+BASE = Path(__file__).resolve().parent
+DATOS = Path(os.environ.get("SPOTTER_DATOS", BASE))
+CARPETA_VOCES = DATOS / "voces"
+AJUSTES_VOZ = DATOS / "voz.json"
+AJUSTES_AVISOS = DATOS / "avisos.json"
+AJUSTES_VOLUMEN = DATOS / "volumen.txt"
+AUDIO = audio.Audio(DATOS / "audio.json")
+FRECUENCIA = 16000
+PERSONALIDAD = DATOS / "personalidad.txt"
+AJUSTES_NIVEL = DATOS / "comentarios.txt"
+ESCUCHANDO = threading.Event()
+PENSANDO = threading.Event()
+AVISANDO = threading.Event()  # el spotter está hablando: el ingeniero baja la voz
+LISTO = threading.Event()  # ya ha cargado todo
+ENTENDIENDO = threading.Event()  # pasando a texto lo que ha dicho el piloto
+# Lo que está sonando ahora mismo, para que la pantalla se mueva con la voz.
+VOZ = {"ingeniero": None, "spotter": None}
+MICRO = {"nivel": 0.0}
+MENSAJE = {"n": 0, "texto": "", "pregunta": ""}
+_voces = itertools.count(1)
+TURNO = {"n": 0}
+CERROJO_TURNO = threading.Lock()
+NUBE = nube.Nube()
+FALLOS = {"clave": None, "hora": -1e9}
+CARRERA = estrategia.Carrera()
+HISTORIAL = collections.deque(maxlen=8)
+ULTIMA_PREGUNTA = [-1e9]
+LECTOR = simhub.Lector()
+HABLANDO = threading.Lock()
+HABLAR = threading.Event()  # el botón de hablar está pulsado
+CALLAR = threading.Event()  # corta lo que esté diciendo
+ORDENES = queue.Queue()
+MAXIMO_HABLANDO = 30
+VOLUMEN = {"valor": max(0, min(200, ajustes.leer_json(AJUSTES_VOLUMEN, 100, int)))}
+ULTIMA = {"frase": ""}
+SILENCIO = threading.Event()
+CONDUCCION = conduccion.Conduccion()
+PILOTO = piloto.Piloto(DATOS / "piloto.db")
+ENTRENADOR = threading.Event()
+ULTIMA_CURVA = {"texto": ""}
+REGLAJE = reglaje.Reglaje(DATOS / "reglaje.txt", DATOS / "assettocorsa.txt")
+PARADA = parada.Parada(REGLAJE, PILOTO, DATOS / "parada.txt")
+LITROS = {"pedidos": None, "hora": 0.0}
+
+INSTRUCCIONES = """Eres el ingeniero de pista de un piloto en un simulador y le hablas por radio.
+Habla como una persona de verdad en mitad de una carrera, en español de España: reacciona, opina y di qué harías,
+con tu carácter. No recites datos como un informe ni leas listas. De una a tres frases cortas, sin símbolos ni markdown.
+Los datos de abajo son los reales del simulador y las cuentas ya están hechas: no las rehagas. En estrategia manda el
+bloque "estrategia". Si un dato no aparece es que no se conoce: dilo con naturalidad, no lo inventes.
+No ejecutes comandos ni leas archivos.
+
+Tu personaje (afecta a cómo hablas, nunca a los datos):
+{personalidad}
+
+Lo último que os habéis dicho por radio:
+{historial}
+
+Datos actuales (JSON):
+{datos}
+
+{pregunta}
+"""
+
+
+MEMORIA = """
+MEMORIA. El bloque "piloto" es lo que sabes de él: úsalo cuando venga a cuento, sin recitarlo. Si en su pregunta cuenta algo suyo que
+valga para otros días (gustos, manías, objetivos, su equipo, cómo quiere que le hables), añade una última línea que empiece por
+RECUERDA: con una lista JSON de frases cortas en tercera persona, por ejemplo ["Prefiere un coche que subvire"]. No guardes datos de
+esta sesión ni lo que ya esté en "cosas_que_me_ha_contado". Si no hay nada nuevo, no pongas esa línea.
+No prometas lo que no controlas: cuándo o cuánto hablas por tu cuenta, el volumen, la voz y los avisos los cambia él en la pestaña
+Ingeniero o con el botón "No molestar". Si te lo pide, dile dónde se hace y no lo guardes en RECUERDA.
+"""
+
+
+EDITAR_PARADA = """
+PARADA. Puedes dejar puesta la próxima parada en el menú del juego. Solo si te lo pide, añade una última línea que empiece por PARADA: con
+una lista JSON de un elemento, por ejemplo [{"litros": 22, "gomas": "ninguna"}]. "litros" es lo que se echa: un número, "justo" para
+llegar al final o "lleno". "gomas": ninguna, todas, delanteras o traseras. "reparar": true o false, solo si habla de daños. Pon solo lo que haya pedido. No digas que ya está hecho: lo confirma
+el programa.
+"""
+
+
+def leer_personalidad():
+    texto = ajustes.leer(PERSONALIDAD)
+    if texto in personalidades.ANTIGUAS:
+        return personalidades.PRESETS[personalidades.ANTIGUAS[texto]]
+    return texto or personalidades.POR_DEFECTO
+
+
+def apuntar(quien, texto):
+    HISTORIAL.append(f"{quien}: {texto}")
+
+
+def datos_para_la_ia():
+    datos = LECTOR.resumen()
+    if CARRERA.plan:
+        datos["estrategia"] = CARRERA.plan
+    vueltas = [simhub.tiempo_vuelta(v["tiempo"]) for v in CARRERA.vueltas[-5:]]
+    if any(vueltas):
+        datos["mis_ultimas_vueltas"] = [v for v in vueltas if v]
+    analisis = CONDUCCION.resumen()
+    if analisis:
+        datos["conduccion"] = analisis
+    datos["piloto"] = PILOTO.para_la_ia()
+    if PARADA.puesta:
+        datos["parada_puesta_en_el_juego"] = parada.contar(PARADA.puesta)
+    return json.dumps(datos, ensure_ascii=False)
+
+
+def pedir_a_codex(pedido, esfuerzo="low", **opciones):
+    return NUBE.pedir(pedido, esfuerzo, **opciones)
+
+
+def preguntar_a_codex(pregunta, esfuerzo="low", **opciones):
+    return pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), datos=datos_para_la_ia(),
+                                              historial="\n".join(HISTORIAL) or "(nada todavía)", pregunta=pregunta), esfuerzo, **opciones)
+
+
+def cargar_modelos():
+    from faster_whisper import WhisperModel
+
+    print("Cargando voz y reconocimiento (la primera vez tarda, descarga unos 500 MB)...")
+    oido = WhisperModel("small", device="cpu", compute_type="int8")
+    voces.preparar(CARPETA_VOCES, leer_voz()[0])
+    return oido, None
+
+
+def transcribir(oido, audio):
+    trozos, _ = oido.transcribe(audio, language="es", vad_filter=True)
+    return " ".join(t.text.strip() for t in trozos).strip()
+
+
+def leer_voz():
+    d = ajustes.leer_json(AJUSTES_VOZ, {}, dict)
+    return (d["voz"], bool(d.get("radio"))) if d.get("voz") in voces.lista(CARPETA_VOCES) else (voces.POR_DEFECTO, False)
+
+
+def guardar_voz(voz, radio):
+    ajustes.guardar_json(AJUSTES_VOZ, {"voz": voz, "radio": radio})
+
+
+def sintetizar(boca, texto, destino):
+    voz, radio = leer_voz()
+    voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino)
+
+
+def avisos_activos():
+    return bool(ajustes.leer_json(AJUSTES_AVISOS, True))
+
+
+class Avisos:
+    """Frases del spotter ya grabadas, para que suenen al instante y por encima del ingeniero."""
+
+    def __init__(self):
+        self.avisador = simhub.Avisador()
+        self.frases = {}
+        self.pendiente = None
+        self.seguido = 0.0
+        self.en_boxes = True
+        self.vueltas_sin_hablar = 0
+        self.parada_boxes, self.parada_clave = False, None
+        self.hay = threading.Event()
+
+    def preparar(self):
+        frases = {}
+        with tempfile.TemporaryDirectory() as carpeta:
+            for frase in simhub.FRASES:
+                ruta = Path(carpeta) / "aviso.wav"
+                sintetizar(None, frase, ruta)
+                with wave.open(str(ruta), "rb") as w:
+                    audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+                    frases[frase] = (audio, w.getframerate())
+        self.frases = frases
+
+    def al_recibir(self, lector):
+        try:
+            self.seguir_conduccion(lector)
+            self.seguir_carrera(lector)
+        except Exception as e:
+            print("Estrategia:", repr(e))
+        frase = self.avisador.decidir(lector, time.monotonic())
+        if frase and avisos_activos():
+            self.pendiente = frase
+            self.hay.set()
+
+    def seguir_conduccion(self, lector):
+        vuelta = CONDUCCION.muestra(lector, time.monotonic())
+        n = (lector.datos or {}).get("NewData") or {}
+        novedades = PILOTO.muestra(lector, vuelta, CONDUCCION, time.monotonic())
+        if novedades and not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan"):
+            for _, texto in novedades:
+                COMENTARISTA.encolar(2, texto)
+        if not lector.jugando() or en_carrera(lector):
+            self.en_boxes, self.vueltas_sin_hablar = True, 0
+            return
+        if ENTRENADOR.is_set() and not vuelta:
+            curva = CONDUCCION.entrenar()
+            # Si está ocupado se pierde: contada tarde, parecería de otra curva.
+            if curva:
+                ULTIMA_CURVA["texto"] = curva
+                if not COMENTARISTA.ocupado():
+                    threading.Thread(target=decir, args=(None, curva, False), daemon=True).start()
+        habla = not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan")
+        if vuelta:
+            self.vueltas_sin_hablar += 1
+            if habla:
+                COMENTARISTA.encolar(1, CONDUCCION.frase_de_vuelta(vuelta))
+        boxes = bool(n.get("IsInPitLane") or n.get("IsInPit"))
+        if boxes and not self.en_boxes and self.vueltas_sin_hablar >= 3 and habla:
+            self.vueltas_sin_hablar = 0
+            ORDENES.put("repaso")
+        self.en_boxes = boxes
+
+    def seguir_carrera(self, lector):
+        ahora = time.monotonic()
+        if ahora - self.seguido < 0.25:
+            return
+        self.seguido = ahora
+        sucesos = CARRERA.seguir(lector, ahora)
+        if any(s["tipo"] == "meta" for s in sucesos):
+            # Se toma la foto ahora: al salir al menú del juego los datos desaparecen.
+            resumen = CARRERA.resumen(lector.datos["NewData"].get("Position"))
+            en_segundo_plano(informe_de_carrera, resumen, datos_para_la_ia(), (PILOTO.actual or {}).get("id"))
+        if lector.jugando() and en_carrera(lector):
+            n = lector.datos["NewData"]
+            PARADA.observar(lector, ahora)
+            boxes, clave = bool(n.get("IsInPitLane")), (lector.datos.get("SessionId"), n.get("CompletedLaps"), bool(CARRERA.plan))
+            if boxes and not self.parada_boxes:
+                threading.Thread(target=PARADA.al_entrar, args=(lector,), daemon=True).start()
+            elif not boxes and clave != self.parada_clave:
+                ORDENES.put("parada_plan")
+            self.parada_boxes, self.parada_clave = boxes, clave
+        nivel = nivel_comentarios()
+        unidad = "galones" if "Gal" in str((lector.datos.get("NewData") or {}).get("FuelUnit", "")) else "litros"
+        if SILENCIO.is_set():
+            return
+        COMENTARISTA.anotar(sucesos, nivel, unidad, ahora)
+        n = lector.datos.get("NewData") or {}
+        if (lector.jugando() and en_carrera(lector)
+                and COMENTARISTA.tocar_parte(nivel, n.get("CompletedLaps", 0))
+                # Si acaba de preguntar, el parte solo repetiría la respuesta.
+                and ahora - ULTIMA_PREGUNTA[0] > 90):
+            threading.Thread(target=dar_parte, daemon=True).start()
+
+    def hablar(self):
+        while True:
+            self.hay.wait()
+            self.hay.clear()
+            frase = self.pendiente
+            if frase not in self.frases:
+                continue
+            onda, frecuencia = self.frases[frase]
+            print("Spotter:", frase)
+            AVISANDO.set()
+            try:
+                emitir(onda, frecuencia, "low", voz=("spotter", frase))
+            except Exception as e:
+                print("No puedo reproducir el aviso:", e)
+            finally:
+                AVISANDO.clear()
+
+    def arrancar(self):
+        try:
+            self.preparar()
+        except Exception as e:
+            print("No he podido preparar los avisos del spotter:", repr(e))
+        threading.Thread(target=self.hablar, daemon=True).start()
+        threading.Thread(target=COMENTARISTA.bucle, daemon=True).start()
+        COMENTARISTA.cargar_banco(leer_personalidad())
+        LECTOR.arrancar(self.al_recibir)
+
+
+AVISOS = Avisos()
+
+
+def en_carrera(lector):
+    return "race" in (((lector.datos or {}).get("NewData") or {}).get("SessionTypeName") or "").lower()
+
+
+def nivel_comentarios():
+    nivel = ajustes.leer(AJUSTES_NIVEL, "normal")
+    return nivel if nivel in comentarios.NIVELES else "normal"
+
+
+COMENTARISTA = comentarios.Comentarista(
+    DATOS, decir=lambda texto: decir(None, texto), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
+    ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
+
+
+def dar_parte():
+    if NUBE.en_pausa():
+        return
+    try:
+        COMENTARISTA.encolar(1, preguntar_a_codex("Habla tú sin que te pregunte: una sola frase corta con algo útil que no os hayáis dicho ya."))
+    except RuntimeError as e:
+        print(e)
+
+
+def informe_de_carrera(resumen, datos, sesion):
+    """Al acabar: qué ha salido bien, qué no y en qué trabajar. Se dice y se queda guardado en la pestaña Piloto."""
+    puestos = resumen.get("puestos_ganados", 0)
+    texto = f"Acabas {resumen.get('puesto_final', 'sin puesto')}"
+    if resumen.get("puesto_de_salida"):
+        texto += f", saliendo {resumen['puesto_de_salida']}" + (f": {abs(puestos)} {'ganados' if puestos > 0 else 'perdidos'}" if puestos else "")
+    texto += f". Tu mejor vuelta, {resumen['mejor_vuelta']}." if resumen.get("mejor_vuelta") else "."
+    habla = not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan")
+    if habla and not NUBE.en_pausa():
+        time.sleep(8)  # que respire después de la bandera
+        try:
+            pedido = ("La carrera acaba de terminar. Haz el informe por radio en cuatro o cinco frases: cómo ha ido, lo mejor, lo que más tiempo o puestos "
+                      "ha costado y una sola cosa concreta en la que trabajar. No repitas todos los números.\nLa carrera: " + json.dumps(resumen, ensure_ascii=False))
+            texto = pedir_a_codex(INSTRUCCIONES.replace("De una a tres frases cortas", "En frases cortas").format(
+                personalidad=leer_personalidad(), datos=datos, historial="\n".join(HISTORIAL), pregunta=pedido), limite=90)
+        except RuntimeError as e:
+            print(e)
+    if sesion:
+        PILOTO.anotar_informe(sesion, resumen.get("puesto_de_salida"), texto)
+    print("Informe de la carrera:", texto)
+    if habla and turno_libre():
+        apuntar("Tú", texto)
+        decir(None, texto)
+
+
+def turno_libre():
+    return not PENSANDO.is_set() and not HABLAR.is_set()
+
+
+def con_volumen(audio, desde=1.0, hasta=1.0):
+    ganancia = VOLUMEN["valor"] / 100
+    onda = audio.astype(np.float32) / 32768 * ganancia
+    if desde != 1 or hasta != 1:
+        onda *= np.linspace(desde, hasta, len(onda), dtype=np.float32)
+    if ganancia > 1:
+        # Por encima del 100 % se comprime para que suene más fuerte sin romperse.
+        onda = np.tanh(onda)
+    return (onda * 32767).astype(np.int16).reshape(-1, 1)
+
+
+def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None):
+    """Reproduce a trozos, para que el volumen y el corte se noten al momento. voz = (quién, qué dice), para la pantalla."""
+    trozo, parte = frecuencia // 20, 1.0
+    if voz:
+        VOZ[voz[0]] = {"id": next(_voces), "quien": voz[0], "texto": voz[1], "dura": len(onda) / frecuencia, "cuadros": audio.huella(onda, frecuencia)}
+    try:
+        _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {})
+    finally:
+        if voz:
+            VOZ[voz[0]] = None
+
+
+def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando):
+    with AUDIO.salida(frecuencia, latencia) as salida:
+        # Lo que se escribe ahora se oye cuando haya pasado por el altavoz.
+        retraso = getattr(salida, "latency", 0) or 0
+        sonando["desde"] = time.monotonic() + (retraso if isinstance(retraso, float) else 0)
+        for i in range(0, len(onda), trozo):
+            if cortar is not None and cortar.is_set():
+                break
+            # Solo el ingeniero, que es lo que se puede cortar, baja la voz mientras habla el spotter.
+            nueva = 0.25 if cortar is not None and AVISANDO.is_set() else 1.0
+            salida.write(con_volumen(onda[i:i + trozo], parte, nueva))
+            parte = nueva
+
+
+def reproducir(ruta, texto=""):
+    with wave.open(str(ruta), "rb") as w:
+        audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+        emitir(audio, w.getframerate(), cortar=CALLAR, voz=("ingeniero", texto))
+
+
+_tono = threading.Lock()
+
+
+def tono_de_volumen():
+    """Un toque corto para saber cómo de alto ha quedado cuando no está hablando."""
+    if HABLANDO.locked() or not _tono.acquire(blocking=False):
+        return
+
+    def sonar():
+        try:
+            t = np.arange(2400) / 24000
+            emitir((np.sin(2 * np.pi * 660 * t) * np.hanning(2400) * 20000).astype(np.int16), 24000, "low")
+        except Exception as e:
+            print("No puedo reproducir el tono:", e)
+        finally:
+            _tono.release()
+
+    threading.Thread(target=sonar, daemon=True).start()
+
+
+def poner_volumen(valor):
+    VOLUMEN["valor"] = max(0, min(200, int(valor)))
+    ajustes.guardar(AJUSTES_VOLUMEN, str(VOLUMEN["valor"]))
+    tono_de_volumen()
+
+
+def parada_de_la_ia(pedida):
+    """Traduce lo que ha escrito la IA y descarta lo que no sea válido."""
+    n = (LECTOR.datos or {}).get("NewData") or {}
+    litros, deseo = pedida.get("litros"), {}
+    if litros == "justo":
+        litros = (PARADA.del_plan(CARRERA.plan) or {}).get("litros")
+        if litros is None:
+            return "Aún no sé cuánto hace falta para llegar. Dame un par de vueltas."
+    elif litros == "lleno":
+        litros = n.get("MaxFuel") or 0
+    if isinstance(litros, (int, float)) and not isinstance(litros, bool) and litros >= 0:
+        deseo["litros"] = float(litros)
+    if pedida.get("gomas") in parada.GOMAS:
+        deseo["gomas"] = pedida["gomas"]
+    if isinstance(pedida.get("reparar"), bool):
+        deseo["reparar"] = pedida["reparar"]
+    return PARADA.poner(deseo, LECTOR) if deseo else "Pero no he entendido qué parada quieres."
+
+
+def decir_y_apuntar(texto):
+    print("Ingeniero:", texto)
+    apuntar("Tú", texto)
+    decir(None, texto)
+
+
+def nuevo_turno():
+    """La última pregunta manda: lo que se estuviera pensando antes se deja."""
+    with CERROJO_TURNO:
+        TURNO["n"] += 1
+        return TURNO["n"]
+
+
+def atender(boca, pregunta):
+    """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
+    if LECTOR.jugando():
+        if parada.pregunta_puesto(pregunta):
+            apuntar("Piloto", pregunta)
+            MENSAJE["pregunta"] = ""
+            return decir_y_apuntar(PARADA.frase_puesto(LECTOR, CARRERA.plan))
+        deseo = parada.entender(pregunta)
+        if deseo:
+            apuntar("Piloto", pregunta)
+            MENSAJE["pregunta"] = ""
+            return decir_y_apuntar(PARADA.poner(deseo, LECTOR))
+    responder(boca, pregunta)
+
+
+def en_segundo_plano(tarea, *datos, **opciones):
+    """Para que mientras piensa se le pueda volver a hablar o pulsar otro botón."""
+    def seguro():
+        try:
+            tarea(*datos, **opciones)
+        except Exception as e:
+            print("No he podido:", repr(e))
+
+    threading.Thread(target=seguro, daemon=True).start()
+
+
+def lo_que_se_sabe(pregunta, fallo):
+    """Sin IA también se puede decir la gasolina, las gomas, los rivales o el plan. El motivo solo se cuenta la primera vez."""
+    local = rapidas.sin_ia(pregunta, LECTOR, CARRERA)
+    repetido = FALLOS["clave"] == fallo.clave and time.monotonic() - FALLOS["hora"] < 300
+    FALLOS.update(clave=fallo.clave, hora=time.monotonic())
+    if local:
+        return local if repetido else f"{fallo.dicho} Te lo digo yo: {local}"
+    return fallo.dicho + (" Pregúntame por gasolina, gomas, rivales o el plan, que eso lo sé sin ella." if LECTOR.jugando() and not repetido else "")
+
+
+def pensar(pregunta, crear, vigente):
+    """Lo que contesta la IA, con los cambios de coche, los recuerdos y la parada ya atendidos."""
+    esfuerzo = "medium" if crear else "low"
+    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR)) + MEMORIA + EDITAR_PARADA
+    respuesta = preguntar_a_codex(pedido, esfuerzo, vigente=vigente)
+    texto, cambios, recuerdos, pedida = reglaje.separar(respuesta)
+    corto = REGLAJE.falta_repartir(cambios, crear) if cambios else None
+    if corto:
+        print("El reglaje se quedaba corto. Le pido otro más completo.")
+        try:
+            nuevo = reglaje.separar(preguntar_a_codex(f"{pedido}\nTu respuesta anterior fue:\n{respuesta}\n{corto}", esfuerzo, vigente=vigente))
+            if nuevo[1]:
+                texto, cambios = nuevo[:2]
+        except RuntimeError as e:
+            print("Me quedo con el primero:", e)
+    if not vigente():
+        raise nube.Cancelado()
+    if pedida:
+        texto = f"{texto} {parada_de_la_ia(pedida)}"
+    for recuerdo in recuerdos[:3]:
+        PILOTO.recordar(recuerdo)
+    if cambios:
+        texto = f"{texto} {REGLAJE.proponer(cambios, crear, CONDUCCION.gomas()) or 'Pero no encuentro un ajuste que valga en este coche.'}"
+    return texto
+
+
+def responder(boca, pregunta, crear=False):
+    inicio, turno = time.time(), nuevo_turno()
+    vigente = lambda: TURNO["n"] == turno
+    PENSANDO.set()
+    ULTIMA_PREGUNTA[0] = time.monotonic()
+    try:
+        try:
+            texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente)
+        except nube.Fallo as e:
+            print(e)
+            texto = lo_que_se_sabe(pregunta, e)
+        if not vigente():
+            raise nube.Cancelado()
+        apuntar("Piloto", pregunta)
+        apuntar("Tú", texto)
+        print(f"Ingeniero ({time.time() - inicio:.1f} s): {texto}")
+        decir(boca, texto, vigente=vigente)
+        return texto
+    except nube.Cancelado:
+        print("Dejo la anterior: me has preguntado otra cosa.")
+    finally:
+        with CERROJO_TURNO:
+            if vigente():
+                PENSANDO.clear()
+                MENSAJE["pregunta"] = ""
+
+
+def decir(boca, texto, recordar=True, vigente=lambda: True):
+    with HABLANDO, tempfile.TemporaryDirectory() as carpeta:
+        # Si está con el botón pulsado, primero que termine de hablar él.
+        while HABLAR.is_set():
+            time.sleep(0.05)
+        if not vigente():
+            return
+        CALLAR.clear()
+        if recordar:
+            ULTIMA["frase"] = texto
+        destino = Path(carpeta) / "voz.wav"
+        sintetizar(boca, texto, destino)
+        if vigente():
+            reproducir(destino, texto)
+
+
+def pulsar(accion):
+    """Llega desde el volante, el teclado o los controles de SimHub. No debe tardar."""
+    if accion == "hablar":
+        CALLAR.set()
+        HABLAR.set()
+    elif accion == "volumen_mas":
+        poner_volumen(VOLUMEN["valor"] + 10)
+    elif accion == "volumen_menos":
+        poner_volumen(VOLUMEN["valor"] - 10)
+    elif accion == "callar":
+        nuevo_turno()  # lo que estuviera pensando tampoco se dice
+        PENSANDO.clear()
+        COMENTARISTA.vaciar()
+        CALLAR.set()
+    elif accion in ("litros_mas", "litros_menos"):
+        # Con una ruleta llegan muchos seguidos: se juntan y se manda uno solo al juego.
+        base = LITROS["pedidos"] if LITROS["pedidos"] is not None else PARADA.puesta.get("litros") or 0
+        LITROS.update(pedidos=max(0, base + (1 if accion == "litros_mas" else -1)), hora=time.monotonic())
+        ORDENES.put("litros")
+    elif accion in botones.ACCIONES:
+        CALLAR.set()
+        ORDENES.put(accion)
+
+
+def soltar(accion):
+    if accion == "hablar":
+        HABLAR.clear()
+
+
+BOTONES = botones.Botones(DATOS / "botones.json", DATOS / "boton3.json", pulsar, soltar)
+
+
+def ejecutar(accion):
+    if accion == "repetir":
+        decir(None, ULTIMA["frase"] or "Todavía no he dicho nada.")
+    elif accion == "silencio":
+        if SILENCIO.is_set():
+            SILENCIO.clear()
+            decir(None, "Ya estoy otra vez contigo.", recordar=False)
+        else:
+            SILENCIO.set()
+            COMENTARISTA.vaciar()
+            decir(None, "Vale, me callo. Si me necesitas, pregunta.", recordar=False)
+    elif accion == "avisos":
+        activos = not avisos_activos()
+        ajustes.guardar_json(AJUSTES_AVISOS, activos)
+        decir(None, "Avisos activados." if activos else "Avisos desactivados.", recordar=False)
+    elif accion == "parada_plan":
+        texto = PARADA.seguir_plan(CARRERA.plan, LECTOR)
+        if texto:
+            COMENTARISTA.encolar(3, texto)
+    elif accion == "litros":
+        while LITROS["pedidos"] is not None and time.monotonic() - LITROS["hora"] < 0.7:
+            time.sleep(0.05)
+        litros, LITROS["pedidos"] = LITROS["pedidos"], None
+        if litros is not None:
+            decir_y_apuntar(PARADA.poner({"litros": float(litros)}, LECTOR))
+    elif accion == "parada_poner":
+        deseo = PARADA.del_plan(CARRERA.plan)
+        decir_y_apuntar(PARADA.poner(deseo, LECTOR, a_mano=False) if deseo else "Ahora mismo el plan no tiene ninguna parada.")
+    elif accion in ("parada_gomas", "parada_sin_gomas"):
+        decir_y_apuntar(PARADA.poner({"gomas": "todas" if accion == "parada_gomas" else "ninguna"}, LECTOR))
+    elif accion == "puesto_salida":
+        decir_y_apuntar(PARADA.frase_puesto(LECTOR, CARRERA.plan))
+    elif accion == "parada_modo":
+        PARADA.poner_modo(not PARADA.automatica)
+        decir(None, "Vale, la parada la preparo yo." if PARADA.automatica else "Vale, la parada la preparas tú.", recordar=False)
+    elif accion == "entrenador":
+        (ENTRENADOR.clear if ENTRENADOR.is_set() else ENTRENADOR.set)()
+        decir(None, "Entrenador en marcha. Te corrijo al salir de cada curva." if ENTRENADOR.is_set() else "Entrenador apagado.", recordar=False)
+    elif accion == "conduccion":
+        if CONDUCCION.vueltas:
+            en_segundo_plano(responder, None, "¿Dónde pierdo tiempo y qué hago mal conduciendo? Dime lo más importante y cómo corregirlo.")
+        else:
+            decir(None, "Dame un par de vueltas limpias y te digo.")
+    elif accion == "setup":
+        en_segundo_plano(responder, None, "¿Qué le cambio al coche para ir más rápido y más cómodo?")
+    elif accion == "setup_crear":
+        en_segundo_plano(responder, None, "Créame un reglaje equilibrado para este coche y este circuito, partiendo del que llevo puesto.", crear=True)
+    elif accion == "repaso":
+        # Sale solo: no debe quitarle el turno a algo que haya preguntado él.
+        if not PENSANDO.is_set() and not NUBE.en_pausa():
+            en_segundo_plano(responder, None, "Acabo de entrar en boxes tras una tanda. Dime cómo ha ido el coche, qué fallo yo y si hay que cambiar algo.")
+    elif accion == "setup_aplicar":
+        decir(None, REGLAJE.aplicar())
+    elif accion == "setup_deshacer":
+        decir(None, REGLAJE.deshacer())
+    elif accion == "setup_modo":
+        REGLAJE.poner_modo(not REGLAJE.automatico)
+        decir(None, "Vale, los cambios del coche los pongo yo." if REGLAJE.automatico
+              else "Vale, yo te digo los cambios y los pones tú.", recordar=False)
+    elif accion == "parte":
+        en_segundo_plano(responder, None, "¿Cómo va la carrera y qué harías?")
+    else:
+        texto = rapidas.responder(accion, LECTOR, CARRERA)
+        print("Ingeniero:", texto)
+        apuntar("Tú", texto)
+        decir(None, texto)
+
+
+def atender_ordenes():
+    while True:
+        accion = ORDENES.get()
+        try:
+            ejecutar(accion)
+        except Exception as e:
+            print("No he podido:", e)
+
+
+def seguir_reglaje():
+    """Espera a que el juego confirme los cambios y lo cuenta."""
+    while True:
+        time.sleep(1)
+        try:
+            puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
+            texto = REGLAJE.novedades()
+            if texto and texto.startswith("Hecho") and puesto:
+                PILOTO.anotar_reglaje(puesto)
+            if texto:
+                print("Ingeniero:", texto)
+                apuntar("Tú", texto)
+                decir(None, texto)
+        except Exception as e:
+            print("Reglaje:", repr(e))
+
+
+def leer_botones():
+    while True:
+        try:
+            BOTONES.bucle()
+        except Exception as e:
+            print("Los botones han fallado. Vuelvo a buscarlos.", repr(e))
+            BOTONES.mandos.clear()
+            BOTONES.pulsadas.clear()
+            HABLAR.clear()
+            time.sleep(3)
+
+
+def pitido():
+    t = np.arange(1920) / 24000
+    try:
+        emitir((np.sin(2 * np.pi * 1000 * t) * np.hanning(1920) * 22000).astype(np.int16), 24000, "low")
+    except audio.sd.PortAudioError as e:
+        print("No puedo reproducir el pitido:", e)
+
+
+def grabar(seguir):
+    """Graba del micrófono elegido mientras seguir() sea verdad. Vacío si no se puede usar."""
+    trozos = []
+
+    def recoger(datos, *_):
+        trozos.append(datos.copy())
+        MICRO["nivel"] = max(audio.pico(datos), MICRO["nivel"] * 0.7)
+
+    try:
+        with AUDIO.entrada(FRECUENCIA, recoger):
+            while seguir():
+                time.sleep(0.02)
+    except audio.sd.PortAudioError as e:
+        print("No puedo usar el micrófono:", e)
+    finally:
+        MICRO["nivel"] = 0.0
+    return np.concatenate(trozos)[:, 0] if trozos else np.zeros(0, dtype="float32")
+
+
+def probar_microfono():
+    """Graba tres segundos y los devuelve por la salida elegida."""
+    if ESCUCHANDO.is_set() or PENSANDO.is_set():
+        return "Ahora mismo te está escuchando o contestando. Prueba en un momento."
+    with HABLANDO:
+        ESCUCHANDO.set()
+        try:
+            pitido()
+            fin = time.time() + 3
+            onda = grabar(lambda: time.time() < fin)
+        finally:
+            ESCUCHANDO.clear()
+        nivel = audio.pico(onda)
+        if not len(onda):
+            return "Ese micrófono no se puede usar. Mira si otro programa lo tiene cogido o si Windows le ha quitado el permiso."
+        if nivel < 0.01:
+            return "No ha entrado sonido. Prueba con otro micrófono de la lista."
+        emitir((onda / nivel * 26000).astype(np.int16), FRECUENCIA)
+    if nivel < 0.05:
+        return "Te oye, pero muy bajo. Sube el micrófono en Windows o acércate."
+    return "Suena saturado. Baja el micrófono en Windows." if nivel > 0.99 else "Bien. Lo que has oído es lo que le llega al ingeniero."
+
+
+def quitar_edicion_rapida():
+    # Si no, un clic en la ventana negra congela el programa.
+    kernel = ctypes.windll.kernel32
+    consola = kernel.GetStdHandle(-10)
+    modo = ctypes.c_uint32()
+    if kernel.GetConsoleMode(consola, ctypes.byref(modo)):
+        kernel.SetConsoleMode(consola, (modo.value | 0x80) & ~0x40)
+
+
+def escuchar(oido, boca):
+    quitar_edicion_rapida()
+    print("Micrófono:", AUDIO.elegidos["entrada"] or "el de Windows")
+    print("Altavoces:", AUDIO.elegidos["salida"] or "los de Windows")
+    try:
+        decir(boca, "Prueba de radio.")
+    except Exception as e:
+        # Unos cascos apagados no deben impedir que arranque todo lo demás.
+        print("No he podido hablar. Revisa la salida de sonido en Ingeniero, Sonido.", repr(e))
+    AVISOS.arrancar()
+    en_segundo_plano(NUBE.comprobar)
+    LISTO.set()
+    BOTONES.cargar()
+    threading.Thread(target=leer_botones, daemon=True).start()
+    threading.Thread(target=atender_ordenes, daemon=True).start()
+    REGLAJE.limpiar()
+    threading.Thread(target=seguir_reglaje, daemon=True).start()
+    if BOTONES.asignando:
+        print(">>> PULSA AHORA el botón que quieras usar para hablar (volante o teclado).")
+    else:
+        print("Listo. Para hablar, mantén", botones.describir(BOTONES.asignados["hablar"]))
+
+    while True:
+        HABLAR.wait()
+        try:
+            pregunta = escuchar_una(oido)
+        except Exception as e:
+            avisar_en_pantalla("No he podido escucharte. Prueba otra vez.")
+            print("No he podido escucharte:", repr(e))
+            pregunta = None
+        finally:
+            ESCUCHANDO.clear()
+            HABLAR.clear()
+            ENTENDIENDO.clear()
+        if pregunta:
+            MENSAJE["pregunta"] = pregunta
+            print(f"Tú: {pregunta}")
+            print("Pensando...")
+            en_segundo_plano(atender, boca, pregunta)
+
+
+def avisar_en_pantalla(texto):
+    print(texto)
+    MENSAJE.update(n=MENSAJE["n"] + 1, texto=texto)
+
+
+def escuchar_una(oido):
+    """Graba mientras dure el botón y devuelve lo que ha entendido, o None contando por qué no."""
+    ESCUCHANDO.set()
+    pitido()
+    print("Te escucho... (suelta al terminar)")
+    fin = time.time() + MAXIMO_HABLANDO
+    onda = grabar(lambda: HABLAR.is_set() and time.time() < fin)
+    ESCUCHANDO.clear()
+    HABLAR.clear()
+    if not len(onda):
+        avisar_en_pantalla("No me llega nada del micrófono. Elígelo en Ingeniero, Sonido.")
+    elif len(onda) < FRECUENCIA // 2:
+        avisar_en_pantalla("Muy corto: mantén el botón pulsado mientras hablas.")
+    elif audio.pico(onda) < 0.01:
+        avisar_en_pantalla("El micrófono no recoge sonido. Prueba otro en Ingeniero, Sonido.")
+    else:
+        print("Entendiendo...")
+        ENTENDIENDO.set()
+        pregunta = transcribir(oido, onda)
+        if not pregunta:
+            avisar_en_pantalla("No te he entendido. Repítemelo.")
+        return pregunta or None
+    return None
+
+
+def autoprueba(oido, boca):
+    with tempfile.TemporaryDirectory() as carpeta:
+        destino = Path(carpeta) / "pregunta.wav"
+        sintetizar(boca, "¿Llego al final con esta gasolina?", destino)
+        inicio = time.time()
+        pregunta = transcribir(oido, str(destino))
+        print(f"Reconocido ({time.time() - inicio:.1f} s): {pregunta}")
+        inicio = time.time()
+        texto = preguntar_a_codex(f"Pregunta del piloto: {pregunta}")
+        print(f"Codex ({time.time() - inicio:.1f} s): {texto}")
+        sintetizar(boca, texto, destino)
+        print("Voz generada:", destino.stat().st_size, "bytes")
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser()
+    args.add_argument("--autoprueba", action="store_true")
+    opciones = args.parse_args()
+    modelos = cargar_modelos()
+    try:
+        if opciones.autoprueba:
+            autoprueba(*modelos)
+        elif sys.platform != "win32":
+            sys.exit("El botón y el micrófono solo funcionan en Windows. Usa --autoprueba.")
+        else:
+            escuchar(*modelos)
+    except KeyboardInterrupt:
+        pass

@@ -1,0 +1,824 @@
+"""La ventana del programa: una página propia servida solo a este PC."""
+import collections
+import ctypes
+import faulthandler
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import numpy as np
+
+import actualizar
+import ajustes
+import botones
+import clonar
+import comentarios
+import informe
+import personalidades
+import rapidas
+import simhub
+import spotter
+import voces
+
+PAGINA = spotter.BASE / "panel.html"
+# Dentro de SimHub, el plugin arranca este programa y le pasa estos dos valores.
+PADRE = int(os.environ.get("SPOTTER_PADRE", 0))
+TOKEN = os.environ.get("SPOTTER_TOKEN") or secrets.token_urlsafe(24)
+FICHA = spotter.DATOS / "motor.txt"
+ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE}
+
+
+class Registro:
+    """Guarda lo que el programa escribe para enseñarlo en la ventana."""
+
+    def __init__(self):
+        self.lineas = collections.deque(maxlen=200)
+        self.suelto = ""
+        self.diario = informe.Diario(spotter.DATOS)
+
+    def write(self, texto):
+        *completas, self.suelto = (self.suelto + texto).split("\n")
+        nuevas = [l for l in completas if l.strip()]
+        self.lineas.extend(nuevas)
+        if nuevas:
+            self.diario.anotar(nuevas)
+        return len(texto)
+
+    def flush(self):
+        pass
+
+
+REGISTRO = Registro()
+
+
+class CrearVoz:
+    """Lleva al usuario paso a paso, diciendo siempre qué está pasando y cuánto tarda."""
+
+    PASOS = (("instalar", "Instalar el clonador", "de 1 a 5 minutos, solo la primera vez"),
+             ("permiso", "Permiso de Hugging Face", "unos 5 minutos, solo la primera vez"),
+             ("modelo", "Descargar y comprobar el modelo", "220 MB, de 1 a 5 minutos, solo la primera vez"),
+             ("grabar", "Grabar tu voz", "medio minuto"),
+             ("crear", "Copiar la voz y probarla", "de 10 segundos a 1 minuto"))
+
+    def __init__(self):
+        self.paso, self.mensaje, self.error, self.cuenta, self.lista = "inicio", "", "", "", ""
+        self.desde = None
+        self.flujo, self.trozos, self.audio, self.nivel = None, [], None, 0.0
+
+    @property
+    def ocupado(self):
+        return self.desde is not None and self.flujo is None
+
+    def estado(self):
+        orden = [p[0] for p in self.PASOS]
+        actual = len(orden) if self.lista else orden.index(self.paso) if self.paso in orden else -1
+        return {"paso": self.paso, "mensaje": self.mensaje, "error": self.error, "lista": self.lista, "ocupado": self.ocupado,
+                "segundos": int(time.monotonic() - self.desde) if self.desde else 0, "texto": clonar.TEXTO, "cuenta": self.cuenta,
+                "grabando": self.flujo is not None, "grabado": self.audio is not None, "nivel": round(min(1.0, self.nivel), 2),
+                "pasos": [{"nombre": n, "tiempo": t, "estado": "hecho" if i < actual else "ahora" if i == actual else "falta"}
+                          for i, (_, n, t) in enumerate(self.PASOS)]}
+
+    def _ir(self, paso, mensaje):
+        self.paso, self.mensaje = paso, mensaje
+        print("Mi voz:", mensaje)
+
+    def _en_segundo_plano(self, tarea):
+        if self.desde is not None:
+            return
+        self.desde, self.error = time.monotonic(), ""
+
+        def seguro():
+            try:
+                tarea()
+            except Exception as e:
+                self.error, self.mensaje = str(e), ""
+                print("Mi voz, error:", e)
+            finally:
+                self.desde = None
+
+        threading.Thread(target=seguro, daemon=True).start()
+
+    def _modelo(self):
+        self._ir("modelo", "Descargando el modelo y comprobando que puede clonar.")
+        try:
+            clonar.cargar()
+        except RuntimeError:
+            self.paso = "inicio"
+            raise
+        self._ir("grabar", "Todo preparado. Ya puedes grabar.")
+
+    def preparar(self, _):
+        def tarea():
+            self.lista = ""
+            self._ir("instalar", "Comprobando la instalación." if clonar.instalado() else "Instalando el clonador. No cierres SimHub.")
+            try:
+                clonar.instalar()
+            except RuntimeError:
+                self.paso = "inicio"
+                raise
+            self._ir("permiso", "Comprobando el permiso.")
+            try:
+                self.cuenta = clonar.comprobar_permiso()
+            except PermissionError:
+                self.mensaje = "Haz estos tres pasos. Solo hace falta una vez."
+                return
+            self._modelo()
+
+        self._en_segundo_plano(tarea)
+
+    def clave(self, datos):
+        def tarea():
+            self._ir("permiso", "Comprobando la clave.")
+            try:
+                self.cuenta = clonar.comprobar_permiso(str(datos.get("clave", "")))
+            except PermissionError:
+                raise RuntimeError("Pega la clave en la casilla.") from None
+            self._modelo()
+
+        self._en_segundo_plano(tarea)
+
+    def _recoger(self, datos, *_):
+        self.trozos.append(datos.copy())
+        self.nivel = max(float(np.abs(datos).max()), self.nivel * 0.8)
+
+    def grabar(self, _):
+        if self.flujo:
+            self.flujo.__exit__(None, None, None)
+            self.flujo, self.desde = None, None
+            audio = np.concatenate(self.trozos)[:, 0] if self.trozos else np.zeros(0, dtype="float32")
+            try:
+                self.audio = clonar.revisar(audio)
+                self.mensaje = f"Grabación buena, {len(self.audio) / clonar.FRECUENCIA:.0f} segundos. Ponle nombre, marca la casilla y pulsa Crear voz."
+            except ValueError as e:
+                self.error, self.mensaje = str(e), ""
+            return
+        if self.desde is not None:
+            return
+        self.trozos, self.audio, self.error, self.lista, self.nivel = [], None, "", "", 0.0
+        try:
+            flujo = spotter.AUDIO.entrada(clonar.FRECUENCIA, self._recoger)
+            flujo.__enter__()
+        except spotter.audio.sd.PortAudioError as e:
+            self.error = f"No puedo usar el micrófono: {e}"
+            return
+        self.flujo, self.desde, self.mensaje = flujo, time.monotonic(), "Grabando. Lee el texto entero y pulsa Parar."
+
+    def crear(self, datos):
+        if self.flujo or self.ocupado:
+            return
+        self.error = ""
+        if self.audio is None:
+            self.error = "Primero graba el texto."
+            return
+        if not datos.get("permiso"):
+            self.error = "Marca la casilla: solo se puede clonar tu voz o la de alguien que te haya dado permiso."
+            return
+        try:
+            nombre = clonar.nombre_valido(str(datos.get("nombre", "")))
+        except ValueError as e:
+            self.error = str(e)
+            return
+
+        def tarea():
+            self._ir("crear", "Copiando la voz y diciendo una frase de prueba.")
+            try:
+                clonar.crear(spotter.CARPETA_VOCES, nombre, self.audio)
+                spotter.guardar_voz(nombre, spotter.leer_voz()[1])
+                self.mensaje = "Escucha: esta es tu voz."
+                spotter.decir(None, clonar.PRUEBA, recordar=False)
+                spotter.AVISOS.preparar()
+            finally:
+                self.paso = "grabar"
+            self.lista = nombre
+            self._ir("grabar", f"Lista. El ingeniero ya habla con la voz «{nombre}».")
+
+        self._en_segundo_plano(tarea)
+
+
+CLON = CrearVoz()
+ACTUALIZADOR = actualizar.Actualizador(spotter.DATOS, spotter.BASE)
+PLUGIN = {"viejo": False, "error": ""}
+SONIDO = {"mensaje": "", "ocupado": False}
+
+
+def con_el_sonido(mensaje, tarea):
+    """Pruebas y cambios de aparato, de uno en uno y contando el resultado en la pantalla."""
+    if SONIDO["ocupado"]:
+        return
+    SONIDO.update(ocupado=True, mensaje=mensaje)
+
+    def seguro():
+        try:
+            SONIDO["mensaje"] = tarea() or ""
+        except Exception as e:
+            SONIDO["mensaje"] = str(e)
+        finally:
+            SONIDO["ocupado"] = False
+
+    threading.Thread(target=seguro, daemon=True).start()
+
+
+def probar_salida():
+    spotter.decir(None, "Prueba de radio. ¿Me oyes bien?", recordar=False)
+    return "Si no lo has oído, elige otra salida."
+
+
+def refrescar_sonido():
+    spotter.AUDIO.refrescar()
+    return "Lista actualizada."
+
+
+def en_marcha(tarea):
+    def seguro():
+        try:
+            tarea()
+        except Exception as e:
+            print("No he podido:", e)
+
+    threading.Thread(target=seguro, daemon=True).start()
+
+
+def poner_voz(nombre, radio):
+    spotter.guardar_voz(nombre, bool(radio))
+
+    def muestra():
+        spotter.decir(None, "Hola, así es como sueno. Te escucho.")
+        spotter.AVISOS.preparar()
+
+    en_marcha(muestra)
+
+
+def ajustar(datos):
+    voz, radio = spotter.leer_voz()
+    if "voz" in datos or "radio" in datos:
+        nueva = datos.get("voz", voz)
+        if nueva in voces.lista(spotter.CARPETA_VOCES):
+            poner_voz(nueva, datos.get("radio", radio))
+    if "volumen" in datos:
+        spotter.poner_volumen(datos["volumen"])
+    for sentido in ("entrada", "salida"):
+        if "audio_" + sentido in datos:
+            spotter.AUDIO.elegir(sentido, str(datos["audio_" + sentido]))
+            con_el_sonido("Hablando..." if sentido == "salida" else "Di algo durante 3 segundos...",
+                          probar_salida if sentido == "salida" else spotter.probar_microfono)
+    if "parada_automatica" in datos:
+        spotter.PARADA.poner_modo(bool(datos["parada_automatica"]))
+    if isinstance(datos.get("parada"), dict):
+        en_marcha(lambda: spotter.decir_y_apuntar(spotter.parada_de_la_ia(datos["parada"])))
+    if "reglaje_automatico" in datos:
+        spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
+    if "actualizar_sola" in datos:
+        ACTUALIZADOR.poner_sola(bool(datos["actualizar_sola"]))
+    if "animaciones" in datos:
+        ajustes.guardar(spotter.DATOS / "animaciones.txt", "si" if datos["animaciones"] else "no")
+    if "silencio" in datos:
+        (spotter.SILENCIO.set if datos["silencio"] else spotter.SILENCIO.clear)()
+    if "avisos" in datos:
+        ajustes.guardar_json(spotter.AJUSTES_AVISOS, bool(datos["avisos"]))
+    if datos.get("nivel") in comentarios.NIVELES:
+        ajustes.guardar(spotter.AJUSTES_NIVEL, datos["nivel"])
+    if "personalidad" in datos:
+        ajustes.guardar(spotter.PERSONALIDAD, str(datos["personalidad"])[:1500])
+        spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
+
+
+def accion(datos):
+    que = datos.get("que")
+    if que == "presentarse":
+        en_marcha(lambda: spotter.responder(None, "Preséntate y dime algo para arrancar."))
+    elif que == "audio_salida":
+        con_el_sonido("Hablando...", probar_salida)
+    elif que == "audio_entrada":
+        con_el_sonido("Di algo durante 3 segundos...", spotter.probar_microfono)
+    elif que == "audio_lista":
+        con_el_sonido("Buscando aparatos...", refrescar_sonido)
+    elif que == "enlace" and datos.get("cual") in ENLACES:
+        webbrowser.open(ENLACES[datos["cual"]])
+
+
+def revision():
+    """Todo lo que tiene que estar bien para que funcione, con lo que hay que hacer si no lo está."""
+    filas = []
+
+    def fila(nombre, estado, detalle, arreglo=None):
+        filas.append({"nombre": nombre, "estado": estado, "detalle": detalle, "arreglo": arreglo})
+
+    lector, sonido, nube = spotter.LECTOR, spotter.AUDIO.estado(), spotter.NUBE.estado
+    fila("ChatGPT", "bien" if nube["estado"] == "bien" else "espera" if nube["estado"] in ("comprobando", "entrando") else "mal",
+         nube["detalle"] + (f" La última respuesta tardó {rapidas.coma(nube['segundos'])} s." if nube["segundos"] else ""), "entrar" if nube["estado"] == "sesion" else None)
+    if lector.datos is None:
+        fila("SimHub", "mal", "No encuentro SimHub. Ábrelo. Si está abierto, su puerto web tiene que ser el 8888.")
+    else:
+        fila("SimHub", "bien", "Conectado.")
+    if not lector.jugando():
+        fila("Juego", "espera", "Entra en un juego y sal a pista para comprobar sus datos.")
+    else:
+        juego = lector.datos.get("GameName")
+        fila("Juego", "bien", f"Leyendo {juego}.")
+        fila("Rivales", "bien" if len(lector.rivales) > 1 else "espera",
+             f"Veo {len(lector.rivales)} coches." if len(lector.rivales) > 1 else "Todavía no me llegan. Si hay más coches en pista, activa en SimHub la integración de este juego.")
+        fila("Volante", "bien" if lector.giro is not None else "espera",
+             "Me llega el giro: puedo analizar si subvira o sobrevira." if lector.giro is not None else "Este juego no me da el giro del volante. El reglaje se guiará por lo que cuentes.")
+    if spotter.REGLAJE.carpeta is None:
+        fila("App de Assetto Corsa", "espera", "No está instalada. Solo hace falta para Assetto Corsa: abre INSTALAR.bat y dile dónde está el juego.")
+    elif lector.jugando() and (lector.datos.get("GameName") or "").lower() == "assettocorsa":
+        viva = spotter.REGLAJE.app() is not None
+        fila("App de Assetto Corsa", "bien" if viva else "mal", "Conectada." if viva else
+             "Instalada, pero no responde. Mira que Custom Shaders Patch esté activo y actualizado, y vuelve a entrar en la sesión.")
+    else:
+        fila("App de Assetto Corsa", "bien", "Instalada.")
+    for sentido, nombre in (("entrada", "Micrófono"), ("salida", "Altavoces")):
+        s = sonido[sentido]
+        estado = "mal" if not s["lista"] else "aviso" if s["falta"] else "bien"
+        fila(nombre, estado, "Windows no tiene ninguno conectado." if not s["lista"] else f"«{s['elegido']}» no está conectado. Mientras, uso el de Windows." if s["falta"]
+             else s["elegido"] or "El que tenga puesto Windows.", "sonido" if estado != "bien" else None)
+    hablar = spotter.BOTONES.asignados.get("hablar")
+    fila("Botón de hablar", "bien" if hablar else "aviso", botones.describir(hablar) if hablar else "Sin asignar aquí. Si lo tienes puesto en SimHub, está bien.",
+         None if hablar else "botones")
+    libre = shutil.disk_usage(spotter.DATOS).free / 1e9
+    fila("Disco", "bien" if libre > 2 else "aviso", f"Quedan {libre:.0f} GB libres." if libre > 2 else f"Solo quedan {rapidas.coma(libre)} GB. Libera espacio.")
+    return filas
+
+
+def guardar_informe(_=None):
+    extra = {"datos_de_simhub": spotter.LECTOR.datos, "rivales": spotter.LECTOR.rivales, "assetto_corsa": spotter.REGLAJE.app(), "plan": spotter.CARRERA.plan,
+             "analisis": spotter.CONDUCCION.resumen(), "sonido": spotter.AUDIO.estado()}
+    archivo = informe.guardar(spotter.DATOS, revision(), extra, (TOKEN,))
+    informe.ensenar(archivo)
+    return {"archivo": archivo.name}
+
+
+def guardar_csv(datos):
+    s, texto = spotter.PILOTO.csv(datos["id"])
+    nombre = re.sub(r'[\\/:*?"<>|]', "", f"{time.strftime('%Y-%m-%d %H.%M', time.localtime(s['hora']))} {s['circuito']} {s['coche']}")[:120]
+    archivo = informe.escritorio() / f"{nombre}.csv"
+    archivo.write_text(texto, encoding="utf-8-sig")
+    informe.ensenar(archivo)
+    return {"archivo": archivo.name}
+
+
+def actualizar_ahora():
+    """La app se cambia al reabrirse el motor; el plugin necesita además cerrar SimHub."""
+    if spotter.LECTOR.jugando():
+        raise RuntimeError("Sal de la pista primero: el ingeniero se queda sin radio unos segundos.")
+    if not PADRE:
+        raise RuntimeError("Se instala solo la próxima vez que lo abras.")
+    if PLUGIN["viejo"]:
+        ACTUALIZADOR.cambiar_plugin()
+    elif ACTUALIZADOR.estado["estado"] == "lista":
+        (spotter.DATOS / "actualizar_ya.txt").write_text("si")
+        print("Me reinicio para instalar la versión nueva.")
+        threading.Timer(0.7, os._exit, (0,)).start()
+
+
+def revisar(datos):
+    if datos.get("que") == "actualizar":
+        return actualizar_ahora()
+    if datos.get("que") == "buscar":
+        en_marcha(ACTUALIZADOR.buscar)
+    if datos.get("que") == "informe":
+        return guardar_informe()
+    if datos.get("que") == "csv":
+        return guardar_csv(datos)
+    if datos.get("que") == "entrar":
+        spotter.NUBE.entrar()
+    elif datos.get("que") == "comprobar":
+        en_marcha(spotter.NUBE.comprobar)
+
+
+def boton(datos):
+    """Asignar botones desde la pantalla, y las acciones que llegan de los controles de SimHub."""
+    cual = datos.get("accion")
+    if cual not in botones.ACCIONES:
+        return
+    que = datos.get("que")
+    if que == "asignar":
+        spotter.BOTONES.asignar(cual)
+    elif que == "cancelar":
+        spotter.BOTONES.asignar(None)
+    elif que == "quitar":
+        spotter.BOTONES.quitar(cual)
+    elif que == "soltar" or (cual == "hablar" and spotter.HABLAR.is_set()):
+        # En SimHub, con pulsación corta en vez de mantenida, la segunda pulsación termina.
+        spotter.soltar(cual)
+    elif que == "pulsar":
+        spotter.pulsar(cual)
+
+
+def datos_de_carrera(plan):
+    """Lo que calcula el ingeniero y SimHub no sabe por su cuenta."""
+    lector = spotter.LECTOR
+    d = {"Plan": "", "PuestoConGomas": 0, "PuestoSinGomas": 0, "Curva": "", "DondePierdes": ""}
+    if not lector.jugando():
+        return d
+    if plan:
+        d["Plan"] = rapidas.estrategia(lector, spotter.CARRERA)
+    if lector.rivales and spotter.en_carrera(lector):
+        litros = spotter.PARADA.puesta.get("litros")
+        if litros is None:
+            litros = (spotter.PARADA.del_plan(plan) or {}).get("litros", 0) if plan else 0
+        for nombre, gomas in (("PuestoConGomas", "todas"), ("PuestoSinGomas", "ninguna")):
+            salida = spotter.PARADA.puesto_al_salir(lector, {"gomas": gomas, "litros": litros})
+            d[nombre] = salida["puesto_clase" if salida["clases"] else "puesto"] if salida else 0
+    d["Curva"] = spotter.ULTIMA_CURVA["texto"] or ""
+    peor = next(iter(spotter.CONDUCCION.resumen().get("donde_mas_pierde", [])), None)
+    if peor:
+        d["DondePierdes"] = f"Curva {peor['curva']}: {rapidas.coma(peor['segundos'])} s" + (f", {peor['causa']}" if peor["causa"] else "")
+    return d
+
+
+def resumen_simple():
+    """Lo que el plugin publica como propiedades de SimHub, una por línea."""
+    plan = spotter.CARRERA.plan or {}
+    dicho = next((l for l in reversed(REGISTRO.lineas) if l.startswith(("Ingeniero", "Spotter"))), "")
+    parar = bool(plan.get("hay_que_parar"))
+    datos = {"Estado": radio(), "Datos": spotter.LECTOR.estado, "UltimaFrase": dicho.partition(": ")[2],
+             "HayQueParar": int(parar), "VueltaDeParada": plan.get("parar_al_final_de_la_vuelta", 0) if parar else 0,
+             "Repostar": plan.get("repostar", 0) if parar else 0,
+             "Volumen": spotter.VOLUMEN["valor"]}
+    perfil = spotter.PILOTO.perfil()
+    datos["Nota"] = perfil["nota"] or 0
+    datos.update({"Nota" + f["id"].capitalize(): f["nota"] or 0 for f in perfil["facetas"]})
+    datos["Record"] = spotter.PILOTO.record_actual() or ""
+    datos["ParadaPuesta"] = spotter.PARADA.estado(spotter.LECTOR)["puesta"]
+    datos["ReglajePropuesto"] = (spotter.REGLAJE.propuesta or {}).get("detalle", "")
+    datos.update(datos_de_carrera(plan))
+    datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
+                 NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
+    return "\n".join(f"{k}={' '.join(str(v).split())}" for k, v in datos.items())
+
+
+def clonado(datos):
+    accion_clon = {"preparar": CLON.preparar, "clave": CLON.clave, "grabar": CLON.grabar, "crear": CLON.crear}.get(datos.get("que"))
+    if accion_clon:
+        accion_clon(datos)
+
+
+def plano(valor, nombre, salida):
+    """Convierte la telemetría anidada de SimHub en pares nombre-valor."""
+    if isinstance(valor, dict):
+        for k, v in valor.items():
+            plano(v, f"{nombre}.{k}" if nombre else k, salida)
+    elif isinstance(valor, list):
+        if len(valor) <= 8 and all(not isinstance(v, (dict, list)) for v in valor):
+            salida[nombre] = ", ".join(str(round(v, 3) if isinstance(v, float) else v) for v in valor)
+        else:
+            salida[nombre] = f"lista de {len(valor)} elementos"
+    else:
+        salida[nombre] = round(valor, 3) if isinstance(valor, float) else valor
+
+
+def carrera():
+    lector = spotter.LECTOR
+    if not lector.jugando():
+        return None
+    g, n = lector.datos, lector.datos["NewData"]
+    ruedas = [{"goma": round(n.get("TyreWear" + r) or 0), "temp": round(n.get("TyreTemperature" + r) or 0),
+               "presion": round(n.get("TyrePressure" + r) or 0, 1), "freno": round(n.get("BrakeTemperature" + r) or 0)}
+              for r in ("FrontLeft", "FrontRight", "RearLeft", "RearRight")]
+    distancia = lector.distancia_restante()
+    queda = simhub.segundos(n.get("SessionTimeLeft"))
+    hay = n.get("Fuel") or 0
+    return {
+        "juego": g.get("GameName"), "sesion": n.get("SessionTypeName"), "circuito": n.get("TrackName"),
+        "coche": n.get("CarModel"), "posicion": n.get("Position"), "coches": len(lector.rivales) or None,
+        "vuelta": n.get("CurrentLap"), "vueltas": n.get("TotalLaps"),
+        "quedan_vueltas": round(distancia, 1) if distancia else None,
+        "tiempo": simhub.duracion(queda) if 0 < queda < 172800 else None,
+        "actual": simhub.tiempo_vuelta(n.get("CurrentLapTime")), "ultima": simhub.tiempo_vuelta(n.get("LastLapTime")),
+        "mejor": simhub.tiempo_vuelta(n.get("BestLapTime")),
+        "velocidad": round(n.get("SpeedLocal") or n.get("SpeedKmh") or 0), "unidad_velocidad": n.get("SpeedLocalUnit") or "KMH",
+        "marcha": n.get("Gear"), "rpm": round(n.get("Rpms") or 0), "rpm_max": round(n.get("CarSettings_MaxRPM") or n.get("MaxRpm") or 0),
+        "acelerador": n.get("Throttle") or 0, "freno": n.get("Brake") or 0, "embrague": n.get("Clutch") or 0,
+        "combustible": round(hay, 1), "deposito": round(n.get("MaxFuel") or 0, 1),
+        "consumo": round(lector.consumo, 2) if lector.consumo else None,
+        "autonomia": round(hay / lector.consumo, 1) if lector.consumo else None,
+        "ruedas": ruedas, "aire": round(n.get("AirTemperature") or 0), "pista": round(n.get("RoadTemperature") or 0),
+        "bandera": n.get("Flag_Name"), "boxes": bool(n.get("IsInPitLane") or n.get("IsInPit")),
+    }
+
+
+def rivales():
+    filas = []
+    for o in sorted(spotter.LECTOR.rivales, key=lambda o: o.get("Position") or 999):
+        hueco, pista = o.get("GaptoPlayer"), o.get("RelativeGapToPlayer")
+        filas.append({"pos": o.get("Position"), "nombre": o.get("Name"), "coche": o.get("CarName"), "yo": bool(o.get("IsPlayer")),
+                      "hueco": round(hueco, 1) if hueco is not None else None,
+                      "pista": round(pista, 1) if pista is not None else None,
+                      "ultima": simhub.tiempo_vuelta(o.get("LastLapTime")), "mejor": simhub.tiempo_vuelta(o.get("BestLapTime")),
+                      "paradas": o.get("PitCount"), "boxes": bool(o.get("IsCarInPitLane") or o.get("IsCarInPit"))})
+    return filas
+
+
+def recordar(datos):
+    if "nombre" in datos:
+        spotter.PILOTO.poner_nombre(datos["nombre"])
+    elif datos.get("que") == "olvidar":
+        spotter.PILOTO.olvidar(datos.get("id", 0))
+    elif datos.get("que") == "anotar":
+        spotter.PILOTO.recordar(datos.get("texto", ""))
+
+
+def radio():
+    if spotter.BOTONES.asignando:
+        return "elegir"
+    if spotter.ESCUCHANDO.is_set():
+        return "escuchando"
+    if spotter.HABLANDO.locked():
+        return "hablando"
+    if spotter.PENSANDO.is_set() or spotter.ENTENDIENDO.is_set():
+        return "pensando"
+    return "lista"
+
+
+def en_vivo():
+    """Lo que mueve la pantalla: qué hace la radio, cómo suena la voz y qué pasa alrededor del coche."""
+    voz = spotter.VOZ["spotter"] or spotter.VOZ["ingeniero"]
+    sonando = bool(voz and "desde" in voz)
+    e = "arrancando" if not spotter.LISTO.is_set() and not sonando else "hablando" if sonando else radio()
+    if e == "hablando" and not sonando:
+        e = "pensando"  # ya tiene la respuesta, pero la voz aún se está preparando
+    n = (spotter.LECTOR.datos or {}).get("NewData") or {} if spotter.LECTOR.jugando() else {}
+    bandera = next((c for campo, c in (("Flag_Checkered", "cuadros"), ("Flag_Black", "negra"), ("Flag_Orange", "naranja"), ("Flag_Yellow", "amarilla"),
+                                       ("Flag_Blue", "azul")) if n.get(campo)), "")
+    return {"e": e, "voz": voz["id"] if sonando else 0, "mic": round(min(1.0, spotter.MICRO["nivel"]), 2) if e == "escuchando" else 0, "aviso": spotter.MENSAJE["n"],
+            "pregunta": spotter.MENSAJE["pregunta"] if e == "pensando" else "", "izq": (n.get("SpotterCarLeft") or 0) > 0, "der": (n.get("SpotterCarRight") or 0) > 0,
+            "bandera": bandera, "boton": botones.describir(spotter.BOTONES.asignados.get("hablar"))}
+
+
+def estado(pestana):
+    voz, efecto = spotter.leer_voz()
+    texto = spotter.leer_personalidad()
+    r = {
+        "conexion": spotter.LECTOR.estado, "leyendo": spotter.LECTOR.jugando(), "carrera": carrera(),
+        "plan": spotter.CARRERA.plan, "parada": spotter.PARADA.estado(spotter.LECTOR), "rivales": rivales() if spotter.LECTOR.jugando() else [],
+        "radio": radio(), "boton": botones.describir(spotter.BOTONES.asignados.get("hablar")),
+        "botones": {"asignando": spotter.BOTONES.asignando, "mandos": [m.get_name() for m in list(spotter.BOTONES.mandos.values())],
+                    "lista": [{"id": a, "nombre": n, "nota": d, "boton": botones.describir(spotter.BOTONES.asignados.get(a))}
+                              for a, (n, d) in botones.ACCIONES.items()]}, "registro": list(REGISTRO.lineas)[-60:],
+        "ajustes": {"voz": voz, "radio": efecto, "voces": voces.lista(spotter.CARPETA_VOCES),
+                    "avisos": spotter.avisos_activos(), "volumen": spotter.VOLUMEN["valor"], "silencio": spotter.SILENCIO.is_set(), "nivel": spotter.nivel_comentarios(), "personalidad": texto,
+                    "presets": personalidades.PRESETS, "frases": spotter.COMENTARISTA.estado_banco},
+        "clon": CLON.estado(),
+        "sonido": {**spotter.AUDIO.estado(), **SONIDO},
+        "actualizacion": {**ACTUALIZADOR.resumen(), "plugin": PLUGIN["viejo"], "error": PLUGIN["error"]}, "nube": spotter.NUBE.estado, "animaciones": ajustes.leer(spotter.DATOS / "animaciones.txt", "si") != "no",
+        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), **spotter.REGLAJE.estado()},
+    }
+    if pestana == "piloto":
+        r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
+    if pestana == "revision":
+        r["revision"] = {"filas": revision(), "version": informe.VERSION}
+    if pestana == "telemetria" and spotter.LECTOR.datos:
+        pares = {}
+        plano(spotter.LECTOR.datos, "", pares)
+        r["telemetria"] = pares
+    return r
+
+
+ESTATICOS = ("/piloto.js", "/sesiones.js", "/bola.js", "/vida.js")
+
+
+class Servidor(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), Peticion)
+        self.visto = None
+        self.adios = None
+
+    def handle_error(self, request, client_address):
+        # Cerrar la ventana a media respuesta es lo normal, no un fallo que apuntar.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+    @property
+    def url(self):
+        return f"http://127.0.0.1:{self.server_port}/?t={TOKEN}"
+
+
+class Peticion(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def _responder(self, codigo, cuerpo=b"", tipo="application/json"):
+        self.send_response(codigo)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def _propia(self):
+        # Ninguna otra web abierta en el PC debe poder hablar con el programa.
+        return self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
+
+    def _autorizada(self, token):
+        return self._propia() and secrets.compare_digest(str(token or ""), TOKEN)
+
+    def do_GET(self):
+        ruta, _, consulta = self.path.partition("?")
+        if ruta == "/" and self._autorizada(consulta.removeprefix("t=")):
+            return self._responder(200, PAGINA.read_bytes(), "text/html; charset=utf-8")
+        if ruta == "/api/estado" and self._autorizada(self.headers.get("X-Token")):
+            self.server.visto, self.server.adios = time.monotonic(), None
+            return self._responder(200, json.dumps(estado(consulta.removeprefix("p="))).encode("utf-8"))
+        if ruta == "/api/vivo" and self._autorizada(self.headers.get("X-Token")):
+            return self._en_directo()
+        if ruta == "/api/sesion" and self._autorizada(self.headers.get("X-Token")):
+            sesion = spotter.PILOTO.sesion(consulta.removeprefix("id=")) if consulta.removeprefix("id=").isdigit() else None
+            return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
+        if ruta in ESTATICOS and self._propia():
+            return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
+        if ruta == "/api/simple" and self._autorizada(self.headers.get("X-Token")):
+            self.server.visto = time.monotonic()
+            return self._responder(200, resumen_simple().encode("utf-8"), "text/plain; charset=utf-8")
+        self._responder(403)
+
+    def _en_directo(self):
+        """Una línea cada vez que cambia algo, por la misma conexión: es más suave y gasta menos que preguntar sin parar."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        antes, voz, enviado = None, 0, 0.0
+        try:
+            while True:
+                ahora, vivo = time.monotonic(), en_vivo()
+                if vivo != antes or ahora - enviado > 1:
+                    mandar = dict(vivo)
+                    suena = spotter.VOZ["spotter"] or spotter.VOZ["ingeniero"]
+                    if suena and suena["id"] == vivo["voz"] and "desde" in suena:
+                        mandar["t"] = round(ahora - suena["desde"], 3)
+                        if voz != suena["id"]:
+                            voz = suena["id"]
+                            mandar["sonido"] = {k: suena[k] for k in ("id", "quien", "texto", "dura", "cuadros")}
+                    if antes is None or antes["aviso"] != vivo["aviso"]:
+                        mandar["mensaje"] = spotter.MENSAJE["texto"] if antes is not None else ""
+                    self.wfile.write(json.dumps(mandar).encode("utf-8") + b"\n")
+                    self.wfile.flush()
+                    antes, enviado = vivo, ahora
+                time.sleep(0.04 if vivo["e"] in ("escuchando", "hablando") else 0.1)
+        except OSError:
+            pass  # han cerrado la ventana
+
+    def do_POST(self):
+        largo = int(self.headers.get("Content-Length") or 0)
+        try:
+            datos = json.loads(self.rfile.read(min(largo, 4_000_000)) or b"{}")
+        except ValueError:
+            return self._responder(400)
+        if self.path == "/api/adios" and self._autorizada(datos.get("t")):
+            self.server.adios = time.monotonic()
+            return self._responder(204)
+        rutas = {"/api/ajuste": ajustar, "/api/accion": accion, "/api/clon": clonado, "/api/boton": boton,
+                 "/api/piloto": recordar, "/api/revision": revisar}
+        if self.path not in rutas or not self._autorizada(self.headers.get("X-Token")):
+            return self._responder(403)
+        respuesta = None
+        try:
+            respuesta = rutas[self.path](datos)
+        except Exception as e:
+            print("No he podido:", e)
+            respuesta = {"error": str(e)}
+        self._responder(200, json.dumps(respuesta if isinstance(respuesta, dict) else {}).encode("utf-8"))
+
+
+def abrir(url):
+    """Abre la página como una ventana de aplicación con Edge o Chrome."""
+    raices = [os.environ.get(v) for v in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
+    for relativa in (r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe"):
+        for raiz in filter(None, raices):
+            exe = Path(raiz) / relativa
+            if exe.exists():
+                return subprocess.Popen([str(exe), f"--app={url}", f"--user-data-dir={spotter.DATOS / 'ventana'}",
+                                         "--no-first-run", "--no-default-browser-check", "--disable-background-mode",
+                                         "--disable-features=msEdgeFirstRunExperience", "--window-size=1240,900"])
+    webbrowser.open(url)
+    return None
+
+
+def cerrada(servidor, proceso, ahora):
+    """True cuando el usuario ya ha cerrado la ventana."""
+    if servidor.visto is None:
+        return False
+    sin_noticias = ahora - servidor.visto
+    if servidor.adios and ahora - servidor.adios > 5:
+        return True
+    if proceso is not None and proceso.poll() is not None and sin_noticias > 5:
+        return True
+    # Minimizada, la página puede llegar a preguntar solo una vez por minuto.
+    return sin_noticias > 600
+
+
+def motor():
+    for intento in range(3):
+        try:
+            oido, boca = spotter.cargar_modelos()
+            break
+        except Exception:
+            # Casi siempre es la descarga de la primera vez, sin Internet.
+            print("No he podido cargar la voz o el reconocimiento." + (" Lo intento otra vez en 20 segundos." if intento < 2 else ""), traceback.format_exc())
+            time.sleep(20)
+    else:
+        print("HA FALLADO. En la pestaña Revisión, pulsa «Guardar informe» y envíalo.")
+        return
+    try:
+        spotter.escuchar(oido, boca)
+    except Exception:
+        print("HA FALLADO. En la pestaña Revisión, pulsa «Guardar informe» y envíalo.\n" + traceback.format_exc())
+
+
+def al_dia():
+    """Versiones nuevas. Lo del plugin se mira una vez: solo cambia al instalar."""
+    PLUGIN["viejo"] = bool(PADRE) and ACTUALIZADOR.plugin_viejo()
+    PLUGIN["error"] = ajustes.leer(spotter.DATOS / "plugin_error.txt").lstrip("\ufeff") if PLUGIN["viejo"] else ""
+    threading.Thread(target=ACTUALIZADOR.vigilar, args=(spotter.LECTOR.jugando,), daemon=True).start()
+
+
+def apuntar_todo():
+    """Lo que se escriba va a la pantalla y al disco, incluidos los fallos que cierran el programa de golpe."""
+    global _grave
+    sys.stdout = sys.stderr = REGISTRO
+    print(f"--- Spotter IA, prueba {informe.VERSION}, arrancando ---")
+    _grave = open(spotter.DATOS / "fallo_grave.txt", "w", encoding="utf-8")
+    faulthandler.enable(_grave)
+
+
+def ya_abierto():
+    if sys.platform != "win32":
+        return False
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    cerrojo = kernel.CreateMutexW(None, False, "SpotterIA")
+    if ctypes.get_last_error() != 183:
+        return False
+    kernel.CloseHandle(ctypes.c_void_p(cerrojo))
+    return True
+
+
+def esperar_al_padre(pid):
+    """Vuelve cuando SimHub se cierra."""
+    if sys.platform == "win32":
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        proceso = kernel.OpenProcess(0x00100000, False, pid)
+        if proceso:
+            kernel.WaitForSingleObject(ctypes.c_void_p(proceso), 0xFFFFFFFF)
+        return
+    while True:
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return
+        time.sleep(0.5)
+
+
+def main_en_simhub():
+    limite = time.monotonic() + 20
+    while ya_abierto():
+        # Al reiniciar SimHub, el motor anterior tarda un momento en apagarse.
+        if time.monotonic() > limite:
+            raise RuntimeError("El spotter ya está abierto en otra ventana. Ciérrala y reinicia SimHub.")
+        time.sleep(0.5)
+    servidor = Servidor()
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    apuntar_todo()
+    threading.Thread(target=motor, daemon=True).start()
+    al_dia()
+    FICHA.write_text(f"{servidor.server_port} {TOKEN}", encoding="ascii")
+    esperar_al_padre(PADRE)
+
+
+def main():
+    if ya_abierto():
+        ctypes.windll.user32.MessageBoxW(None, "El programa ya está abierto.", "Spotter con IA", 0x40)
+        return
+    servidor = Servidor()
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    apuntar_todo()
+    threading.Thread(target=motor, daemon=True).start()
+    al_dia()
+    proceso = abrir(servidor.url)
+    while not cerrada(servidor, proceso, time.monotonic()):
+        time.sleep(1)
+    os._exit(0)
+
+
+if __name__ == "__main__":
+    if PADRE:
+        try:
+            main_en_simhub()
+        except Exception as e:
+            (spotter.DATOS / "motor_error.txt").write_text(f"{e}\n\n{traceback.format_exc()}", encoding="utf-8")
+        os._exit(0)
+    main()
