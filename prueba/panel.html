@@ -5,26 +5,30 @@
 <title>Spotter con IA</title>
 <link rel="icon" href="data:,">
 <style>
-  :root{--fondo:#0b0e12;--panel:#141920;--alto:#1c232c;--linea:#28313c;--texto:#eef2f6;--suave:#8e9aa8;--ambar:#ffb000;--verde:#3ecf6b;--rojo:#ff5a4d;--azul:#4aa8ff;
+  :root{color-scheme:dark;--fondo:#0b0e12;--panel:#141920;--alto:#1c232c;--linea:#28313c;--texto:#eef2f6;--suave:#8e9aa8;--ambar:#ffb000;--verde:#3ecf6b;--rojo:#ff5a4d;--azul:#4aa8ff;
     --num:Bahnschrift,"DIN Alternate","Roboto Condensed",system-ui,sans-serif}
-  *{box-sizing:border-box;margin:0;padding:0}
+  *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:#2f3945 transparent}
   body{background:var(--fondo);color:var(--texto);font:15px/1.4 "Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
   header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--linea)}
   h1{font:700 19px var(--num);letter-spacing:.5px;white-space:nowrap}
   h1 b{color:var(--ambar)}
   .pastilla{padding:5px 12px;border-radius:99px;background:var(--alto);color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pastilla.bien{color:var(--verde)}
+  .pastilla.bien{color:var(--verde)}.pastilla.mal{color:var(--rojo)}
+  #conexion::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px;opacity:.55}
+  #conexion.bien::before{opacity:1;animation:late 2.4s ease-in-out infinite}@keyframes late{50%{opacity:.35}}
   #volumen{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--suave);white-space:nowrap;font-variant-numeric:tabular-nums}
   #volumen input{width:130px;accent-color:var(--ambar)}
-  nav{position:relative;display:flex;gap:4px;padding:8px 18px 0;border-bottom:1px solid var(--linea)}
-  nav button{background:none;border:0;color:var(--suave);font:600 15px "Segoe UI",system-ui,sans-serif;padding:8px 14px 10px;cursor:pointer;border-bottom:3px solid transparent}
+  nav{position:relative;display:flex;gap:4px;padding:8px 18px 0;border-bottom:1px solid var(--linea);overflow-x:auto;scrollbar-width:none;flex:none}nav::-webkit-scrollbar{display:none}
+  nav.mas{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+  nav button{background:none;border:0;color:var(--suave);font:600 15px "Segoe UI",system-ui,sans-serif;padding:8px 14px 10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;flex:none}
   nav button{transition:color .2s}nav button[aria-selected=true],nav button:hover{color:var(--texto)}
   #subrayado{position:absolute;left:0;top:0;height:3px;border-radius:3px 3px 0 0;background:var(--ambar);transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}
   main{flex:1;min-height:0;padding:14px 18px;overflow:auto}
   section{display:none}section.activa{display:block}
   .rejilla{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
   .caja{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:12px 14px;min-width:0}
-  h2{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--suave);margin-bottom:8px}
+  h2{font:600 13px var(--num);letter-spacing:1.3px;text-transform:uppercase;color:var(--suave);margin-bottom:8px}
+  h3{font:600 13px var(--num);letter-spacing:1.3px;text-transform:uppercase;color:var(--ambar);margin:22px 0 4px}h3:first-child{margin-top:4px}
   .grande{font:700 44px/1 var(--num)}
   .medio{font:700 24px/1.1 var(--num)}
   .nota{color:var(--suave);font-size:12px}
@@ -40,9 +44,16 @@
   #plan{font-size:15px}
   #plan .medio{display:block;margin-bottom:4px}
   .alerta{color:var(--rojo)}.ok{color:var(--verde)}.aviso{color:var(--ambar)}
-  #registro{height:190px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:3px}
-  #registro div{color:var(--suave)}
-  #registro div.dicho{color:var(--texto);font-size:15px}
+  #radioCaja{margin-top:12px}#previa{padding:22px 24px}
+  #registro{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+  #registro .dicho{display:grid;grid-template-columns:76px 1fr;gap:10px;font-size:15px;line-height:1.45}
+  #registro .dicho b{font:600 12px/22px var(--num);letter-spacing:.8px;text-transform:uppercase;color:var(--ambar)}
+  #registro .dicho[data-q="Tú"] b{color:var(--azul)}#registro .dicho[data-q="Tú"] span{color:var(--suave)}#registro .dicho[data-q=Spotter] b{color:var(--rojo)}
+  #registro .dicho small{color:var(--suave);font-size:12px;margin-left:8px;white-space:nowrap}
+  #registro .sistema{display:none;color:var(--suave);font-size:12px;padding-left:86px;overflow-wrap:anywhere}#registro.todo .sistema{display:block}
+  .pila{display:grid;gap:12px;grid-template-rows:auto 1fr;min-width:0}
+  #vecinos{margin-top:8px}#vecinos .par span{color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vecinos small{color:var(--suave);font-size:12px;margin-right:6px}
+  #vecinos b.cerca{color:var(--ambar)}
   table{width:100%;border-collapse:collapse;font-size:15px}
   th{text-align:left;color:var(--suave);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;position:sticky;top:-14px;background:var(--fondo)}
   .caja th{position:static;background:none}
@@ -69,9 +80,16 @@
   #clonPasos li.ahora{color:var(--texto);font-weight:600}
   #clonPasos li.hecho b{color:var(--verde)}#clonPasos li.ahora b{color:var(--ambar)}
   #clonError{white-space:pre-wrap}
-  #acciones td{white-space:normal;vertical-align:middle}#acciones td:last-child{text-align:right;white-space:nowrap}
-  #acciones .boton{padding:6px 12px;margin-left:6px}
-  #acciones .espera{color:var(--ambar);font-weight:700}
+  .boton.fantasma{background:none;border-color:transparent;color:var(--suave);padding-left:10px;padding-right:10px}.boton.fantasma:hover:not(:disabled){color:var(--texto);border-color:var(--linea)}
+  .accion{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,230px) auto;gap:14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--alto);border-radius:8px}
+  .accion .boton{padding:6px 12px}.accion>div:last-child{display:flex;gap:4px;justify-content:flex-end}
+  .tecla{justify-self:start;font:600 13px var(--num);letter-spacing:.4px;padding:4px 10px;border-radius:6px;border:1px solid var(--linea);border-bottom-width:3px;background:var(--alto);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tecla.libre{border-color:transparent;background:none;color:var(--suave);font-weight:400;padding-left:0}
+  .accion.espera{background:#2b2410;box-shadow:inset 0 0 0 1px var(--ambar)}.accion.espera .tecla{border-color:var(--ambar);color:var(--ambar);animation:late 1s ease-in-out infinite}
+  @media(max-width:700px){.accion{grid-template-columns:1fr auto}.accion .tecla{grid-row:2}.accion .tecla.libre{display:none}}
+  table.matriz{border-collapse:separate;border-spacing:6px}table.matriz th{text-align:center}table.matriz th:first-child{text-align:left}
+  table.matriz td{border:0;border-radius:8px;text-align:center;background:var(--alto);padding:10px 8px;white-space:normal}table.matriz td:first-child{background:none;text-align:left;padding-left:0;color:var(--suave)}
+  table.matriz td.ok{background:rgba(62,207,107,.13)}table.matriz td.aviso{background:rgba(255,176,0,.15)}table.matriz td.alerta{background:rgba(255,90,77,.18)}
   [hidden]{display:none!important}
   .faceta{display:grid;grid-template-columns:130px 1fr 34px 60px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--alto)}
   .faceta .barra{height:8px;margin:0}.faceta b{font:600 19px var(--num);text-align:right}
@@ -138,8 +156,13 @@
 </nav>
 <main>
   <section id="carrera" class="activa">
-    <div class="rejilla">
-      <div class="caja c3"><h2>Posición</h2><div class="grande" id="posicion">–</div><div class="nota" id="coches"></div></div>
+    <div class="caja" id="previa" hidden>
+      <p class="medio" id="previaTitulo"></p><p id="previaTexto" style="margin-top:6px;max-width:70ch"></p>
+      <div id="previaLista" style="margin-top:8px"></div>
+      <div class="fila" style="margin-top:14px"><button class="boton principal" id="previaHola">Que se presente</button><button class="boton" id="previaRevision">Ver toda la revisión</button></div>
+    </div>
+    <div class="rejilla" id="enPista">
+      <div class="caja c3"><h2>Posición</h2><div class="grande" id="posicion">–</div><div class="nota" id="coches"></div><div id="vecinos"></div></div>
       <div class="caja c3"><h2>Vuelta</h2><div class="grande" id="vuelta">–</div><div class="nota" id="quedan"></div></div>
       <div class="caja c3"><h2>Tiempos</h2>
         <div class="par"><span>Actual</span><b id="actual">–</b></div>
@@ -148,24 +171,27 @@
       <div class="caja c3"><h2>Coche</h2><div><span class="grande" id="marcha">–</span> <span class="medio" id="velocidad"></span></div>
         <div class="barra"><i id="rpm"></i></div><div class="nota" id="coche"></div></div>
 
-      <div class="caja c4"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
-        <div class="barra"><i id="nivel"></i></div>
-        <div class="par"><span>Consumo por vuelta</span><b id="consumo">–</b></div>
-        <div class="par"><span>Vueltas que puedes dar</span><b id="autonomia">–</b></div></div>
+      <div class="c4 pila">
+        <div class="caja"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
+          <div class="barra"><i id="nivel"></i></div>
+          <div class="par"><span>Consumo por vuelta</span><b id="consumo">–</b></div>
+          <div class="par"><span>Vueltas que puedes dar</span><b id="autonomia">–</b></div></div>
+        <div class="caja"><h2>Pedales y pista</h2><div id="pedales"></div>
+          <div class="par" style="margin-top:8px"><span>Aire y asfalto</span><b id="temperaturas">–</b></div>
+          <div class="par"><span>Bandera</span><b id="bandera">–</b></div></div>
+      </div>
       <div class="caja c4"><h2>Plan del ingeniero</h2><div id="plan"></div>
         <div id="paradaCaja" style="margin-top:10px;border-top:1px solid var(--linea);padding-top:10px"><p class="nota" id="paradaPuesta"></p>
           <div class="fila" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" id="paradaLitros" placeholder="Litros" aria-label="Litros a repostar" style="width:76px;flex:none"><select id="paradaGomas" aria-label="Neumáticos"><option value="">Gomas: igual</option><option value="ninguna">Sin gomas</option><option value="todas">Las cuatro</option><option value="delanteras">Delanteras</option><option value="traseras">Traseras</option></select><button class="boton" id="paradaPoner">Poner</button></div>
           <div class="fila"><button class="boton" id="puestoSalida">¿En qué puesto salgo?</button></div>
           <label class="marca"><input type="checkbox" id="paradaAuto">Que la IA la deje puesta en el juego</label></div></div>
       <div class="caja c4"><h2>Neumáticos</h2><div class="ruedas" id="ruedas"></div></div>
-
-      <div class="caja c4"><h2>Pedales y pista</h2><div id="pedales"></div>
-        <div class="par" style="margin-top:8px"><span>Aire / asfalto</span><b id="temperaturas">–</b></div>
-        <div class="par"><span>Bandera</span><b id="bandera">–</b></div></div>
-      <div class="caja c8"><h2>Radio</h2><div id="registro" aria-live="polite"></div>
-        <div class="fila"><span class="nota">Para hablar, mantén <b id="tecla">...</b></span>
-          <button class="boton" id="cambiar" style="margin-left:auto">Cambiar botón</button></div></div>
     </div>
+    <div class="caja" id="radioCaja"><h2>Radio</h2>
+      <p class="nota" id="sinRadio">Aquí verás lo que os decís. Mantén el botón de hablar y pregúntale algo.</p>
+      <div id="registro" aria-live="polite"></div>
+      <div class="fila"><span class="nota">Para hablar, mantén <b id="tecla">...</b></span><button class="boton fantasma" id="cambiar">Cambiar botón</button>
+        <label class="marca nota" style="margin:0 0 0 auto"><input type="checkbox" id="verTodo">Ver también los mensajes técnicos</label></div></div>
   </section>
 
   <section id="rivales">
@@ -189,7 +215,7 @@
         <div class="fila"><button class="boton principal" id="cocheAplicar">Aplicar</button><button class="boton" id="cocheDeshacer">Deshacer</button></div>
         <div class="fila" style="margin-top:18px"><button class="boton" id="cochePedir">¿Qué le toco?</button><button class="boton" id="cocheCrear">Créame un reglaje</button></div>
       </div>
-      <div class="caja c7"><h2>Cómo va el coche</h2><table><thead><tr><th>Curvas</th><th>Entrada</th><th>Medio</th><th>Salida</th></tr></thead><tbody id="equilibrio"></tbody></table>
+      <div class="caja c7"><h2>Cómo va el coche</h2><table class="matriz" id="equilibrioTabla"><thead><tr><th>Curvas</th><th>Entrada</th><th>Medio</th><th>Salida</th></tr></thead><tbody id="equilibrio"></tbody></table>
         <p class="nota" id="equilibrioNota" style="margin-top:8px"></p><p class="nota" id="progreso" style="margin-top:4px"></p></div>
       <div class="caja c5"><h2>Dónde pierdes tiempo</h2><div id="perdidas"></div>
         <div class="fila"><button class="boton" id="cocheConducir">Explícamelo</button></div>
@@ -238,7 +264,8 @@
         </select>
         <label class="marca"><input type="checkbox" id="silencio">No molestar: que no comente nada hasta que lo quite</label>
         <label class="marca"><input type="checkbox" id="avisos">Avisos de coches a los lados y banderas</label>
-        <label class="marca"><input type="checkbox" id="animaciones" checked>Animaciones (quítalas si el juego va justo)</label></div>
+        <h2 style="margin-top:18px">Pantalla</h2>
+        <label class="marca" style="margin-top:0"><input type="checkbox" id="animaciones" checked>Animaciones (quítalas si el juego va justo)</label></div>
       <div class="caja c12"><h2>Sonido</h2>
         <div class="rejilla">
           <div class="c6"><label class="nota" for="audioEntrada">Micrófono: por dónde te oye</label><select id="audioEntrada" style="margin-top:4px"></select>
@@ -251,9 +278,9 @@
   </section>
 
   <section id="botones">
-    <p class="nota" id="mandos"></p>
-    <table><thead><tr><th>Acción</th><th>Botón asignado</th><th></th></tr></thead><tbody id="acciones"></tbody></table>
-    <p class="nota" style="margin-top:12px">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
+    <p style="max-width:80ch">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
+    <p class="nota" id="mandos" style="margin:4px 0 6px"></p>
+    <div id="acciones"></div>
   </section>
 
   <section id="voz">
@@ -315,6 +342,7 @@ function el(etiqueta, texto, clase) {
   if (clase) e.className = clase;
   return e;
 }
+const poner_ = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 const poner = (id, v) => { const t = v === null || v === undefined || v === "" ? "–" : String(v); if ($(id).textContent !== t) $(id).textContent = t; };
 const enviar = (ruta, datos) => fetch(ruta, {method: "POST", headers: {"X-Token": TOKEN}, body: JSON.stringify(datos)});
 const hueco = v => v === null ? "–" : `${Math.abs(v).toFixed(1)} s ${v < 0 ? "delante" : "detrás"}`;
@@ -358,7 +386,7 @@ function pintarPlan(p, c) {
 function pintarCarrera(c) {
   const v = c || {};
   numero("posicion", v.posicion ? "P" + v.posicion : null, true);
-  poner("coches", v.coches ? `de ${v.coches} coches` : v.sesion || " ");
+  poner("coches", v.coches ? `de ${v.coches} coches` : v.sesion ? tipoDe({tipo: v.sesion}) : " ");
   numero("vuelta", v.vuelta ? (v.vueltas > 1 ? `${v.vuelta}/${v.vueltas}` : v.vuelta) : null);
   poner("quedan", v.quedan_vueltas ? `quedan ${v.quedan_vueltas} vueltas` : v.tiempo ? `quedan ${v.tiempo}` : " ");
   for (const k of ["actual", "consumo", "autonomia"]) poner(k, v[k]);
@@ -379,6 +407,25 @@ function pintarCarrera(c) {
   [v.acelerador, v.freno, v.embrague].forEach((x, i) => { pedales[i].i.style.width = (x || 0) + "%"; pedales[i].v.textContent = Math.round(x || 0); });
   poner("temperaturas", c ? `${v.aire} ° / ${v.pista} °` : null);
   poner("bandera", c ? (v.boxes ? "En boxes" : v.bandera) : null);
+}
+
+function pintarVecinos(lista) {
+  const yo = lista.find(r => r.yo), filas = [];
+  if (yo) [["Delante", yo.pos - 1], ["Detrás", yo.pos + 1]].forEach(([lado, pos]) => {
+    const r = lista.find(x => x.pos === pos && !x.yo), s = r && (r.hueco ?? r.pista); if (!r || s === null || s === undefined) return;
+    const d = el("div", null, "par"), n = el("span"), b = el("b", `${Math.abs(s).toFixed(1)} s`, Math.abs(s) <= 1 ? "cerca" : ""); n.append(el("small", lado), r.nombre); d.append(n, b); filas.push(d);
+  });
+  cambio("vecinos", filas.map(f => f.textContent), e => e.replaceChildren(...filas));
+}
+
+function pintarPrevia(p, e) {
+  $("previa").hidden = !p; $("enPista").hidden = !!p; if (!p) return;
+  const mal = p.filas.filter(f => f.estado === "mal" || f.estado === "aviso" && f.nombre !== "Botón de hablar"), sinSimHub = mal.some(f => f.nombre === "SimHub");
+  poner("previaTitulo", !p.listo ? "Arrancando el ingeniero" : sinSimHub ? "No encuentro SimHub" : mal.length ? "Casi listo" : "Todo listo. Sal a pista.");
+  poner("previaTexto", !p.listo ? "Está cargando la voz y el reconocimiento. La primera vez puede tardar un minuto."
+    : mal.length ? "Arregla esto y entra en un juego:" : "En cuanto entres en un juego y salgas a pista, aquí verás la carrera. Mientras, ya puedes hablar con él.");
+  cambio("previaLista", mal, c => c.replaceChildren(...mal.map(filaRevision)));
+  $("previaHola").hidden = !p.listo;
 }
 
 function pintarRivales(lista) {
@@ -426,21 +473,23 @@ function pintarBotones(b) {
   b.lista.forEach(a => {
     let f = filasBoton[a.id];
     if (!f) {
-      const tr = el("tr"), nombre = el("td"), acciones = el("td");
+      if (!$("acciones").querySelector(`[data-g="${a.grupo}"]`)) { const h = el("h3", a.grupo); h.dataset.g = a.grupo; $("acciones").append(h); }
+      const fila = el("div", null, "accion"), nombre = el("div"), acciones = el("div");
       nombre.append(el("div", a.nombre), el("div", a.nota, "nota"));
-      f = filasBoton[a.id] = {boton: el("td"), asignar: el("button", "Asignar", "boton"), quitar: el("button", "Quitar", "boton"), probar: el("button", "Probar", "boton")};
+      f = filasBoton[a.id] = {fila, boton: el("span", null, "tecla"), asignar: el("button", "Asignar", "boton"), quitar: el("button", "Quitar", "boton fantasma"), probar: el("button", "Probar", "boton fantasma")};
       const mandar = que => enviar("/api/boton", {que, accion: a.id});
       f.asignar.onclick = () => mandar(f.esperando ? "cancelar" : "asignar");
       f.quitar.onclick = () => mandar("quitar");
       f.probar.onclick = () => mandar("pulsar");
       f.probar.hidden = a.id === "hablar";
-      acciones.append(f.probar, f.quitar, f.asignar); tr.append(nombre, f.boton, acciones); $("acciones").append(tr);
+      acciones.append(f.probar, f.quitar, f.asignar); fila.append(nombre, f.boton, acciones); $("acciones").append(fila);
     }
     f.esperando = b.asignando === a.id;
-    f.boton.textContent = f.esperando ? "Pulsa ahora el botón..." : a.boton || "–";
-    f.boton.className = f.esperando ? "espera" : "";
-    f.asignar.textContent = f.esperando ? "Cancelar" : a.boton ? "Cambiar" : "Asignar";
+    poner_(f.boton, f.esperando ? "Pulsa ahora el botón..." : a.boton || "Sin asignar");
+    f.boton.className = "tecla" + (f.esperando || a.boton ? "" : " libre"); f.fila.classList.toggle("espera", f.esperando);
+    poner_(f.asignar, f.esperando ? "Cancelar" : a.boton ? "Cambiar" : "Asignar");
     f.quitar.hidden = !a.boton || f.esperando;
+    f.probar.hidden = a.id === "hablar" || f.esperando;
   });
 }
 
@@ -471,6 +520,7 @@ function pintarCoche(c) {
   if ($("propuesta").dataset.firma !== firma) {
     $("propuesta").dataset.firma = firma;
     const filas = !p ? [el("div", "Sin cambios pendientes.", "nota")] : filasDeCambios(p.cambios);
+    if (p && p.busca && p.busca.length) filas.unshift(el("div", "Para corregir que " + p.busca.join("; ") + ".", "nota"));
     if (c.esperando) filas.push(el("div", "Esperando a que abras el menú de reglajes en boxes.", "aviso"));
     $("propuesta").replaceChildren(...filas); enCascada(filas);
   }
@@ -483,10 +533,12 @@ function pintarCoche(c) {
     ["entrada", "medio", "salida"].forEach(f => { const v = (eq[`${f} de curvas ${t}`] || "–").replace(/ \(.*/, ""); tr.append(el("td", v, v.includes("mucho") ? "alerta" : v.includes("vira") ? "aviso" : v === "neutro" ? "ok" : "")); });
     return tr;
   }));
-  poner("equilibrioNota", conDatos ? `Con ${a.vueltas_analizadas} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.` : typeof eq === "string" ? eq : "Da dos o tres vueltas limpias, sin pasar por boxes.");
+  $("equilibrioTabla").hidden = !conDatos;
+  poner("equilibrioNota", conDatos ? `Con ${a.vueltas_analizadas} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.` : typeof eq === "string" ? eq : "Da dos o tres vueltas limpias, sin pasar por boxes, y aquí verás si el coche se va de morro o de atrás en cada tipo de curva.");
   const per = a.donde_mas_pierde || [];
   $("perdidas").replaceChildren(...(per.length ? per.map(x => parDe(`Curva ${x.curva}` + (x.causa ? `: ${x.causa}` : ""), `+${x.segundos.toFixed(2)} s`)) : [el("div", a.vueltas_analizadas ? "Tu última vuelta es la mejor o casi." : "Aún no hay vueltas.", "nota")]));
-  $("habitos").replaceChildren(...Object.entries(HABITOS).filter(([k]) => a.habitos && a.habitos[k] !== undefined).map(([k, [n, u]]) => parDe(n, a.habitos[k] + u)));
+  const habitos = Object.entries(HABITOS).filter(([k]) => a.habitos && a.habitos[k] !== undefined).map(([k, [n, u]]) => parDe(n, a.habitos[k] + u));
+  $("habitos").replaceChildren(...(habitos.length ? habitos : [el("div", "Cuánto vas a fondo, si pisas gas y freno a la vez, cuánto actúan el ABS y el control de tracción. Sale con tus primeras vueltas limpias.", "nota")]));
 }
 
 function pintarSonido(s) {
@@ -530,13 +582,13 @@ function pintarClon(c) {
 function pintar(e) {
   ultimo = e;
   poner("conexion", e.conexion[0].toUpperCase() + e.conexion.slice(1));
-  $("conexion").classList.toggle("bien", e.leyendo);
+  $("conexion").classList.toggle("bien", e.leyendo); $("conexion").classList.toggle("mal", e.conexion.startsWith("no encuentro"));
   poner("tecla", e.boton || "(sin asignar)");
-  pintarCarrera(e.carrera);
+  pintarCarrera(e.carrera); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
   pintarPlan(e.plan, e.carrera);
   $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
-  apilar($("registro"), e.registro, l => /^(Tú|Ingeniero|Spotter)/.test(l) ? "dicho" : "");
+  apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
   if ($("animaciones") !== document.activeElement) $("animaciones").checked = e.animaciones; Bola.viva(e.animaciones); document.body.classList.toggle("quieto", !e.animaciones);
   if (pestana === "rivales") pintarRivales(e.rivales);
   if (pestana === "telemetria") pintarTodo(e.telemetria);
@@ -551,22 +603,24 @@ function pintar(e) {
   pintarClon(e.clon);
 }
 
+let ronda = 0, espera = 0;
 async function pedir() {
-  try {
-    const r = await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}});
-    pintar(await r.json());
-  } catch (err) {
-    poner("conexion", "El motor se ha parado. Reinicia SimHub.");
-    $("conexion").classList.remove("bien");
-  }
-  setTimeout(pedir, pestana === "telemetria" ? 500 : 250);
+  const mia = ++ronda; clearTimeout(espera); let e = null;
+  try { e = await (await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}})).json(); } catch (err) { /* se avisa abajo */ }
+  if (mia !== ronda) return;  // han cambiado de pestaña mientras tanto: manda la petición nueva
+  if (e) { try { pintar(e); } catch (err) { console.error(err); } }
+  else { poner("conexion", "El motor se ha parado. Reinicia SimHub."); $("conexion").classList.remove("bien"); $("conexion").classList.add("mal"); }
+  espera = setTimeout(pedir, pestana === "telemetria" ? 500 : 250);
 }
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   pestana = b.dataset.t;
   document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("activa", s.id === pestana));
+  b.scrollIntoView({inline: "nearest", block: "nearest"}); pedir();  // sin esperar al siguiente ciclo
 });
+$("verTodo").onchange = e => { $("registro").classList.toggle("todo", e.target.checked); $("registro").scrollTop = 1e6; };
+$("previaHola").onclick = () => enviar("/api/accion", {que: "presentarse"}); $("previaRevision").onclick = () => irA("revision");
 $("cambiar").onclick = () => enviar("/api/boton", {que: "asignar", accion: "hablar"});
 $("volumenSel").oninput = e => enviar("/api/ajuste", {volumen: +e.target.value});
 $("volumenSel").onchange = e => e.target.blur();

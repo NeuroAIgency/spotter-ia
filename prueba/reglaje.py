@@ -1,13 +1,15 @@
-"""Cambios de reglaje: qué propone el ingeniero, quién los aplica y cómo se deshacen."""
+"""Cambios de reglaje: lo que calcula el taller, quién los aplica y cómo se deshacen."""
 import json
 import re
 import time
 from pathlib import Path
 
 import ajustes
+import taller
+from taller import eje_del_aleron
 
 NOMBRE = "Spotter IA"
-MARCA = "CAMBIOS:"
+MARCA = "SINTOMAS:"
 RECUERDO = "RECUERDA:"
 PARADA = "PARADA:"
 INTOCABLES = ("FUEL", "TYRES", "ENGINE_LIMITER", "BALLAST", "RESTRICTOR")
@@ -25,55 +27,9 @@ NOMBRES = {
 AREAS = (("alerones", ("WING",)), ("muelles y alturas", ("SPRING_RATE", "ROD_LENGTH", "PACKER_RANGE", "BUMP_STOP")), ("amortiguadores", ("DAMP",)),
          ("caídas y convergencias", ("CAMBER", "TOE_OUT")), ("presiones", ("PRESSURE",)), ("diferencial", ("DIFF",)),
          ("frenos", ("FRONT_BIAS", "BRAKE")), ("cambio de marchas", ("FINAL", "GEAR", "INTERNAL_GEAR")), ("barras estabilizadoras", ("ARB",)))
-MAXIMO = {False: 6, True: 14}   # ajustes por propuesta: consulta normal y reglaje completo
-TOPE = {False: 3, True: 5}      # pasos por ajuste
+MAXIMO, TOPE = 16, 6   # por si acaso: el taller ya se queda muy por debajo
 PIDE_COMPLETO = re.compile(r"\b(cr[eé]a\w*|haz\w*|hacer\w*|prep[aá]ra\w*|m[oó]nta\w*|(dame|quiero|necesito)\b.{0,15}\b(un|otro))\b.{0,40}\b(reglajes?|set[\s-]?ups?)\b"
                            r"|\b(reglaje|set[\s-]?up)\b.{0,25}\b(completo|entero|complejo|nuevo|desde cero|a fondo)\b", re.I)
-
-# Qué pasa al SUBIR el número de cada ajuste. Sin esto la IA acierta la zona pero a veces la mueve al revés.
-EFECTOS = {
-    "ARB_FRONT": "subvira más, responde antes", "ARB_REAR": "subvira menos, trasera más nerviosa y con menos tracción",
-    "SPRING_RATE delante": "menos agarre delante, subvira más; aguanta mejor el morro al frenar",
-    "SPRING_RATE detrás": "menos agarre y tracción detrás, sobrevira más",
-    "ROD_LENGTH delante": "morro más alto: subvira más, menos riesgo de tocar el suelo",
-    "ROD_LENGTH detrás": "trasera más alta: gira más y es menos estable",
-    "PACKER_RANGE": "más recorrido libre antes del tope: más agarre en apoyo, más riesgo de tocar el suelo",
-    "BUMP_STOP_RATE": "tope más duro: ese eje pierde agarre de golpe al llegar a él",
-    "DAMP_BUMP delante": "el morro baja más despacio al frenar: subvira más al entrar",
-    "DAMP_BUMP detrás": "la trasera se asienta más despacio al acelerar: menos tracción al salir",
-    "DAMP_REBOUND delante": "el morro se levanta más despacio al acelerar: subvira menos al salir",
-    "DAMP_REBOUND detrás": "la trasera se levanta más despacio al frenar: transición más lenta al entrar",
-    "DAMP_FAST_BUMP": "ese eje va más seco en baches y pianos, con menos agarre sobre ellos",
-    "DAMP_FAST_REBOUND": "ese eje tarda más en volver a apoyar tras baches y pianos",
-    "CAMBER": "menos caída negativa: menos agarre de ese eje en apoyo, interior menos caliente",
-    "TOE_OUT delante": "más abierta: entra mejor en curva, menos estable en recta",
-    "TOE_OUT detrás": "más abierta: trasera más suelta e inestable (bajar la hace más estable y con más tracción)",
-    "PRESSURE": "sube la temperatura del centro frente a los bordes",
-    "DIFF_POWER": "más bloqueo al acelerar: subvira más a gas y, si patina, la trasera se va más de golpe (bajar: salida más progresiva)",
-    "DIFF_COAST": "más bloqueo al soltar gas: más estable al entrar pero subvira más (bajar: gira más al entrar)",
-    "DIFF_PRELOAD": "más estable al pasar de freno a gas, pero subvira más",
-    "FRONT_BIAS": "más freno delante: más estable al frenar, subvira más al entrar",
-    "BRAKE_POWER_MULT": "frena más fuerte y bloquea antes"}
-ALERONES = {"delante": "más giro en curvas RÁPIDAS (en lentas no se nota)", "detrás": "trasera más estable en curvas RÁPIDAS y menos velocidad punta"}
-
-GUIA = """Cómo decidir:
-- Mira en qué fase y a qué velocidad falla. Entrada: frenos, diferencial en retención, amortiguadores, convergencia. A mitad de curva: muelles,
-  alturas, caídas, barras. Salida: diferencial en aceleración, muelles y amortiguadores traseros. Solo en rápidas: alerones. Velocidad punta: alerones y marchas.
-- Cada ajuste de la lista dice qué pasa al SUBIR su número; bajarlo hace lo contrario. Repasa uno por uno que vaya en la dirección que buscas.
-  No pongas ninguno que empeore algo de lo que se queja el piloto o de lo que sale en "conduccion".
-- Los cambios se ayudan entre sí, no se anulan. Las barras son un retoque fino, no la respuesta a todo: no propongas solo barras.
-- Gomas, orientativo: interior de 5 a 12 grados más caliente que el exterior está bien (si es más, sobra caída negativa; si es menos, falta). Centro a menos de
-  3 grados de la media de los bordes está bien (si es más caliente, sobra presión; si es más frío, falta). Si está bien, no lo toques. Mira cada eje por separado.
-- No digas que has medido algo que no está en los datos. Si el fallo es de los hábitos del piloto o de una sola curva, es de conducción: dilo y no toques
-  el coche."""
-
-
-def efecto(ajuste, etiqueta=""):
-    base, eje = partir(ajuste)
-    if base.startswith("WING"):
-        return ALERONES.get(eje_del_aleron(etiqueta), "más carga en ese alerón: más agarre en curvas rápidas y menos punta")
-    return EFECTOS.get(f"{base} {eje}") or EFECTOS.get(base, "")
-
 
 def partir(ajuste):
     if ajuste[-3:] in ("_LF", "_RF"):
@@ -83,26 +39,8 @@ def partir(ajuste):
     return ajuste, ""
 
 
-def eje_del_aleron(etiqueta):
-    """El número del alerón no dice cuál es: cambia con cada coche. Solo vale el nombre que le pone el juego."""
-    t = etiqueta.lower()
-    return "delante" if re.search(r"front|delant|splitter|canard", t) else "detrás" if re.search(r"rear|tras|gurney", t) else ""
-
-
 def area(ajuste):
     return next((n for n, prefijos in AREAS if ajuste.startswith(prefijos)), "otros")
-
-
-def al_reves(ajuste, pasos, gomas):
-    """Si las temperaturas medidas dicen lo contrario que el cambio. La IA a veces confunde el signo de la caída."""
-    base, eje = partir(ajuste)
-    ruedas = [r for nombre, r in gomas.items() if nombre.startswith({"delante": "delant", "detrás": "tras"}.get(eje, "-"))]
-    if not ruedas or base not in ("CAMBER", "PRESSURE"):
-        return False
-    media = lambda dato: sum(r[dato] for r in ruedas) / len(ruedas)
-    if base == "CAMBER":
-        return pasos < 0 and media("interior_menos_exterior") > 12 or pasos > 0 and media("interior_menos_exterior") < 5
-    return pasos > 0 and media("centro_menos_media_de_bordes") > 3 or pasos < 0 and media("centro_menos_media_de_bordes") < -3
 
 
 def pide_completo(pregunta):
@@ -119,8 +57,8 @@ def nombre_humano(ajuste, etiqueta=""):
 
 
 def separar(texto):
-    """Divide la respuesta de la IA en lo que se dice, los cambios del coche, lo que quiere recordar y la parada."""
-    listas = {MARCA: [], RECUERDO: [], PARADA: []}
+    """Divide la respuesta de la IA en lo que se dice, los síntomas del coche (None si no habla de reglaje), lo que quiere recordar y la parada."""
+    listas, hay = {MARCA: [], RECUERDO: [], PARADA: []}, set()
     trozos = re.split(f"({MARCA}|{RECUERDO}|{PARADA})", texto)
     dicho = trozos[0].strip()
     for marca, resto in zip(trozos[1::2], trozos[2::2]):
@@ -129,8 +67,9 @@ def separar(texto):
             lista = json.loads(m.group(0)) if m else []
         except ValueError:
             lista = []
+        hay.add(marca)
         listas[marca] += lista if isinstance(lista, list) else []
-    return dicho, [c for c in listas[MARCA] if isinstance(c, dict)], [r for r in listas[RECUERDO] if isinstance(r, str)], \
+    return dicho, taller.validar(listas[MARCA]) if MARCA in hay else None, [r for r in listas[RECUERDO] if isinstance(r, str)], \
         next((p for p in listas[PARADA] if isinstance(p, dict)), None)
 
 
@@ -141,6 +80,8 @@ def numero(x):
 class Reglaje:
     def __init__(self, archivo_modo, archivo_ruta):
         self.archivo_modo, self.archivo_ruta = archivo_modo, archivo_ruta
+        self.archivo_base = Path(archivo_modo).with_name("reglaje_base.json")
+        self.usadas = {}        # lo que movió la última propuesta, para no insistir en lo mismo si no funcionó
         self.propuesta = None   # {"cambios": [...], "texto": str, "aplicable": bool}
         self.orden = None       # lo que se ha mandado al juego y aún no ha contestado
         self.ultimo = None      # lo último aplicado, para deshacer
@@ -199,65 +140,73 @@ class Reglaje:
 
     # --- propuestas -------------------------------------------------------------
     def para_la_ia(self, crear=False, carrera=False):
-        maximo, pasos = MAXIMO[crear], TOPE[crear]
-        coche = self.coche()
-        texto = ("\nREGLAJE. Si el piloto se queja de cómo va el coche, o pide un reglaje o cambiarlo, decide los cambios con lo que "
-                 "dice y con el bloque \"conduccion\". Di en una o dos frases qué notas y qué buscas, sin recitar los números de los "
-                 f"cambios, y añade una última línea que empiece por {MARCA} con una lista JSON de como mucho {maximo} cambios. "
-                 "Si no toca cambiar el coche, no pongas esa línea.\n" + GUIA + "\n")
-        if crear:
-            texto += (f"Quiere un reglaje COMPLETO: entre 8 y {maximo} cambios, en al menos cuatro zonas distintas (todas las que el coche deje tocar y "
-                      "tengan sentido), que formen un conjunto pensado para este coche, este circuito y lo que cuenta el piloto. Con problemas de entrada o de salida, piensa "
-                      "también en amortiguadores y reparto de frenada. Si aún no hay "
-                      "datos de sus vueltas, parte de lo que se sabe de ese circuito y ese tipo de coche, y di que es un punto de partida.\n")
-        else:
-            texto += "Lo normal son de 3 a 6 cambios en dos o tres zonas que ataquen el problema juntas. Uno solo, únicamente si es un detalle.\n"
-        if self.ultimo:
-            texto += f"Lo último que le pusiste al coche, y ya lleva: {self.ultimo['detalle']}. No lo repitas sin más: si no bastó, prueba en otra zona.\n"
+        texto = f"""
+REGLAJE. Los cambios del coche no los decides tú: los calcula el programa con la telemetría y con lo que diga el piloto, y los cuenta él
+después de tu frase. Tú solo traduces lo que nota. Si se queja de cómo va el coche, o pide un reglaje o que le cambies algo, di en una o
+dos frases qué has entendido y qué se busca, sin nombrar piezas ni números, y añade una última línea que empiece por {MARCA} con una
+lista JSON. Cada elemento es una de estas cosas:
+- {{"que": "subvira" o "sobrevira", "fase": "entrada", "medio" o "salida", "curvas": "lentas", "medias" o "rápidas", "cuanto": de 1 a 3}}.
+  Subvira: no gira, se va de morro, empuja. Sobrevira: se va de atrás, la trasera está nerviosa, trompea. Si no dice la fase o el tipo de
+  curva, no pongas ese campo: no lo supongas. Al frenar o al meter volante es entrada; al dar gas, salida.
+- {{"que": "pianos"}} si salta en pianos o baches. {{"que": "toca_suelo"}}. {{"que": "falta_punta"}} si le falta velocidad en recta.
+  {{"que": "falta_apoyo"}} si quiere más agarre en rápidas. {{"que": "bloquea_delante"}} o {{"que": "bloquea_detras"}} si bloquea al frenar.
+- {{"que": "pedido", "pieza": "...", "eje": "delante" o "detrás", "sentido": "más" o "menos", "cuanto": pasos}} si pide un cambio concreto.
+  Piezas: {", ".join(taller.PIEZAS)}. "más" es más duro, más alto, más carga, más presión, más bloqueo, más caída negativa
+  o el reparto más adelante.
+El bloque "conduccion" ya lo usa el programa por su cuenta: no lo copies aquí. Pon solo lo que haya dicho él con sus palabras. Si pide un reglaje o qué tocar sin decir qué nota, pon {MARCA} [] y el programa usará lo medido.
+Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no pongas esa línea.
+"""
+        if self.ultimo and self.ultimo.get("detalle"):
+            texto += f"Lo último que se le puso al coche, y ya lleva: {self.ultimo['detalle']}.\n"
         if carrera:
             texto += "Está en carrera: el reglaje no se puede cambiar hasta que acabe. Avísale de que será para después.\n"
-        if not coche:
-            return texto + ('No puedes ver el reglaje actual. Formato: [{"ajuste": "alerón trasero", '
-                            '"cambio": "dos clics más", "por": "más apoyo en rápidas"}]\n')
-        lista = []
-        for a in self._editables(coche):
-            fin = a["name"][-3:]
-            if fin in ("_RF", "_RR") and any(x["name"] == a["name"][:-3] + ("_LF" if fin == "_RF" else "_LR") for x in coche["ajustes"]):
-                continue
-            actual = a["items"][int(a["value"])] if a.get("items") and 0 <= a["value"] < len(a["items"]) else numero(a["value"] * a["mult"]) + a["units"]
-            abajo, arriba = round((a["value"] - a["min"]) / a["step"]), round((a["max"] - a["value"]) / a["step"])
-            lista.append(f'{a["name"]} | {area(a["name"])} | {nombre_humano(a["name"], a["label"])} | ahora {actual} | paso {numero(a["step"] * a["mult"])} '
-                         f'| puede bajar {abajo} y subir {arriba}' + (f' | al subir: {efecto(a["name"], a["label"])}' if efecto(a["name"], a["label"]) else ""))
-        return texto + (f'Formato: [{{"ajuste": "WING_1", "pasos": 2, "por": "más apoyo en rápidas"}}]. "por" es el motivo, en menos de '
-                        f'ocho palabras. Los pasos positivos suben el número; como mucho {pasos} por ajuste y 3 en presiones. '
-                        "Los que acaban en _LF o _LR cambian las dos ruedas del eje. Usa solo nombres de esta lista:\n" + "\n".join(lista) + "\n")
+        return texto
 
     @staticmethod
     def _editables(coche):
         return [a for a in coche["ajustes"] if not a.get("readOnly") and a["step"] > 0 and a["max"] > a["min"]
                 and not a["name"].startswith(INTOCABLES)]
 
-    def falta_repartir(self, cambios, crear=False):
-        """Lo que hay que decirle a la IA si se ha quedado corta, o None. Solo cuenta lo que de verdad se puede tocar."""
-        coche = self.coche()
-        nombres = {a["name"] for a in self._editables(coche)} if coche else None
-        pedidos = [str(c.get("ajuste", "")) for c in cambios]
-        if nombres is None:
-            if len(cambios) >= (6 if crear else 2) or not crear and not all("barra" in p.lower() for p in pedidos):
-                return None
-            return "Te has quedado corto. Reparte los cambios entre varias zonas del coche, no solo las barras."
-        hay = {area(n) for n in nombres}
-        tocadas = {area(p) for p in pedidos if p in nombres}
-        if len(tocadas) >= min(4, len(hay)) if crear else tocadas != {"barras estabilizadoras"} or len(hay) == 1:
-            return None
-        return (f"Te has quedado corto: solo tocas {', '.join(sorted(tocadas)) or 'ajustes que no existen'}. Este coche también deja tocar "
-                f"{', '.join(sorted(hay - tocadas))}. Repite la respuesta entera con un conjunto de cambios más completo.")
+    # --- el reglaje del que partió el piloto ------------------------------------------
+    def _valores(self, coche):
+        return {a["name"]: a["value"] for a in self._editables(coche)}
 
-    def proponer(self, cambios, crear=False, gomas=None):
+    def _base(self, coche):
+        """Mientras el coche lleve lo último que se le puso, la referencia sigue siendo el reglaje original. Si el piloto ha cargado
+        otro o lo ha tocado a mano, la referencia pasa a ser ese."""
+        guardado = ajustes.leer_json(self.archivo_base, {}, dict).get(f"{coche['coche']}|{coche['pista']}")
+        actual = self._valores(coche)
+        try:
+            if guardado and all(abs(actual[n] - v) < 1e-6 for n, v in guardado["puesto"].items()):
+                return guardado["base"]
+        except (KeyError, TypeError):
+            pass
+        return actual
+
+    def _recordar_base(self, coche, base):
+        todo = ajustes.leer_json(self.archivo_base, {}, dict)
+        todo[f"{coche['coche']}|{coche['pista']}"] = {"base": base, "puesto": self._valores(coche)}
+        ajustes.guardar_json(self.archivo_base, dict(list(todo.items())[-40:]))
+
+    # --- propuestas -------------------------------------------------------------
+    def preparar(self, sintomas, completo, medido, gomas):
+        """Calcula los cambios con lo medido y lo que dice el piloto. Devuelve lo que hay que decir."""
+        coche = self.coche()
+        mismo = bool(coche and self.ultimo and self.ultimo["donde"] == (coche["coche"], coche["pista"]))
+        plan = taller.calcular(self._editables(coche) if coche else None, medido, gomas, sintomas, completo,
+                               self._base(coche) if coche else None, self.ultimo.get("usadas") if mismo else None)
+        if not plan["cambios"]:
+            return plan["motivo"]
+        texto = self.proponer(plan["cambios"])
+        if texto and self.propuesta:
+            self.propuesta["busca"], self.usadas = plan["busca"], plan["usadas"]
+        return texto or plan["motivo"] or "No encuentro un cambio que valga en este coche."
+
+    def proponer(self, cambios):
         """Valida lo que pide la IA. Devuelve la frase que lo explica, o None si no queda nada válido."""
         coche = self.coche()
         if not coche:
-            libres = [{"nombre": c["ajuste"][:60], "cambio": c["cambio"][:60], "por": self._motivo(c)} for c in cambios[:MAXIMO[crear]]
+            libres = [{"nombre": c["ajuste"][:60], "cambio": c["cambio"][:60], "por": self._motivo(c)} for c in cambios[:MAXIMO]
                       if isinstance(c.get("ajuste"), str) and isinstance(c.get("cambio"), str)]
             if not libres:
                 return None
@@ -266,7 +215,7 @@ class Reglaje:
             resto = len(frases) - 3
             return "Cambia esto: " + "; ".join(frases[:3]) + (f"; y {resto} más, los tienes en pantalla." if resto > 0 else ".")
         disponibles = {a["name"]: a for a in self._editables(coche)}
-        maximo = MAXIMO[crear]
+        maximo = MAXIMO
         buenos, vistos, ejes = [], set(), 0
         for c in cambios:
             ajuste, pasos = c.get("ajuste"), c.get("pasos")
@@ -275,10 +224,7 @@ class Reglaje:
             for derecha, izquierda in (("_RF", "_LF"), ("_RR", "_LR")):
                 if ajuste.endswith(derecha) and ajuste[:-3] + izquierda in disponibles:
                     ajuste = ajuste[:-3] + izquierda
-            tope = 3 if ajuste.startswith("PRESSURE") else TOPE[crear]
-            pasos = max(-tope, min(tope, round(pasos)))
-            if al_reves(ajuste, pasos, gomas or {}):
-                continue
+            pasos = max(-TOPE, min(TOPE, round(pasos)))
             parte = []
             for nombre in [ajuste] + ([ajuste[:-3] + PAREJAS[ajuste[-3:]]] if ajuste[-3:] in PAREJAS else []):
                 a = disponibles.get(nombre)
@@ -338,8 +284,9 @@ class Reglaje:
             return "Ese cambio era para otro coche o circuito. Pídeme uno nuevo."
         if coche.get("impuesto"):
             return "Esta sesión no deja cambiar el reglaje."
+        base = self._base(coche)
         self._mandar(coche, p["cambios"], "aplicar")
-        self.orden["detalle"] = p["detalle"]
+        self.orden.update(detalle=p["detalle"], base=base, usadas=self.usadas)
         return "Lo estoy poniendo." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, que lo pongo yo."
 
     def deshacer(self):
@@ -352,7 +299,9 @@ class Reglaje:
             return "No hay ningún cambio mío que deshacer."
         if not coche or (coche["coche"], coche["pista"]) != self.ultimo["donde"]:
             return "Ese cambio era de otro coche o circuito."
+        base = self._base(coche)
         self._mandar(coche, [{"name": h["name"], "value": h["antes"]} for h in self.ultimo["hechos"]], "deshacer")
+        self.orden["base"] = base
         return "Lo dejo como estaba." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, y lo dejo como estaba."
 
     def novedades(self):
@@ -363,14 +312,17 @@ class Reglaje:
         r = (coche or {}).get("respuesta") or {}
         if r.get("id") != self.orden["id"]:
             return None
-        motivo, detalle, self.orden = self.orden["motivo"], self.orden.get("detalle", ""), None
+        orden, self.orden = self.orden, None
+        motivo, detalle = orden["motivo"], orden.get("detalle", "")
         (self.carpeta / "orden.json").unlink(missing_ok=True)
         if r.get("error"):
             return r["error"]
+        if orden.get("base"):
+            self._recordar_base(coche, orden["base"])
         if motivo == "deshacer":
             self.ultimo = None
             return f"Ya está como antes, y guardado como {NOMBRE}."
-        self.ultimo = {"hechos": r["hechos"], "donde": (coche["coche"], coche["pista"]), "detalle": detalle}
+        self.ultimo = {"hechos": r["hechos"], "donde": (coche["coche"], coche["pista"]), "detalle": detalle, "usadas": orden.get("usadas") or {}}
         self.propuesta = None
         return f"Hecho. Está puesto y guardado como {NOMBRE}. Sal, da tres vueltas y me cuentas."
 

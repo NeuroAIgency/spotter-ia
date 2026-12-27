@@ -28,12 +28,19 @@ ACCIONES = {
     "parada_modo": ("¿Quién prepara la parada?", "Cambia entre la IA y tú"),
     "entrenador": ("Entrenador curva a curva", "En práctica, te corrige al salir de cada curva"),
     "conduccion": ("¿Dónde pierdo tiempo?", "Lo piensa ChatGPT con tus últimas vueltas"),
-    "setup": ("¿Qué le toco al coche?", "Propone hasta 6 cambios, en varias zonas del coche"),
-    "setup_crear": ("Créame un reglaje", "Reglaje completo, de 8 a 14 cambios, para este coche y circuito"),
+    "setup": ("¿Qué le toco al coche?", "Cambios para lo que más falla, con lo medido"),
+    "setup_crear": ("Créame un reglaje", "Repasa todo: equilibrio en cada tipo de curva, caídas y presiones"),
     "setup_aplicar": ("Aplicar los cambios", "Pone en el juego lo que ha propuesto"),
     "setup_deshacer": ("Deshacer los cambios", "Vuelve a como estaba antes"),
     "setup_modo": ("¿Quién ajusta el coche?", "Cambia entre la IA y tú"),
 }
+
+
+GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repetir", "silencio", "avisos")),
+          ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "parte")),
+          ("Parada en boxes", ("parada_poner", "parada_gomas", "parada_sin_gomas", "litros_mas", "litros_menos", "puesto_salida", "parada_modo")),
+          ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_modo")))
+GRUPO = {accion: grupo for grupo, acciones in GRUPOS for accion in acciones}
 
 
 def describir(entrada):

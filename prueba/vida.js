@@ -80,8 +80,14 @@ function apilar(caja, lineas, clase) {
   const antes = caja.lineas || []; let igual = 0;
   for (let salto = 0; salto <= antes.length; salto++) if (antes.slice(salto).every((l, i) => l === lineas[i])) { igual = antes.length - salto; for (let i = 0; i < salto; i++) caja.firstChild?.remove(); break; }
   const primera = !antes.length; caja.lineas = lineas;
-  lineas.slice(igual).forEach(l => { const d = el("div", l, clase(l)); caja.append(d); if (!primera) animar(d, [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}], 260); });
+  lineas.slice(igual).forEach(l => { const d = clase(l); caja.append(d); if (!primera) animar(d, [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}], 260); });
   if (lineas.length > igual) caja.scrollTo({top: caja.scrollHeight, behavior: primera || Bola.quieta() ? "auto" : "smooth"});
+}
+const DICHO = /^(Tú|Ingeniero|Spotter|Informe de la carrera)(?: \(([\d.,]+) s\))?: ([\s\S]*)$/;
+function lineaDeRadio(l) {
+  const m = DICHO.exec(l); if (!m) return el("div", l, "sistema");
+  const d = el("div", null, "dicho"), quien = m[1] === "Informe de la carrera" ? "Ingeniero" : m[1], texto = el("span", m[3]); d.dataset.q = quien;
+  if (m[2]) texto.append(el("small", `${m[2].replace(".", ",")} s`)); d.append(el("b", quien), texto); return d;
 }
 const enCascada = filas => filas.forEach((f, i) => animar(f, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], 260, {delay: Math.min(i, 14) * 28, fill: "backwards"}));
 
@@ -103,6 +109,8 @@ addEventListener("DOMContentLoaded", () => {
     if (i === actual) return; const lado = i > actual ? 1 : -1; actual = i; subrayar(true); document.querySelector("main").scrollTop = 0;
     animar(document.querySelector("section.activa"), [{opacity: 0, transform: `translateX(${lado * 18}px)`}, {opacity: 1, transform: "none"}], 240);
   }));
+  const nav = document.querySelector("nav"), masPestanas = () => nav.classList.toggle("mas", nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 8);
+  nav.addEventListener("scroll", masPestanas, {passive: true}); addEventListener("resize", masPestanas); masPestanas();
   subrayar(false); addEventListener("resize", () => subrayar(false)); document.fonts?.ready.then(() => subrayar(false));
   // Mantener la bola es lo mismo que mantener el botón del volante.
   const bola = $("bolaBoton"); let pulsada = false;

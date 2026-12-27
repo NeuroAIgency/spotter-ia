@@ -55,12 +55,17 @@ const MARCAS = {bien: "✓", mal: "✕", aviso: "!", espera: "○"}, PALABRAS = 
 const ARREGLOS = {entrar: ["Entrar en ChatGPT", () => enviar("/api/revision", {que: "entrar"})], sonido: ["Elegir otro", () => irA("ingeniero")], botones: ["Asignar", () => irA("botones")]};
 const irA = t => document.querySelector(`nav button[data-t="${t}"]`).click();
 
+function filaRevision(f) {
+  const d = el("div", null, "comprobacion"), m = el("b", MARCAS[f.estado], f.estado), c = el("div"); m.title = PALABRAS[f.estado]; m.setAttribute("aria-label", PALABRAS[f.estado]);
+  c.append(el("div", f.nombre), el("div", f.detalle, "nota")); d.append(m, c);
+  if (ARREGLOS[f.arreglo]) { const b = el("button", ARREGLOS[f.arreglo][0], "boton"); b.onclick = ARREGLOS[f.arreglo][1]; d.append(b); }
+  return d;
+}
+
 function pintarRevision(r) {
   const antes = pintarRevision.antes || {}; pintarRevision.antes = Object.fromEntries(r.filas.map(f => [f.nombre, f.estado]));
   cambio("comprobaciones", r.filas, e => e.replaceChildren(...r.filas.map((f, i) => {
-    const d = el("div", null, "comprobacion"), m = el("b", MARCAS[f.estado], f.estado), c = el("div"); m.title = PALABRAS[f.estado]; m.setAttribute("aria-label", PALABRAS[f.estado]);
-    c.append(el("div", f.nombre), el("div", f.detalle, "nota")); d.append(m, c);
-    if (ARREGLOS[f.arreglo]) { const b = el("button", ARREGLOS[f.arreglo][0], "boton"); b.onclick = ARREGLOS[f.arreglo][1]; d.append(b); }
+    const d = filaRevision(f), m = d.firstChild;
     if (antes[f.nombre] !== f.estado) setTimeout(() => animar(m, [{transform: "scale(0) rotate(-40deg)"}, {transform: "scale(1.25)", offset: .7}, {transform: "none"}], 380), i * 45);
     return d;
   })));

@@ -478,6 +478,10 @@ def plano(valor, nombre, salida):
         salida[nombre] = round(valor, 3) if isinstance(valor, float) else valor
 
 
+BANDERAS = {"None": "Ninguna", "Green": "Verde", "Yellow": "Amarilla", "Blue": "Azul", "Black": "Negra", "White": "Blanca", "Orange": "Naranja",
+            "Checkered": "A cuadros"}
+
+
 def carrera():
     lector = spotter.LECTOR
     if not lector.jugando():
@@ -504,7 +508,7 @@ def carrera():
         "consumo": round(lector.consumo, 2) if lector.consumo else None,
         "autonomia": round(hay / lector.consumo, 1) if lector.consumo else None,
         "ruedas": ruedas, "aire": round(n.get("AirTemperature") or 0), "pista": round(n.get("RoadTemperature") or 0),
-        "bandera": n.get("Flag_Name"), "boxes": bool(n.get("IsInPitLane") or n.get("IsInPit")),
+        "bandera": BANDERAS.get(n.get("Flag_Name") or "None", n.get("Flag_Name")), "boxes": bool(n.get("IsInPitLane") or n.get("IsInPit")),
     }
 
 
@@ -564,7 +568,7 @@ def estado(pestana):
         "plan": spotter.CARRERA.plan, "parada": spotter.PARADA.estado(spotter.LECTOR), "rivales": rivales() if spotter.LECTOR.jugando() else [],
         "radio": radio(), "boton": botones.describir(spotter.BOTONES.asignados.get("hablar")),
         "botones": {"asignando": spotter.BOTONES.asignando, "mandos": [m.get_name() for m in list(spotter.BOTONES.mandos.values())],
-                    "lista": [{"id": a, "nombre": n, "nota": d, "boton": botones.describir(spotter.BOTONES.asignados.get(a))}
+                    "lista": [{"id": a, "nombre": n, "nota": d, "grupo": botones.GRUPO.get(a, "Otros"), "boton": botones.describir(spotter.BOTONES.asignados.get(a))}
                               for a, (n, d) in botones.ACCIONES.items()]}, "registro": list(REGISTRO.lineas)[-60:],
         "ajustes": {"voz": voz, "radio": efecto, "voces": voces.lista(spotter.CARPETA_VOCES),
                     "avisos": spotter.avisos_activos(), "volumen": spotter.VOLUMEN["valor"], "silencio": spotter.SILENCIO.is_set(), "nivel": spotter.nivel_comentarios(), "personalidad": texto,
@@ -574,6 +578,9 @@ def estado(pestana):
         "actualizacion": {**ACTUALIZADOR.resumen(), "plugin": PLUGIN["viejo"], "error": PLUGIN["error"]}, "nube": spotter.NUBE.estado, "animaciones": ajustes.leer(spotter.DATOS / "animaciones.txt", "si") != "no",
         "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), **spotter.REGLAJE.estado()},
     }
+    if not r["leyendo"]:
+        # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
+        r["previa"] = {"listo": spotter.LISTO.is_set(), "filas": revision()}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     if pestana == "revision":

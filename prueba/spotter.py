@@ -494,28 +494,17 @@ def lo_que_se_sabe(pregunta, fallo):
 
 
 def pensar(pregunta, crear, vigente):
-    """Lo que contesta la IA, con los cambios de coche, los recuerdos y la parada ya atendidos."""
-    esfuerzo = "medium" if crear else "low"
+    """Lo que contesta la IA, con el reglaje, los recuerdos y la parada ya atendidos. La IA entiende al piloto; los cambios los calcula el taller."""
     pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR)) + MEMORIA + EDITAR_PARADA
-    respuesta = preguntar_a_codex(pedido, esfuerzo, vigente=vigente)
-    texto, cambios, recuerdos, pedida = reglaje.separar(respuesta)
-    corto = REGLAJE.falta_repartir(cambios, crear) if cambios else None
-    if corto:
-        print("El reglaje se quedaba corto. Le pido otro más completo.")
-        try:
-            nuevo = reglaje.separar(preguntar_a_codex(f"{pedido}\nTu respuesta anterior fue:\n{respuesta}\n{corto}", esfuerzo, vigente=vigente))
-            if nuevo[1]:
-                texto, cambios = nuevo[:2]
-        except RuntimeError as e:
-            print("Me quedo con el primero:", e)
+    texto, sintomas, recuerdos, pedida = reglaje.separar(preguntar_a_codex(pedido, vigente=vigente))
     if not vigente():
         raise nube.Cancelado()
     if pedida:
         texto = f"{texto} {parada_de_la_ia(pedida)}"
     for recuerdo in recuerdos[:3]:
         PILOTO.recordar(recuerdo)
-    if cambios:
-        texto = f"{texto} {REGLAJE.proponer(cambios, crear, CONDUCCION.gomas()) or 'Pero no encuentro un ajuste que valga en este coche.'}"
+    if sintomas is not None or crear:
+        texto = f"{texto} {REGLAJE.preparar(sintomas or [], crear, CONDUCCION.equilibrio(), CONDUCCION.gomas())}"
     return texto
 
 

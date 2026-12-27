@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 20)
+﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 21)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -61,7 +61,8 @@ SIN CHATGPT
 
 3. LAS PESTAÑAS
 ---------------
-Carrera      Tus datos en directo, el plan de paradas y lo que se dice por radio.
+Carrera      Tus datos en directo, a quién tienes delante y detrás, el plan de paradas y lo que os decís por radio.
+             Sin juego abierto, te dice qué falta para empezar.
 Rivales      Clasificación, distancias y tiempos de todos.
 Telemetría   Todo lo que manda SimHub, con buscador.
 Coche        Cómo va el coche, dónde pierdes tiempo y el reglaje.
@@ -140,12 +141,17 @@ CÓMO USARLO
    En prácticas y clasificación te dice cada vuelta el tiempo y dónde lo pierdes. Cuando vuelves a boxes tras
    3 vueltas o más, te hace un repaso y te propone cambios.
 
-CUÁNTO CAMBIA
-   Una queja o "¿Qué le toco?"      Hasta 6 cambios, en las zonas del coche que tengan que ver con lo que falla.
-   "Créame un reglaje"              Reglaje completo, de 8 a 14 cambios. Vale el botón o pedírselo hablando: "hazme un setup para Monza".
-   Puede tocar todo lo que deje el coche: alerones, muelles, alturas, topes, amortiguadores, caídas, convergencias, presiones,
-   diferencial, frenos, marchas y barras. No toca gasolina, compuesto, lastre ni limitadores.
-   Por radio te dice cuántos son y en qué zonas. La lista, con el motivo de cada uno, está en la pestaña Coche.
+CÓMO DECIDE LOS CAMBIOS
+   ChatGPT solo entiende lo que le cuentas. Los cambios los calcula el programa con reglas de ingeniería de pista, con lo que ha medido
+   en tus vueltas y las temperaturas de las gomas. Para lo mismo, siempre sale lo mismo.
+   Una queja o "¿Qué le toco?"      De 1 a 5 cambios, solo para eso. No aprovecha para tocar otras cosas.
+   "Créame un reglaje"              Repasa todo: entrada, mitad y salida en curvas lentas, medias y rápidas, caídas y presiones.
+   "Súbeme dos puntos el alerón"    Hace exactamente eso y nada más.
+   Cambia poco cada vez y nunca se aleja mucho del reglaje con el que empezaste, aunque insistas.
+   No pone un cambio que empeore otro problema claro. Si el coche está bien, te lo dice y no toca nada.
+   Sin vueltas y sin decirle qué notas, no se inventa un reglaje: te pide dos o tres vueltas limpias.
+   No toca solo la convergencia, las marchas, la gasolina, el compuesto ni el lastre.
+   La lista, con el motivo de cada cambio, está en la pestaña Coche.
    Cuanto más concreto seas, mejor acierta: en qué curvas (lentas o rápidas) y cuándo (al frenar, en medio o al dar gas).
 
 QUIÉN PONE LOS CAMBIOS (se elige en la pestaña Coche o con el botón "¿Quién ajusta el coche?")
