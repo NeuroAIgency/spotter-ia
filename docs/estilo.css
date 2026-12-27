@@ -65,10 +65,10 @@ h2{font-size:clamp(28px,3.4vw,52px);line-height:1.08;margin-bottom:.55em}
 #marco{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 0 5px var(--c,transparent),inset 0 0 90px -10px var(--c,transparent)}#marco.puesto{opacity:1;animation:ondea .7s ease-in-out infinite alternate}@keyframes ondea{to{opacity:.4}}
 
 .personajes{display:grid;border-top:1px solid var(--linea)}
-.personajes button{display:grid;grid-template-columns:minmax(120px,.5fr) 1fr auto;gap:8px 28px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--linea);padding:clamp(14px,1.8vw,24px) 14px;cursor:pointer;transition:background-color .25s,padding .35s var(--curva)}
+.personajes button{display:grid;grid-template-columns:minmax(120px,.5fr) 1fr auto;gap:8px 28px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--linea);padding:clamp(14px,1.8vw,24px) 14px;cursor:pointer;transition:background-color .25s}
 .personajes button::after{content:"Escuchar";color:var(--bruma);font-size:.9em}.personajes button.sonando::after{content:"Hablando";color:var(--ambar)}
-.personajes b{font:700 clamp(24px,2.7vw,40px)/1.1 var(--titulo);transition:color .2s}.personajes span{color:var(--bruma)}
-.personajes button:hover{background:rgba(255,176,0,.07);padding-left:26px}.personajes button:hover b,.personajes .sonando b{color:var(--ambar)}
+.personajes b{font:700 clamp(24px,2.7vw,40px)/1.1 var(--titulo);transition:color .2s,transform .35s var(--curva)}.personajes span{color:var(--bruma)}
+.personajes button:hover{background:rgba(255,176,0,.07)}.personajes button:hover b{transform:translateX(12px)}.personajes button:hover b,.personajes .sonando b{color:var(--ambar)}
 .notas{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);color:#d8d3e0}
 
 #estrategia label{display:block;font-size:1.06em}output{font:700 1.5em/1 var(--datos);color:var(--ambar);padding:0 .12em}
@@ -110,7 +110,7 @@ input[type=range]{width:100%;height:36px;margin:10px 0 22px;accent-color:var(--a
 footer{background:var(--asfalto);padding:40px var(--margen) 120px;color:var(--bruma);font-size:.9em;display:grid;gap:6px}
 
 /* La radio te acompaña: en cada tramo, lo que él diría ahí. */
-#radio{position:fixed;z-index:9;left:50%;bottom:18px;width:min(720px,calc(100vw - 28px));height:72px;transform:translate(-50%,0);background:#0b0c16;border:1px solid var(--linea);border-radius:20px;display:flex;align-items:center;gap:14px;padding:0 14px 0 82px;transition:height .4s var(--curva),transform .45s var(--curva),visibility .45s;overflow:hidden}
+#radio{contain:layout paint;position:fixed;z-index:9;left:50%;bottom:18px;width:min(720px,calc(100vw - 28px));height:72px;transform:translate(-50%,0);background:#0b0c16;border:1px solid var(--linea);border-radius:20px;display:flex;align-items:center;gap:14px;padding:0 14px 0 82px;transition:height .4s var(--curva),transform .45s var(--curva),visibility .45s;overflow:hidden}
 #radio[hidden]{display:flex;visibility:hidden;transform:translate(-50%,130%)}
 #bolaChica{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#subtituloChico{flex:1;position:relative;font-size:15.5px;line-height:1.35;color:#ddd7e4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #radio.habla{height:146px;padding:84px 24px 0;justify-content:center}#radio.habla #subtituloChico{text-align:center;color:var(--luz);font-weight:600}#radio.habla #escuchar{position:absolute;right:12px;top:12px}#escuchar{position:relative;flex:none}
