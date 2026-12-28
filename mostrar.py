@@ -8,8 +8,8 @@ if len(sys.argv) > 1:
         for p in d["Screens"][0]["Items"]: p["Bindings"]["Visible"]["Formula"]["Expression"] = "isnull([DataCorePlugin.GameData.NewData.Flag_Yellow],0)>=0" if "Flag" not in p["Name"] or "Yellow" in p["Name"] else "isnull([DataCorePlugin.GameData.NewData.Flag_Blue],0)>0"
         f.write_text(json.dumps(d), encoding="utf-8")
     f = c / "OverlayLayouts" / (s.NOMBRE + ".olayout"); d = json.loads(f.read_text(encoding="utf-8")); d["AutoMode"] = 1; f.write_text(json.dumps(d), encoding="utf-8")
-    for f in (c / "PluginsData" / "Common").glob("GraphicalDashPlugin*.json"):
+    for f in (c / "PluginsData" / "Common").glob("DashStudioSettings*.json"):
         try: d = json.loads(f.read_text(encoding="utf-8-sig"))
         except ValueError: continue
-        print(f.name, list(d)[:30])
+        print(f.name, list(d)[:45])
         if "LayoutParameters" in d: d["LayoutParameters"][s.NOMBRE] = {"AutoStart": True, "GameParameters": {}}; f.write_text(json.dumps(d), encoding="utf-8"); print("  autoarranque puesto")

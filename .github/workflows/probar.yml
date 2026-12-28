@@ -32,13 +32,15 @@ jobs:
         shell: pwsh
         run: |
           $py = "$env:LOCALAPPDATA\SpotterIA\entorno\Scripts\python.exe"; $s = "${env:ProgramFiles(x86)}\SimHub"
+          python -m pip install -q pyautogui pillow
+          python primero.py
           & $py mostrar.py; Start-Sleep 4
           & "$s\SimHubWPF.exe" -exit; Start-Sleep 12; Get-Process SimHubWPF -ErrorAction SilentlyContinue | Stop-Process -Force
-          Get-ChildItem "$s\PluginsData\Common" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
           & $py mostrar.py ver
-          Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 60; .\capturar.ps1 2-overlay
-          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 4; .\capturar.ps1 3-escritorio
-          Get-ChildItem "$s\Logs" -Recurse -Filter *.txt | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName | Select-String -Pattern 'overlay|Spotter|olayout|djson|ERROR' | Select-Object -Last 40 }
+          Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 60
+          python pestanas.py
+          Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'overlay|Spotter|olayout|djson|ERROR' | Select-Object -Last 40
+          Get-ChildItem "$env:LOCALAPPDATA\SpotterIA" -Filter *.txt | Select-Object -ExpandProperty Name
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: fotos, path: C:\fotos}
