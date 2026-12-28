@@ -18,7 +18,10 @@ def lit(m):
 def cambiar(x, f):
     if isinstance(x, dict): return {k: (f(v) if k == "Expression" else cambiar(v, f)) for k, v in x.items()}
     return [cambiar(v, f) for v in x] if isinstance(x, list) else x
-poner = lambda s: re.sub(r"\[([A-Za-z.]+)\.(\w+)\]", lit, s)
+def poner(s):
+    s = re.sub(r"\[([A-Za-z.]+)\.(\w+)\]", lit, s); s = re.sub(r"getopponentleaderboardposition_aheadbehind\(-?\d\)", "4", s)
+    for f, v in (("drivername", "'Müller'"), ("driverrelativegaptoplayer", "(0-0.8)"), ("driverlastlap", "secondstotimespan(108.4)"), ("driverbestlap", "secondstotimespan(107.4)"), ("driveriscarinpitlane", "true"), ("driverposition", "5")): s = s.replace(f + "(4)", v)
+    return s
 for letra, f in (("A", lambda s: s), ("B", poner), ("C", lambda s: poner(s).replace("isnull(0,0)>0", "1>0") if "0,0)>0" in poner(s) else poner(s))):
     for i, p in enumerate(base["Screens"]):
         d = copy.deepcopy(base); s = cambiar(p, f); s["IdleScreen"] = s["InGameScreen"] = True; d["Screens"] = [s]; n = f"Prueba {letra}{i}"
