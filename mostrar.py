@@ -28,16 +28,10 @@ for letra, f in (("A", lambda s: s), ("B", poner), ("C", lambda s: poner(s).repl
         fi = {**ficha, "Title": n, "ScreenCount": 1.0, "InGameScreensIndexs": [0], "IdleScreensIndexs": [0], "MainPreviewIndex": 0}; d["Metadata"] = fi; d["Id"] = d["Id"][:-2] + f"{'ABC'.index(letra)}{i}"
         t._escribir(c / "DashTemplates" / n / (n + ".djson"), d); t._escribir(c / "DashTemplates" / n / (n + ".djson.metadata"), fi)
 
-# La tecla de los clips: otro hilo la registra como atajo global, igual que un grabador, y se mira si le llega.
-import momentos, threading, ctypes, time; from ctypes import wintypes
-u = ctypes.windll.user32
-for texto, mod in (("alt+f10", 1), ("ctrl+shift+s", 6), ("ctrl+f9", 2)):
-    oido = []
-    def escucha():
-        print("  atajo registrado", bool(u.RegisterHotKey(None, 1, mod, momentos.teclas(texto)[-1]))); m = wintypes.MSG(); fin = time.time() + 3
-        while time.time() < fin:
-            if u.PeekMessageW(ctypes.byref(m), None, 0x0312, 0x0312, 1): oido.append(1)
-            time.sleep(.01)
-        u.UnregisterHotKey(None, 1)
-    h = threading.Thread(target=escucha); h.start(); time.sleep(.5); momentos.pulsar(momentos.teclas(texto)); h.join(); print("Spotter tecla", texto, "le llega" if len(oido) == 1 else f"FALLA {len(oido)}")
-print("Spotter instalado:", momentos.instalado())
+F, S, L = list(t.FONDOS), list(t.ESTILOS), list(t.LETRAS)
+for i in range(16):
+    e = dict(color=("#ffb000", "#e10600", "#1f5fd6", "#00a19b", "#7ed321", "#d6249f")[i % 6], color2=("#2f6fd0", "#f2f2f2", "#ff5a1f", "#c6ced8", "#12355b", "#3b1a7a")[i % 6], nombre="Manu Hidrx", dorsal="193" if i > 7 else "27",
+             letra_dorsal=L[i], letra_nombre=L[(i * 5 + 1) % 16], estilo=S[i % 5], fondo=F[i % 7])
+    t._poner_letras(c, e); d, fi = t.crear(**e); s = d["Screens"][0]; s["InGameScreen"] = True; d["Screens"] = [s]; n = f"Prueba E{i}"; fi = {**fi, "Title": n, "ScreenCount": 1.0, "InGameScreensIndexs": [0], "MainPreviewIndex": 0}; d["Metadata"] = fi; d["Id"] = d["Id"][:-2] + f"e{i:x}"
+    t._escribir(c / "DashTemplates" / n / (n + ".djson"), d); t._escribir(c / "DashTemplates" / n / (n + ".djson.metadata"), fi)
+print("Spotter letras:", sorted(x.name for x in (c / "DashFonts").glob("Spotter*")).__len__(), "| licencias:", (D / "app" / "letras_licencias.txt").is_file())
