@@ -64,7 +64,7 @@ class Nube:
     def pedir(self, pedido, esfuerzo="low", limite=None, vigente=lambda: True):
         codex = shutil.which("codex")
         if not codex:
-            raise self._fallar(Fallo("falta", "Me falta Codex.", "No encuentro Codex. Abre INSTALAR.bat."))
+            raise self._fallar(Fallo("falta", "Me falta Codex.", "No encuentro Codex. Puede que tu antivirus lo haya borrado: abre INSTALAR.bat y se repone."))
         limite = limite or {"low": 45, "medium": 100}.get(esfuerzo, 120)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as carpeta:
             salida, inicio = Path(carpeta) / "respuesta.txt", time.monotonic()
@@ -98,7 +98,7 @@ class Nube:
         """Mira si hay sesión, sin gastar una consulta."""
         codex = shutil.which("codex")
         if not codex:
-            self._fallar(Fallo("falta", "", "No encuentro Codex. Abre INSTALAR.bat."))
+            self._fallar(Fallo("falta", "", "No encuentro Codex. Puede que tu antivirus lo haya borrado: abre INSTALAR.bat y se repone."))
             return
         try:
             r = subprocess.run([codex, "login", "status"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, **self._oculto())

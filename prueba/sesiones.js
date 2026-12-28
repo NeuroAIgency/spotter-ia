@@ -1,5 +1,5 @@
 // Pestaña Piloto: sesiones guardadas, vuelta a vuelta. Pestaña Revisión: qué está bien y qué no.
-let sesionAbierta = null;
+let sesionAbierta = null, sesionVista = "";
 const hora = s => new Date(s * 1000).toLocaleString(LOCAL, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
 const esCarrera = s => /race|carrera/i.test(s.tipo || "");
 const esRally = s => s.tipo === "Rally";
@@ -7,6 +7,8 @@ const tipoDe = s => esCarrera(s) ? "Carrera" : esRally(s) ? "Rally" : /qual|clas
 const reloj = t => { const ms = Math.round(t * 1000); return `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6, "0")}`; };
 
 function pintarSesiones(lista) {
+  const abierta = lista.find(s => s.id === sesionAbierta);
+  if (abierta && !$("sesionCaja").hidden && `${abierta.vueltas} ${abierta.puesto} ${abierta.acabada}` !== sesionVista) abrirSesion(abierta.id, true);
   cambio("sesiones", lista, e => e.replaceChildren(...lista.map(s => {
     const tr = el("tr"), b = el("button", s.circuito || "Sin nombre", "enlace"); b.onclick = () => abrirSesion(s.id);
     const td = el("td"); td.append(b);
@@ -16,9 +18,9 @@ function pintarSesiones(lista) {
   $("sinSesiones").hidden = lista.length > 0;
 }
 
-async function abrirSesion(id) {
+async function abrirSesion(id, sola) {
   const r = await fetch("/api/sesion?id=" + id, {headers: {"X-Token": TOKEN}}); if (!r.ok) return;
-  const s = await r.json(); sesionAbierta = id; $("sesionCaja").hidden = false;
+  const s = await r.json(); if (sola && sesionAbierta !== id) return; sesionAbierta = id; $("sesionCaja").hidden = false; sesionVista = `${s.vueltas.length} ${s.puesto} ${s.acabada}`;
   const buenas = s.vueltas.filter(v => v.valida).map(v => v.tiempo), mejor = Math.min(...buenas), normales = buenas.filter(t => t <= mejor * 1.07);
   poner("sesionTitulo", `${s.circuito} · ${s.coche}`);
   const datos = [`${hora(s.hora)}`, `${s.vueltas.length} ${esRally(s) ? (s.vueltas.length === 1 ? "pasada medida" : "pasadas medidas") : "vueltas medidas"}`];
@@ -26,7 +28,7 @@ async function abrirSesion(id) {
   if (s.salida && s.puesto) datos.push(`saliste ${s.salida} y acabaste ${s.puesto}`);
   poner("sesionDatos", datos.join(" · "));
   $("sesionInforme").hidden = !s.informe; $("sesionInforme").textContent = T(s.informe || "");
-  poner("sesionMensaje", " "); pintarVueltas($("sesionGrafica"), s.vueltas); $("sesionCaja").scrollIntoView({behavior: "smooth", block: "nearest"});
+  poner("sesionMensaje", " "); pintarVueltas($("sesionGrafica"), s.vueltas); if (!sola) $("sesionCaja").scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 
 function pintarVueltas(caja, vueltas) {
@@ -74,14 +76,14 @@ function pintarRevision(r) {
 
 function pintarVersion(a) {
   const lista = a.estado === "lista", hay = lista || a.plugin;
-  poner("versionActual", `Prueba ${a.actual}.`);
+  poner("versionActual", `Versión ${a.actual_nombre}.`);
   poner("versionEstado", a.plugin ? "La versión nueva ya está puesta, pero falta cambiar el plugin. Se cierra SimHub, Windows te pide permiso y se vuelve a abrir solo." + (a.error ? ` La última vez falló: ${a.error}` : "")
-    : lista ? `La prueba ${a.version} está bajada. ${a.detalle}` : a.detalle);
+    : lista ? `La versión ${a.nombre} está bajada. ${a.detalle}` : a.detalle);
   $("actualizarYa").hidden = !hay; poner("actualizarYa", a.plugin ? "Cambiar el plugin" : "Actualizar ahora");
   $("buscarVersion").disabled = ["buscando", "bajando"].includes(a.estado); if (document.activeElement !== $("actualizarSola")) $("actualizarSola").checked = a.sola;
-  const nuevas = lista ? [`Qué trae la prueba ${a.version}`, a.notas] : a.novedades.version === a.actual ? [`Qué ha cambiado en la prueba ${a.actual}`, a.novedades.notas] : ["", ""];
+  const nuevas = lista ? [`Qué trae la versión ${a.nombre}`, a.notas] : a.novedades.version === a.actual ? [`Qué ha cambiado en la versión ${a.actual_nombre}`, a.novedades.notas] : ["", ""];
   poner("versionNotas", nuevas[1] ? `${nuevas[0]}\n${nuevas[1]}` : " ");
-  const h = $("hayNueva"), t = T(a.plugin ? "Falta cambiar el plugin" : lista ? `Versión nueva: prueba ${a.version}` : ""); if (h.textContent !== t) { h.textContent = t; if (t) animar(h, [{opacity: 0, transform: "scale(.8)"}, {opacity: 1, transform: "none"}], 300); } h.hidden = !t;
+  const h = $("hayNueva"), t = T(a.plugin ? "Falta cambiar el plugin" : lista ? `Versión nueva: ${a.nombre}` : ""); if (h.textContent !== t) { h.textContent = t; if (t) animar(h, [{opacity: 0, transform: "scale(.8)"}, {opacity: 1, transform: "none"}], 300); } h.hidden = !t;
 }
 
 addEventListener("DOMContentLoaded", () => {

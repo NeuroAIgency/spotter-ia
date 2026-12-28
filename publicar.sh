@@ -18,12 +18,14 @@ for par in "plugin instalador/SpotterIA.dll" "piezas instalador/SpotterIA.Piezas
   [ -z "$(find "$1" -name '*.cs' -newer "$2")" ] || { echo "$1/ ha cambiado y $2 no está recompilado."; exit 1; }
 done
 ./empaquetar.sh "$N"
+# La etiqueta es v25 aunque se enseñe v28122026.25beta: los programas instalados buscan un número.
+NOMBRE=$(sed -n 's/^NOMBRE = "\([^"]*\)".*/\1/p' prueba/informe.py)
 Z=$(mktemp -d)/SpotterIA.zip; cp "spotter-ia-prueba$N.zip" "$Z"
 git add -A
-git diff --cached --quiet || git commit -q -m "Prueba $N
+git diff --cached --quiet || git commit -q -m "$NOMBRE
 
 $NOTAS
 
 Co-Authored-By: Claude Code <noreply@anthropic.com>"
 git push -q origin main
-gh release create "v$N" "$Z" --target main --title "Prueba $N" --notes "$NOTAS"
+gh release create "v$N" "$Z" --target main --title "$NOMBRE" --notes "$NOTAS"

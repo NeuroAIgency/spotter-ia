@@ -47,6 +47,15 @@ def _huella(archivo):
     return h.hexdigest()
 
 
+def nombre_de(carpeta, version):
+    """Cómo se enseña esa versión: v28122026.25beta. Las antiguas no lo traían."""
+    try:
+        m = re.search(r'^NOMBRE = "([\w.]+)"', (Path(carpeta) / "informe.py").read_text(encoding="utf-8"), re.M)
+    except OSError:
+        m = None
+    return m.group(1) if m else f"prueba {version}"
+
+
 def version_de(carpeta):
     try:
         m = re.search(r'^VERSION = "(\d+)"', (Path(carpeta) / "informe.py").read_text(encoding="utf-8"), re.M)
@@ -63,7 +72,7 @@ class Actualizador:
         self.descartadas, self.novedades = self.carpeta / "descartadas.json", self.carpeta / "novedades.json"
         self.anterior = self.datos / "app_anterior"
         self.interruptor = self.datos / "actualizar.txt"
-        self.version = version_de(app)
+        self.version, self._nombre = version_de(app), (None, "")
         self.cerrojo = threading.Lock()
         self.estado = {"estado": "sin_mirar", "version": None, "notas": "", "detalle": ""}
 
@@ -78,8 +87,8 @@ class Actualizador:
     def poner_sola(self, si):
         self.interruptor.write_text("si" if si else "no", encoding="utf-8")
 
-    def _anotar(self, estado, detalle="", version=None, notas=""):
-        self.estado = {"estado": estado, "version": version, "notas": notas, "detalle": detalle}
+    def _anotar(self, estado, detalle="", version=None, notas="", nombre=""):
+        self.estado = {"estado": estado, "version": version, "nombre": nombre, "notas": notas, "detalle": detalle}
 
     # --- buscar y bajar -------------------------------------------------------------
     @staticmethod
@@ -107,18 +116,20 @@ class Actualizador:
             publicada = json.loads(r.read(2_000_000))
         m = re.fullmatch(r"v(\d+)", str(publicada["tag_name"]))
         version = int(m.group(1)) if m else 0
+        nombre = str(publicada.get("name") or "")
+        nombre = nombre if re.fullmatch(r"v\d{8}\.\d+(beta|final)", nombre) else f"prueba {version}"
         notas = str(publicada.get("body") or "").strip()[:3000]
         if version <= self.version:
             return self._anotar("al_dia", "Tienes la última versión.")
         if version in _leer(self.descartadas, []):
-            return self._anotar("al_dia", f"La prueba {version} no arrancó en este PC y la he descartado. Espero a la siguiente.")
+            return self._anotar("al_dia", f"La versión {nombre} no arrancó en este PC y la he descartado. Espero a la siguiente.")
         if _leer(self.pendiente, {}).get("version") == version and version_de(self.carpeta / str(version) / "app") == version:
-            return self._anotar("lista", "Se instalará la próxima vez que abras SimHub.", version, notas)
+            return self._anotar("lista", "Se instalará la próxima vez que abras SimHub.", version, notas, nombre)
         ficha = next(a for a in publicada["assets"] if a["name"] == ARCHIVO)
         url, digest = ficha["browser_download_url"], str(ficha.get("digest") or "")
         if not url.startswith(DESCARGAS) or not digest.startswith("sha256:"):
             raise ValueError("la descarga no viene de donde debe")
-        self._anotar("bajando", f"Bajando la prueba {version}...", version, notas)
+        self._anotar("bajando", f"Bajando la versión {nombre}...", version, notas, nombre)
         self.carpeta.mkdir(parents=True, exist_ok=True)
         bajado, destino = self.carpeta / "descarga.zip", self.carpeta / str(version)
         with self._abrir(url, 60) as r, open(bajado, "wb") as f:
@@ -140,8 +151,8 @@ class Actualizador:
         if version_de(destino / "app") != version or not all((destino / p).is_file() for p in ("app/arrancar.py", "app/actualizar.py", "app/ventana.py", "app/requisitos.txt")):
             raise ValueError("la versión publicada está incompleta")
         _guardar(self.pendiente, {"version": version, "notas": notas})
-        self._anotar("lista", "Se instalará la próxima vez que abras SimHub.", version, notas)
-        print(f"Actualización: la prueba {version} está bajada.")
+        self._anotar("lista", "Se instalará la próxima vez que abras SimHub.", version, notas, nombre)
+        print(f"Actualización: la versión {nombre} está bajada.")
 
     def vigilar(self, ocupado):
         """En segundo plano. Nunca baja nada mientras se corre."""
@@ -186,7 +197,7 @@ class Actualizador:
         if not version or version <= version_de(self.app) and not p.get("a_medias") or version_de(nueva / "app") != version:
             self.pendiente.unlink(missing_ok=True)
             return False
-        avisar(f"Instalando la prueba {version}...")
+        avisar(f"Instalando la versión {nombre_de(nueva / 'app', version)}...")
         self._instalar_requisitos(nueva / "app", avisar)
         if not p.get("a_medias"):
             self._copiar(self.app, self.anterior)
@@ -249,5 +260,11 @@ class Actualizador:
                           "-Paso", "actualizar", "-Destino", str(self.datos)], cwd=str(self.datos), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
 
+    @property
+    def nombre(self):
+        if self._nombre[0] != self.version:
+            self._nombre = (self.version, nombre_de(self.app, self.version))
+        return self._nombre[1]
+
     def resumen(self):
-        return {**self.estado, "actual": self.version, "sola": self.sola, "novedades": _leer(self.novedades, {})}
+        return {**self.estado, "actual": self.version, "actual_nombre": self.nombre, "sola": self.sola, "novedades": _leer(self.novedades, {})}

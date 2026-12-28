@@ -28,6 +28,13 @@ function Cerrar-SimHub {
     }
 }
 
+# El spotter de una version anterior que se haya quedado abierto. Solo los programas de nuestra carpeta.
+function Cerrar-Spotter {
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object { $_.ExecutablePath -like '*\SpotterIA\*' -and $_.CommandLine -match 'spotter\.py|ventana\.py|arrancar\.py|clonador_proceso\.py' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
 $dlls = 'SpotterIA.dll', 'SpotterIA.Piezas.dll'
 
 function Copiar-Dlls([string]$simhub) {
@@ -41,7 +48,7 @@ function Copiar-Dlls([string]$simhub) {
     foreach ($dll in $dlls) {
         $final = Join-Path $simhub $dll
         if (-not (Test-Path -LiteralPath $final) -or (Get-FileHash -LiteralPath $final).Hash -ne (Get-FileHash -LiteralPath (Join-Path $Destino $dll)).Hash) {
-            throw 'El plugin no se ha copiado en la carpeta de SimHub.'
+            throw "El plugin no se ha copiado en la carpeta de SimHub. Si has aceptado el permiso, mira si tu antivirus ha bloqueado $dll y permitelo."
         }
     }
 }
@@ -61,6 +68,7 @@ function Instalar-Plugin {
     Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Destino 'instalar.ps1') -Force
     Unblock-File -LiteralPath (Join-Path $Destino 'instalar.ps1')
     foreach ($dll in $dlls) {
+        if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $dll))) { throw "Falta $dll. Puede que lo haya borrado tu antivirus: permitelo, extrae otra vez el ZIP y repite." }
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $dll) -Destination (Join-Path $Destino $dll) -Force
         Unblock-File -LiteralPath (Join-Path $Destino $dll)
     }
@@ -128,7 +136,7 @@ function Actualizar-Plugin {
 }
 
 try {
-    if ($Paso -eq 'actualizar') { Actualizar-Plugin } elseif ($Paso -eq 'cerrar') { Cerrar-SimHub } elseif ($Paso -eq 'assetto') { Instalar-Assetto } else { Instalar-Plugin }
+    if ($Paso -eq 'actualizar') { Actualizar-Plugin } elseif ($Paso -eq 'cerrar') { Cerrar-SimHub; Cerrar-Spotter } elseif ($Paso -eq 'assetto') { Instalar-Assetto } else { Instalar-Plugin }
     exit 0
 } catch {
     Write-Host $_.Exception.Message

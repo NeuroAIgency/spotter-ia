@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 24)
+﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.25beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -7,7 +7,7 @@ Los tiempos son aproximados y dependen de tu conexión y tu PC.
 1. Botón derecho en el ZIP, "Extraer todo". No lo abras desde dentro del ZIP.
 2. En la carpeta nueva, abre INSTALAR.bat. Si Windows avisa: "Más información" y "Ejecutar de todas formas".
 3. Si te pide cerrar SimHub: icono junto al reloj, botón derecho, Salir. Luego pulsa Intro en la ventana negra.
-4. Pasan 6 pasos. No cierres la ventana negra aunque parezca parada: hay descargas grandes.
+4. Pasan 6 pasos. No cierres la ventana negra: mientras el coche corra o los números avancen, está trabajando.
 5. Si se abre el navegador, entra con tu cuenta de ChatGPT. Solo pasa la primera vez.
 6. Busca Assetto Corsa y le añade la app "Spotter IA". Si no lo encuentra, te pide la carpeta.
 7. Si Windows pide permiso para copiar el plugin, acepta.
@@ -383,6 +383,10 @@ No oye el botón                      Asígnalo otra vez en Botones. Si el juego
 No contesta la IA                    Mira ChatGPT en Revisión: te dice si es la sesión, el límite de uso o Internet.
 Habla demasiado                      Ingeniero, "Cuánto habla", o asigna un botón a "No molestar".
 No pone el reglaje                   Assetto Corsa abierto, en boxes y en el menú de reglajes. Mira qué dice la pestaña Coche.
+El antivirus ha bloqueado algo        No hace falta apagarlo. Mira su historial o la cuarentena, restaura el archivo, permite la carpeta
+                                     SpotterIA (está en %LOCALAPPDATA%) y abre INSTALAR.bat otra vez: sigue por donde iba.
+Windows no deja abrir INSTALAR.bat   Si no sale "Más información", puede ser el Control inteligente de aplicaciones de Windows 11, que no
+                                     admite excepciones para un solo programa. Cuéntanoslo y buscamos otra forma.
 No sale "Spotter IA" en Dash Studio  Cierra SimHub, abre INSTALAR.bat otra vez y mira que no dé error al copiar el plugin.
 La pantalla sale vacía               Desactiva el plugin y abre SIN_PLUGIN.bat: va en su propia ventana.
 Trata un tramo como circuito          Revisión, "Tipo de carrera", "No es eso, cambiar". Y dinos qué juego es.

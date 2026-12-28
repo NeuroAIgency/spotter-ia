@@ -101,7 +101,7 @@ function abrirse(svg) { svg.querySelectorAll("polygon[fill-opacity], circle, pol
 // --- pestañas ------------------------------------------------------------------------
 function subrayar(suave) {
   const b = document.querySelector("nav button[aria-selected=true]"), m = $("subrayado"); m.style.transition = suave && !Bola.quieta() ? "" : "none";
-  m.style.width = b.offsetWidth + "px"; m.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop + b.offsetHeight - 3}px)`;
+  m.style.transform = `translate(${b.offsetLeft}px,${b.offsetTop + b.offsetHeight - 3}px) scaleX(${b.offsetWidth / 100})`;
 }
 addEventListener("DOMContentLoaded", () => {
   const botones = [...document.querySelectorAll("nav button")]; let actual = 0;

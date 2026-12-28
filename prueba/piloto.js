@@ -36,7 +36,7 @@ function pintarPiloto(p) {
   cambio("radarLeyenda", hayAntes, e => e.replaceChildren(...(hayAntes ? [[AHORA, "Ahora", "solid"], [ANTES, "Las 10 sesiones anteriores", "dashed"]].map(([c, t, l]) => { const s = el("span"), i = el("i"); i.style.cssText = `display:inline-block;width:18px;border-top:2px ${l} ${c};vertical-align:middle;margin-right:6px`; s.append(i, t); return s; }) : [])));
   cambio("facetas", p.facetas, e => e.replaceChildren(...p.facetas.map(f => {
     const fila = el("div", null, "faceta"), barra = el("div", null, "barra"), i = el("i"), d = f.nota !== null && f.antes !== null ? f.nota - f.antes : null; fila.title = T(f.que_es);
-    i.style.width = (f.nota || 0) + "%"; barra.append(i); fila.append(el("span", f.nombre), barra, el("b", f.nota ?? "–"), el("span", d === null ? (f.nota === null ? "faltan datos" : "") : d === 0 ? "=" : `${d > 0 ? "▲ +" : "▼ "}${d}`, d > 0 ? "ok" : d < 0 ? "alerta" : "nota")); return fila;
+    llenar(i, (f.nota || 0) / 100); barra.append(i); fila.append(el("span", f.nombre), barra, el("b", f.nota ?? "–"), el("span", d === null ? (f.nota === null ? "faltan datos" : "") : d === 0 ? "=" : `${d > 0 ? "▲ +" : "▼ "}${d}`, d > 0 ? "ok" : d < 0 ? "alerta" : "nota")); return fila;
   })));
   poner("facetasNota", p.punto_fuerte ? `Tu punto fuerte es ${T(p.punto_fuerte).toLowerCase()} y lo que más puedes mejorar, ${T(p.punto_debil).toLowerCase()}. Pasa el ratón por cada una para ver cómo se mide.` : "La nota total sale cuando hay al menos tres. Ritmo necesita rivales; defensa y adelantamientos, tres duelos en carrera. Pasa el ratón por cada una para ver cómo se mide.");
   cambio("evolucion", p.evolucion, e => pintarEvolucion(e, p.evolucion));

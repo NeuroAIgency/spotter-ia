@@ -653,7 +653,7 @@ def estado(pestana):
     if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
         r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
-        r["revision"] = {"filas": revision(), "version": informe.VERSION}
+        r["revision"] = {"filas": revision(), "version": informe.NOMBRE}
     if pestana == "telemetria" and spotter.LECTOR.datos:
         pares = {}
         plano(spotter.LECTOR.datos, "", pares)
@@ -860,7 +860,7 @@ def apuntar_todo():
     """Lo que se escriba va a la pantalla y al disco, incluidos los fallos que cierran el programa de golpe."""
     global _grave
     sys.stdout = sys.stderr = REGISTRO
-    print(f"--- Spotter IA, prueba {informe.VERSION}, arrancando ---")
+    print(f"--- Spotter IA {informe.NOMBRE}, arrancando ---")
     _grave = open(spotter.DATOS / "fallo_grave.txt", "w", encoding="utf-8")
     faulthandler.enable(_grave)
 

@@ -14,7 +14,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = "24"
+VERSION = "25"                 # el número con el que se comparan y se publican: los programas ya instalados solo entienden este
+NOMBRE = "v28122026.25beta"    # lo que se enseña: fecha, número y si es beta o final
 BUZON = "https://spotter-ia-buzon.ivanpn98.workers.dev/v1/aviso"
 CABE = 1_250_000  # lo que admite el buzón por aviso
 MAXIMO = 1_000_000
@@ -75,7 +76,7 @@ def guardar(carpeta, revision, extra, secretos=(), destino=None):
     """Crea el ZIP. No lleva claves, voces, grabaciones ni el historial del piloto."""
     carpeta = Path(carpeta)
     archivo = Path(destino or escritorio()) / f"Informe Spotter IA {time.strftime('%Y-%m-%d %H.%M.%S')}.zip"
-    resumen = [f"Spotter IA, prueba {VERSION}", time.strftime("%Y-%m-%d %H:%M:%S"), f"{platform.platform()}, {os.cpu_count()} núcleos, Python {platform.python_version()}", ""]
+    resumen = [f"Spotter IA {NOMBRE}", time.strftime("%Y-%m-%d %H:%M:%S"), f"{platform.platform()}, {os.cpu_count()} núcleos, Python {platform.python_version()}", ""]
     resumen += [f"[{r['estado'].upper()}] {r['nombre']}: {r['detalle']}" for r in revision]
     with zipfile.ZipFile(archivo, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("resumen.txt", limpiar("\n".join(resumen), secretos))

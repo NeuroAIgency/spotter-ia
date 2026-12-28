@@ -170,3 +170,13 @@ los de Windows|the Windows ones|os do Windows|ceux de Windows|quelli di Windows|
 Listo. Para hablar, mantén {0}|Ready. To talk, hold {0}|Pronto. Para falar, segure {0}|Prêt. Pour parler, maintiens {0}|Pronto. Per parlare, tieni premuto {0}|Bereit. Zum Sprechen halten: {0}
 arriba|up|para cima|haut|su|hoch
 abajo|down|para baixo|bas|giù|runter
+No encuentro Codex. Puede que tu antivirus lo haya borrado: abre INSTALAR.bat y se repone.|I can't find Codex. Your antivirus may have deleted it: open INSTALAR.bat to restore it.|Não encontro o Codex. O teu antivírus pode tê-lo apagado: abre o INSTALAR.bat e ele é reposto.|Je ne trouve pas Codex. Ton antivirus l'a peut-être supprimé : ouvre INSTALAR.bat pour le remettre.|Non trovo Codex. Forse il tuo antivirus l'ha cancellato: apri INSTALAR.bat e viene ripristinato.|Ich finde Codex nicht. Vielleicht hat dein Virenschutz es gelöscht: Öffne INSTALAR.bat, dann wird es wiederhergestellt.
+Versión {0}.|Version {0}.|Versão {0}.|Version {0}.|Versione {0}.|Version {0}.
+La versión {0} está bajada. {1}|Version {0} is downloaded. {1}|A versão {0} foi descarregada. {1}|La version {0} est téléchargée. {1}|La versione {0} è scaricata. {1}|Version {0} ist heruntergeladen. {1}
+Qué trae la versión {0}|What's in version {0}|O que traz a versão {0}|Nouveautés de la version {0}|Novità della versione {0}|Das bringt Version {0}
+Qué ha cambiado en la versión {0}|What changed in version {0}|O que mudou na versão {0}|Ce qui a changé dans la version {0}|Cosa è cambiato nella versione {0}|Das hat sich in Version {0} geändert
+Versión nueva: {0}|New version: {0}|Versão nova: {0}|Nouvelle version : {0}|Nuova versione: {0}|Neue Version: {0}
+La versión {0} no arrancó en este PC y la he descartado. Espero a la siguiente.|Version {0} didn't start on this PC, so I've discarded it. I'll wait for the next one.|A versão {0} não arrancou neste PC e descartei-a. Espero pela seguinte.|La version {0} n'a pas démarré sur ce PC et je l'ai écartée. J'attends la suivante.|La versione {0} non è partita su questo PC e l'ho scartata. Aspetto la prossima.|Version {0} ist auf diesem PC nicht gestartet und wurde verworfen. Ich warte auf die nächste.
+Bajando la versión {0}...|Downloading version {0}...|A descarregar a versão {0}...|Téléchargement de la version {0}...|Scarico la versione {0}...|Version {0} wird heruntergeladen...
+Instalando la versión {0}...|Installing version {0}...|A instalar a versão {0}...|Installation de la version {0}...|Installo la versione {0}...|Version {0} wird installiert...
+Spotter IA {0}|Spotter IA {0}|Spotter IA {0}|Spotter IA {0}|Spotter IA {0}|Spotter IA {0}
