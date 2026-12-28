@@ -24,6 +24,12 @@ def gasolina(lector, carrera):
     return texto
 
 
+def deposito(lector, carrera):
+    n = lector.datos["NewData"]
+    hay = n.get("Fuel") or 0
+    return f"Quedan {coma(hay)} {'galones' if 'Gal' in str(n.get('FuelUnit')) else 'litros'}." if hay else "Este juego no me da la gasolina."
+
+
 def neumaticos(lector, carrera):
     n = lector.datos["NewData"]
     di, dd, ti, td = (round(n.get("TyreWear" + r) or 0) for r in ("FrontLeft", "FrontRight", "RearLeft", "RearRight"))
@@ -59,6 +65,12 @@ def estrategia(lector, carrera):
 
 
 FRASES = {"gasolina": gasolina, "neumaticos": neumaticos, "rivales": rivales, "estrategia": estrategia}
+# En un tramo no hay rivales ni plan: lo que importa es cómo va contra el reloj.
+EN_RALLY = {"gasolina": deposito, "neumaticos": neumaticos, "rivales": lambda lector, carrera: lector.tramo.frase(), "estrategia": lambda lector, carrera: lector.tramo.frase()}
+
+
+def frase(cual, lector, carrera):
+    return (EN_RALLY if lector.rally else FRASES)[cual](lector, carrera)
 
 
 # Cuando ChatGPT no contesta, lo que se puede saber sin él se dice igual.
@@ -70,8 +82,10 @@ def sin_ia(pregunta, lector, carrera):
     if not lector.jugando():
         return None
     cual = next((c for c, patron in SIN_IA if re.search(patron, pregunta, re.I)), None)
-    return FRASES[cual](lector, carrera) if cual else None
+    if not cual and lector.rally and re.search(r"tramo|tiempo|kil[oó]metro|c[oó]mo voy|queda", pregunta, re.I):
+        cual = "estrategia"
+    return frase(cual, lector, carrera) if cual else None
 
 
 def responder(cual, lector, carrera):
-    return FRASES[cual](lector, carrera) if lector.jugando() else SIN_DATOS
+    return frase(cual, lector, carrera) if lector.jugando() else SIN_DATOS

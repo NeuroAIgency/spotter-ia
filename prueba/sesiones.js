@@ -2,7 +2,8 @@
 let sesionAbierta = null;
 const hora = s => new Date(s * 1000).toLocaleString("es-ES", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
 const esCarrera = s => /race|carrera/i.test(s.tipo || "");
-const tipoDe = s => esCarrera(s) ? "Carrera" : /qual|clasif/i.test(s.tipo || "") ? "Clasificación" : /prac|warm|libre/i.test(s.tipo || "") ? "Práctica" : /hotlap|time/i.test(s.tipo || "") ? "Contrarreloj" : s.tipo || "–";
+const esRally = s => s.tipo === "Rally";
+const tipoDe = s => esCarrera(s) ? "Carrera" : esRally(s) ? "Rally" : /qual|clasif/i.test(s.tipo || "") ? "Clasificación" : /prac|warm|libre/i.test(s.tipo || "") ? "Práctica" : /hotlap|time/i.test(s.tipo || "") ? "Contrarreloj" : s.tipo || "–";
 const reloj = t => { const ms = Math.round(t * 1000); return `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6, "0")}`; };
 
 function pintarSesiones(lista) {
@@ -20,7 +21,7 @@ async function abrirSesion(id) {
   const s = await r.json(); sesionAbierta = id; $("sesionCaja").hidden = false;
   const buenas = s.vueltas.filter(v => v.valida).map(v => v.tiempo), mejor = Math.min(...buenas), normales = buenas.filter(t => t <= mejor * 1.07);
   poner("sesionTitulo", `${s.circuito} con ${s.coche}`);
-  const datos = [`${hora(s.hora)}`, `${s.vueltas.length} vueltas medidas`];
+  const datos = [`${hora(s.hora)}`, `${s.vueltas.length} ${esRally(s) ? (s.vueltas.length === 1 ? "pasada medida" : "pasadas medidas") : "vueltas medidas"}`];
   if (buenas.length) datos.push(`mejor ${reloj(mejor)}`, `media ${reloj(normales.reduce((a, b) => a + b, 0) / normales.length)}`);
   if (s.salida && s.puesto) datos.push(`saliste ${s.salida} y acabaste ${s.puesto}`);
   poner("sesionDatos", datos.join(" · "));
@@ -29,7 +30,7 @@ async function abrirSesion(id) {
 }
 
 function pintarVueltas(caja, vueltas) {
-  if (vueltas.length < 2) return caja.replaceChildren(el("p", "Con dos vueltas o más, aquí sale la gráfica.", "nota"));
+  if (vueltas.length < 2) return caja.replaceChildren(el("p", "Con dos vueltas o pasadas, aquí sale la gráfica.", "nota"));
   // Una vuelta con un trompo aplastaría a las demás: la escala se queda en las normales y esa se dibuja en el borde.
   const A = 900, H = 200, izq = 74, der = 20, arriba = 14, abajo = 26, t = vueltas.map(v => v.tiempo), min = Math.min(...t), casi = [...t].sort((a, b) => a - b)[Math.floor((t.length - 1) * .8)], tope = Math.min(Math.max(...t), casi + 1.5 * (casi - min)), rango = Math.max(tope - min, .4);
   const x = i => izq + (A - izq - der) * i / (vueltas.length - 1), y = v => arriba + (H - arriba - abajo) * (1 - Math.min(1, (v - min) / rango));
@@ -52,7 +53,7 @@ function pintarVueltas(caja, vueltas) {
 }
 
 const MARCAS = {bien: "✓", mal: "✕", aviso: "!", espera: "○"}, PALABRAS = {bien: "Bien", mal: "Falla", aviso: "Atención", espera: "Pendiente"};
-const ARREGLOS = {entrar: ["Entrar en ChatGPT", () => enviar("/api/revision", {que: "entrar"})], sonido: ["Elegir otro", () => irA("ingeniero")], botones: ["Asignar", () => irA("botones")]};
+const ARREGLOS = {modo: ["No es eso, cambiar", () => enviar("/api/revision", {que: "modo"})], entrar: ["Entrar en ChatGPT", () => enviar("/api/revision", {que: "entrar"})], sonido: ["Elegir otro", () => irA("ingeniero")], botones: ["Asignar", () => irA("botones")]};
 const irA = t => document.querySelector(`nav button[data-t="${t}"]`).click();
 
 function filaRevision(f) {

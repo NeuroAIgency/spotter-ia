@@ -10,9 +10,9 @@ import time
 import zipfile
 from pathlib import Path
 
-VERSION = "21"
+VERSION = "22"
 MAXIMO = 1_000_000
-AJUSTES = ("voz.json", "audio.json", "avisos.json", "comentarios.txt", "volumen.txt", "botones.json", "reglaje.txt", "parada.txt", "simhub.txt", "assettocorsa.txt",
+AJUSTES = ("modos.json", "voz.json", "audio.json", "avisos.json", "comentarios.txt", "volumen.txt", "botones.json", "reglaje.txt", "parada.txt", "simhub.txt", "assettocorsa.txt",
            "motor_error.txt", "fallo_grave.txt")
 
 

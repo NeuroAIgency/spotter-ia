@@ -27,6 +27,7 @@ import piloto
 import rapidas
 import reglaje
 import simhub
+import tramo
 import voces
 
 BASE = Path(__file__).resolve().parent
@@ -39,6 +40,7 @@ AUDIO = audio.Audio(DATOS / "audio.json")
 FRECUENCIA = 16000
 PERSONALIDAD = DATOS / "personalidad.txt"
 AJUSTES_NIVEL = DATOS / "comentarios.txt"
+AJUSTES_MODOS = DATOS / "modos.json"
 ESCUCHANDO = threading.Event()
 PENSANDO = threading.Event()
 AVISANDO = threading.Event()  # el spotter está hablando: el ingeniero baja la voz
@@ -57,6 +59,7 @@ CARRERA = estrategia.Carrera()
 HISTORIAL = collections.deque(maxlen=8)
 ULTIMA_PREGUNTA = [-1e9]
 LECTOR = simhub.Lector()
+LECTOR.modos = ajustes.leer_json(AJUSTES_MODOS, {}, dict)
 HABLANDO = threading.Lock()
 HABLAR = threading.Event()  # el botón de hablar está pulsado
 CALLAR = threading.Event()  # corta lo que esté diciendo
@@ -65,7 +68,7 @@ MAXIMO_HABLANDO = 30
 VOLUMEN = {"valor": max(0, min(200, ajustes.leer_json(AJUSTES_VOLUMEN, 100, int)))}
 ULTIMA = {"frase": ""}
 SILENCIO = threading.Event()
-CONDUCCION = conduccion.Conduccion()
+CONDUCCION = conduccion.Conduccion(DATOS / "tramos")
 PILOTO = piloto.Piloto(DATOS / "piloto.db")
 ENTRENADOR = threading.Event()
 ULTIMA_CURVA = {"texto": ""}
@@ -111,6 +114,15 @@ el programa.
 """
 
 
+EN_RALLY = """ESTÁIS EN RALLY. Es un tramo cronometrado: se sale de un sitio, se acaba en otro y se corre solo contra el reloj. No hay vueltas,
+rivales en pista, boxes, paradas ni estrategia: no hables de eso. Los sitios se dicen por kilómetros desde la salida. Las notas las canta el
+copiloto del juego y tú no las tienes: no digas cómo es la curva que viene. Mientras corre, una sola frase muy corta. No sabes si es tierra,
+asfalto o nieve si no te lo dice él.
+
+"""
+SIN_PARADAS = "En un tramo no hay paradas. Eso se hace en la asistencia, antes de salir."
+
+
 def leer_personalidad():
     texto = ajustes.leer(PERSONALIDAD)
     if texto in personalidades.ANTIGUAS:
@@ -144,7 +156,8 @@ def pedir_a_codex(pedido, esfuerzo="low", **opciones):
 
 def preguntar_a_codex(pregunta, esfuerzo="low", **opciones):
     return pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), datos=datos_para_la_ia(),
-                                              historial="\n".join(HISTORIAL) or "(nada todavía)", pregunta=pregunta), esfuerzo, **opciones)
+                                              historial="\n".join(HISTORIAL) or "(nada todavía)",
+                                              pregunta=(EN_RALLY if LECTOR.rally else "") + pregunta), esfuerzo, **opciones)
 
 
 def cargar_modelos():
@@ -221,16 +234,14 @@ class Avisos:
         if novedades and not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan"):
             for _, texto in novedades:
                 COMENTARISTA.encolar(2, texto)
+        if lector.rally:
+            self.en_boxes, self.vueltas_sin_hablar = True, 0
+            return self.seguir_tramo(lector.tramo, vuelta)
         if not lector.jugando() or en_carrera(lector):
             self.en_boxes, self.vueltas_sin_hablar = True, 0
             return
-        if ENTRENADOR.is_set() and not vuelta:
-            curva = CONDUCCION.entrenar()
-            # Si está ocupado se pierde: contada tarde, parecería de otra curva.
-            if curva:
-                ULTIMA_CURVA["texto"] = curva
-                if not COMENTARISTA.ocupado():
-                    threading.Thread(target=decir, args=(None, curva, False), daemon=True).start()
+        if not vuelta:
+            self.entrenar()
         habla = not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan")
         if vuelta:
             self.vueltas_sin_hablar += 1
@@ -241,6 +252,42 @@ class Avisos:
             self.vueltas_sin_hablar = 0
             ORDENES.put("repaso")
         self.en_boxes = boxes
+
+    def entrenar(self):
+        curva = CONDUCCION.entrenar() if ENTRENADOR.is_set() else None
+        # Si está ocupado se pierde: contada tarde, parecería de otra curva.
+        if curva:
+            ULTIMA_CURVA["texto"] = curva
+            if not COMENTARISTA.ocupado():
+                threading.Thread(target=decir, args=(None, curva, False), daemon=True).start()
+
+    def seguir_tramo(self, t, pasada):
+        """Rally: casi callado mientras corre, y el repaso en la meta."""
+        if t.fase == "marcha":
+            self.entrenar()
+        nivel = nivel_comentarios()
+        for suceso in t.sucesos:
+            if suceso == "meta":
+                actual = PILOTO.actual or {}
+                frase = CONDUCCION.frase_de_tramo(t.final, pasada, actual.get("anterior"))
+                if SILENCIO.is_set() or nivel == "mudo":
+                    continue
+                COMENTARISTA.vaciar()
+                COMENTARISTA.encolar(3, frase)
+                # Sin una pasada mejor con la que comparar, el repaso serían frases vacías.
+                if pasada and nivel in ("normal", "charlatan") and any(p[1] > 0.15 for p in CONDUCCION.perdidas(pasada)):
+                    # La foto se toma ahora: al volver al menú del juego los datos desaparecen.
+                    en_segundo_plano(repaso_de_tramo, frase, datos_para_la_ia(), t.intento, actual.get("id"))
+            elif SILENCIO.is_set() or t.largo < 3000:
+                continue
+            elif suceso == "ultimo_km":
+                COMENTARISTA.anotar([{"tipo": "tramo_ultimo_km", "datos": {}}], nivel)
+            elif isinstance(suceso, tuple) and (suceso[1] == 0.5 or nivel == "charlatan"):
+                if t.diferencia is not None:
+                    punto = {0.25: "Un cuarto de tramo", 0.5: "Mitad del tramo", 0.75: "Tres cuartos de tramo"}[suceso[1]]
+                    COMENTARISTA.anotar([{"tipo": "tramo_parcial", "datos": {"punto": punto, "diferencia": tramo.en_palabras(t.diferencia)}}], nivel)
+                elif suceso[1] == 0.5:
+                    COMENTARISTA.anotar([{"tipo": "tramo_mitad", "datos": {"quedan": f"{tramo.coma(t.queda / 1000)} kilómetros"}}], nivel)
 
     def seguir_carrera(self, lector):
         ahora = time.monotonic()
@@ -352,6 +399,28 @@ def informe_de_carrera(resumen, datos, sesion):
         decir(None, texto)
 
 
+def repaso_de_tramo(frase, datos, intento, sesion):
+    """Con el tramo acabado hay tiempo para hablar. Si ya ha vuelto a salir, se deja."""
+    vale = lambda: LECTOR.tramo.intento == intento and turno_libre() and not SILENCIO.is_set()
+    time.sleep(7)  # primero se dice el tiempo
+    if not vale() or NUBE.en_pausa():
+        return
+    pedido = (f"Acaba de terminar el tramo y ya le has dicho esto, no lo repitas: «{frase}» En dos o tres frases, cómo ha ido, en qué kilómetro se le va más y una sola "
+              "cosa concreta para la próxima. El récord de los datos ya incluye esta pasada.")
+    try:
+        texto = pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), datos=datos, historial="\n".join(HISTORIAL) or "(nada todavía)",
+                                                   pregunta=EN_RALLY + pedido), limite=60)
+    except RuntimeError as e:
+        print(e)
+        return
+    if sesion:
+        PILOTO.anotar_informe(sesion, None, texto)
+    print("Informe del tramo:", texto)
+    if vale():
+        apuntar("Tú", texto)
+        decir(None, texto)
+
+
 def turno_libre():
     return not PENSANDO.is_set() and not HABLAR.is_set()
 
@@ -459,7 +528,12 @@ def nuevo_turno():
 
 def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
-    if LECTOR.jugando():
+    if LECTOR.rally:
+        if parada.pregunta_puesto(pregunta) or parada.entender(pregunta):
+            apuntar("Piloto", pregunta)
+            MENSAJE["pregunta"] = ""
+            return decir_y_apuntar(SIN_PARADAS)
+    elif LECTOR.jugando():
         if parada.pregunta_puesto(pregunta):
             apuntar("Piloto", pregunta)
             MENSAJE["pregunta"] = ""
@@ -490,21 +564,21 @@ def lo_que_se_sabe(pregunta, fallo):
     FALLOS.update(clave=fallo.clave, hora=time.monotonic())
     if local:
         return local if repetido else f"{fallo.dicho} Te lo digo yo: {local}"
-    return fallo.dicho + (" Pregúntame por gasolina, gomas, rivales o el plan, que eso lo sé sin ella." if LECTOR.jugando() and not repetido else "")
+    return fallo.dicho + ((" Pregúntame cómo voy en el tramo, que eso lo sé sin ella." if LECTOR.rally else " Pregúntame por gasolina, gomas, rivales o el plan, que eso lo sé sin ella.") if LECTOR.jugando() and not repetido else "")
 
 
 def pensar(pregunta, crear, vigente):
     """Lo que contesta la IA, con el reglaje, los recuerdos y la parada ya atendidos. La IA entiende al piloto; los cambios los calcula el taller."""
-    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR)) + MEMORIA + EDITAR_PARADA
+    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA)
     texto, sintomas, recuerdos, pedida = reglaje.separar(preguntar_a_codex(pedido, vigente=vigente))
     if not vigente():
         raise nube.Cancelado()
     if pedida:
-        texto = f"{texto} {parada_de_la_ia(pedida)}"
+        texto = f"{texto} {SIN_PARADAS if LECTOR.rally else parada_de_la_ia(pedida)}"
     for recuerdo in recuerdos[:3]:
         PILOTO.recordar(recuerdo)
     if sintomas is not None or crear:
-        texto = f"{texto} {REGLAJE.preparar(sintomas or [], crear, CONDUCCION.equilibrio(), CONDUCCION.gomas())}"
+        texto = f"{texto} {REGLAJE.preparar(sintomas or [], crear, CONDUCCION.equilibrio(), CONDUCCION.gomas(), LECTOR.rally)}"
     return texto
 
 
@@ -583,6 +657,9 @@ def soltar(accion):
 BOTONES = botones.Botones(DATOS / "botones.json", DATOS / "boton3.json", pulsar, soltar)
 
 
+DE_BOXES = ("parada_plan", "litros", "parada_poner", "parada_gomas", "parada_sin_gomas", "puesto_salida")
+
+
 def ejecutar(accion):
     if accion == "repetir":
         decir(None, ULTIMA["frase"] or "Todavía no he dicho nada.")
@@ -598,6 +675,9 @@ def ejecutar(accion):
         activos = not avisos_activos()
         ajustes.guardar_json(AJUSTES_AVISOS, activos)
         decir(None, "Avisos activados." if activos else "Avisos desactivados.", recordar=False)
+    elif LECTOR.rally and accion in DE_BOXES:
+        LITROS["pedidos"] = None
+        decir(None, SIN_PARADAS, recordar=False)
     elif accion == "parada_plan":
         texto = PARADA.seguir_plan(CARRERA.plan, LECTOR)
         if texto:
@@ -625,11 +705,11 @@ def ejecutar(accion):
         if CONDUCCION.vueltas:
             en_segundo_plano(responder, None, "¿Dónde pierdo tiempo y qué hago mal conduciendo? Dime lo más importante y cómo corregirlo.")
         else:
-            decir(None, "Dame un par de vueltas limpias y te digo.")
+            decir(None, "Acaba un tramo y te digo." if LECTOR.rally else "Dame un par de vueltas limpias y te digo.")
     elif accion == "setup":
         en_segundo_plano(responder, None, "¿Qué le cambio al coche para ir más rápido y más cómodo?")
     elif accion == "setup_crear":
-        en_segundo_plano(responder, None, "Créame un reglaje equilibrado para este coche y este circuito, partiendo del que llevo puesto.", crear=True)
+        en_segundo_plano(responder, None, "Créame un reglaje equilibrado para este coche y este " + ("tramo" if LECTOR.rally else "circuito") + ", partiendo del que llevo puesto.", crear=True)
     elif accion == "repaso":
         # Sale solo: no debe quitarle el turno a algo que haya preguntado él.
         if not PENSANDO.is_set() and not NUBE.en_pausa():
@@ -643,7 +723,7 @@ def ejecutar(accion):
         decir(None, "Vale, los cambios del coche los pongo yo." if REGLAJE.automatico
               else "Vale, yo te digo los cambios y los pones tú.", recordar=False)
     elif accion == "parte":
-        en_segundo_plano(responder, None, "¿Cómo va la carrera y qué harías?")
+        en_segundo_plano(responder, None, "¿Cómo voy en el tramo?" if LECTOR.rally else "¿Cómo va la carrera y qué harías?")
     else:
         texto = rapidas.responder(accion, LECTOR, CARRERA)
         print("Ingeniero:", texto)

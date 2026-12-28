@@ -126,6 +126,9 @@ class Carrera:
         if not lector.jugando():
             self.reiniciar(None)
             return []
+        if lector.rally:
+            self.reiniciar(None)  # en un tramo no hay vueltas, rivales ni paradas que planear
+            return []
         if g.get("SessionId") != self.sesion:
             self.reiniciar(g.get("SessionId"))
         if g.get("GamePaused") or g.get("GameReplay") or g.get("GameInMenu"):

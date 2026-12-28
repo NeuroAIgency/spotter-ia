@@ -39,6 +39,12 @@
   .rueda b{font:700 24px var(--num)}
   .barra{height:6px;border-radius:3px;background:var(--linea);overflow:hidden;margin:4px 0}
   .barra i{display:block;height:100%;width:0;background:var(--verde);transition:width .26s linear,background-color .4s}
+  #enPista:not(.rally) .deRally,#enPista.rally .deCircuito{display:none}
+  #tramoBarra{position:relative;height:10px;border-radius:5px;margin:12px 0 6px}#tramoBarra i{background:var(--ambar)}
+  #tramoBarra::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(25% - 1px),var(--fondo) calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(50% - 1px),var(--fondo) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px) calc(75% - 1px),var(--fondo) calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px))}
+  #enPista.rally .pila{grid-template-rows:1fr}#enPista.soloFrenos .rueda .barra{display:none}
+  #tramoPerdidas b,#perdidas b{white-space:nowrap}
+  #tramoNombre{overflow-wrap:anywhere;margin-bottom:8px}
   .pedal{display:grid;grid-template-columns:78px 1fr 34px;gap:8px;align-items:center;margin-top:5px;font-size:12px;color:var(--suave)}
   .pedal .barra{height:9px;margin:0}
   #plan{font-size:15px}
@@ -162,9 +168,16 @@
       <div class="fila" style="margin-top:14px"><button class="boton principal" id="previaHola">Que se presente</button><button class="boton" id="previaRevision">Ver toda la revisión</button></div>
     </div>
     <div class="rejilla" id="enPista">
-      <div class="caja c3"><h2>Posición</h2><div class="grande" id="posicion">–</div><div class="nota" id="coches"></div><div id="vecinos"></div></div>
-      <div class="caja c3"><h2>Vuelta</h2><div class="grande" id="vuelta">–</div><div class="nota" id="quedan"></div></div>
-      <div class="caja c3"><h2>Tiempos</h2>
+      <div class="caja c6 deRally"><h2>Tramo</h2><div class="medio" id="tramoNombre">–</div>
+        <div><span class="grande" id="tramoHecho">–</span> <span class="nota" id="tramoLargo"></span></div>
+        <div class="barra" id="tramoBarra"><i id="tramoAvance"></i></div><div class="nota" id="tramoFase"></div></div>
+      <div class="caja c3 deRally"><h2>Contra el reloj</h2><div class="grande" id="tramoDiferencia">–</div><div class="nota" id="tramoDiferenciaNota"></div>
+        <div class="par" style="margin-top:8px"><span>Ahora</span><b id="tramoActual">–</b></div>
+        <div class="par"><span>Última pasada</span><b id="tramoUltima">–</b></div>
+        <div class="par"><span>Tu mejor</span><b id="tramoMejor">–</b></div></div>
+      <div class="caja c3 deCircuito"><h2>Posición</h2><div class="grande" id="posicion">–</div><div class="nota" id="coches"></div><div id="vecinos"></div></div>
+      <div class="caja c3 deCircuito"><h2>Vuelta</h2><div class="grande" id="vuelta">–</div><div class="nota" id="quedan"></div></div>
+      <div class="caja c3 deCircuito"><h2>Tiempos</h2>
         <div class="par"><span>Actual</span><b id="actual">–</b></div>
         <div class="par"><span>Última</span><b id="ultima">–</b></div>
         <div class="par"><span>Mejor</span><b id="mejor">–</b></div></div>
@@ -172,20 +185,22 @@
         <div class="barra"><i id="rpm"></i></div><div class="nota" id="coche"></div></div>
 
       <div class="c4 pila">
-        <div class="caja"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
+        <div class="caja deCircuito"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
           <div class="barra"><i id="nivel"></i></div>
           <div class="par"><span>Consumo por vuelta</span><b id="consumo">–</b></div>
           <div class="par"><span>Vueltas que puedes dar</span><b id="autonomia">–</b></div></div>
         <div class="caja"><h2>Pedales y pista</h2><div id="pedales"></div>
-          <div class="par" style="margin-top:8px"><span>Aire y asfalto</span><b id="temperaturas">–</b></div>
-          <div class="par"><span>Bandera</span><b id="bandera">–</b></div></div>
+          <div class="par" id="temperaturasFila" style="margin-top:8px"><span>Aire y asfalto</span><b id="temperaturas">–</b></div>
+          <div class="par deRally" id="tramoGasolinaFila"><span>Gasolina</span><b id="tramoGasolina">–</b></div>
+          <div class="par deCircuito"><span>Bandera</span><b id="bandera">–</b></div></div>
       </div>
-      <div class="caja c4"><h2>Plan del ingeniero</h2><div id="plan"></div>
+      <div class="caja c4 deRally"><h2>Dónde pierdes tiempo</h2><div id="tramoPerdidas"></div></div>
+      <div class="caja c4 deCircuito"><h2>Plan del ingeniero</h2><div id="plan"></div>
         <div id="paradaCaja" style="margin-top:10px;border-top:1px solid var(--linea);padding-top:10px"><p class="nota" id="paradaPuesta"></p>
           <div class="fila" style="flex-wrap:nowrap"><input type="text" inputmode="decimal" id="paradaLitros" placeholder="Litros" aria-label="Litros a repostar" style="width:76px;flex:none"><select id="paradaGomas" aria-label="Neumáticos"><option value="">Gomas: igual</option><option value="ninguna">Sin gomas</option><option value="todas">Las cuatro</option><option value="delanteras">Delanteras</option><option value="traseras">Traseras</option></select><button class="boton" id="paradaPoner">Poner</button></div>
           <div class="fila"><button class="boton" id="puestoSalida">¿En qué puesto salgo?</button></div>
           <label class="marca"><input type="checkbox" id="paradaAuto">Que la IA la deje puesta en el juego</label></div></div>
-      <div class="caja c4"><h2>Neumáticos</h2><div class="ruedas" id="ruedas"></div></div>
+      <div class="caja c4"><h2 id="ruedasTitulo">Neumáticos</h2><div class="ruedas" id="ruedas"></div></div>
     </div>
     <div class="caja" id="radioCaja"><h2>Radio</h2>
       <p class="nota" id="sinRadio">Aquí verás lo que os decís. Mantén el botón de hablar y pregúntale algo.</p>
@@ -232,15 +247,15 @@
         <div class="fila nota" id="radarLeyenda" style="justify-content:center;margin:0"></div></div>
       <div class="caja c7"><h2>Tus notas</h2><div id="facetas"></div><p class="nota" id="facetasNota" style="margin-top:10px"></p></div>
       <div class="caja c12"><h2>Tu evolución</h2><div id="evolucion" style="position:relative;height:190px"></div></div>
-      <div class="caja c7"><h2>Récords por circuito y coche</h2><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Circuito</th><th>Coche</th><th>Récord</th><th>Vueltas</th><th>Punto débil</th></tr></thead><tbody id="records"></tbody></table></div></div>
+      <div class="caja c7"><h2>Récords por circuito o tramo</h2><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Circuito</th><th>Coche</th><th>Récord</th><th>Vueltas</th><th>Punto débil</th></tr></thead><tbody id="records"></tbody></table></div></div>
       <div class="caja c5"><h2>Lo que sé de ti</h2><div id="recuerdos"></div>
         <div class="fila"><input type="text" id="recuerdoNuevo" maxlength="200" placeholder="Por ejemplo: prefiero un coche que subvire" style="flex:1;min-width:0" aria-label="Algo que deba recordar"><button class="boton" id="recordar">Recordar</button></div></div>
-      <div class="caja c12"><h2>Tus sesiones</h2><p class="nota" id="sinSesiones">Aquí irán quedando tus sesiones, vuelta a vuelta.</p>
+      <div class="caja c12"><h2>Tus sesiones</h2><p class="nota" id="sinSesiones">Aquí irán quedando tus sesiones, vuelta a vuelta o tramo a tramo.</p>
         <div style="max-height:260px;overflow:auto"><table><thead><tr><th>Cuándo</th><th>Circuito</th><th>Coche</th><th>Tipo</th><th>Vueltas</th><th>Mejor</th><th>Puesto</th></tr></thead><tbody id="sesiones"></tbody></table></div>
         <div id="sesionCaja" hidden><div class="fila" style="justify-content:space-between"><b id="sesionTitulo"></b><span><button class="boton" id="sesionCsv">Guardar para Excel</button> <button class="boton" id="sesionCerrar">Cerrar</button></span></div>
           <p class="nota" id="sesionDatos"></p><p id="sesionInforme" style="margin:10px 0;max-width:75ch"></p>
           <div id="sesionGrafica" style="position:relative;height:200px;margin-top:8px"></div>
-          <p class="nota">Tiempo de cada vuelta. Los puntos huecos no son válidos. Las que pasan por boxes no se miden.</p><p class="nota" id="sesionMensaje" role="status"></p></div></div>
+          <p class="nota">Tiempo de cada vuelta, o de cada pasada en rally. Los puntos huecos no son válidos. Las vueltas que pasan por boxes no se miden.</p><p class="nota" id="sesionMensaje" role="status"></p></div></div>
       <div class="caja c5"><h2>Lo que más corres</h2><div id="favoritos"></div></div>
       <div class="caja c7"><h2>Reglajes que hemos probado</h2><div id="historialReglajes"></div></div>
     </div>
@@ -409,6 +424,27 @@ function pintarCarrera(c) {
   poner("bandera", c ? (v.boxes ? "En boxes" : v.bandera) : null);
 }
 
+function pintarTramo(c, perdidas) {
+  const t = c && c.tramo; $("enPista").classList.toggle("rally", !!t);
+  // Casi ningún juego de rally da el estado de las gomas; la temperatura de los frenos, alguno sí.
+  const frenos = !!t && !c.ruedas.some(r => r.goma); $("enPista").classList.toggle("soloFrenos", frenos); poner("ruedasTitulo", frenos ? "Frenos" : "Neumáticos");
+  if (frenos) c.ruedas.forEach((r, i) => { ruedas[i].valor.textContent = r.freno ? r.freno + " °" : "–"; ruedas[i].pie.textContent = [r.temp && "goma " + r.temp + " °", r.presion && "presión " + r.presion].filter(Boolean).join(" · ") || " "; });
+  $("temperaturasFila").hidden = !!t && !c.aire && !c.pista;
+  if (!t) return;
+  const km = x => x.toFixed(1).replace(".", ","), d = t.diferencia, dif = d === null ? null : Math.abs(d) < .05 ? "0,0" : `${d < 0 ? "−" : "+"}${km(Math.abs(d))}`;
+  poner("tramoNombre", t.nombre);
+  poner("tramoHecho", t.sin_datos ? null : `${km(t.hecho)} km`); poner("tramoLargo", t.largo ? `de ${km(t.largo)}` : " ");
+  $("tramoAvance").style.width = 100 * (t.avance || 0) + "%";
+  poner("tramoFase", t.sin_datos ? "Este juego no manda el tiempo ni la distancia del tramo." : t.fase === "marcha" ? (t.queda === null ? "En marcha" : `Quedan ${km(t.queda)} km`) : t.fase === "meta" ? "Tramo acabado" : "Esperando la salida");
+  poner("tramoDiferencia", dif === null ? null : dif + " s"); $("tramoDiferencia").classList.toggle("ok", d < -.05); $("tramoDiferencia").classList.toggle("alerta", d > .05);
+  poner("tramoDiferenciaNota", dif === null ? (t.mejor ? "Se compara en marcha con tu mejor pasada" : "Sale a partir de la segunda pasada") : "con tu mejor pasada");
+  poner("tramoActual", t.fase === "marcha" ? t.actual : null); rodar($("tramoUltima"), t.ultima || "–", 1); rodar($("tramoMejor"), t.mejor || "–", 1, "brilla");
+  poner("coche", c.coche && !/^D[TC]_/.test(c.coche) ? c.coche : " ");
+  $("tramoGasolinaFila").hidden = !c.combustible; poner("tramoGasolina", c.combustible);
+  cambio("tramoPerdidas", [perdidas, !!t.mejor], e => e.replaceChildren(...(perdidas.length ? perdidas.map(x => parDe(x.donde + (x.causa ? `: ${x.causa}` : ""), `+${x.segundos.toFixed(2)} s`))
+    : [el("p", t.mejor ? "En tu última pasada no hay nada que pese, o fue la mejor." : "Al acabar la segunda pasada verás en qué kilómetros se te va el tiempo.", "nota")])));
+}
+
 function pintarVecinos(lista) {
   const yo = lista.find(r => r.yo), filas = [];
   if (yo) [["Delante", yo.pos - 1], ["Detrás", yo.pos + 1]].forEach(([lado, pos]) => {
@@ -429,7 +465,7 @@ function pintarPrevia(p, e) {
 }
 
 function pintarRivales(lista) {
-  $("sinRivales").hidden = lista.length > 0;
+  $("sinRivales").hidden = lista.length > 0; poner("sinRivales", ultimo && ultimo.coche.rally ? "En un tramo corres solo contra el reloj." : "Todavía no llegan datos de rivales.");
   reordenar($("filas"), lista.map(r => ({k: r.nombre + "|" + r.coche, clase: r.yo ? "yo" : "", celdas: [r.pos, r.nombre, r.coche, r.yo ? "" : hueco(r.hueco), r.yo ? "" : hueco(r.pista), r.ultima || "–", r.mejor || "–",
     (r.paradas ?? "–") + (r.boxes ? " · en boxes" : "")]})));
 }
@@ -534,11 +570,11 @@ function pintarCoche(c) {
     return tr;
   }));
   $("equilibrioTabla").hidden = !conDatos;
-  poner("equilibrioNota", conDatos ? `Con ${a.vueltas_analizadas} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.` : typeof eq === "string" ? eq : "Da dos o tres vueltas limpias, sin pasar por boxes, y aquí verás si el coche se va de morro o de atrás en cada tipo de curva.");
+  poner("equilibrioNota", c.rally ? "En rally vas de lado aposta, así que no mido si el coche subvira o sobrevira. Dime tú qué hace (\"se va de morro al entrar\", \"rebota en los baches\") y te digo qué cambiar." : conDatos ? `Con ${a.vueltas_analizadas} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.` : typeof eq === "string" ? eq : "Da dos o tres vueltas limpias, sin pasar por boxes, y aquí verás si el coche se va de morro o de atrás en cada tipo de curva.");
   const per = a.donde_mas_pierde || [];
-  $("perdidas").replaceChildren(...(per.length ? per.map(x => parDe(`Curva ${x.curva}` + (x.causa ? `: ${x.causa}` : ""), `+${x.segundos.toFixed(2)} s`)) : [el("div", a.vueltas_analizadas ? "Tu última vuelta es la mejor o casi." : "Aún no hay vueltas.", "nota")]));
+  $("perdidas").replaceChildren(...(per.length ? per.map(x => parDe((x.donde || `Curva ${x.curva}`) + (x.causa ? `: ${x.causa}` : ""), `+${x.segundos.toFixed(2)} s`)) : [el("div", a.vueltas_analizadas ? (c.rally ? "Tu última pasada es la mejor o casi." : "Tu última vuelta es la mejor o casi.") : c.rally ? "Aún no hay ningún tramo acabado." : "Aún no hay vueltas.", "nota")]));
   const habitos = Object.entries(HABITOS).filter(([k]) => a.habitos && a.habitos[k] !== undefined).map(([k, [n, u]]) => parDe(n, a.habitos[k] + u));
-  $("habitos").replaceChildren(...(habitos.length ? habitos : [el("div", "Cuánto vas a fondo, si pisas gas y freno a la vez, cuánto actúan el ABS y el control de tracción. Sale con tus primeras vueltas limpias.", "nota")]));
+  $("habitos").replaceChildren(...(habitos.length ? habitos : [el("div", "Cuánto vas a fondo, si pisas gas y freno a la vez, cuánto actúan el ABS y el control de tracción. " + (c.rally ? "Sale al acabar un tramo." : "Sale con tus primeras vueltas limpias."), "nota")]));
 }
 
 function pintarSonido(s) {
@@ -584,7 +620,7 @@ function pintar(e) {
   poner("conexion", e.conexion[0].toUpperCase() + e.conexion.slice(1));
   $("conexion").classList.toggle("bien", e.leyendo); $("conexion").classList.toggle("mal", e.conexion.startsWith("no encuentro"));
   poner("tecla", e.boton || "(sin asignar)");
-  pintarCarrera(e.carrera); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
+  pintarCarrera(e.carrera); pintarTramo(e.carrera, e.coche.analisis.donde_mas_pierde || []); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
   pintarPlan(e.plan, e.carrera);
   $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");

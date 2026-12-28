@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 21)
+﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 22)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -283,15 +283,48 @@ SI FALLA, SALE EN ROJO:
    "El clonador se ha cerrado solo"     Manda una captura de ese mensaje.
 
 
-10. CADA JUEGO
+10. RALLY
+---------
+Si el juego es de rally, lo sabe solo y cambia de modo. Arriba pone "Leyendo ..., modo rally". No cuenta vueltas: sigue el tramo de la
+salida a la meta.
+
+QUÉ HACE
+   Antes de salir     Te dice el tramo, los kilómetros y tu mejor tiempo ahí con ese coche.
+   Corriendo          Casi callado, para que oigas al copiloto: cómo vas a mitad de tramo y el último kilómetro. Con "Mucho" en cuánto
+                      habla, también a un cuarto y a tres cuartos. Con "Poco", solo el tiempo en la meta. Con "Nada", ni eso.
+   En la meta         Tu tiempo, la diferencia con el mejor y en qué kilómetro se te va más. Después, un repaso corto con la IA si
+                      hay algo que corregir.
+   Pestaña Carrera    Kilómetros hechos y que quedan, y la diferencia en directo con tu mejor pasada.
+   Entrenador         Funciona igual, pero solo salta cuando pierdes más de 3 décimas en una curva.
+   La comparación sale a partir de la segunda vez que acabas el tramo con el mismo coche. Se guarda: otro día sigue ahí.
+   Si repites la salida, empieza de cero. Si abres el programa con el tramo empezado, ese no lo guarda.
+
+QUÉ NO HACE
+   No canta notas ni sabe qué curva viene: eso es del copiloto del juego.
+   No mide si el coche subvira o sobrevira, porque en rally se va de lado aposta. Para el reglaje, cuéntale tú qué hace
+   ("se va de morro en las horquillas", "rebota en los baches"). Los cambios los pones tú.
+   No sabe si es tierra, asfalto o nieve: díselo.
+
+QUÉ JUEGOS
+   EA WRC, Dirt Rally, Dirt Rally 2.0, Dirt 4, WRC Generations, Richard Burns Rally y gRally.
+   WRC 7, 8, 9 y 10     Solo mandan velocidad, revoluciones y marcha. No puede medir el tramo, pero puedes hablar con él.
+   Assetto Corsa Rally  Depende de lo que mande tu versión de SimHub. Si no dice por dónde vas, guarda solo los tiempos.
+   El rallycross, con varias vueltas, lo trata como circuito.
+
+SI SE EQUIVOCA DE MODO, o corres un tramo en Assetto Corsa o BeamNG
+   Con el juego en marcha: pestaña Revisión, "Tipo de carrera", "No es eso, cambiar". Lo recuerda para ese juego.
+
+
+11. CADA JUEGO
 -------------
 Assetto Corsa     Si no salen rivales, activa en SimHub la integración con el juego.
 Automobilista 2   Opciones, Sistema, Shared Memory: "Project CARS 2".
 iRacing           El desgaste de gomas solo cambia al parar en boxes. No informa de daños.
 Le Mans Ultimate  Es probable que no informe de daños.
+De rally          Mira el punto 10. Si no llegan datos, abre la configuración de ese juego en SimHub.
 
 
-11. SI ALGO NO VA
+12. SI ALGO NO VA
 ----------------
 LO PRIMERO: pestaña Revisión. Lo que sale con una cruz roja dice qué hay que hacer.
 Si no se arregla, pulsa "Guardar informe" y envía el ZIP que deja en tu Escritorio. Vale más que una captura.
@@ -308,10 +341,11 @@ Habla demasiado                      Ingeniero, "Cuánto habla", o asigna un bot
 No pone el reglaje                   Assetto Corsa abierto, en boxes y en el menú de reglajes. Mira qué dice la pestaña Coche.
 No sale "Spotter IA" en Dash Studio  Cierra SimHub, abre INSTALAR.bat otra vez y mira que no dé error al copiar el plugin.
 La pantalla sale vacía               Desactiva el plugin y abre SIN_PLUGIN.bat: va en su propia ventana.
+Trata un tramo como circuito          Revisión, "Tipo de carrera", "No es eso, cambiar". Y dinos qué juego es.
 Cualquier otra cosa                  Guarda el informe en Revisión y di qué juego era.
 
 
-12. QUITARLO
+13. QUITARLO
 ------------
 Cierra SimHub, borra SpotterIA.dll y SpotterIA.Piezas.dll de su carpeta, borra la carpeta SpotterIA de %LOCALAPPDATA% (ahí están también tu perfil y tus voces)
 y, en Assetto Corsa, la carpeta apps\lua\SpotterIA.

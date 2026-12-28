@@ -139,7 +139,7 @@ class Reglaje:
         temporal.replace(self.carpeta / "orden.json")
 
     # --- propuestas -------------------------------------------------------------
-    def para_la_ia(self, crear=False, carrera=False):
+    def para_la_ia(self, crear=False, carrera=False, rally=False):
         texto = f"""
 REGLAJE. Los cambios del coche no los decides tú: los calcula el programa con la telemetría y con lo que diga el piloto, y los cuenta él
 después de tu frase. Tú solo traduces lo que nota. Si se queja de cómo va el coche, o pide un reglaje o que le cambies algo, di en una o
@@ -158,6 +158,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
 """
         if self.ultimo and self.ultimo.get("detalle"):
             texto += f"Lo último que se le puso al coche, y ya lleva: {self.ultimo['detalle']}.\n"
+        if rally:
+            texto += 'Es rally: los baches, los saltos y las roderas también van como {"que": "pianos"}. Pregúntale por la superficie si no la sabes.\n'
         if carrera:
             texto += "Está en carrera: el reglaje no se puede cambiar hasta que acabe. Avísale de que será para después.\n"
         return texto
@@ -189,12 +191,12 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         ajustes.guardar_json(self.archivo_base, dict(list(todo.items())[-40:]))
 
     # --- propuestas -------------------------------------------------------------
-    def preparar(self, sintomas, completo, medido, gomas):
+    def preparar(self, sintomas, completo, medido, gomas, rally=False):
         """Calcula los cambios con lo medido y lo que dice el piloto. Devuelve lo que hay que decir."""
         coche = self.coche()
         mismo = bool(coche and self.ultimo and self.ultimo["donde"] == (coche["coche"], coche["pista"]))
         plan = taller.calcular(self._editables(coche) if coche else None, medido, gomas, sintomas, completo,
-                               self._base(coche) if coche else None, self.ultimo.get("usadas") if mismo else None)
+                               self._base(coche) if coche else None, self.ultimo.get("usadas") if mismo else None, rally)
         if not plan["cambios"]:
             return plan["motivo"]
         texto = self.proponer(plan["cambios"])

@@ -297,7 +297,7 @@ def _equilibrio(p, falta, tira, maximo, sin_caida, anteriores):
         p.poner(clave, 1 if pasos > 0 else -1, abs(pasos), describir(motivo[clave], falta[motivo[clave]]))
 
 
-def _directos(p, sintomas):
+def _directos(p, sintomas, rally=False):
     for s in sintomas:
         n = s["cuanto"]
         if s["que"] == "pedido":
@@ -311,7 +311,7 @@ def _directos(p, sintomas):
                     p.poner((familia, eje), sentido, n, "lo has pedido", pedido=True)
         elif s["que"] == "pianos":
             for eje in ("delante", "detrás"):
-                p.poner(("DAMP_FAST_BUMP", eje), -1, n, "salta en los pianos")
+                p.poner(("DAMP_FAST_BUMP", eje), -1, n, "salta en los baches" if rally else "salta en los pianos")
                 p.poner(("DAMP_FAST_REBOUND", eje), -1, 1, "que vuelva a apoyar antes")
         elif s["que"] == "toca_suelo":
             for eje in ("delante", "detrás"):
@@ -327,16 +327,21 @@ def _directos(p, sintomas):
             p.poner(("FRONT_BIAS", ""), 1, n, "bloqueas las ruedas de detrás")
 
 
-def calcular(ajustes, medido, gomas, sintomas, completo=False, base=None, anteriores=None):
+def calcular(ajustes, medido, gomas, sintomas, completo=False, base=None, anteriores=None, rally=False):
     """Devuelve los cambios, lo que se busca, por qué no se toca nada (si es el caso) y los ajustes movidos con su sentido.
 
     ajustes: los del coche, o None si el juego no deja verlos. medido: {(fase, curvas): grados}. gomas: temperaturas por rueda.
-    sintomas: lo que dice el piloto, ya validado. anteriores: {ajuste: sentido} de lo último que se puso."""
+    sintomas: lo que dice el piloto, ya validado. anteriores: {ajuste: sentido} de lo último que se puso.
+    rally: solo cuenta lo que diga el piloto. Lo medido no vale, porque se va de lado aposta, y la caída buena depende de la superficie."""
+    if rally:
+        medido, gomas = None, None
     piloto = [s for s in sintomas if s["que"] != "pedido"]
     amplio = completo or not sintomas
     p = Propuesta(Coche(ajustes, base))
-    _directos(p, sintomas)
+    _directos(p, sintomas, rally)
     sin_caida = _gomas(p, gomas) if amplio else {eje for eje, e in (("delante", "delant"), ("detrás", "tras")) if any(n.startswith(e) for n in gomas or {})}
+    if rally:
+        sin_caida = {"delante", "detrás"}
     falta = necesidades(medido, sintomas, amplio)
     if piloto or amplio:
         # Si solo ha pedido un cambio concreto ("súbeme el alerón"), se hace eso y nada más.
@@ -347,7 +352,8 @@ def calcular(ajustes, medido, gomas, sintomas, completo=False, base=None, anteri
     if p.cambios:
         return plan
     if not medido and not piloto and not any(s["que"] == "pedido" for s in sintomas):
-        plan["motivo"] = "Para hacerlo bien necesito datos. Da dos o tres vueltas limpias, o dime qué notas: por ejemplo, que subvira al entrar en las lentas."
+        plan["motivo"] = "En rally me guío por lo que notes tú. Dime qué hace el coche y dónde: por ejemplo, que se va de morro al entrar en las lentas, o que rebota en los baches." if rally else \
+            "Para hacerlo bien necesito datos. Da dos o tres vueltas limpias, o dime qué notas: por ejemplo, que subvira al entrar en las lentas."
     elif falta or sintomas:
         plan["motivo"] = "Con lo que deja tocar este coche no puedo mejorar eso sin estropear otra cosa."
     else:

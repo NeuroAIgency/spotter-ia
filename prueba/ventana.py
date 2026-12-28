@@ -325,10 +325,17 @@ def revision():
     else:
         juego = lector.datos.get("GameName")
         fila("Juego", "bien", f"Leyendo {juego}.")
-        fila("Rivales", "bien" if len(lector.rivales) > 1 else "espera",
-             f"Veo {len(lector.rivales)} coches." if len(lector.rivales) > 1 else "Todavía no me llegan. Si hay más coches en pista, activa en SimHub la integración de este juego.")
-        fila("Volante", "bien" if lector.giro is not None else "espera",
-             "Me llega el giro: puedo analizar si subvira o sobrevira." if lector.giro is not None else "Este juego no me da el giro del volante. El reglaje se guiará por lo que cuentes.")
+        fila("Tipo de carrera", "bien", "Rally: sigo el tramo de la salida a la meta." if lector.rally else "Circuito: cuento vueltas.", "modo")
+        if lector.rally:
+            t = lector.tramo
+            fila("Tramo", "aviso" if t.sin_datos else "bien" if t.largo else "espera",
+                 "Este juego no manda el tiempo ni la distancia del tramo. WRC 7, 8, 9 y 10 solo dan velocidad, revoluciones y marcha." if t.sin_datos
+                 else f"{t.nombre}, {rapidas.coma(t.largo / 1000)} km." if t.largo else "Todavía no sé qué tramo es. Sal a la línea de salida.")
+        else:
+            fila("Rivales", "bien" if len(lector.rivales) > 1 else "espera",
+                 f"Veo {len(lector.rivales)} coches." if len(lector.rivales) > 1 else "Todavía no me llegan. Si hay más coches en pista, activa en SimHub la integración de este juego.")
+            fila("Volante", "bien" if lector.giro is not None else "espera",
+                 "Me llega el giro: puedo analizar si subvira o sobrevira." if lector.giro is not None else "Este juego no me da el giro del volante. El reglaje se guiará por lo que cuentes.")
     if spotter.REGLAJE.carpeta is None:
         fila("App de Assetto Corsa", "espera", "No está instalada. Solo hace falta para Assetto Corsa: abre INSTALAR.bat y dile dónde está el juego.")
     elif lector.jugando() and (lector.datos.get("GameName") or "").lower() == "assettocorsa":
@@ -352,7 +359,8 @@ def revision():
 
 def guardar_informe(_=None):
     extra = {"datos_de_simhub": spotter.LECTOR.datos, "rivales": spotter.LECTOR.rivales, "assetto_corsa": spotter.REGLAJE.app(), "plan": spotter.CARRERA.plan,
-             "analisis": spotter.CONDUCCION.resumen(), "sonido": spotter.AUDIO.estado()}
+             "analisis": spotter.CONDUCCION.resumen(), "sonido": spotter.AUDIO.estado(),
+             "tramo": {k: v for k, v in vars(spotter.LECTOR.tramo).items()} if spotter.LECTOR.rally else None, "modos": spotter.LECTOR.modos}
     archivo = informe.guardar(spotter.DATOS, revision(), extra, (TOKEN,))
     informe.ensenar(archivo)
     return {"archivo": archivo.name}
@@ -384,6 +392,9 @@ def actualizar_ahora():
 def revisar(datos):
     if datos.get("que") == "actualizar":
         return actualizar_ahora()
+    if datos.get("que") == "modo" and spotter.LECTOR.jugando():
+        spotter.LECTOR.cambiar_modo()
+        ajustes.guardar_json(spotter.AJUSTES_MODOS, spotter.LECTOR.modos)
     if datos.get("que") == "buscar":
         en_marcha(ACTUALIZADOR.buscar)
     if datos.get("que") == "informe":
@@ -433,7 +444,7 @@ def datos_de_carrera(plan):
     d["Curva"] = spotter.ULTIMA_CURVA["texto"] or ""
     peor = next(iter(spotter.CONDUCCION.resumen().get("donde_mas_pierde", [])), None)
     if peor:
-        d["DondePierdes"] = f"Curva {peor['curva']}: {rapidas.coma(peor['segundos'])} s" + (f", {peor['causa']}" if peor["causa"] else "")
+        d["DondePierdes"] = f"{peor['donde']}: {rapidas.coma(peor['segundos'])} s" + (f", {peor['causa']}" if peor["causa"] else "")
     return d
 
 
@@ -493,7 +504,9 @@ def carrera():
     distancia = lector.distancia_restante()
     queda = simhub.segundos(n.get("SessionTimeLeft"))
     hay = n.get("Fuel") or 0
+    record = spotter.PILOTO.record_actual() if lector.rally else None
     return {
+        "tramo": {**lector.tramo.pantalla(), "actual": simhub.tiempo_de(lector.tramo.tiempo), "ultima": spotter.PILOTO.ultimo_tiempo(), "mejor": record} if lector.rally else None,
         "juego": g.get("GameName"), "sesion": n.get("SessionTypeName"), "circuito": n.get("TrackName"),
         "coche": n.get("CarModel"), "posicion": n.get("Position"), "coches": len(lector.rivales) or None,
         "vuelta": n.get("CurrentLap"), "vueltas": n.get("TotalLaps"),
@@ -576,7 +589,7 @@ def estado(pestana):
         "clon": CLON.estado(),
         "sonido": {**spotter.AUDIO.estado(), **SONIDO},
         "actualizacion": {**ACTUALIZADOR.resumen(), "plugin": PLUGIN["viejo"], "error": PLUGIN["error"]}, "nube": spotter.NUBE.estado, "animaciones": ajustes.leer(spotter.DATOS / "animaciones.txt", "si") != "no",
-        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), **spotter.REGLAJE.estado()},
+        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), "rally": spotter.LECTOR.rally, **spotter.REGLAJE.estado()},
     }
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.

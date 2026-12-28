@@ -45,6 +45,13 @@ SUCESOS = {
         "¡Última vuelta! Vas {posicion}, tráelo a casa.", "Queda una. Sin tonterías, que vas {posicion}.")),
     "meta": (2, "Acaba de cruzar la meta", ("posicion",), (
         "¡Bandera a cuadros! Acabas {posicion}. Buen trabajo.", "Se acabó. {posicion} en meta, para celebrar o aprender.")),
+    # Rally: poco y corto, que el copiloto va cantando notas.
+    "tramo_parcial": (1, "Rally: va por un punto del tramo (por ejemplo, la mitad) y se compara con su mejor tiempo", ("punto", "diferencia"), (
+        "{punto}: {diferencia}.",)),
+    "tramo_mitad": (1, "Rally: va por la mitad del tramo", ("quedan",), (
+        "Mitad del tramo. Quedan {quedan}.",)),
+    "tramo_ultimo_km": (1, "Rally: empieza el último kilómetro del tramo", (), (
+        "Último kilómetro. Tráelo entero.", "Queda un kilómetro. Sin regalar nada.")),
 }
 NIVELES = {"mudo": (99, 0), "callado": (3, 0), "normal": (1, 6), "charlatan": (1, 3)}  # prioridad mínima, parte cada N vueltas
 
@@ -135,8 +142,7 @@ class Comentarista:
         elegida = self.ultimas[tipo] = random.choice(libres)
         valores = dict(datos)
         if "tiempo" in valores:
-            t = simhub.segundos(valores["tiempo"])
-            valores["tiempo"] = f"{int(t // 60)} {int(t % 60):02d} con {int(t * 10 % 10)}"
+            valores["tiempo"] = simhub.hablado(simhub.segundos(valores["tiempo"]))
         return elegida.format(**valores)
 
     # --- cola de voz ----------------------------------------------------------

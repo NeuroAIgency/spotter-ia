@@ -40,7 +40,7 @@ function pintarPiloto(p) {
   })));
   poner("facetasNota", p.punto_fuerte ? `Tu punto fuerte es ${p.punto_fuerte.toLowerCase()} y lo que más puedes mejorar, ${p.punto_debil.toLowerCase()}. Pasa el ratón por cada una para ver cómo se mide.` : "La nota total sale cuando hay al menos tres. Ritmo necesita rivales; defensa y adelantamientos, tres duelos en carrera. Pasa el ratón por cada una para ver cómo se mide.");
   cambio("evolucion", p.evolucion, e => pintarEvolucion(e, p.evolucion));
-  cambio("records", p.records, e => e.replaceChildren(...p.records.map(r => { const tr = el("tr"); [r.circuito, r.coche, r.tiempo || "–", r.vueltas, r.curva_debil ? "Curva " + r.curva_debil : "–"].forEach(x => tr.append(el("td", x))); return tr; })));
+  cambio("records", p.records, e => e.replaceChildren(...p.records.map(r => { const tr = el("tr"); [r.circuito, r.coche, r.tiempo || "–", r.vueltas, r.debil || "–"].forEach(x => tr.append(el("td", x))); return tr; })));
   cambio("recuerdos", p.notas, e => e.replaceChildren(...poner_o(p.notas.map(n => { const f = el("div", null, "recuerdo"), b = el("button", "Olvidar"); b.onclick = () => enviar("/api/piloto", {que: "olvidar", id: n.id}); f.append(el("span", n.texto), b); return f; }), "Cuéntale cosas hablando (\"me gusta que el coche subvire\", \"corro los jueves\") y las recordará. También puedes escribirlas aquí.")));
   const lista = (t, l) => [el("p", t, "nota"), ...l.map(x => parDe(x.nombre, `${x.vueltas} vueltas`))];
   cambio("favoritos", [p.circuitos, p.coches], e => e.replaceChildren(...(p.vueltas ? [...lista("Circuitos", p.circuitos), ...lista("Coches", p.coches)] : [el("p", "Todavía nada.", "nota")])));

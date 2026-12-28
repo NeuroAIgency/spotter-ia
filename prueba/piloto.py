@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 import simhub
+from tramo import coma, lugar
 
 FACETAS = {
     "ritmo": ("Ritmo", "Tu mejor vuelta frente a la del más rápido de tu clase. Igualarlo es 100; a un 1 % de distancia, 90."),
@@ -190,6 +191,8 @@ class Piloto:
         if g.get("GameReplay") or g.get("GamePaused") or n.get("Spectating"):
             return []
         self.nombre_juego = n.get("PlayerName") or self.nombre_juego
+        if lector.rally:
+            return self._muestra_de_rally(lector, vuelta, conduccion)
         circuito = " ".join(x for x in (n.get("TrackName"), n.get("TrackConfig")) if x)
         clave = (g.get("SessionId"), g.get("GameName"), n.get("CarModel"), circuito, n.get("SessionTypeName"))
         decir = []
@@ -215,6 +218,27 @@ class Piloto:
                               n.get("Position"), len(lector.rivales), self.actual["id"])
         return decir
 
+    def _muestra_de_rally(self, lector, pasada, conduccion):
+        """Todas las pasadas seguidas al mismo tramo con el mismo coche son una sesión, aunque el juego abra otra en cada salida."""
+        t, decir = lector.tramo, []
+        clave = (None, *t.clave, "Rally")
+        if self.actual is None or self.actual["clave"] != clave:
+            self.actual = {"clave": clave, "id": None, "tiempos": [], "tanda": [], "anterior": None}
+            self.duelos = Duelos()
+        if "llegada" in t.sucesos:
+            decir.append(("reencuentro", self.presentar(t)))
+        if pasada:
+            self._vuelta(lector, pasada, conduccion)
+        return decir
+
+    def presentar(self, t):
+        texto = t.corto + ("." if t.corto.startswith("Tramo de") or not t.largo else f", {coma(t.largo / 1000)} kilómetros.")
+        record = self.record(*t.clave)
+        if not record:
+            return texto
+        sitio = self.curva_debil(*t.clave)
+        return texto + f" Tu mejor tiempo es {simhub.hablado(record)}." + (f" Se te suele ir hacia el {lugar(sitio, True)}." if sitio else "")
+
     def _sesion(self):
         if self.actual["id"] is None:
             _, juego, coche, circuito, tipo = self.actual["clave"]
@@ -226,10 +250,11 @@ class Piloto:
         a = self.actual
         # El tiempo oficial del juego manda; el medido solo lo sustituye si aún no ha llegado.
         oficial = simhub.segundos(lector.datos["NewData"].get("LastLapTime"))
-        tiempo = oficial if abs(oficial - vuelta.tiempo) < 1.5 else vuelta.tiempo
+        tiempo = oficial if abs(oficial - vuelta.tiempo) < 1.5 and not lector.rally else vuelta.tiempo
         _, juego, coche, circuito, _ = a["clave"]
         # Solo es récord si mejora lo de otros días; si no, en un circuito nuevo lo sería cada vuelta.
         anterior, hoy = self.record(juego, coche, circuito, salvo=a["id"]), min(a["tiempos"], default=1e9)
+        a["anterior"] = min(anterior or 1e9, hoy) if anterior or a["tiempos"] else None
         self._cambiar("INSERT INTO vueltas (sesion, hora, tiempo, valida, puesto) VALUES (?,?,?,?,?)", self._sesion(), time.time(), tiempo,
                       int(vuelta.valida), lector.datos["NewData"].get("Position") or None)
         for curva, segundos, *_ in conduccion.perdidas(vuelta)[:3]:
@@ -239,12 +264,14 @@ class Piloto:
         a["tanda"].append(tiempo)
         notas = {"ritmo": nota_ritmo(lector, min(a["tiempos"])), "consistencia": nota_consistencia(a["tiempos"]),
                  "frenada": nota_frenada(conduccion.variacion_de_frenada(lector.datos["NewData"].get("TrackLength") or 0)),
-                 "neumaticos": nota_neumaticos(a["tanda"])}
+                 "neumaticos": None if lector.rally else nota_neumaticos(a["tanda"])}
         for faceta, nota in notas.items():
             if nota is not None:
                 self._cambiar(f"UPDATE sesiones SET {faceta}=? WHERE id=?", nota, a["id"])
         self._cambiar("UPDATE reglajes SET despues=MIN(COALESCE(despues, 1e9), ?) WHERE id=(SELECT MAX(id) FROM reglajes) "
                       "AND juego=? AND coche=? AND circuito=? AND hora > ?", tiempo, juego, coche, circuito, time.time() - 7200)
+        if lector.rally:
+            return []  # el récord ya se cuenta con el tiempo del tramo
         if vuelta.valida and anterior and tiempo < min(anterior, hoy) - 0.001:
             return [("record", f"¡Récord personal en {circuito} con este coche! Bajas {self._diferencia(anterior - tiempo)}.")]
         return []
@@ -295,6 +322,9 @@ class Piloto:
         return self._sql("SELECT MIN(tiempo) m FROM vueltas v JOIN sesiones s ON s.id=v.sesion WHERE valida=1 AND juego=? AND coche=? "
                          "AND circuito=? AND s.id != ?", juego, coche, circuito, salvo or -1)[0]["m"]
 
+    def ultimo_tiempo(self):
+        return self.escrito(self.actual["tiempos"][-1]) if self.actual and self.actual["tiempos"] else None
+
     def record_actual(self):
         return self.escrito(self.record(*self.actual["clave"][1:4])) if self.actual else None
 
@@ -303,19 +333,19 @@ class Piloto:
                           "AND coche=? AND circuito=? GROUP BY curva HAVING n >= 3 ORDER BY t DESC LIMIT 1", juego, coche, circuito)
         return filas[0]["curva"] if filas else None
 
+    def _punto_debil(self, juego, coche, circuito, rally):
+        sitio = self.curva_debil(juego, coche, circuito)
+        return lugar(sitio, rally).capitalize() if sitio is not None else None
+
     def reencuentro(self, juego, coche, circuito):
         n = self._sql("SELECT COUNT(*) n FROM vueltas v JOIN sesiones s ON s.id=v.sesion WHERE juego=? AND coche=? AND circuito=?",
                       juego, coche, circuito)[0]["n"]
         record = self.record(juego, coche, circuito)
         if n < 5 or not record:
             return None
-        texto = f"Otra vez en {circuito} con el {coche}. Tu récord aquí es {self._hablado(record)}."
+        texto = f"Otra vez en {circuito} con el {coche}. Tu récord aquí es {simhub.hablado(record)}."
         curva = self.curva_debil(juego, coche, circuito)
         return texto + (f" La última vez se te iba el tiempo en la curva {curva}." if curva else "")
-
-    @staticmethod
-    def _hablado(t):
-        return f"{int(t // 60)} {int(t % 60):02d} con {int(t * 10 % 10)}"
 
     @staticmethod
     def escrito(t):
@@ -376,8 +406,8 @@ class Piloto:
         agrupar = lambda campo: [dict(f) for f in self._sql(
             f"SELECT {campo} nombre, COUNT(*) vueltas FROM vueltas v JOIN sesiones s ON s.id=v.sesion GROUP BY {campo} ORDER BY vueltas DESC LIMIT 5")]
         records = [{"juego": f["juego"], "coche": f["coche"], "circuito": f["circuito"], "tiempo": self.escrito(f["m"]), "vueltas": f["n"], "hora": f["h"],
-                    "curva_debil": self.curva_debil(f["juego"], f["coche"], f["circuito"])}
-                   for f in self._sql("SELECT juego, coche, circuito, MIN(CASE WHEN valida THEN tiempo END) m, COUNT(*) n, MAX(v.hora) h FROM vueltas v "
+                    "debil": self._punto_debil(f["juego"], f["coche"], f["circuito"], f["rally"])}
+                   for f in self._sql("SELECT juego, coche, circuito, MIN(CASE WHEN valida THEN tiempo END) m, COUNT(*) n, MAX(v.hora) h, MAX(tipo='Rally') rally FROM vueltas v "
                                       "JOIN sesiones s ON s.id=v.sesion GROUP BY juego, coche, circuito ORDER BY h DESC LIMIT 50")]
         carreras = self._sql("SELECT COUNT(*) n, SUM(puesto=1) v, SUM(puesto<=3) p FROM sesiones WHERE acabada=1")[0]
         return {
@@ -402,9 +432,9 @@ class Piloto:
                       "notas": {f["nombre"]: f["nota"] for f in p["facetas"] if f["nota"] is not None},
                       "circuito_favorito": p["circuitos"][0]["nombre"], "coche_favorito": p["coches"][0]["nombre"]})
         if self.actual:
-            _, juego, coche, circuito, _ = self.actual["clave"]
+            _, juego, coche, circuito, tipo = self.actual["clave"]
             r["aqui_con_este_coche"] = simhub.sin_vacios({
-                "record": self.escrito(self.record(juego, coche, circuito)), "curva_donde_suele_perder": self.curva_debil(juego, coche, circuito),
+                "record": self.escrito(self.record(juego, coche, circuito)), "donde_suele_perder": self._punto_debil(juego, coche, circuito, tipo == "Rally"),
                 "ultimos_reglajes": [f"{x['texto']} (mejor vuelta {x['antes']} -> {x['despues']})" for x in p["reglajes"]
                                      if (x["juego"], x["coche"], x["circuito"]) == (juego, coche, circuito) and x["despues"]][:3]})
         return simhub.sin_vacios(r)

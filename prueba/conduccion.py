@@ -1,9 +1,16 @@
 """Analiza cómo conduce el piloto y cómo se comporta el coche, vuelta a vuelta."""
+import hashlib
 import threading
+from pathlib import Path
 
 import numpy as np
 
+import simhub
+from tramo import lugar
+
 PUNTOS = 600
+PASO = 8          # metros por punto en un tramo de rally, los mismos que salen en un circuito de 5 km
+GUARDADOS = 200   # tramos de los que se recuerda la mejor pasada entera
 BATALLA = 2.6  # metros entre ejes de un coche típico
 FASES = ("entrada", "medio", "salida")
 VELOCIDADES = (("lentas", 0, 100), ("medias", 100, 170), ("rápidas", 170, 999))
@@ -22,13 +29,13 @@ def suavizar(x, n=5):
 
 
 class Vuelta:
-    def __init__(self, muestras, tiempo, gomas, valida=True):
+    def __init__(self, muestras, tiempo, gomas, valida=True, puntos=PUNTOS):
         self.tiempo, self.gomas, self.valida = tiempo, gomas, valida
         datos = np.array(muestras, dtype=float)
         _, unicos = np.unique(np.maximum.accumulate(datos[:, 0]), return_index=True)
         datos = datos[unicos]
         self.crudo = {c: datos[:, i] for i, c in enumerate(CAMPOS)}
-        rejilla = np.linspace(0, 1, PUNTOS)
+        rejilla = np.linspace(0, 1, puntos)
         self.t = np.interp(rejilla, self.crudo["pos"], self.crudo["t"] - self.crudo["t"][0])
         self.v = np.interp(rejilla, self.crudo["pos"], self.crudo["v"])
         self.guinada = np.interp(rejilla, self.crudo["pos"], self.crudo["guinada"])
@@ -36,30 +43,39 @@ class Vuelta:
 
 def buscar_curvas(vuelta):
     """Tramos donde el coche va apoyado hacia el mismo lado."""
-    v = vuelta.v / 3.6
+    v, puntos = vuelta.v / 3.6, len(vuelta.v)
     lateral = suavizar(vuelta.guinada * v)
     tope = np.percentile(np.abs(lateral), 95)
     if tope <= 0:
         return []
     apoyado = np.where(np.abs(lateral) > 0.35 * tope, np.sign(lateral), 0)
     curvas, i = [], 0
-    while i < PUNTOS:
+    while i < puntos:
         if apoyado[i] == 0:
             i += 1
             continue
         j = i
-        while j + 1 < PUNTOS and (apoyado[j + 1] == apoyado[i] or (apoyado[j + 1:j + 5] == apoyado[i]).any()
+        while j + 1 < puntos and (apoyado[j + 1] == apoyado[i] or (apoyado[j + 1:j + 5] == apoyado[i]).any()
                                   and not (apoyado[j + 1:j + 5] == -apoyado[i]).any()):
             j += 1
         if vuelta.t[j] - vuelta.t[i] > 0.7:
             vertice = i + int(np.argmin(vuelta.v[i:j + 1]))
-            curvas.append({"inicio": i / (PUNTOS - 1), "vertice": vertice / (PUNTOS - 1), "fin": j / (PUNTOS - 1)})
+            curvas.append({"inicio": i / (puntos - 1), "vertice": vertice / (puntos - 1), "fin": j / (puntos - 1)})
         i = j + 1
     return curvas
 
 
+class Pasada:
+    """Un tramo del que solo se sabe el tiempo, porque el juego no dice por dónde iba."""
+    crudo, gomas, valida = None, None, True
+
+    def __init__(self, tiempo):
+        self.tiempo = tiempo
+
+
 class Conduccion:
-    def __init__(self):
+    def __init__(self, carpeta=None):
+        self.carpeta = Path(carpeta) if carpeta else None  # donde se guardan las mejores pasadas de rally
         self.cerrojo = threading.Lock()
         self.reiniciar(None)
 
@@ -75,10 +91,12 @@ class Conduccion:
         self._oficial = None
         self.aviso = ""
         self._cache = None
+        self.rally = False
+        self._intento = self._acabado = None
 
     def _empezar(self, sucia=""):
         self._muestras, self._gomas, self._sucia, self._valida = [], [], sucia, True
-        self._comentadas = set()
+        self._comentadas, self._dicho = set(), -1e9  # metros del último comentario en un tramo
 
     def muestra(self, lector, ahora):
         """Se llama con cada lectura. Devuelve la vuelta recién acabada si ha sido limpia."""
@@ -86,6 +104,8 @@ class Conduccion:
             self._empezar("empezó a media vuelta")
             self._pos = None
             return None
+        if lector.rally:
+            return self._muestra_de_tramo(lector)
         g, n = lector.datos, lector.datos["NewData"]
         clave = (g.get("GameName"), n.get("CarModel"), n.get("TrackName"), n.get("TrackConfig"))
         if clave != self.clave:
@@ -114,13 +134,102 @@ class Conduccion:
             acabada, self._pendiente = self._pendiente[0], None
         if len(self._muestras) > 20 and n.get("IsLapValid") is False:
             self._valida = False
-        self._muestras.append((pos, ahora, n.get("SpeedKmh") or 0, n.get("Throttle") or 0, n.get("Brake") or 0,
-                               lector.giro if lector.giro is not None else np.nan, n.get("OrientationYawVelocity") or 0,
-                               n.get("ABSActive") or 0, n.get("TCActive") or 0))
+        self._apuntar(lector, n, pos, ahora)
         if len(self._muestras) % 20 == 0:
             self._gomas.append([[n.get(f"TyreTemperature{r}{z}") or 0 for z in ("Inner", "Middle", "Outer")]
                                 + [n.get(f"TyrePressure{r}") or 0] for r in RUEDAS])
         return acabada
+
+    def _apuntar(self, lector, n, pos, t):
+        self._muestras.append((pos, t, n.get("SpeedKmh") or 0, n.get("Throttle") or 0, n.get("Brake") or 0,
+                               lector.giro if lector.giro is not None else np.nan, n.get("OrientationYawVelocity") or 0,
+                               n.get("ABSActive") or 0, n.get("TCActive") or 0))
+
+    # --- rally ------------------------------------------------------------------------
+    def _muestra_de_tramo(self, lector):
+        """Un tramo empieza y acaba cuando lo dice tramo.py, y se mide con el reloj del juego. Devuelve la pasada recién acabada."""
+        t, g, clave = lector.tramo, lector.datos, ("rally", *lector.tramo.clave)
+        if clave != self.clave:
+            with self.cerrojo:
+                self.reiniciar(clave)
+                self.rally, self.largo = True, t.largo
+                self._recuperar()
+        self.largo = t.largo or self.largo
+        self._pos = t.pos
+        if t.intento != self._intento:
+            self._intento = t.intento
+            self._empezar("" if t.limpio else "empezó a medio tramo")
+        if t.fase == "meta" and self._acabado != t.intento:
+            self._acabado = t.intento
+            return self._cerrar_tramo(t)
+        if t.fase == "marcha" and not (g.get("GamePaused") or g.get("GameReplay") or g.get("GameInMenu")):
+            self._apuntar(lector, g["NewData"], t.pos, t.tiempo)
+            if self.mejor is not None and t.medible and t.limpio and t.pos > 0.01:
+                t.diferencia = float(t.tiempo - np.interp(t.pos, self.mejor.crudo["pos"], self.mejor.crudo["t"]))
+        return None
+
+    def _cerrar_tramo(self, t):
+        m = self._muestras
+        if self._sucia:
+            self.aviso = f"El último tramo no cuenta: {self._sucia}."
+            return None
+        if not t.medible:
+            self.aviso = "Este juego no dice por dónde vas: del tramo solo puedo guardar el tiempo."
+            return Pasada(t.final)
+        if len(m) < 200 or m[0][0] > 0.05 or m[-1][0] < 0.95:
+            self.aviso = "Del último tramo faltan datos: guardo solo el tiempo."
+            return Pasada(t.final)
+        pasada = Vuelta(m, t.final, None, True, max(PUNTOS, round(self.largo / PASO)))
+        with self.cerrojo:
+            self.aviso = ""
+            self.vueltas = (self.vueltas + [pasada])[-8:]
+            t.diferencia = pasada.tiempo - self.mejor.tiempo if self.mejor else None
+            if self.mejor is None or pasada.tiempo < self.mejor.tiempo:
+                self.mejor = pasada
+                self.curvas = buscar_curvas(pasada)
+                self._guardar(m)
+            self._cache = None
+        return pasada
+
+    def _archivo(self):
+        return self.carpeta / (hashlib.sha1("|".join(map(str, self.clave)).encode("utf-8")).hexdigest()[:16] + ".npz")
+
+    def _guardar(self, muestras):
+        """En rally se vuelve al mismo tramo otro día: sin la mejor pasada entera no habría con qué comparar."""
+        if not self.carpeta:
+            return
+        try:
+            self.carpeta.mkdir(exist_ok=True)
+            destino, temporal = self._archivo(), self.carpeta / "guardando.tmp"
+            with open(temporal, "wb") as f:
+                np.savez_compressed(f, tiempo=self.mejor.tiempo, largo=self.largo, muestras=np.array(muestras, dtype=np.float32))
+            temporal.replace(destino)
+            for viejo in sorted(self.carpeta.glob("*.npz"), key=lambda a: a.stat().st_mtime)[:-GUARDADOS]:
+                viejo.unlink()
+        except OSError as e:
+            print("No he podido guardar la pasada:", e)
+
+    def _recuperar(self):
+        if not self.carpeta or not self._archivo().exists():
+            return
+        try:
+            with np.load(self._archivo()) as d:
+                if self.largo > 0 and abs(float(d["largo"]) / self.largo - 1) > 0.01:
+                    return  # el mismo nombre con otro recorrido
+                self.mejor = Vuelta(d["muestras"], float(d["tiempo"]), None, True, max(PUNTOS, round(float(d["largo"]) / PASO)))
+            self.curvas = buscar_curvas(self.mejor)
+        except Exception as e:
+            # Un archivo a medias puede fallar de muchas formas; sin él solo se pierde la comparación.
+            self.mejor, self.curvas = None, []
+            print("No he podido leer la mejor pasada de este tramo:", repr(e))
+
+    @property
+    def _escala(self):
+        """Los márgenes alrededor de una curva están pensados para un circuito de 5 km; un tramo puede medir 30."""
+        return min(1.0, 5000 / self.largo) if self.rally and self.largo > 0 else 1.0
+
+    def sitio(self, i):
+        return round(self.curvas[i]["vertice"] * self.largo / 100) if self.rally else i + 1
 
     def _cerrar(self):
         m = self._muestras
@@ -164,7 +273,8 @@ class Conduccion:
 
     def equilibrio(self):
         """Grados de más que giran las ruedas respecto a lo que pide la curva: positivo subvira, negativo sobrevira."""
-        a = self._volante_por_metro() if self.vueltas else None
+        # En rally se va de lado aposta: el volante no dice si el coche subvira o sobrevira.
+        a = self._volante_por_metro() if self.vueltas and not self.rally else None
         if a is None:
             return {}
         grupos = {}
@@ -201,7 +311,10 @@ class Conduccion:
     # --- curva a curva ------------------------------------------------------------
     def _tramos(self):
         """De cada curva, desde su frenada hasta donde empieza la siguiente."""
-        cortes = [max(0.0, c["inicio"] - 0.03) for c in self.curvas] + [1.0]
+        cortes = [max(0.0, c["inicio"] - 0.03 * self._escala) for c in self.curvas] + [1.0]
+        if self.rally:
+            # Con las curvas enlazadas, cada una empieza como pronto donde acaba la anterior.
+            cortes[1:-1] = [max(corte, antes["fin"]) for corte, antes in zip(cortes[1:-1], self.curvas)]
         return [(a, b) for a, b in zip(cortes, cortes[1:])]
 
     def _medir(self, c, tramo, vertice):
@@ -209,7 +322,7 @@ class Conduccion:
         pos, dentro = c["pos"], (c["pos"] >= tramo[0]) & (c["pos"] <= tramo[1])
         if dentro.sum() < 5:
             return None
-        frenada = np.flatnonzero((pos > tramo[0] - 0.05) & (pos < vertice + 0.01) & (c["freno"] > 15))
+        frenada = np.flatnonzero((pos > tramo[0] - 0.05 * self._escala) & (pos < vertice + 0.01 * self._escala) & (c["freno"] > 15))
         lenta = np.flatnonzero(dentro)[int(np.argmin(c["v"][dentro]))]
         gas = np.flatnonzero((pos >= pos[lenta]) & (pos <= tramo[1]) & (c["gas"] > 60))
         t = np.interp(tramo, pos, c["t"])
@@ -237,7 +350,7 @@ class Conduccion:
         if self.mejor is None or self._sucia or self._pos is None:
             return None
         for i, (_, fin) in enumerate(self._tramos()):
-            if i in self._comentadas or not fin <= self._pos < fin + 0.05:
+            if i in self._comentadas or not fin <= self._pos < fin + 0.05 * self._escala:
                 continue
             self._comentadas.add(i)
             datos = np.array(self._muestras, dtype=float)
@@ -246,6 +359,12 @@ class Conduccion:
             if r is None:
                 return None
             perdido, causa, _ = r
+            if self.rally:
+                # El copiloto va cantando notas: solo se interrumpe por algo que pese y no dos veces seguidas.
+                if perdido <= 0.3 or not causa or self._pos * self.largo - self._dicho < 800:
+                    return None
+                self._dicho = self._pos * self.largo
+                return f"{lugar(self.sitio(i), True).capitalize()}: {causa}."
             if perdido > 0.08 and causa:
                 return f"Curva {i + 1}: {causa}."
             return f"Curva {i + 1}: bien, ganas {numero_hablado(-perdido)}." if perdido < -0.04 else None
@@ -254,13 +373,13 @@ class Conduccion:
     # --- dónde pierde el piloto ----------------------------------------------
     def perdidas(self, vuelta):
         """Segundos perdidos por curva, con su salida, respecto a su mejor vuelta."""
-        if self.mejor is None or vuelta is self.mejor or not self.curvas:
+        if self.mejor is None or vuelta is self.mejor or not self.curvas or vuelta.crudo is None:
             return []
         r = []
         for i in range(len(self.curvas)):
             c = self.comparar_curva(i, vuelta.crudo)
             if c:
-                r.append((i + 1, c[0], c[2], c[1]))
+                r.append((self.sitio(i), c[0], c[2], c[1]))
         return sorted(r, key=lambda x: -x[1])
 
     def variacion_de_frenada(self, largo):
@@ -270,7 +389,7 @@ class Conduccion:
                 return None
             variaciones = []
             for i, curva in enumerate(self.curvas):
-                desde = max(self.curvas[i - 1]["vertice"] if i else 0.0, curva["vertice"] - 0.12)
+                desde = max(self.curvas[i - 1]["vertice"] if i else 0.0, curva["vertice"] - 0.12 * self._escala)
                 puntos = []
                 for v in self.vueltas:
                     c = v.crudo
@@ -292,11 +411,11 @@ class Conduccion:
         if len(self.vueltas) >= 3:
             tiempos = [v.tiempo for v in self.vueltas]
             h["diferencia_entre_sus_vueltas_segundos"] = round(float(np.std(tiempos)), 2)
-            minimas = [[v.v[int(c["inicio"] * (PUNTOS - 1)):int(c["fin"] * (PUNTOS - 1)) + 1].min() for v in self.vueltas]
+            minimas = [[v.v[int(c["inicio"] * (len(v.v) - 1)):int(c["fin"] * (len(v.v) - 1)) + 1].min() for v in self.vueltas]
                        for c in self.curvas]
             if minimas:
                 i = int(np.argmax(np.std(minimas, axis=1)))
-                h["curva_mas_irregular"] = {"curva": i + 1, "variacion_kmh": round(float(np.std(minimas[i])), 1)}
+                h["curva_mas_irregular"] = {"kilometro" if self.rally else "curva": self.sitio(i) / 10 if self.rally else i + 1, "variacion_kmh": round(float(np.std(minimas[i])), 1)}
         return h
 
     def gomas(self):
@@ -310,6 +429,10 @@ class Conduccion:
 
     def progreso(self):
         """Para que se vea que está midiendo, y por qué no cuenta una vuelta."""
+        if self.rally:
+            actual = "Esperando la salida del tramo." if not self._muestras or self._acabado == self._intento else \
+                f"Tramo en curso: {round(100 * (self._pos or 0))} %." if not self._sucia else f"Este tramo no contará ({self._sucia}). El siguiente sí."
+            return f"{self.aviso} {actual}".strip()
         if self._pos is None:
             return "Sal a pista para empezar a medir."
         actual = f"Vuelta en curso: {round(100 * self._pos)} %." if not self._sucia else f"Esta vuelta no contará ({self._sucia}). La siguiente sí."
@@ -322,18 +445,34 @@ class Conduccion:
                 self._cache = {
                     "vueltas_analizadas": len(self.vueltas),
                     "equilibrio_del_coche": {f"{f} de curvas {t}": f"{self.nombre_equilibrio(r)} ({r:+.1f} grados)" for (f, t), r in sorted(self.equilibrio().items())}
-                    or "sin datos del volante en este juego",
+                    or ("en rally no se mide" if self.rally else "sin datos del volante en este juego"),
                     "ultima_vuelta_respecto_a_su_mejor": round(ultima.tiempo - self.mejor.tiempo, 2),
-                    "donde_mas_pierde": [{"curva": c, "segundos": round(s, 2), "velocidad_minima_kmh": round(v), "causa": p}
+                    "donde_mas_pierde": [{**({} if self.rally else {"curva": c}), "donde": lugar(c, self.rally).capitalize(), "segundos": round(s, 2),
+                                          "diferencia_de_velocidad_kmh": round(v), "causa": p}
                                          for c, s, v, p in self.perdidas(ultima)[:3] if s > 0.03],
                     "habitos": self.habitos(), "temperatura_de_gomas": self.gomas(),
-                    "curvas_numeradas_desde_meta": len(self.curvas)}
+                    "curvas_del_tramo" if self.rally else "curvas_numeradas_desde_meta": len(self.curvas)}
             return self._cache or {}
+
+    def frase_de_tramo(self, tiempo, pasada, anterior):
+        """Al cruzar la meta de un tramo. anterior: su mejor tiempo hasta ahora, o None."""
+        texto = f"Tramo en {simhub.hablado(tiempo)}."
+        if pasada is None:
+            return texto
+        if not anterior:
+            return texto + " Ya tenemos referencia."
+        if tiempo < anterior:
+            return texto + f" ¡Tu mejor tiempo aquí! Bajas {numero_hablado(anterior - tiempo)}."
+        texto += f" A {numero_hablado(tiempo - anterior)} de tu mejor."
+        peor = next((p for p in self.perdidas(pasada) if p[1] > 0.15), None)
+        if peor:
+            sitio, segundos, _, causa = peor
+            texto += f" Donde más pierdes es en el {lugar(sitio, True)}, {numero_hablado(segundos)}" + (f": {causa}." if causa else ".")
+        return texto
 
     def frase_de_vuelta(self, vuelta):
         """Comentario inmediato al acabar una vuelta de práctica o clasificación."""
-        t = vuelta.tiempo
-        texto = f"{int(t // 60)} {int(t % 60):02d} con {int(t * 10 % 10)}."
+        texto = f"{simhub.hablado(vuelta.tiempo)}."
         if vuelta is self.mejor:
             return texto + (" Tu mejor vuelta." if len(self.vueltas) > 1 else "")
         texto += f" A {vuelta.tiempo - self.mejor.tiempo:.1f} de tu mejor.".replace(".", ",", 1)

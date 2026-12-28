@@ -5,6 +5,8 @@ import threading
 import time
 import traceback
 
+import tramo
+
 PUERTO = 8888
 DATOS = "/api/GetGamedata"
 CLASIFICACION = "/api/GetLeaderboarddata"
@@ -35,6 +37,10 @@ def tiempo_vuelta(texto):
     return tiempo_de(segundos(texto))
 
 
+def hablado(s):
+    return f"{int(s // 60)} {int(s % 60):02d} con {int(s * 10 % 10)}"
+
+
 def duracion(s):
     return f"{int(s // 3600)} h {int(s % 3600 // 60)} min" if s >= 3600 else f"{int(s // 60)} min {int(s % 60)} s"
 
@@ -58,6 +64,8 @@ class Lector:
         self._total_inicial = 0
         self._por_tiempo = False
         self._raro = ""
+        self.modos = {}  # {juego: "rally" o "circuito"}: lo que ha corregido el piloto
+        self.tramo = tramo.Tramo()
 
     def arrancar(self, al_recibir):
         threading.Thread(target=self._bucle, args=(al_recibir,), daemon=True).start()
@@ -101,10 +109,18 @@ class Lector:
     def recibir(self, datos):
         self.datos = datos
         if not self.jugando():
+            self.tramo.apagar()
             self.estado = "SimHub conectado, esperando a que salgas a pista."
             return
         self.estado = f"leyendo {datos.get('GameName')}"
-        self._alinear(datos["NewData"])
+        n, juego = datos["NewData"], datos.get("GameName") or ""
+        if tramo.es_rally(juego, n.get("TotalLaps"), self.modos.get(juego)):
+            self.estado += ", modo rally"
+            self.posicion, self._cruce, self._contadas = n.get("TrackPositionPercent") or 0.0, None, None
+            self.tramo.recibir(datos, segundos(n.get("CurrentLapTime")), segundos(n.get("LastLapTime")), time.monotonic(), not tramo.es_rally(juego, 0))
+        else:
+            self.tramo.apagar()
+            self._alinear(n)
         if datos.get("SessionId") != self._sesion:
             self._sesion, self._total_inicial = datos.get("SessionId"), datos["NewData"].get("TotalLaps", 0)
             self._por_tiempo = False
@@ -127,6 +143,17 @@ class Lector:
             self._cruce = None
         if self._cruce:
             n["TrackPositionPercent"] = 0.9999 if self._cruce == "falta contar" else 0.0
+
+    @property
+    def rally(self):
+        return self.tramo.activo
+
+    def cambiar_modo(self):
+        """El piloto dice que no es lo que he detectado. Si vuelve a lo automático, no hace falta recordarlo."""
+        juego, nuevo = self.datos.get("GameName") or "", "circuito" if self.rally else "rally"
+        self.modos.pop(juego, None)
+        if tramo.es_rally(juego, self.datos["NewData"].get("TotalLaps")) != (nuevo == "rally"):
+            self.modos[juego] = nuevo
 
     def jugando(self):
         d = self.datos
@@ -188,6 +215,8 @@ class Lector:
         if not self.jugando():
             return {"estado": "No hay datos del juego: " + self.estado}
         g, n = self.datos, self.datos["NewData"]
+        if self.rally:
+            return self._resumen_del_tramo(g, n)
         carrera = "race" in (n.get("SessionTypeName") or "").lower()
         distancia = self.distancia_restante() if carrera else None
         queda = segundos(n.get("SessionTimeLeft"))
@@ -212,6 +241,21 @@ class Lector:
         }
         r.update(self._rivales(carrera))
         return sin_vacios(r)
+
+    def _resumen_del_tramo(self, g, n):
+        t = self.tramo
+        km = lambda metros: round(metros / 1000, 1) or None
+        neumaticos = self._neumaticos(g, n)
+        return sin_vacios({
+            "modo": "rally", "juego": g.get("GameName"), "tramo": t.nombre, "coche": t.clave[1],
+            "como_va": {"espera": "esperando la salida", "marcha": "corriendo el tramo", "meta": "tramo acabado"}[t.fase],
+            "longitud_km": km(t.largo), "km_hechos": km(t.metros) if t.fase == "marcha" else None, "km_que_quedan": km(t.queda or 0) if t.fase == "marcha" else None,
+            "tiempo_que_lleva": tiempo_de(t.tiempo) if t.fase == "marcha" else None, "tiempo_del_tramo": tiempo_de(t.final) if t.fase == "meta" else None,
+            "frente_a_su_mejor_tiempo": tramo.en_palabras(t.diferencia) if t.diferencia is not None else None,
+            "veces_recolocado_en_la_pista": t.recolocado or None,
+            "sin_datos": "este juego no da el tiempo ni la distancia del tramo" if t.sin_datos else None,
+            "combustible_que_queda": round(n.get("Fuel") or 0, 1) or None, "temperatura_aire": round(n.get("AirTemperature") or 0) or None,
+            "neumaticos": neumaticos if any(isinstance(r, dict) for r in neumaticos.values()) else None, "danos": self._danos(g, n)})
 
     def _combustible(self, n, distancia):
         unidad = {"Liters": "litros"}.get(n.get("FuelUnit"), n.get("FuelUnit") or "litros")
@@ -341,6 +385,8 @@ class Avisador:
         if not lector.jugando() or g.get("GameInMenu") or g.get("GamePaused") or g.get("GameReplay"):
             self.reiniciar()
             return None
+        if lector.rally:
+            return None  # se corre solo: ni coches a los lados, ni banderas, ni boxes
         n = g["NewData"]
         if n.get("IsInPitLane") or n.get("IsInPit"):
             self.dicho = self.visto = self.amarilla_hasta = None

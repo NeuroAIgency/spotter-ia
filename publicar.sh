@@ -24,6 +24,6 @@ git diff --cached --quiet || git commit -q -m "Prueba $N
 
 $NOTAS
 
-Co-Authored-By: Claude <noreply@anthropic.com>"
+Co-Authored-By: Claude Code <noreply@anthropic.com>"
 git push -q origin main
 gh release create "v$N" "$Z" --target main --title "Prueba $N" --notes "$NOTAS"

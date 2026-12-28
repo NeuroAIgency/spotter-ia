@@ -1,6 +1,6 @@
 # Spotter IA
 
-Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de SimHub, en Windows, con Assetto Corsa, iRacing, Le Mans Ultimate, Automobilista 2 y RaceRoom.
+Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de SimHub, en Windows, con Assetto Corsa, iRacing, Le Mans Ultimate, Automobilista 2 y RaceRoom. En rally, con EA WRC, Dirt Rally, Richard Burns Rally y otros: lo detecta solo y sigue el tramo.
 
 **[Ver la web y oírlo hablar](https://spotter-ia.github.io/)**
 
@@ -11,6 +11,7 @@ Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de
 - **Spotter:** coches a los lados, banderas y limitador, al instante.
 - **Ingeniero:** le hablas con un botón del volante y contesta por radio. Lleva la gasolina, la estrategia y los rivales, y al acabar te hace un informe.
 - **Coche:** analiza cómo conduces, te corrige curva a curva y propone reglajes. En Assetto Corsa los pone él.
+- **Rally:** te sigue de la salida a la meta, te compara con tu mejor pasada y te dice en qué kilómetro pierdes.
 - **Boxes:** cambia la parada en Assetto Corsa, iRacing y Le Mans Ultimate.
 - **Dash Studio:** piezas y botones para tus propios dashboards de SimHub.
 

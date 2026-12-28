@@ -83,10 +83,10 @@ function apilar(caja, lineas, clase) {
   lineas.slice(igual).forEach(l => { const d = clase(l); caja.append(d); if (!primera) animar(d, [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}], 260); });
   if (lineas.length > igual) caja.scrollTo({top: caja.scrollHeight, behavior: primera || Bola.quieta() ? "auto" : "smooth"});
 }
-const DICHO = /^(Tú|Ingeniero|Spotter|Informe de la carrera)(?: \(([\d.,]+) s\))?: ([\s\S]*)$/;
+const DICHO = /^(Tú|Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \(([\d.,]+) s\))?: ([\s\S]*)$/;
 function lineaDeRadio(l) {
   const m = DICHO.exec(l); if (!m) return el("div", l, "sistema");
-  const d = el("div", null, "dicho"), quien = m[1] === "Informe de la carrera" ? "Ingeniero" : m[1], texto = el("span", m[3]); d.dataset.q = quien;
+  const d = el("div", null, "dicho"), quien = m[1].startsWith("Informe") ? "Ingeniero" : m[1], texto = el("span", m[3]); d.dataset.q = quien;
   if (m[2]) texto.append(el("small", `${m[2].replace(".", ",")} s`)); d.append(el("b", quien), texto); return d;
 }
 const enCascada = filas => filas.forEach((f, i) => animar(f, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], 260, {delay: Math.min(i, 14) * 28, fill: "backwards"}));
