@@ -27,3 +27,5 @@ git diff --cached --quiet || git commit -q -m "$NOMBRE
 $NOTAS"
 git push -q origin main
 gh release create "v$N" "$Z" --target main --title "$NOMBRE" --notes "$NOTAS"
+# El aviso en Discord, en novedades y en el historial del panel. Si falla, la versión ya está publicada: se avisa y ya.
+python3 "$(cd .. && pwd)/spotter-ia-discord/versiones.py" "$N" --hacer || echo "OJO: publicada en GitHub, pero sin anunciar en Discord."

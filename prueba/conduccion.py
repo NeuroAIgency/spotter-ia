@@ -10,7 +10,8 @@ from tramo import lugar
 
 PUNTOS = 600
 PASO = 8          # metros por punto en un tramo de rally, los mismos que salen en un circuito de 5 km
-GUARDADOS = 200   # tramos de los que se recuerda la mejor pasada entera
+GUARDADOS = 400   # circuitos y tramos de los que se recuerda la mejor vuelta entera
+OTRO_DIA = 1.04   # más lento que esto respecto a su mejor de siempre, son otras condiciones: lluvia, mucho combustible...
 BATALLA = 2.6  # metros entre ejes de un coche típico
 FASES = ("entrada", "medio", "salida")
 VELOCIDADES = (("lentas", 0, 100), ("medias", 100, 170), ("rápidas", 170, 999))
@@ -75,14 +76,16 @@ class Pasada:
 
 class Conduccion:
     def __init__(self, carpeta=None):
-        self.carpeta = Path(carpeta) if carpeta else None  # donde se guardan las mejores pasadas de rally
+        self.carpeta = Path(carpeta) if carpeta else None  # donde se guardan las mejores vueltas y pasadas
         self.cerrojo = threading.Lock()
         self.reiniciar(None)
 
     def reiniciar(self, clave):
         self.clave = clave
         self.vueltas = []
-        self.mejor = None
+        self.mejor = None       # con la que se compara
+        self.de_siempre = None  # su mejor vuelta válida, también de otros días
+        self.de_hoy, self.hoy = None, 0
         self.curvas = []
         self.largo = 0.0
         self._empezar("empezó a media vuelta")
@@ -111,6 +114,9 @@ class Conduccion:
         if clave != self.clave:
             with self.cerrojo:
                 self.reiniciar(clave)
+                self.largo = n.get("TrackLength") or 0.0
+                self._recuperar()
+                self.de_siempre = self.mejor
         if g.get("GamePaused") or g.get("GameReplay") or g.get("GameInMenu"):
             return None
         # La vuelta se corta al cruzar la meta, no con el contador del juego, que puede ir por delante o por detrás.
@@ -187,22 +193,22 @@ class Conduccion:
             if self.mejor is None or pasada.tiempo < self.mejor.tiempo:
                 self.mejor = pasada
                 self.curvas = buscar_curvas(pasada)
-                self._guardar(m)
+                self._guardar(m, pasada)
             self._cache = None
         return pasada
 
     def _archivo(self):
         return self.carpeta / (hashlib.sha1("|".join(map(str, self.clave)).encode("utf-8")).hexdigest()[:16] + ".npz")
 
-    def _guardar(self, muestras):
-        """En rally se vuelve al mismo tramo otro día: sin la mejor pasada entera no habría con qué comparar."""
+    def _guardar(self, muestras, vuelta):
+        """Otro día se vuelve al mismo sitio: sin la mejor vuelta entera no habría con qué comparar ni serían las mismas curvas."""
         if not self.carpeta:
             return
         try:
             self.carpeta.mkdir(exist_ok=True)
             destino, temporal = self._archivo(), self.carpeta / "guardando.tmp"
             with open(temporal, "wb") as f:
-                np.savez_compressed(f, tiempo=self.mejor.tiempo, largo=self.largo, muestras=np.array(muestras, dtype=np.float32))
+                np.savez_compressed(f, tiempo=vuelta.tiempo, largo=self.largo, muestras=np.array(muestras, dtype=np.float32))
             temporal.replace(destino)
             for viejo in sorted(self.carpeta.glob("*.npz"), key=lambda a: a.stat().st_mtime)[:-GUARDADOS]:
                 viejo.unlink()
@@ -216,12 +222,12 @@ class Conduccion:
             with np.load(self._archivo()) as d:
                 if self.largo > 0 and abs(float(d["largo"]) / self.largo - 1) > 0.01:
                     return  # el mismo nombre con otro recorrido
-                self.mejor = Vuelta(d["muestras"], float(d["tiempo"]), None, True, max(PUNTOS, round(float(d["largo"]) / PASO)))
+                self.mejor = Vuelta(d["muestras"], float(d["tiempo"]), None, True, max(PUNTOS, round(float(d["largo"]) / PASO)) if self.rally else PUNTOS)
             self.curvas = buscar_curvas(self.mejor)
         except Exception as e:
             # Un archivo a medias puede fallar de muchas formas; sin él solo se pierde la comparación.
             self.mejor, self.curvas = None, []
-            print("No he podido leer la mejor pasada de este tramo:", repr(e))
+            print("No he podido leer la mejor vuelta de este sitio:", repr(e))
 
     @property
     def _escala(self):
@@ -244,11 +250,25 @@ class Conduccion:
                 return None
             self.aviso = ""
             self.vueltas = (self.vueltas + [vuelta])[-8:]
-            if self.mejor is None or vuelta.tiempo < self.mejor.tiempo:
-                self.mejor = vuelta
-                self.curvas = buscar_curvas(vuelta)
+            self.hoy += 1
+            if self.de_hoy is None or vuelta.tiempo < self.de_hoy.tiempo:
+                self.de_hoy = vuelta
+            if vuelta.valida and (self.de_siempre is None or vuelta.tiempo < self.de_siempre.tiempo):
+                self.de_siempre = vuelta
+                self._guardar(m, vuelta)
+            referencia = self._referencia()
+            if referencia is not self.mejor:
+                self.mejor = referencia
+                self.curvas = buscar_curvas(referencia)
             self._cache = None
         return vuelta
+
+    def _referencia(self):
+        """Su mejor vuelta de siempre, salvo que hoy no se le acerque ni de lejos: con lluvia, compararse con ella no enseña nada."""
+        s, h = self.de_siempre, self.de_hoy
+        if s is None or h.tiempo < s.tiempo or self.hoy >= 3 and h.tiempo > OTRO_DIA * s.tiempo:
+            return h
+        return s
 
     # --- comportamiento del coche --------------------------------------------
     @staticmethod
@@ -328,15 +348,22 @@ class Conduccion:
         t = np.interp(tramo, pos, c["t"])
         return {"tiempo": t[1] - t[0], "minima": c["v"][lenta], "frena": pos[frenada[0]] if len(frenada) else None, "gas": pos[gas[0]] if len(gas) else None}
 
-    def comparar_curva(self, i, crudo):
-        """Cuánto pierde en la curva i respecto a su mejor vuelta y por qué: (segundos, causa, km/h de diferencia)."""
+    def _diferencias(self, i, crudo):
+        """En la curva i, respecto a su mejor vuelta: segundos perdidos, km/h de más, metros que acelera tarde y que frena antes."""
         tramo, vertice = self._tramos()[i], self.curvas[i]["vertice"]
         yo, ref = self._medir(crudo, tramo, vertice), self._medir(self.mejor.crudo, tramo, vertice)
         if not yo or not ref:
             return None
         metros = lambda k: (yo[k] - ref[k]) * self.largo if yo[k] is not None and ref[k] is not None and self.largo > 0 else 0
         perdido, velocidad = float(yo["tiempo"] - ref["tiempo"]), float(yo["minima"] - ref["minima"])
-        tarde, antes = metros("gas"), -metros("frena")
+        return perdido, velocidad, metros("gas"), -metros("frena")
+
+    def comparar_curva(self, i, crudo):
+        """Cuánto pierde en la curva i respecto a su mejor vuelta y por qué: (segundos, causa, km/h de diferencia)."""
+        d = self._diferencias(i, crudo)
+        if not d:
+            return None
+        perdido, velocidad, tarde, antes = d
         # Cada causa, en segundos aproximados, para quedarse con la que más pesa.
         causas = [(tarde / 60, f"aceleras {round(tarde)} metros tarde"), (antes / 90, f"frenas {round(antes)} metros antes"),
                   (-velocidad / 12, f"pasas {abs(round(velocidad))} por hora más lento")]
@@ -381,6 +408,17 @@ class Conduccion:
             if c:
                 r.append((self.sitio(i), c[0], c[2], c[1]))
         return sorted(r, key=lambda x: -x[1])
+
+    def medidas(self, vuelta):
+        """Lo que se guarda de cada curva para acordarse otro día. La propia referencia cuenta: ahí no pierde nada."""
+        if self.mejor is None or not self.curvas or vuelta.crudo is None:
+            return []
+        largo, r = self.largo or 5000, []
+        for i, c in enumerate(self.curvas):
+            d = self._diferencias(i, vuelta.crudo)
+            if d:
+                r.append({"sitio": self.sitio(i), "metros": round(c["vertice"] * largo), "perdido": d[0], "lento": -d[1], "tarde": d[2], "antes": d[3]})
+        return r
 
     def variacion_de_frenada(self, largo):
         """Metros que varía de vuelta en vuelta el punto donde empieza a frenar, en la curva típica."""

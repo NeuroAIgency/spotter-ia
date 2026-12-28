@@ -740,6 +740,10 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta == "/api/sesion" and self._autorizada(self.headers.get("X-Token")):
             sesion = spotter.PILOTO.sesion(consulta.removeprefix("id=")) if consulta.removeprefix("id=").isdigit() else None
             return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
+        if ruta == "/api/circuito" and self._autorizada(self.headers.get("X-Token")):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
+            ficha = spotter.PILOTO.memoria.ficha(q.get("juego", ""), q.get("coche", ""), q.get("circuito", ""), spotter.PILOTO.escrito)
+            return self._responder(200, json.dumps(ficha).encode("utf-8"))
         if ruta in DEL_EQUIPO and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
             try:

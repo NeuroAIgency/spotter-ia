@@ -60,6 +60,8 @@
   .pila{display:grid;gap:12px;grid-template-rows:auto 1fr;min-width:0}
   #vecinos{margin-top:8px}#vecinos .par span{color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vecinos small{color:var(--suave);font-size:12px;margin-right:6px}
   #vecinos b.cerca{color:var(--ambar)}
+  .estadoCurva{display:inline-block;padding:1px 9px;border-radius:6px;background:var(--alto);color:var(--suave);font-size:12px}.estadoCurva.corregida{background:#12301f;color:#7fe3a0}.estadoCurva.sigue,.estadoCurva.falla{background:#3a1d1c;color:#ffaaa2}.estadoCurva.nueva{background:#332707;color:#ffd06b}
+  #sitioCurvas .barra{width:120px;display:inline-block;vertical-align:middle;margin:0 8px 0 0}#sitioCurvas td:nth-child(4){white-space:normal}
   table{width:100%;border-collapse:collapse;font-size:15px}
   th{text-align:left;color:var(--suave);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:6px 8px;position:sticky;top:-14px;background:var(--fondo)}
   .caja th{position:static;background:none}
@@ -264,9 +266,13 @@
         <div class="fila nota" id="radarLeyenda" style="justify-content:center;margin:0"></div></div>
       <div class="caja c7"><h2>Tus notas</h2><div id="facetas"></div><p class="nota" id="facetasNota" style="margin-top:10px"></p></div>
       <div class="caja c12"><h2>Tu evolución</h2><div id="evolucion" style="position:relative;height:190px"></div></div>
-      <div class="caja c7"><h2>Récords por circuito o tramo</h2><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Circuito</th><th>Coche</th><th>Récord</th><th>Vueltas</th><th>Punto débil</th></tr></thead><tbody id="records"></tbody></table></div></div>
+      <div class="caja c7"><h2>Récords por circuito o tramo</h2><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Circuito</th><th>Coche</th><th>Récord</th><th>Vueltas</th><th>Punto débil</th></tr></thead><tbody id="records"></tbody></table></div><p class="nota" style="margin-top:8px">Pulsa en un circuito para ver sus curvas.</p></div>
       <div class="caja c5"><h2>Lo que sé de ti</h2><div id="recuerdos"></div>
         <div class="fila"><input type="text" id="recuerdoNuevo" maxlength="200" placeholder="Por ejemplo: prefiero un coche que subvire" style="flex:1;min-width:0" aria-label="Algo que deba recordar"><button class="boton" id="recordar">Recordar</button></div></div>
+      <div class="caja c12" id="sitioCaja" hidden><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0" id="sitioTitulo"></h2><button class="boton" id="sitioCerrar">Cerrar</button></div>
+        <p class="nota" id="sitioDatos"></p><p id="sitioFrase" style="margin-top:8px"></p><div id="sitioMapa" style="margin-top:10px"></div>
+        <table id="sitioTabla"><thead><tr><th>Curva</th><th>La otra vez</th><th>Última visita</th><th>Qué pasa</th><th>Cómo va</th></tr></thead><tbody id="sitioCurvas"></tbody></table>
+        <p class="nota" id="sitioNota" style="margin-top:8px">Lo que pierdes de media en cada curva respecto a tu mejor vuelta. Las salidas de pista se cuentan aparte.</p></div>
       <div class="caja c12"><h2>Tus sesiones</h2><p class="nota" id="sinSesiones">Aquí irán quedando tus sesiones, vuelta a vuelta o tramo a tramo.</p>
         <div style="max-height:260px;overflow:auto"><table><thead><tr><th>Cuándo</th><th>Circuito</th><th>Coche</th><th>Tipo</th><th>Vueltas</th><th>Mejor</th><th>Puesto</th></tr></thead><tbody id="sesiones"></tbody></table></div>
         <div id="sesionCaja" hidden><div class="fila" style="justify-content:space-between"><b id="sesionTitulo"></b><span><button class="boton" id="sesionCsv">Guardar para Excel</button> <button class="boton" id="sesionCerrar">Cerrar</button></span></div>

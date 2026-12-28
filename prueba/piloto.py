@@ -6,6 +6,7 @@ import threading
 import time
 from pathlib import Path
 
+import memoria
 import simhub
 from tramo import coma, lugar
 
@@ -119,6 +120,7 @@ class Piloto:
                 raise  # ocupada o sin permiso: el archivo está bien
             self._recuperar(archivo)
         self.actual = None
+        self.memoria = memoria.Memoria(self._sql, self._cambiar, self._varios)
         self.duelos = Duelos()
         self.nombre_juego = ""
         self._cache = None
@@ -162,6 +164,8 @@ class Piloto:
                 ritmo REAL, consistencia REAL, frenada REAL, neumaticos REAL, puesto INTEGER, coches INTEGER, acabada INTEGER DEFAULT 0);
             CREATE TABLE IF NOT EXISTS vueltas (id INTEGER PRIMARY KEY, sesion INTEGER, hora REAL, tiempo REAL, valida INTEGER);
             CREATE TABLE IF NOT EXISTS perdidas (sesion INTEGER, curva INTEGER, segundos REAL);
+            CREATE TABLE IF NOT EXISTS curvas (sesion INTEGER, metros INTEGER, sitio INTEGER, vueltas INTEGER, segundos REAL, trompos INTEGER, tarde REAL, antes REAL, lento REAL,
+                PRIMARY KEY (sesion, metros)) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS duelos (id INTEGER PRIMARY KEY, sesion INTEGER, hora REAL, tipo TEXT, ganado INTEGER, rival TEXT);
             CREATE TABLE IF NOT EXISTS reglajes (id INTEGER PRIMARY KEY, hora REAL, juego TEXT, coche TEXT, circuito TEXT, texto TEXT,
                 antes REAL, despues REAL);
@@ -169,7 +173,7 @@ class Piloto:
             CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY, hora REAL, texto TEXT);
             CREATE TABLE IF NOT EXISTS ajustes (nombre TEXT PRIMARY KEY, valor TEXT);
             CREATE INDEX IF NOT EXISTS por_sesion ON vueltas (sesion);""")
-        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("vueltas", "puesto INTEGER")):
+        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("sesiones", "largo REAL"), ("vueltas", "puesto INTEGER")):
             if columna.split()[0] not in [f["name"] for f in self.base.execute(f"PRAGMA table_info({tabla})")]:
                 self.base.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna}")
 
@@ -181,6 +185,16 @@ class Piloto:
         with self.cerrojo:
             self._cache = None
             return self.base.execute(orden, datos).lastrowid
+
+    def _varios(self, orden, filas):
+        """Todas de una vez: una a una, cada vuelta haría esperar al disco veinte veces."""
+        with self.cerrojo:
+            self._cache = None
+            self.base.execute("BEGIN")
+            try:
+                self.base.executemany(orden, filas)
+            finally:
+                self.base.execute("COMMIT")
 
     # --- mientras se conduce ----------------------------------------------------
     def muestra(self, lector, vuelta, conduccion, ahora):
@@ -228,7 +242,7 @@ class Piloto:
         if "llegada" in t.sucesos:
             decir.append(("reencuentro", self.presentar(t)))
         if pasada:
-            self._vuelta(lector, pasada, conduccion)
+            decir += self._vuelta(lector, pasada, conduccion)
         return decir
 
     def presentar(self, t):
@@ -236,8 +250,9 @@ class Piloto:
         record = self.record(*t.clave)
         if not record:
             return texto
-        sitio = self.curva_debil(*t.clave)
-        return texto + f" Tu mejor tiempo es {simhub.hablado(record)}." + (f" Se te suele ir hacia el {lugar(sitio, True)}." if sitio else "")
+        recuerdo = self.memoria.al_llegar(t.clave, time.time())
+        sitio = None if recuerdo else self.curva_debil(*t.clave)
+        return texto + f" Tu mejor tiempo es {simhub.hablado(record)}." + (" " + recuerdo if recuerdo else f" Se te suele ir hacia el {lugar(sitio, True)}." if sitio else "")
 
     def _sesion(self):
         if self.actual["id"] is None:
@@ -260,6 +275,7 @@ class Piloto:
         for curva, segundos, *_ in conduccion.perdidas(vuelta)[:3]:
             if segundos > 0.05:
                 self._cambiar("INSERT INTO perdidas VALUES (?,?,?)", a["id"], curva, segundos)
+        self.memoria.apuntar(a["id"], conduccion.medidas(vuelta), conduccion.largo)
         a["tiempos"].append(tiempo)
         a["tanda"].append(tiempo)
         notas = {"ritmo": nota_ritmo(lector, min(a["tiempos"])), "consistencia": nota_consistencia(a["tiempos"]),
@@ -270,11 +286,16 @@ class Piloto:
                 self._cambiar(f"UPDATE sesiones SET {faceta}=? WHERE id=?", nota, a["id"])
         self._cambiar("UPDATE reglajes SET despues=MIN(COALESCE(despues, 1e9), ?) WHERE id=(SELECT MAX(id) FROM reglajes) "
                       "AND juego=? AND coche=? AND circuito=? AND hora > ?", tiempo, juego, coche, circuito, time.time() - 7200)
-        if lector.rally:
-            return []  # el récord ya se cuenta con el tiempo del tramo
-        if vuelta.valida and anterior and tiempo < min(anterior, hoy) - 0.001:
-            return [("record", f"¡Récord personal en {circuito} con este coche! Bajas {self._diferencia(anterior - tiempo)}.")]
-        return []
+        decir = []
+        # Con unas vueltas ya se puede comparar con la otra vez. En carrera no: bastante tiene.
+        if len(a["tiempos"]) == (2 if lector.rally else 5) and "race" not in (a["clave"][4] or "").lower():
+            texto = self.memoria.balance(a["clave"][1:4])
+            if texto:
+                decir.append(("memoria", texto))
+        # En rally el récord ya se cuenta con el tiempo del tramo.
+        if not lector.rally and vuelta.valida and anterior and tiempo < min(anterior, hoy) - 0.001:
+            decir.insert(0, ("record", f"¡Récord personal en {circuito} con este coche! Bajas {self._diferencia(anterior - tiempo)}."))
+        return decir
 
     @staticmethod
     def _diferencia(s):
@@ -344,8 +365,9 @@ class Piloto:
         if n < 5 or not record:
             return None
         texto = f"Otra vez en {circuito} con el {coche}. Tu récord aquí es {simhub.hablado(record)}."
-        curva = self.curva_debil(juego, coche, circuito)
-        return texto + (f" La última vez se te iba el tiempo en la curva {curva}." if curva else "")
+        recuerdo = self.memoria.al_llegar((juego, coche, circuito), time.time())
+        curva = None if recuerdo else self.curva_debil(juego, coche, circuito)
+        return texto + (" " + recuerdo if recuerdo else f" La última vez se te iba el tiempo en la curva {curva}." if curva else "")
 
     @staticmethod
     def escrito(t):
@@ -435,6 +457,7 @@ class Piloto:
             _, juego, coche, circuito, tipo = self.actual["clave"]
             r["aqui_con_este_coche"] = simhub.sin_vacios({
                 "record": self.escrito(self.record(juego, coche, circuito)), "donde_suele_perder": self._punto_debil(juego, coche, circuito, tipo == "Rally"),
+                "memoria_de_este_sitio": self.memoria.para_la_ia((juego, coche, circuito), time.time()),
                 "ultimos_reglajes": [f"{x['texto']} (mejor vuelta {x['antes']} -> {x['despues']})" for x in p["reglajes"]
                                      if (x["juego"], x["coche"], x["circuito"]) == (juego, coche, circuito) and x["despues"]][:3]})
         return simhub.sin_vacios(r)

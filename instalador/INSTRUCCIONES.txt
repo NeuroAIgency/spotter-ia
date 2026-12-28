@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.26beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.27beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -218,6 +218,12 @@ TUS SESIONES
 LO QUE RECUERDA
    Circuitos y coches que más usas, récords, la curva donde sueles perder, y qué reglajes de la IA te hicieron ir más rápido.
    Cuando vuelves a un circuito con el mismo coche, te dice tu récord y qué se te daba mal.
+   MEMORIA DE CADA CIRCUITO O TRAMO, CON CADA COCHE. Guarda cuánto pierdes en cada curva y por qué (frenas antes, aceleras tarde, pasas
+   más lento o entras pasado). Al llegar te recuerda dónde perdías la última vez y, con cinco vueltas dadas (dos pasadas en rally), qué
+   has arreglado y dónde se te va ahora. En carrera se lo calla. Pregúntale también: "¿qué tal voy aquí respecto a la otra vez?".
+   En Piloto, pulsa en un circuito de la tabla de récords para ver todas sus curvas. Empieza a guardarse desde esta versión.
+   También recuerda tu mejor vuelta entera, así que te corrige desde la primera. Si hoy vas mucho más lento, por ejemplo con lluvia,
+   compara solo con las vueltas de hoy.
    Si le cuentas algo tuyo hablando ("me gusta que el coche subvire", "quiero bajar de 1:46"), lo apunta.
    En "Lo que sé de ti" puedes ver todo, añadir cosas o pulsar Olvidar.
    Cuando le preguntas, ese resumen se envía a ChatGPT junto con los datos de la carrera.

@@ -40,7 +40,9 @@ function pintarPiloto(p) {
   })));
   poner("facetasNota", p.punto_fuerte ? `Tu punto fuerte es ${T(p.punto_fuerte).toLowerCase()} y lo que más puedes mejorar, ${T(p.punto_debil).toLowerCase()}. Pasa el ratón por cada una para ver cómo se mide.` : "La nota total sale cuando hay al menos tres. Ritmo necesita rivales; defensa y adelantamientos, tres duelos en carrera. Pasa el ratón por cada una para ver cómo se mide.");
   cambio("evolucion", p.evolucion, e => pintarEvolucion(e, p.evolucion));
-  cambio("records", p.records, e => e.replaceChildren(...p.records.map(r => { const tr = el("tr"); [r.circuito, r.coche, r.tiempo || "–", r.vueltas, r.debil || "–"].forEach(x => tr.append(el("td", x))); return tr; })));
+  cambio("records", p.records, e => e.replaceChildren(...p.records.map(r => { const tr = el("tr"), td = el("td"), b = el("button", r.circuito, "enlace"); b.onclick = () => abrirSitio(r); td.append(b); tr.append(td); [r.coche, r.tiempo || "–", r.vueltas, r.debil || "–"].forEach(x => tr.append(el("td", x))); return tr; })));
+  // La ficha abierta se pone al día con cada vuelta.
+  const abierto = sitioAbierto && p.records.find(r => ["juego", "coche", "circuito"].every(k => r[k] === sitioAbierto[k])); if (abierto && abierto.vueltas !== sitioAbierto.vueltas) abrirSitio(abierto, true);
   cambio("recuerdos", p.notas, e => e.replaceChildren(...poner_o(p.notas.map(n => { const f = el("div", null, "recuerdo"), b = el("button", "Olvidar"); b.onclick = () => enviar("/api/piloto", {que: "olvidar", id: n.id}); f.append(el("span", n.texto), b); return f; }), "Cuéntale cosas hablando (\"me gusta que el coche subvire\", \"corro los jueves\") y las recordará. También puedes escribirlas aquí.")));
   const lista = (t, l) => [el("p", t, "nota"), ...l.map(x => parDe(x.nombre, `${x.vueltas} vueltas`))];
   cambio("favoritos", [p.circuitos, p.coches], e => e.replaceChildren(...(p.vueltas ? [...lista("Circuitos", p.circuitos), ...lista("Coches", p.coches)] : [el("p", "Todavía nada.", "nota")])));
@@ -49,6 +51,41 @@ function pintarPiloto(p) {
     f.append(a, el("b", r.mejora === null ? "sin probar" : r.mejora > 0 ? `▲ ${r.mejora.toFixed(2)} s mejor` : r.mejora < 0 ? `▼ ${(-r.mejora).toFixed(2)} s peor` : "igual", r.mejora > 0 ? "ok" : r.mejora < 0 ? "alerta" : "nota")); return f;
   }), "Aquí quedará cada reglaje que ponga la IA y si fuiste más rápido con él.")));
 }
+
+// --- la memoria de un circuito o tramo ------------------------------------------------------
+let sitioAbierto = null;
+const ESTADOS = {corregida: "Corregida", sigue: "Se resiste", nueva: "Empeora", falla: "Pierdes aquí", bien: "Bien"}, COLORES = {corregida: "#3ecf6b", sigue: "#ff5a4d", nueva: "#ffb000", falla: "#ff5a4d", bien: "#5b6775"};
+const segundosDe = v => v === null ? "–" : `+${v.toFixed(2)} s`;
+async function abrirSitio(r, sola) {
+  const res = await fetch("/api/circuito?" + new URLSearchParams({juego: r.juego, coche: r.coche, circuito: r.circuito}), {headers: {"X-Token": TOKEN}}), f = res.ok ? await res.json() : null;
+  if (sola && !sitioAbierto) return; sitioAbierto = {juego: r.juego, coche: r.coche, circuito: r.circuito, vueltas: r.vueltas};
+  $("sitioCaja").hidden = false; poner("sitioTitulo", `${r.circuito} · ${r.coche}`); $("sitioTabla").hidden = $("sitioNota").hidden = !f; $("sitioMapa").replaceChildren(); $("sitioCurvas").replaceChildren();
+  if (!f) { poner("sitioFrase", "Todavía no tengo curvas guardadas de este sitio. Se guardan desde esta versión: da unas vueltas limpias y aparecerán aquí."); poner("sitioDatos", " "); }
+  else {
+    const v = f.visitas, u = v.at(-1), a = v.at(-2);
+    poner("sitioDatos", [`${v.length} ${v.length === 1 ? "visita guardada" : "visitas guardadas"}`, `última ${fecha(u.hora)}: ${u.vueltas} vueltas`, u.mejor && `mejor ${u.mejor}`, a && `la anterior, ${fecha(a.hora)}` + (a.mejor ? `: ${a.mejor}` : "")].filter(Boolean).map(T).join(" · "));
+    poner("sitioFrase", f.frase || (v.length === 1 ? "Es la primera visita que guardo. La próxima vez te diré qué curvas has arreglado y cuáles no." : "Sin cambios que contar respecto a la otra vez."));
+    $("sitioMapa").append(tiraDeCurvas(f));
+    const tope = Math.max(.3, ...f.curvas.flatMap(c => [c.hoy || 0, c.antes || 0]));
+    $("sitioCurvas").replaceChildren(...f.curvas.map(c => {
+      const tr = el("tr"), barra = (x, color) => { const td = el("td"); if (x !== null) { const b = el("span", null, "barra"), i = el("i"); llenar(i, x / tope); i.style.background = color; b.append(i); td.append(b); } td.append(segundosDe(x)); return td; };
+      const estado = el("td"); if (c.estado) estado.append(el("span", ESTADOS[c.estado], "estadoCurva " + c.estado)); else estado.append(el("span", "faltan vueltas", "nota"));
+      tr.append(el("td", c.nombre), barra(c.antes, ANTES), barra(c.hoy, AHORA), el("td", [c.causa && T(c.causa), c.trompos && T(c.trompos === 1 ? "te has ido 1 vez" : `te has ido ${c.trompos} veces`)].filter(Boolean).map(t => t[0].toUpperCase() + t.slice(1)).join(". ") || "–"), estado); return tr;
+    }));
+  }
+  if (!sola) $("sitioCaja").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+/** La vuelta estirada, de meta a meta: cada curva en su sitio, más grande cuanto más se pierde. */
+function tiraDeCurvas(f) {
+  const A = 1000, H = 92, izq = 34, der = 34, y = 40, x = d => izq + d * (A - izq - der), s = svg("svg", {viewBox: `0 0 ${A} ${H}`, role: "img", "aria-label": T(`Las ${f.curvas.length} curvas, por orden, con lo que pierdes en cada una`)}); s.style.cssText = "width:100%;height:auto;display:block";
+  const texto = (px, py, t, color, tam) => { const e = svg("text", {x: px, y: py, "font-size": tam, "text-anchor": "middle"}); e.style.fill = color; e.textContent = t; return e; };
+  s.append(svg("line", {x1: izq, x2: A - der, y1: y, y2: y, stroke: "#28313c", "stroke-width": 7, "stroke-linecap": "round"})); [[izq, f.rally ? "Salida" : "Meta"], [A - der, "Meta"]].forEach(([px, t]) => s.append(svg("line", {x1: px, x2: px, y1: y - 13, y2: y + 13, stroke: "#8e9aa8", "stroke-width": 3}), texto(px, H - 6, T(t), "#8e9aa8", 13)));
+  let antes = -99, baja = false;
+  f.curvas.forEach(c => { const px = x(c.donde), v = Math.min(1, Math.max(c.hoy ?? 0, c.estado === "corregida" ? .06 : 0) / .5), r = 7 + 13 * Math.sqrt(v), color = COLORES[c.estado] || "#39434f", g = svg("circle", {cx: px, cy: y, r, fill: color, "fill-opacity": .9, stroke: "#141920", "stroke-width": 2}), t = svg("title", {}); t.textContent = `${T(c.nombre)}: ${segundosDe(c.hoy)}`; g.append(t);
+    baja = px - antes < 26 && !baja; antes = px; s.append(g, texto(px, baja ? y + 42 : y - 24, c.numero, "#c6ced8", 13)); });
+  return s;
+}
+addEventListener("DOMContentLoaded", () => { $("sitioCerrar").onclick = () => { sitioAbierto = null; $("sitioCaja").hidden = true; }; });
 
 function pintarEvolucion(caja, serie) {
   if (serie.length < 2) return caja.replaceChildren(el("p", "Hacen falta dos sesiones con cuatro vueltas limpias o más.", "nota"));
