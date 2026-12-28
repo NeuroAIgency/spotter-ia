@@ -12,4 +12,4 @@ if len(sys.argv) > 1:
         try: d = json.loads(f.read_text(encoding="utf-8-sig"))
         except ValueError: continue
         print(f.name, list(d)[:45])
-        if "LayoutParameters" in d: d["LayoutParameters"][s.NOMBRE] = {"AutoStart": True, "GameParameters": {}}; f.write_text(json.dumps(d), encoding="utf-8"); print("  autoarranque puesto")
+        if "LayoutParameters" in d: d["LayoutParameters"] = d["LayoutParameters"] or {}; d["LayoutParameters"][s.NOMBRE] = {"AutoStart": True, "GameParameters": {}}; f.write_text(json.dumps(d), encoding="utf-8"); print("  autoarranque puesto")

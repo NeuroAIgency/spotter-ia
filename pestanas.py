@@ -1,5 +1,7 @@
 import pyautogui as p, time
 p.FAILSAFE = False
-p.screenshot(r"C:\fotos\4-arranque.png"); p.click(168, 250); time.sleep(6); p.screenshot(r"C:\fotos\5-dashstudio.png")
-for x in (400, 500, 600, 700):
-    p.click(x, 75); time.sleep(3); p.screenshot(rf"C:\fotos\6-pestana-{x}.png")
+s = lambda n: p.screenshot(rf"C:\fotos\{n}.png")
+p.click(877, 17); time.sleep(4); s("4-cerrada"); p.click(143, 250); time.sleep(7); s("5-dashstudio")
+for i, (x, y) in enumerate(((345, 62), (420, 62), (500, 62), (580, 62))):
+    p.click(x, y); time.sleep(3); s(f"6-{i}")
+p.hotkey("win", "d"); time.sleep(4); s("7-escritorio")
