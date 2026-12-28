@@ -14,6 +14,7 @@ ACCIONES = {
     "repetir": ("Repetir lo último", ""),
     "silencio": ("No molestar", "Activa o quita los comentarios que hace por su cuenta"),
     "avisos": ("Avisos de spotter", "Activa o quita los avisos de coches a los lados y banderas"),
+    "clip": ("Guardar lo último en vídeo", "Elige tu grabador en la pestaña Ingeniero"),
     "gasolina": ("¿Cómo voy de gasolina?", "Al instante, sin gastar ChatGPT"),
     "neumaticos": ("¿Cómo van las gomas?", "Al instante, sin gastar ChatGPT"),
     "rivales": ("¿A quién tengo cerca?", "Al instante, sin gastar ChatGPT"),
@@ -36,7 +37,7 @@ ACCIONES = {
 }
 
 
-GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repetir", "silencio", "avisos")),
+GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repetir", "silencio", "avisos", "clip")),
           ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "parte")),
           ("Parada en boxes", ("parada_poner", "parada_gomas", "parada_sin_gomas", "litros_mas", "litros_menos", "puesto_salida", "parada_modo")),
           ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_modo")))

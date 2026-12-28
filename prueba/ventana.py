@@ -32,8 +32,10 @@ import idioma
 import informe
 import personalidades
 import rapidas
+from rivales import clave_de
 import simhub
 import spotter
+import tablero
 import voces
 
 PAGINA = spotter.BASE / "panel.html"
@@ -41,7 +43,7 @@ PAGINA = spotter.BASE / "panel.html"
 PADRE = int(os.environ.get("SPOTTER_PADRE", 0))
 TOKEN = os.environ.get("SPOTTER_TOKEN") or secrets.token_urlsafe(24)
 FICHA = spotter.DATOS / "motor.txt"
-ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE}
+ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE, "capturas": "ms-settings:gaming-gamedvr"}
 
 
 DICHO = re.compile(r"^((?:Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \([\d.,]+ s\))?: )(.*)$", re.S)
@@ -305,6 +307,8 @@ def ajustar(datos):
         spotter.PARADA.poner_modo(bool(datos["parada_automatica"]))
     if isinstance(datos.get("parada"), dict):
         en_marcha(lambda: spotter.decir_y_apuntar(spotter.parada_de_la_ia(datos["parada"])))
+    if isinstance(datos.get("plan"), list):
+        spotter.CARRERA.elegir(datos["plan"])
     if "reglaje_automatico" in datos:
         spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
     if "actualizar_sola" in datos:
@@ -436,6 +440,20 @@ def revisar(datos):
     if datos.get("que") == "modo" and spotter.LECTOR.jugando():
         spotter.LECTOR.cambiar_modo()
         ajustes.guardar_json(spotter.AJUSTES_MODOS, spotter.LECTOR.modos)
+    if datos.get("que") == "tablero":
+        if datos.get("quitar"):
+            tablero.quitar(spotter.DATOS)
+        else:
+            eleccion = eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"})
+            reiniciar = tablero.poner(spotter.DATOS, **eleccion)
+            ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
+            return {"reiniciar": reiniciar}
+        return {}
+    if datos.get("que") == "clips":
+        spotter.CLIPS.poner(datos)
+        if datos.get("probar") and not spotter.CLIPS.guardar(time.monotonic()):
+            raise ValueError("Elige antes con qué programa grabas.")
+        return {}
     if datos.get("que") == "sobre_juego":
         if datos.get("quitar"):
             sobre_juego.quitar(spotter.DATOS)
@@ -589,15 +607,53 @@ def carrera():
     }
 
 
+def conocidos():
+    """Contra quién ha corrido, para la lista; y la carrera de ahora no cuenta como pasada."""
+    p = spotter.PILOTO
+    fichas = [f for f in p.rivales.conocidos(salvo=p.actual and p.actual["id"]) if f]
+    for f in fichas:
+        for c in f["carreras"]:
+            c.update(su_tiempo=p.escrito(c["mejor"]), mi_tiempo=p.escrito(c["mi_mejor"]))
+    return fichas
+
+
+def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, animado=True, paginas=None, **mas):
+    """Lo elegido para el dashboard, siempre con algo que valga. Lo que no se haya tocado sale de la pestaña Equipo y del perfil."""
+    e = TALLER.equipo
+    suyos = [c for c in e.get("colores") or [] if tablero.es_color(c)] if e.get("nombre") else []
+    propio = lambda c, i, serie: c if tablero.es_color(c) else suyos[i] if len(suyos) > i else serie
+    limpio = lambda x, n: " ".join(str(x).split())[:n]
+    return {"color": propio(color, 0, "#ffb000"), "color2": propio(color2, 1, "#2f6fd0"), "nombre": limpio(e.get("piloto") or spotter.PILOTO.nombre or "" if nombre is None else nombre, 18),
+            "dorsal": limpio((e.get("dorsal") or "") if dorsal is None else dorsal, 3), "animado": animado not in (False, "0"),
+            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("fondo", tablero.FONDOS))},
+            "paginas": [p for p in tablero.PAGINAS if p in (paginas or tablero.PAGINAS)] or list(tablero.PAGINAS)}
+
+
+def esquema():
+    """Los planes de carrera posibles, con el puesto en el que saldría de cada uno con los huecos de ahora."""
+    lector, boxes = spotter.LECTOR, spotter.PARADA
+    if not lector.jugando() or not spotter.CARRERA.plan:
+        return None
+    deseo = lambda gomas, litros: {"gomas": "todas" if gomas else "ninguna", "litros": litros}
+    r = spotter.CARRERA.esquema(lector, lambda gomas, litros: boxes.perdida(lector, deseo(gomas, litros))[0])
+    for x in r["planes"] if r else []:
+        salida = boxes.puesto_al_salir(lector, deseo(x["paradas"][0]["gomas"], x["paradas"][0]["litros"])) if x["paradas"] and lector.rivales else None
+        x["sale"] = salida["puesto_clase" if salida["clases"] else "puesto"] if salida else None
+    return r
+
+
 def rivales():
-    filas = []
+    a, filas = spotter.PILOTO.actual, []
+    fichas = spotter.PILOTO.rivales.en_pista(spotter.LECTOR, a and a["id"])
     for o in sorted(spotter.LECTOR.rivales, key=lambda o: o.get("Position") or 999):
         hueco, pista = o.get("GaptoPlayer"), o.get("RelativeGapToPlayer")
+        f = None if o.get("IsPlayer") else fichas.get(clave_de(o.get("Name")))
         filas.append({"pos": o.get("Position"), "nombre": o.get("Name"), "coche": o.get("CarName"), "yo": bool(o.get("IsPlayer")),
                       "hueco": round(hueco, 1) if hueco is not None else None,
                       "pista": round(pista, 1) if pista is not None else None,
                       "ultima": simhub.tiempo_vuelta(o.get("LastLapTime")), "mejor": simhub.tiempo_vuelta(o.get("BestLapTime")),
-                      "paradas": o.get("PitCount"), "boxes": bool(o.get("IsCarInPitLane") or o.get("IsCarInPit"))})
+                      "paradas": o.get("PitCount"), "boxes": bool(o.get("IsCarInPitLane") or o.get("IsCarInPit")),
+                      "conocido": {k: f[k] for k in ("clave", "veces", "le_gano", "me_gana")} if f else None})
     return filas
 
 
@@ -609,6 +665,18 @@ def aqui():
     return {"juego": a["clave"][1], "coche": a["clave"][2], "circuito": a["clave"][3], "vueltas": len(a["tiempos"]), "pos": round(spotter.CONDUCCION._pos or 0, 4)}
 
 
+def a_ciegas(datos):
+    """Los botones de la prueba a ciegas. Todo se dice también por radio."""
+    c, que = spotter.CIEGO, datos.get("que")
+    if que == "olvidar":
+        return c.olvidar()
+    texto = c.empezar(datos.get("vueltas")) if que == "empezar" else c.puntuar(datos.get("nota")) if que == "nota" else c.cancelar() if que == "cancelar" else c.quedarse(datos.get("cual")) if que == "quedarse" else ""
+    if que == "quedarse" and datos.get("cual") == "B" and c.p.get("elegido") == "B":
+        spotter.PILOTO.anotar_reglaje(c.p["detalle"])
+    if texto:
+        en_marcha(lambda: spotter.decir_y_apuntar(texto))
+
+
 def recordar(datos):
     if "nombre" in datos:
         spotter.PILOTO.poner_nombre(datos["nombre"])
@@ -616,6 +684,12 @@ def recordar(datos):
         spotter.PILOTO.olvidar(datos.get("id", 0))
     elif datos.get("que") == "anotar":
         spotter.PILOTO.recordar(datos.get("texto", ""))
+    elif datos.get("que") == "reglaje":
+        spotter.PILOTO.anotar_reglaje(datos.get("texto", ""))
+    elif datos.get("que") == "sensacion":
+        spotter.PILOTO.notar_reglaje(datos["id"], datos.get("texto", ""))
+    elif datos.get("que") == "olvidar_rival":
+        spotter.PILOTO.rivales.olvidar(str(datos["clave"]))
     elif datos.get("que") == "curva":
         juego, circuito = str(datos["juego"]), str(datos["circuito"])
         spotter.PILOTO.memoria.nombrar(juego, circuito, int(datos["metros"]), datos.get("texto"))
@@ -676,8 +750,17 @@ def estado(pestana):
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
         r["previa"] = {"listo": spotter.LISTO.is_set(), "filas": revision()}
+    if pestana == "carrera":
+        r["esquema"] = esquema()
+    if pestana == "coche":
+        r["ciego"] = spotter.CIEGO.estado(spotter.PILOTO.escrito)
+        r["evolucion"] = spotter.PILOTO.evolucion_de_reglajes()
     if pestana == "ingeniero":
+        r["clips"] = spotter.CLIPS.estado()
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
+    if pestana == "tablero":
+        r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "familias": {m["familia"]: "letra_" + k for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "fondos": tablero.FONDOS}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
@@ -700,7 +783,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/tablero.js", "/momentos.js", "/ciego.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
@@ -758,6 +841,11 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta == "/api/sesion" and self._autorizada(self.headers.get("X-Token")):
             sesion = spotter.PILOTO.sesion(consulta.removeprefix("id=")) if consulta.removeprefix("id=").isdigit() else None
             return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
+        if ruta == "/api/tablero" and self._autorizada(self.headers.get("X-Token")):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
+            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(",")}))[0]).encode("utf-8"))
+        if ruta == "/api/rivales" and self._autorizada(self.headers.get("X-Token")):
+            return self._responder(200, json.dumps(conocidos()).encode("utf-8"))
         if ruta == "/api/circuito" and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
             ficha = spotter.PILOTO.memoria.ficha(q.get("juego", ""), q.get("coche", ""), q.get("circuito", ""), spotter.PILOTO.escrito)
@@ -779,6 +867,8 @@ class Peticion(BaseHTTPRequestHandler):
             return self._responder(200, idioma_js(), "text/javascript; charset=utf-8")
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
+        if ruta.startswith("/letra_") and ruta[1:] in {m["archivo"] for m in tablero.LETRAS.values()} and self._propia():
+            return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "font/ttf")
         if ruta == "/api/simple" and self._autorizada(self.headers.get("X-Token")):
             self.server.visto = time.monotonic()
             return self._responder(200, resumen_simple().encode("utf-8"), "text/plain; charset=utf-8")
@@ -832,7 +922,7 @@ class Peticion(BaseHTTPRequestHandler):
             self.server.adios = time.monotonic()
             return self._responder(204)
         rutas = {"/api/ajuste": ajustar, "/api/accion": accion, "/api/clon": clonado, "/api/boton": boton,
-                 "/api/piloto": recordar, "/api/revision": revisar, "/api/equipo": hacer_equipo}
+                 "/api/piloto": recordar, "/api/ciego": a_ciegas, "/api/revision": revisar, "/api/equipo": hacer_equipo}
         if self.path not in rutas or not self._autorizada(self.headers.get("X-Token")):
             return self._responder(403)
         respuesta = None

@@ -66,6 +66,24 @@
   .esqNombre{fill:#eef2f6;paint-order:stroke;stroke:#141920;stroke-width:5px}
   .esqLista{display:grid;gap:6px}.esqLista button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;background:var(--alto);border:1px solid transparent;border-radius:9px;padding:8px 12px;color:var(--texto);font:inherit;cursor:pointer}.esqLista button:hover{border-color:#465364}.esqLista b{font:600 15px var(--num)}.esqLista small{grid-column:2/-1;color:var(--suave);font-size:12px}
   .esqDatos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.esqDato{background:var(--alto);border-radius:9px;padding:8px 12px}.esqDato small{display:block;color:var(--suave);font-size:12px}.esqDato b{font:700 24px/1.2 var(--num)}.esqGrafica{margin-top:16px}.esqGrafica svg{display:block;width:100%;height:auto}.esqGrafica h2{margin:0}.esqGrafica .esqLeyenda{margin:0}
+  .plan{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) 210px;gap:6px 18px;align-items:center;padding:10px 12px;border-radius:9px;border:1px solid transparent}.plan.elegido{background:var(--alto);border-color:var(--linea)}
+  .plan b{font-weight:600}.plan small{display:block;color:var(--suave);font-size:12px}.planFin{display:flex;gap:10px;align-items:center;justify-content:space-between}.planFin .boton{padding:6px 12px;white-space:nowrap}.planFin b{font:600 19px var(--num)}
+  .planBarra{position:relative;height:30px;margin-bottom:18px}.planBarra>div{position:absolute;top:0;bottom:0;border-radius:4px;overflow:hidden;white-space:nowrap;font:600 13px/30px var(--num);text-align:center;color:#fff}
+  .planBarra .hecho{background:#28313c}.planBarra .igual{background:#256abf}.planBarra .nuevas{background:#8f5f00}.planBarra>i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--texto)}
+  .planBarra>span{position:absolute;top:33px;font-size:12px;color:var(--suave);white-space:nowrap;transform:translateX(-50%)}.planBarra>span.fin{transform:translateX(-100%)}
+  #planesLeyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}#planesLeyenda span{margin-right:10px}
+  @media(max-width:900px){.plan{grid-template-columns:minmax(0,1fr)}}
+  #tableroVista{position:relative;aspect-ratio:5/3;overflow:hidden;border-radius:10px;border:1px solid var(--linea);background:#0b0e12}#tableroPaginas .boton{padding:7px 14px}
+  .ciegoLados{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.ciegoLados>div{background:var(--alto);border-radius:10px;padding:12px 14px}.ciegoPasos{display:flex;gap:6px;margin:12px 0}.ciegoPasos i{flex:1;height:8px;border-radius:4px;background:var(--linea);overflow:hidden}.ciegoPasos i b{display:block;height:100%;background:var(--ambar)}.notas button{width:54px;font:700 24px var(--num);padding:8px 0}
+  @media(max-width:620px){.ciegoLados{grid-template-columns:1fr}}
+  .esperaDos{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.esperaDos .letras{margin-top:8px}@media(max-width:700px){.esperaDos{grid-template-columns:1fr}}
+  .letras{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.letras button{height:42px;padding:0;background:var(--alto);border:1px solid transparent;border-radius:7px;color:var(--texto);font-size:22px;line-height:1;overflow:hidden;cursor:pointer}.letras button:hover{border-color:var(--linea)}.letras button.activo{border-color:var(--ambar);color:var(--ambar)}#letraNombre button{font-size:15px}
+  .tinte{width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);cursor:pointer;box-shadow:0 0 0 2px transparent}.tinte.activo{box-shadow:0 0 0 2px var(--texto)}
+  @media(max-width:1000px){#tablero .caja{grid-column:1/-1}}
+  #rivales .caja{margin-top:14px}#filas tr.conocido{cursor:pointer}#filas tr.conocido:hover td,#filas tr.conocido:focus-visible td{background:var(--alto)}#filas tr.conocido td:last-child{color:var(--azul)}
+  .fichaDatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+  .version{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(180px,300px) 110px;gap:6px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--alto)}.version>b{font:700 19px var(--num)}.version.mejor>b{color:var(--verde)}.version>div:last-child{text-align:right}.version input{padding:6px 9px}
+  #versiones{max-height:340px;overflow:auto}@media(max-width:700px){.version{grid-template-columns:50px minmax(0,1fr) auto}.version input{grid-column:2/-1;grid-row:2}}
   @media(max-width:900px){.esqArriba{grid-template-columns:minmax(0,1fr)}}
   .estadoCurva{display:inline-block;padding:1px 9px;border-radius:6px;background:var(--alto);color:var(--suave);font-size:12px}.estadoCurva.corregida{background:#12301f;color:#7fe3a0}.estadoCurva.sigue,.estadoCurva.falla{background:#3a1d1c;color:#ffaaa2}.estadoCurva.nueva{background:#332707;color:#ffd06b}
   #sitioCurvas .barra{width:120px;display:inline-block;vertical-align:middle;margin:0 8px 0 0}#sitioCurvas td:nth-child(4){white-space:normal}
@@ -180,6 +198,7 @@
   <button role="tab" data-t="coche">Coche</button>
   <button role="tab" data-t="piloto">Piloto</button>
   <button role="tab" data-t="equipo">Equipo</button>
+  <button role="tab" data-t="tablero">Dashboard</button>
   <button role="tab" data-t="ingeniero">Ingeniero</button>
   <button role="tab" data-t="botones">Botones</button>
   <button role="tab" data-t="voz">Mi voz</button>
@@ -227,6 +246,7 @@
           <div class="fila"><button class="boton" id="puestoSalida">¿En qué puesto salgo?</button></div>
           <label class="marca"><input type="checkbox" id="paradaAuto">Que la IA la deje puesta en el juego</label></div></div>
       <div class="caja c4"><h2 id="ruedasTitulo">Neumáticos</h2><div class="ruedas" id="ruedas"></div></div>
+      <div class="caja c12 deCircuito" id="esquemaCaja" hidden><h2>Esquema de paradas</h2><div id="planes"></div><div class="fila nota" id="planesLeyenda"></div></div>
     </div>
     <div class="caja" id="radioCaja"><h2>Radio</h2>
       <p class="nota" id="sinRadio">Aquí verás lo que os decís. Mantén el botón de hablar y pregúntale algo.</p>
@@ -236,8 +256,11 @@
   </section>
 
   <section id="rivales">
-    <table><thead><tr><th>Pos</th><th>Piloto</th><th>Coche</th><th>Con respecto a ti</th><th>En pista</th><th>Última</th><th>Mejor</th><th>Paradas</th></tr></thead><tbody id="filas"></tbody></table>
+    <table><thead><tr><th>Pos</th><th>Piloto</th><th>Coche</th><th>Con respecto a ti</th><th>En pista</th><th>Última</th><th>Mejor</th><th>Paradas</th><th>Os habéis visto</th></tr></thead><tbody id="filas"></tbody></table>
     <p class="nota" id="sinRivales">Todavía no llegan datos de rivales.</p>
+    <div class="caja" id="fichaRival" hidden></div>
+    <div class="caja" id="conocidosCaja"><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0">Contra quién has corrido</h2><input type="text" id="buscarRival" placeholder="Buscar un nombre" aria-label="Buscar un nombre" style="width:220px"></div>
+      <div style="max-height:420px;overflow:auto;margin-top:8px"><table><thead><tr><th>Piloto</th><th>Carreras</th><th>Tú delante</th><th>Tú detrás</th><th>Nivel</th><th>Última vez</th></tr></thead><tbody id="conocidos"></tbody></table></div><p class="nota" id="sinConocidos"></p></div>
   </section>
 
   <section id="telemetria">
@@ -259,6 +282,10 @@
       </div>
       <div class="caja c7"><h2>Cómo va el coche</h2><table class="matriz" id="equilibrioTabla"><thead><tr><th>Curvas</th><th>Entrada</th><th>Medio</th><th>Salida</th></tr></thead><tbody id="equilibrio"></tbody></table>
         <p class="nota" id="equilibrioNota" style="margin-top:8px"></p><p class="nota" id="progreso" style="margin-top:4px"></p></div>
+      <div class="caja c12"><h2>Prueba a ciegas</h2><div id="ciego"></div></div>
+      <div class="caja c12"><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0">Evolución del reglaje</h2><select id="evolucionCual" aria-label="Coche y circuito" style="width:auto;max-width:100%"></select></div>
+        <div id="evolucionReglaje"></div>
+        <div class="fila"><input type="text" id="cambioNuevo" maxlength="600" placeholder="¿Has tocado algo tú? Por ejemplo: alerón trasero de 5 a 7" aria-label="Qué has cambiado" style="flex:1;min-width:0"><button class="boton" id="cambioApuntar">Apuntar cambio</button></div></div>
       <div class="caja c5"><h2>Dónde pierdes tiempo</h2><div id="perdidas"></div>
         <div class="fila"><button class="boton" id="cocheConducir">Explícamelo</button></div>
         <label class="marca"><input type="checkbox" id="entrenador">Entrenador: corrígeme al salir de cada curva (en práctica)</label></div>
@@ -289,6 +316,22 @@
           <p class="nota">Tiempo de cada vuelta, o de cada pasada en rally. Los puntos huecos no son válidos. Las vueltas que pasan por boxes no se miden.</p><p class="nota" id="sesionMensaje" role="status"></p></div></div>
       <div class="caja c5"><h2>Lo que más corres</h2><div id="favoritos"></div></div>
       <div class="caja c7"><h2>Reglajes que hemos probado</h2><div id="historialReglajes"></div></div>
+    </div>
+  </section>
+
+  <section id="tablero">
+    <div class="rejilla">
+      <div class="caja c8"><div id="tableroVista" role="img"></div><div class="fila" id="tableroPaginas"></div><p class="nota" style="margin-top:8px">Con datos de ejemplo. En pista verás los tuyos, y los avisos de coche al lado y banderas por encima.</p>
+        <h3>Pantalla de espera</h3><div class="esperaDos"><div><div class="campo"><span>Dorsal</span><input type="text" id="tableroDorsal" maxlength="3"></div><div id="letraDorsal" class="letras"></div>
+            <div class="campo"><span>Estilo</span><select id="tableroEstilo"></select></div></div>
+          <div><div class="campo"><span>Tu nombre</span><input type="text" id="tableroNombre" maxlength="18"></div><div id="letraNombre" class="letras"></div>
+            <div class="campo"><span>Fondo</span><select id="tableroFondo"></select></div><label class="marca"><input type="checkbox" id="tableroAnimado">Fondo en movimiento</label></div></div></div>
+      <div class="caja c4"><h2>Tu dashboard</h2><p>Para la pantalla del volante, una tableta o el móvil. Abajo tienes siempre al ingeniero: qué hace y lo último que ha dicho.</p>
+        <h3>Tus colores</h3><div class="fila" id="tableroColores"></div>
+        <div class="fila" style="flex-wrap:nowrap"><input type="color" id="tableroColor" aria-label="Color principal"><input type="color" id="tableroColor2" aria-label="Segundo color"></div>
+        <h3>Páginas</h3><div id="tableroCuales"></div>
+        <div class="fila" style="margin-top:16px"><button class="boton principal" id="tableroPoner">Ponerlo en SimHub</button><button class="boton fantasma" id="tableroQuitar" hidden>Quitar</button></div><p class="nota" id="tableroMensaje" role="status" style="margin-top:8px"></p>
+        <h3>Cómo se abre</h3><p>En SimHub, entra en Dash Studio, busca «Spotter IA - Dashboard» y elige en qué pantalla lo quieres.</p><div id="tableroMovil" style="margin-top:8px"><p>En el móvil o la tableta, con el mismo wifi, abre esta dirección y búscalo en «Quick run»:</p><p class="tecla" id="tableroDireccion" style="user-select:text;margin-top:6px;display:inline-block"></p></div></div>
     </div>
   </section>
 
@@ -344,6 +387,13 @@
         <div class="fila"><select id="sobreFuerza" aria-label="Cuánto brilla" style="width:auto"><option value="suave">Suave</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option></select>
           <button class="boton principal" id="sobrePoner">Poner sobre el juego</button><button class="boton" id="sobreQuitar" hidden>Quitar</button></div>
         <p class="nota" id="sobreMensaje" role="status" style="margin-top:8px"></p></div>
+      <div class="caja c12"><h2>Clips de los mejores momentos</h2>
+        <p style="max-width:80ch">Cuando pasa algo bueno, se guarda en vídeo el último minuto. También con un botón del volante o diciéndole «guarda el clip». Es opcional: si no eliges nada, no se graba nada.</p>
+        <div class="fila"><select id="clipPrograma" aria-label="Con qué grabas" style="width:auto"><option value="no">No guardar clips</option><option value="nvidia">NVIDIA</option><option value="amd">AMD</option><option value="windows">Windows (ya lo tienes)</option><option value="otro">Otro programa</option></select></div><p class="nota" id="clipConsejo" style="margin-top:8px"></p>
+        <div id="clipMas" hidden><p id="clipPasos" style="margin-top:10px;max-width:80ch"></p>
+          <div class="fila"><label class="nota" for="clipTecla">Tecla para guardar</label><input type="text" id="clipTecla" placeholder="alt+f10" maxlength="24" style="width:150px"><button class="boton" id="clipProbar">Probar</button><button class="boton" id="clipAbrir" hidden>Abrir la configuración de Windows</button></div>
+          <div id="clipCuando" style="margin-top:6px"></div></div>
+        <p class="nota" id="clipMensaje" role="status" style="margin-top:8px"></p></div>
       <div class="caja c12"><h2>Sonido</h2>
         <div class="rejilla">
           <div class="c6"><label class="nota" for="audioEntrada">Micrófono: por dónde te oye</label><select id="audioEntrada" style="margin-top:4px"></select>
@@ -413,6 +463,12 @@
 <script src="/vida.js"></script>
 <script src="/piloto.js"></script>
 <script src="/esquema.js"></script>
+<script src="/rivales.js"></script>
+<script src="/estrategia.js"></script>
+<script src="/reglajes.js"></script>
+<script src="/tablero.js"></script>
+<script src="/momentos.js"></script>
+<script src="/ciego.js"></script>
 <script src="/sesiones.js"></script>
 <script src="/pintor.js"></script>
 <script src="/marca.js"></script>
@@ -460,7 +516,7 @@ function pintarPlan(p, c) {
        justo ? `Muy justos, sobran ${p.combustible_que_sobra}: ahorra.` : `Te sobran ${p.combustible_que_sobra} de combustible.`, ""]);
   } else {
     lineas.push([`Parar en la vuelta ${p.parar_al_final_de_la_vuelta}`, "medio aviso"],
-      [`Motivo: ${p.motivo}. Ventana: vueltas ${p.ventana_de_parada[0]} a ${p.ventana_de_parada[1]}.`, ""]);
+      [p.elegido_por_el_piloto ? "Es el plan que has elegido." : `Motivo: ${p.motivo}. Ventana: vueltas ${p.ventana_de_parada[0]} a ${p.ventana_de_parada[1]}.`, ""]);
     if (p.repostar) lineas.push([`Repostar ${p.repostar}${p.paradas_minimas > 1 ? ` (mínimo ${p.paradas_minimas} paradas)` : ""}.`, ""]);
     if (p.neumaticos) lineas.push([`Neumáticos: ${p.neumaticos}.`, ""]);
   }
@@ -540,7 +596,8 @@ function pintarPrevia(p, e) {
 function pintarRivales(lista) {
   $("sinRivales").hidden = lista.length > 0; poner("sinRivales", ultimo && ultimo.coche.rally ? "En un tramo corres solo contra el reloj." : "Todavía no llegan datos de rivales.");
   reordenar($("filas"), lista.map(r => ({k: r.nombre + "|" + r.coche, clase: r.yo ? "yo" : "", celdas: [r.pos, r.nombre, r.coche, r.yo ? "" : hueco(r.hueco), r.yo ? "" : hueco(r.pista), r.ultima || "–", r.mejor || "–",
-    (r.paradas ?? "–") + (r.boxes ? " · en boxes" : "")]})));
+    (r.paradas ?? "–") + (r.boxes ? " · en boxes" : ""), r.conocido ? `${r.conocido.veces} ${r.conocido.veces === 1 ? "carrera" : "carreras"}` : ""]})));
+  marcarConocidos(lista);
 }
 
 function pintarTodo(pares) {
@@ -695,10 +752,14 @@ function pintar(e) {
   $("conexion").classList.toggle("bien", e.leyendo); $("conexion").classList.toggle("mal", e.conexion.startsWith("no encuentro"));
   poner("tecla", e.boton || "(sin asignar)");
   pintarCarrera(e.carrera); pintarTramo(e.carrera, e.coche.analisis.donde_mas_pierde || []); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
-  pintarPlan(e.plan, e.carrera);
+  pintarPlan(e.plan, e.carrera); if (pestana === "carrera") pintarEsquema(e.esquema);
+  if (e.ciego) pintarCiego(e.ciego, e.coche);
+  if (e.evolucion) pintarReglajes(e.evolucion, e.coche.aqui);
   $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
   apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
+  if (e.tablero) pintarTablero(e.tablero);
+  if (e.clips) pintarMomentos(e.clips);
   if (e.sobre_juego) pintarSobre(e.sobre_juego);
   if ($("animaciones") !== document.activeElement) $("animaciones").checked = e.animaciones; Bola.viva(e.animaciones); document.body.classList.toggle("quieto", !e.animaciones);
   if (pestana === "rivales") pintarRivales(e.rivales);

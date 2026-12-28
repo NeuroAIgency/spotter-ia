@@ -41,7 +41,15 @@ SUCESOS = {
     "gomas_gastadas": (2, "Los neumáticos están muy gastados", ("porcentaje",), (
         "Las gomas están al {porcentaje} por ciento. Mímalas.",)),
     "golpe": (3, "El coche acaba de recibir un golpe con daños", (), (
-        "¡Ay, ese golpe! El coche está tocado, dime si va raro.", "Hemos pillado daños. Con cuidado.")),
+        "¡Ay, ese golpe! ¿Estás bien? El coche está tocado, dime si va raro.", "Hemos pillado daños. Respira y mira si va recto.")),
+    "contacto": (3, "Le acaban de dar un golpe o ha chocado. Primero pregunta por él y dale calma; ni una palabra de puestos", (), (
+        "¡Vaya golpe! ¿Estás bien? Tranquilo, mira si el coche va recto.", "¡Menudo topetazo! Calma, sujeta el coche y sigue.")),
+    "salida_de_pista": (3, "Se ha salido de pista o ha trompeado. Dale calma y que vuelva con cuidado; ni una palabra de puestos", (), (
+        "Tranquilo, no pasa nada. Vuelve a pista con cuidado.", "Calma. Mira que no venga nadie y vuelve.")),
+    "percance_puestos": (3, "Ya vuelve a rodar tras un golpe o una salida y ha perdido puestos. Dile dónde está y anímale", ("posicion", "puestos"), (
+        "Ya estás rodando. Hemos perdido {puestos}, vas {posicion}. Queda carrera.", "Venga, que seguimos. Vas {posicion}, {puestos} menos. A por ellos.")),
+    "percance_bien": (2, "Ya vuelve a rodar tras un golpe o una salida, sin perder puestos", (), (
+        "Ya está, y no hemos perdido ningún puesto. Sigue a lo tuyo.", "Salvado. Mismo puesto, coge ritmo otra vez.")),
     "ultima_vuelta": (3, "Empieza la última vuelta", ("posicion",), (
         "¡Última vuelta! Vas {posicion}, tráelo a casa.", "Queda una. Sin tonterías, que vas {posicion}.")),
     "meta": (2, "Acaba de cruzar la meta", ("posicion",), (
@@ -157,11 +165,16 @@ class Comentarista:
                 continue
             if "litros" in datos:
                 datos["cantidad"] = f"{datos.pop('litros')} {unidad}"
-            self.encolar(prioridad, self.frase(tipo, datos), ahora)
+            self.encolar(prioridad, self.frase(tipo, datos), ahora, tipo)
 
-    def encolar(self, prioridad, texto, ahora=None):
+    def encolar(self, prioridad, texto, ahora=None, tipo=""):
         with self.cerrojo:
-            self.cola.append((prioridad, time.monotonic() if ahora is None else ahora, texto))
+            self.cola.append((prioridad, time.monotonic() if ahora is None else ahora, texto, tipo))
+
+    def quitar(self, tipos):
+        """Lo que estaba esperando turno y ya no viene a cuento."""
+        with self.cerrojo:
+            self.cola = [c for c in self.cola if c[3] not in tipos]
 
     def vaciar(self):
         with self.cerrojo:

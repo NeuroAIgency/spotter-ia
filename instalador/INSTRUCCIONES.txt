@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.28beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.29beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -63,6 +63,12 @@ AVISOS DEL SPOTTER (al instante, sin gastar ChatGPT)
    "Vas rápido en boxes" y "Quita el limitador", en los juegos que dan ese dato.
    Mientras avisa, el ingeniero baja la voz para que lo oigas.
 
+SI TE DAN UN GOLPE O TE SALES (en carrera)
+   Primero se ocupa de ti y del coche, y no te canta los puestos uno a uno. Si te quedas parado, te avisa de si viene alguien y de cuándo
+   puedes volver. Cuando ya ruedas otra vez, te dice de una sola vez en qué puesto estás y cuántos has perdido.
+   Lo sabe por los daños, por un cambio brusco de velocidad o porque vas mucho más lento de lo normal en ese sitio.
+   El aviso del tráfico es una ayuda: necesita que el juego dé la posición de los demás. Mira tú también.
+
 SIN CHATGPT
    Si no hay Internet, se cierra tu sesión o llegas al límite de uso, te lo dice y sigue dándote gasolina, gomas, rivales y plan.
    Si se ha cerrado la sesión, entra otra vez desde la pestaña Revisión.
@@ -72,11 +78,12 @@ SIN CHATGPT
 ---------------
 Carrera      Tus datos en directo, a quién tienes delante y detrás, el plan de paradas y lo que os decís por radio.
              Sin juego abierto, te dice qué falta para empezar.
-Rivales      Clasificación, distancias y tiempos de todos.
+Rivales      Clasificación, distancias y tiempos de todos, y contra quién has corrido otras veces.
 Telemetría   Todo lo que manda SimHub, con buscador.
-Coche        Cómo va el coche, dónde pierdes tiempo y el reglaje.
+Coche        Cómo va el coche, dónde pierdes tiempo, el reglaje y cómo ha ido evolucionando.
 Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
 Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
+Dashboard    Una pantalla nuestra para el volante, una tableta o el móvil. Eliges color y páginas, y se pone en SimHub.
 Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y qué altavoces usa.
 Botones      Qué hace cada botón.
 Mi voz       Hacer que hable con tu voz.
@@ -108,6 +115,13 @@ Mientras, usa otras normales.
 Solo funciona en carrera y necesita un par de vueltas para saber cuánto gastas.
 Te dice en qué vuelta parar, cuánto repostar y si cambiar gomas.
 No elige el compuesto ni sabe si va a llover: esos datos no le llegan.
+
+ESQUEMA DE PARADAS (pestaña Carrera, abajo)
+   Dibuja varias formas de acabar la carrera: el plan del ingeniero, parar antes, apurar, con o sin gomas nuevas y dos paradas.
+   De cada una te dice cuánto más tardarías y en qué puesto saldrías con los huecos de ahora. Cambia solo según avanza la carrera.
+   Pulsa "Hacer este" y ese pasa a ser el plan: la IA te avisa en esa vuelta y, si lo tienes activado, deja puesta la parada.
+   Si te lo saltas o ya no llega la gasolina, vuelve a mandar el plan del ingeniero.
+   Los tiempos son una estimación. Lo que frenan las gomas gastadas se mide con 6 vueltas seguidas; hasta entonces lo avisa.
 
 EDITAR LA PARADA EN DIRECTO
    Pídeselo como a un ingeniero, mientras conduces:
@@ -192,6 +206,18 @@ ASSETTO CORSA (con Custom Shaders Patch), PASO A PASO
 EN LOS DEMÁS JUEGOS
    Te aconseja qué cambiar, pero lo pones tú. Si un juego no da los datos del volante, se guía por lo que le cuentas.
 
+PRUEBA A CIEGAS (pestaña Coche; solo Assetto Corsa)
+   Para saber si un cambio es mejor o solo lo parece. Pide un cambio ("¿Qué le toco?") y, en vez de aplicarlo, pulsa "Empezar la prueba".
+   Te pone el reglaje de antes o el nuevo sin decirte cuál, en cuatro tandas de 3 a 5 vueltas. Cada vez, entra en boxes y abre el menú de
+   reglajes: lo pone solo. No mires los números, que ahí sí se ven. Al acabar cada tanda, ponle nota del 1 al 5, en pantalla o por radio.
+   Al final te enseña los tiempos de los dos, cuál notaste mejor y si coincide. Si la diferencia cabe en lo que varían tus vueltas, te
+   dice que no la hay. Tú eliges con cuál te quedas. Puedes cancelarla cuando quieras y te deja el que llevabas.
+
+EVOLUCIÓN DEL REGLAJE (pestaña Coche)
+   Cada reglaje que pone la IA queda como una versión: V1, V2... Ves tu mejor vuelta con cada una, qué cambió y cuánto has mejorado.
+   Si tocas algo tú, en cualquier juego, escríbelo en "Apuntar cambio" y cuenta como otra versión. También puedes anotar cómo lo notas.
+   Solo valen las vueltas limpias. Guarda además la temperatura del asfalto: con mucho calor o frío, los tiempos no se comparan igual.
+
 TEN EN CUENTA
    Es un ayudante, no una ciencia exacta. Si un cambio va peor, deshaz y díselo.
 
@@ -229,14 +255,44 @@ LO QUE RECUERDA
    Los números los pone el programa y pueden no coincidir con los oficiales. Si el dibujo sale al revés, dale a "Dale la vuelta".
    También recuerda tu mejor vuelta entera, así que te corrige desde la primera. Si hoy vas mucho más lento, por ejemplo con lluvia,
    compara solo con las vueltas de hoy.
+   MEMORIA DE RIVALES. De cada carrera guarda con quién corriste, su coche, cómo quedasteis y su mejor vuelta. Cuando os volvéis a ver,
+   te lo dice en la parrilla, y en la pestaña Rivales puedes pulsar su nombre para ver su ficha: ritmo, consistencia, duelos contigo y
+   todas las carreras juntos. Cuenta desde la versión 29 y en carreras de dos vueltas o más. Reconoce a cada uno por el nombre que
+   da el juego: si se lo cambia, para el programa es otra persona. Los contrarios del propio juego también cuentan, si tienen nombre.
+   Se guarda solo en tu PC, y puedes borrar a quien quieras con Olvidar.
    Si le cuentas algo tuyo hablando ("me gusta que el coche subvire", "quiero bajar de 1:46"), lo apunta.
    En "Lo que sé de ti" puedes ver todo, añadir cosas o pulsar Olvidar.
    Cuando le preguntas, ese resumen se envía a ChatGPT junto con los datos de la carrera.
 
 
+CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado: si no eliges nada, no se graba nada.
+   Cuando pasa algo bueno, pulsa por ti la tecla de "guardar lo último" de tu grabador, unos segundos después para que salga entero.
+   Quien graba es el otro programa: ahí se activa la repetición y se elige cuánto guarda (pon 1 minuto) y en qué carpeta.
+      NVIDIA    La app de NVIDIA, repetición instantánea. Tecla Alt+F10
+      AMD       AMD Software, repetición instantánea. Comprueba allí cuál es la tecla
+      Windows   Si no tienes ninguno. Viene con Windows y es gratis. Tecla Win+Alt+G
+      Otro      Cualquiera con una tecla para guardar la repetición, como OBS
+   Tú eliges cuándo: dos adelantamientos seguidos en menos de 30 segundos, cualquier adelantamiento, récord, podio o un golpe.
+   También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el clip". Deja 45 segundos entre clips.
+   Pulsa "Probar" con el juego abierto y mira si tu grabador avisa. El programa no puede saber si el vídeo se guardó.
+
+
 8. WIDGETS Y DASHBOARDS EN DASH STUDIO
 --------------------------------------
-Se hacen en el propio SimHub, en Dash Studio, como cualquier otro dashboard. La IA no los crea: los montas tú.
+EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
+   Seis páginas: carrera, coche, rivales, mapa, ingeniero (con botones para tocar) y rally. Abajo, siempre, lo último que te ha dicho.
+   Cuando no hay juego, sale tu pantalla de espera: tu dorsal, tu nombre y un fondo con tus colores en movimiento.
+   Hay 16 letras para el dorsal y para el nombre, cinco estilos (sombra, contorno, relieve...) y siete fondos.
+   1. Pon tu nombre, tu dorsal, tus dos colores y las páginas que quieras. Lo ves ahí mismo, con datos de ejemplo.
+      Si ya tienes equipo en la pestaña Equipo, coge de ahí el nombre, el dorsal y los colores. El movimiento se puede quitar.
+   2. Pulsa "Ponerlo en SimHub". Si has elegido una letra nueva, o no sale en Dash Studio, cierra SimHub y vuelve a abrirlo.
+   3. En Dash Studio busca "Spotter IA - Dashboard" y ábrelo en la pantalla que quieras.
+      En el móvil o una tableta, con el mismo wifi: abre en su navegador la dirección que sale en la pestaña y búscalo en "Quick run".
+   Donde el juego no da un dato, sale un guion. Si cambias de idioma, vuelve a ponerlo para que cambien los letreros.
+   Al volver a ponerlo se pierde lo que hayas retocado en él: si lo quieres a tu gusto, haz antes una copia en Dash Studio.
+
+LOS TUYOS
+   Se hacen en el propio SimHub, en Dash Studio, como cualquier otro dashboard. Puedes usar nuestras piezas.
 
 PONER UNA PIEZA YA HECHA
    1. En SimHub, Dash Studio: crea un dashboard nuevo o edita uno tuyo.

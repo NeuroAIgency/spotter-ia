@@ -86,6 +86,7 @@ class Reglaje:
         self.propuesta = None   # {"cambios": [...], "texto": str, "aplicable": bool}
         self.orden = None       # lo que se ha mandado al juego y aún no ha contestado
         self.ultimo = None      # lo último aplicado, para deshacer
+        self.bloqueado = lambda: ""   # con una prueba a ciegas en marcha, por qué no se puede tocar nada
 
     # --- quién aplica ---------------------------------------------------------
     @property
@@ -138,6 +139,14 @@ class Reglaje:
         temporal = self.carpeta / "orden.tmp"
         temporal.write_text(json.dumps(orden), encoding="utf-8")
         temporal.replace(self.carpeta / "orden.json")
+
+    def mandar_a_ciegas(self, orden):
+        self.orden = None
+        self._escribir(orden)
+
+    def quitar_orden(self):
+        if self.carpeta:
+            (self.carpeta / "orden.json").unlink(missing_ok=True)
 
     # --- propuestas -------------------------------------------------------------
     def para_la_ia(self, crear=False, carrera=False, rally=False):
@@ -194,6 +203,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
     # --- propuestas -------------------------------------------------------------
     def preparar(self, sintomas, completo, medido, gomas, rally=False):
         """Calcula los cambios con lo medido y lo que dice el piloto. Devuelve lo que hay que decir."""
+        if self.bloqueado():
+            return self.bloqueado()
         coche = self.coche()
         mismo = bool(coche and self.ultimo and self.ultimo["donde"] == (coche["coche"], coche["pista"]))
         plan = taller.calcular(self._editables(coche) if coche else None, medido, gomas, sintomas, completo,
@@ -276,6 +287,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
 
     def aplicar(self):
         p, coche = self.propuesta, self.coche()
+        if self.bloqueado():
+            return self.bloqueado()
         if not p:
             return "No tengo ningún cambio pendiente."
         if not p["aplicable"]:
@@ -293,6 +306,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         return "Lo estoy poniendo." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, que lo pongo yo."
 
     def deshacer(self):
+        if self.bloqueado():
+            return self.bloqueado()
         if self.orden:
             self._escribir({**self.orden, "id": self.orden["id"] + "x", "cancelada": True})
             self.orden = None

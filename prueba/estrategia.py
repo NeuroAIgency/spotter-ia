@@ -1,6 +1,7 @@
 """Sigue la carrera vuelta a vuelta, calcula la estrategia y detecta lo que merece un comentario."""
 import math
 
+import planes
 import simhub
 
 RUEDAS = ("FrontLeft", "FrontRight", "RearLeft", "RearRight")
@@ -24,6 +25,8 @@ class Carrera:
         self._hubo_parada = False
         self._recordatorios = 0
         self.salida = None
+        self._en_boxes = False  # si ha pisado boxes desde la última vez que cruzó la meta
+        self.eleccion = None  # [{vuelta, gomas}]: las paradas que ha escogido el piloto en el esquema
 
     def resumen(self, posicion):
         """La carrera en números, para el informe del final."""
@@ -61,7 +64,12 @@ class Carrera:
         gastos = [g for g in gastos if g > 0]
         return sum(gastos[-5:]) / len(gastos[-5:]) if gastos else None
 
-    def planificar(self, lector):
+    def elegir(self, paradas):
+        """Las paradas que quiere hacer el piloto. Sin ninguna, manda el ingeniero."""
+        self.eleccion = [{"vuelta": int(p["vuelta"]), "gomas": bool(p["gomas"])} for p in paradas] or None
+        self._recordatorios = 0
+
+    def planificar(self, lector, elegidas=None):
         n = lector.datos["NewData"]
         distancia, consumo = lector.distancia_restante(), self.consumo(lector)
         if "race" not in (n.get("SessionTypeName") or "").lower() or not distancia or not consumo:
@@ -84,6 +92,15 @@ class Carrera:
             plan["goma_que_gasta_la_peor_rueda_por_vuelta"] = round(ritmo, 1)
             plan["goma_que_quedaria_en_meta_sin_cambiar"] = round(max(0, goma_final))
         ultima_vuelta = total - hechas <= 1.05
+        # Lo elegido vale mientras se pueda: si se pasa de largo o no llega la gasolina, vuelve a mandar el ingeniero.
+        # Dentro de boxes sigue valiendo, que ahí ya se ha cruzado la meta y es cuando se reposta.
+        if elegidas:
+            toca = elegidas[0]["vuelta"]
+            a_tiempo = posicion < toca + (1 if n.get("IsInPitLane") or n.get("IsInPit") else 0.1)
+            if ultima_vuelta or not a_tiempo or toca >= total or hay < (toca - posicion) * consumo:
+                elegidas = None
+        if elegidas:
+            return {**plan, **self._con_lo_elegido(elegidas, posicion, total, hay, deposito, consumo, margen)}
         if (sobra >= 0 and not por_gomas) or ultima_vuelta:
             plan.update(hay_que_parar=False, combustible_que_sobra=round(sobra, 1))
             if sobra < margen:
@@ -120,6 +137,36 @@ class Carrera:
                 plan["neumaticos"] = "no hace falta cambiarlos"
         return plan
 
+    @staticmethod
+    def _con_lo_elegido(elegidas, posicion, total, hay, deposito, consumo, margen):
+        vuelta, hasta = elegidas[0]["vuelta"], elegidas[1]["vuelta"] if len(elegidas) > 1 else total
+        al_llegar = max(0, hay - (vuelta - posicion) * consumo)
+        litros = max(0, (hasta - vuelta) * consumo + margen - al_llegar)
+        return {"hay_que_parar": True, "motivo": "lo has elegido tú", "parar_al_final_de_la_vuelta": vuelta, "ventana_de_parada": [vuelta, vuelta],
+                "repostar": math.ceil(min(litros, deposito - al_llegar) if deposito > 0 else litros), "paradas_minimas": len(elegidas),
+                "neumaticos": "cambiar las cuatro" if elegidas[0]["gomas"] else "no hace falta cambiarlos", "elegido_por_el_piloto": True}
+
+    def esquema(self, lector, pierde):
+        """Los planes posibles para dibujarlos. pierde(gomas, litros): segundos que cuesta esa parada aquí."""
+        plan, r = self.planificar(lector), planes.ritmo(self.vueltas)
+        distancia, consumo = lector.distancia_restante(), self.consumo(lector)
+        if not plan or not r or not distancia or not consumo:
+            return None
+        n = lector.datos["NewData"]
+        hechas = n.get("CompletedLaps") or 0
+        posicion = hechas + (n.get("TrackPositionPercent") or 0.0)
+        gomas = [n.get("TyreWear" + x) or 0 for x in RUEDAS]
+        edad = 0
+        for v in reversed(self.vueltas):
+            edad += 1   # la vuelta de salida de boxes también gasta
+            if v["boxes"]:
+                break
+        lista = planes.opciones(plan, {"posicion": posicion, "total": posicion + distancia, "hechas": hechas, "edad": edad, "base": r[0], "frena": r[1], "goma": min(gomas) if all(gomas) else None,
+                                       "desgaste": self.ritmo_desgaste(), "combustible": n.get("Fuel") or 0, "consumo": consumo, "deposito": n.get("MaxFuel") or 0, "pierde": pierde,
+                                       "elegidas": self.eleccion if self.plan and self.plan.get("elegido_por_el_piloto") else None})
+        paradas = [v["vuelta"] for v, antes in zip(self.vueltas, [{"boxes": False}] + self.vueltas) if v["boxes"] and not antes["boxes"]]
+        return {"planes": lista, "posicion": round(posicion, 2), "total": round(posicion + distancia, 2), "hechas": paradas, "medido": r[2], "frena": round(r[1], 2)} if lista else None
+
     def seguir(self, lector, ahora):
         """Devuelve los sucesos nuevos. Se llama varias veces por segundo."""
         g = lector.datos
@@ -144,12 +191,14 @@ class Carrera:
             self._posicion = n.get("Position")
             return []
 
+        self._en_boxes |= boxes
         if hechas > previo["hechas"]:
             goma = [n.get("TyreWear" + r) or 0 for r in RUEDAS]
             ultima, mejor = n.get("LastLapTime"), n.get("BestLapTime")
             self.vueltas.append({"vuelta": hechas, "tiempo": ultima, "combustible": n.get("Fuel") or 0,
                                  "goma": goma if all(goma) else None, "posicion": n.get("Position"),
-                                 "boxes": boxes or any(v["vuelta"] == hechas for v in self.vueltas)})
+                                 "boxes": self._en_boxes or any(v["vuelta"] == hechas for v in self.vueltas)})
+            self._en_boxes = boxes
             if hechas >= 2 and ultima and ultima == mejor and ultima != "00:00:00" and not boxes:
                 self._una_vez(eventos, "mejor_vuelta", ahora, 20, tiempo=ultima)
 
@@ -173,7 +222,7 @@ class Carrera:
                 self._una_vez(eventos, "ultima_vuelta", ahora, posicion=n.get("Position"))
 
         if previo["boxes"] and not boxes and hechas > 0:
-            self._recordatorios = 0
+            self._recordatorios, self.eleccion = 0, (self.eleccion or [])[1:] or None
             self._una_vez(eventos, "salida_de_boxes", ahora, 30)
 
         goma = [n.get("TyreWear" + r) or 0 for r in RUEDAS]
@@ -185,7 +234,9 @@ class Carrera:
                 self._una_vez(eventos, "golpe", ahora, 20)
             self._danos = danos
 
-        self.plan = self.planificar(lector)
+        self.plan = self.planificar(lector, self.eleccion)
+        if self.eleccion and self.plan and not self.plan.get("elegido_por_el_piloto") and not boxes:
+            self.eleccion = None
         if (self.plan and not self.plan["hay_que_parar"] and hechas >= 2 and not self._hubo_parada
                 and "vais_muy_justos_hay_que_ahorrar" not in self.plan):
             self._una_vez(eventos, "plan_sin_paradas", ahora)
@@ -193,13 +244,18 @@ class Carrera:
             self._hubo_parada = True
             parada = self.plan["parar_al_final_de_la_vuelta"]
             clave = "plan_combustible" if self.plan["motivo"] == "combustible" else "plan_gomas"
-            self._una_vez(eventos, clave, ahora, vuelta=parada, litros=self.plan["repostar"])
+            if not self.plan.get("elegido_por_el_piloto"):
+                self._una_vez(eventos, clave, ahora, vuelta=parada, litros=self.plan["repostar"])
             # Si pasa de largo se le recuerda una vez más, no en cada vuelta.
             if (parada <= hechas + 1 and (n.get("TrackPositionPercent") or 0) > 0.6 and self._recordatorios < 2
                     and f"entra:{hechas}" not in self._dichos):
                 self._recordatorios += 1
                 self._una_vez(eventos, "entra_ya", ahora, clave=f"entra:{hechas}", litros=self.plan["repostar"])
         return eventos
+
+    def olvidar_puestos(self, puesto):
+        """Tras un percance se cuenta todo junto: que no los repita uno a uno."""
+        self._posicion, self._candidata = puesto or self._posicion, None
 
     def _adelantamientos(self, eventos, lector, n, boxes, ahora):
         actual = n.get("Position") or 0

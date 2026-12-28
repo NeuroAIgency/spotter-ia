@@ -17,12 +17,15 @@ import numpy as np
 import ajustes
 import audio
 import botones
+import ciego
 import comentarios
 import conduccion
 import estrategia
 import idioma
 import nube
+import momentos
 import parada
+import percance
 import personalidades
 import piloto
 import rapidas
@@ -75,6 +78,11 @@ ENTRENADOR = threading.Event()
 ULTIMA_CURVA = {"texto": ""}
 REGLAJE = reglaje.Reglaje(DATOS / "reglaje.txt", DATOS / "assettocorsa.txt")
 PARADA = parada.Parada(REGLAJE, PILOTO, DATOS / "parada.txt")
+PERCANCE = percance.Percance()
+CIEGO = ciego.Ciego(DATOS / "ciego.json", REGLAJE)
+REGLAJE.bloqueado = lambda: ciego.EN_PRUEBA if CIEGO.activa else ""
+PILOTO.a_ciegas = lambda: CIEGO.activa
+CLIPS = momentos.Momentos(DATOS / "clips.json")
 LITROS = {"pedidos": None, "hora": 0.0}
 
 INSTRUCCIONES = """Eres el ingeniero de pista de un piloto en un simulador y le hablas por radio.
@@ -104,6 +112,7 @@ RECUERDA: con una lista JSON de frases cortas en tercera persona, por ejemplo ["
 esta sesión ni lo que ya esté en "cosas_que_me_ha_contado". Si no hay nada nuevo, no pongas esa línea.
 "memoria_de_este_sitio" compara, curva a curva, cómo le ha ido aquí en cada visita con este coche y por qué pierde. Es lo que sabes de otros días:
 úsalo si pregunta dónde mejorar, qué tal va respecto a la otra vez o qué se le daba mal. Los segundos son de media y respecto a su mejor vuelta.
+"rivales_de_hoy_que_ya_conozco" son pilotos con los que ya ha corrido: cómo quedaron, su nivel y sus tiempos. Úsalo si pregunta por alguien o si tiene cerca a uno de ellos.
 No prometas lo que no controlas: cuándo o cuánto hablas por tu cuenta, el volumen, la voz y los avisos los cambia él en la pestaña
 Ingeniero o con el botón "No molestar". Si te lo pide, dile dónde se hace y no lo guardes en RECUERDA.
 """
@@ -156,7 +165,7 @@ def datos_para_la_ia():
     analisis = CONDUCCION.resumen()
     if analisis:
         datos["conduccion"] = analisis
-    datos["piloto"] = PILOTO.para_la_ia()
+    datos["piloto"] = PILOTO.para_la_ia(LECTOR)
     if PARADA.puesta:
         datos["parada_puesta_en_el_juego"] = parada.contar(PARADA.puesta)
     return json.dumps(datos, ensure_ascii=False)
@@ -243,6 +252,12 @@ class Avisos:
         vuelta = CONDUCCION.muestra(lector, time.monotonic())
         n = (lector.datos or {}).get("NewData") or {}
         novedades = PILOTO.muestra(lector, vuelta, CONDUCCION, time.monotonic())
+        if vuelta and vuelta.valida and CIEGO.activa and not lector.rally:
+            dicho = CIEGO.vuelta(vuelta.tiempo)
+            if dicho:
+                COMENTARISTA.encolar(3, dicho)
+        if any(tipo == "record" for tipo, _ in novedades):
+            CLIPS.suceso("record", time.monotonic())
         if novedades and not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan"):
             for _, texto in novedades:
                 COMENTARISTA.encolar(2, texto)
@@ -257,7 +272,7 @@ class Avisos:
         habla = not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan")
         if vuelta:
             self.vueltas_sin_hablar += 1
-            if habla:
+            if habla and not CIEGO.activa:
                 COMENTARISTA.encolar(1, CONDUCCION.frase_de_vuelta(vuelta))
         boxes = bool(n.get("IsInPitLane") or n.get("IsInPit"))
         if boxes and not self.en_boxes and self.vueltas_sin_hablar >= 3 and habla:
@@ -281,6 +296,8 @@ class Avisos:
         for suceso in t.sucesos:
             if suceso == "meta":
                 actual = PILOTO.actual or {}
+                if t.final and actual.get("anterior") and t.final < actual["anterior"]:
+                    CLIPS.suceso("record", time.monotonic())
                 frase = CONDUCCION.frase_de_tramo(t.final, pasada, actual.get("anterior"))
                 if SILENCIO.is_set() or nivel == "mudo":
                     continue
@@ -303,10 +320,23 @@ class Avisos:
 
     def seguir_carrera(self, lector):
         ahora = time.monotonic()
+        datos = (lector.datos or {}).get("NewData") or {}
+        PERCANCE.mirar(ahora, datos.get("SpeedKmh") or 0)
         if ahora - self.seguido < 0.25:
             return
         self.seguido = ahora
-        sucesos = CARRERA.seguir(lector, ahora)
+        antes, sucesos = PERCANCE.activo, CARRERA.seguir(lector, ahora)
+        for s in sucesos:
+            CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
+        CLIPS.seguir(ahora)
+        sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
+        if PERCANCE.activo and not antes:
+            COMENTARISTA.quitar(percance.CALLAR)
+        if PERCANCE.activo or antes:
+            CARRERA.olvidar_puestos(datos.get("Position"))
+        if aviso and avisos_activos():
+            self.pendiente = aviso
+            self.hay.set()
         if any(s["tipo"] == "meta" for s in sucesos):
             # Se toma la foto ahora: al salir al menú del juego los datos desaparecen.
             resumen = CARRERA.resumen(lector.datos["NewData"].get("Position"))
@@ -603,7 +633,12 @@ def responder(boca, pregunta, crear=False):
     ULTIMA_PREGUNTA[0] = time.monotonic()
     try:
         try:
-            texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente)
+            if CIEGO.activa and CIEGO.p["fase"] == "nota" and ciego.nota_de(pregunta):
+                texto = CIEGO.puntuar(ciego.nota_de(pregunta))
+            elif momentos.lo_pide(pregunta):
+                texto = "Hecho, le he dado a guardar." if CLIPS.guardar(time.monotonic()) else "Los clips están sin activar. Se eligen en la pestaña Ingeniero, y si no tienes grabador, sirve el de Windows."
+            else:
+                texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente)
         except nube.Fallo as e:
             print(e)
             texto = lo_que_se_sabe(pregunta, e)
@@ -654,6 +689,8 @@ def pulsar(accion):
         PENSANDO.clear()
         COMENTARISTA.vaciar()
         CALLAR.set()
+    elif accion == "clip":
+        CLIPS.guardar(time.monotonic())
     elif accion in ("litros_mas", "litros_menos"):
         # Con una ruleta llegan muchos seguidos: se juntan y se manda uno solo al juego.
         base = LITROS["pedidos"] if LITROS["pedidos"] is not None else PARADA.puesta.get("litros") or 0
@@ -761,7 +798,7 @@ def seguir_reglaje():
         time.sleep(1)
         try:
             puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
-            texto = REGLAJE.novedades()
+            texto = REGLAJE.novedades() or CIEGO.seguir()
             if texto and texto.startswith("Hecho") and puesto:
                 PILOTO.anotar_reglaje(puesto)
             if texto:

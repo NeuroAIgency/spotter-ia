@@ -8,6 +8,7 @@ from pathlib import Path
 
 import mapa
 import memoria
+import rivales
 import simhub
 from tramo import coma, lugar
 
@@ -122,8 +123,10 @@ class Piloto:
             self._recuperar(archivo)
         self.actual = None
         self.memoria = memoria.Memoria(self._sql, self._cambiar, self._varios)
+        self.rivales = rivales.Rivales(self._sql, self._cambiar, self._varios)
         self.mapas = mapa.Mapas(archivo.with_name("mapas"))
         self.duelos = Duelos()
+        self.a_ciegas = lambda: False   # en una prueba a ciegas, las vueltas no son de ningún reglaje del historial
         self.nombre_juego = ""
         self._cache = None
         self._copiar()
@@ -168,6 +171,9 @@ class Piloto:
             CREATE TABLE IF NOT EXISTS perdidas (sesion INTEGER, curva INTEGER, segundos REAL);
             CREATE TABLE IF NOT EXISTS curvas (sesion INTEGER, metros INTEGER, sitio INTEGER, vueltas INTEGER, segundos REAL, trompos INTEGER, tarde REAL, antes REAL, lento REAL,
                 PRIMARY KEY (sesion, metros)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS rivales (sesion INTEGER, clave TEXT, nombre TEXT, coche TEXT, clase TEXT, puesto INTEGER, mio INTEGER, mejor REAL, mi_mejor REAL, ritmo INTEGER, regularidad INTEGER, irating INTEGER,
+                PRIMARY KEY (sesion, clave)) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS por_rival ON rivales (clave);
             CREATE TABLE IF NOT EXISTS nombres (juego TEXT, circuito TEXT, metros INTEGER, nombre TEXT);
             CREATE TABLE IF NOT EXISTS duelos (id INTEGER PRIMARY KEY, sesion INTEGER, hora REAL, tipo TEXT, ganado INTEGER, rival TEXT);
             CREATE TABLE IF NOT EXISTS reglajes (id INTEGER PRIMARY KEY, hora REAL, juego TEXT, coche TEXT, circuito TEXT, texto TEXT,
@@ -176,7 +182,8 @@ class Piloto:
             CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY, hora REAL, texto TEXT);
             CREATE TABLE IF NOT EXISTS ajustes (nombre TEXT PRIMARY KEY, valor TEXT);
             CREATE INDEX IF NOT EXISTS por_sesion ON vueltas (sesion);""")
-        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("sesiones", "largo REAL"), ("sesiones", "archivo TEXT"), ("curvas", "entrada REAL DEFAULT 0"), ("vueltas", "puesto INTEGER")):
+        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("sesiones", "largo REAL"), ("sesiones", "archivo TEXT"), ("curvas", "entrada REAL DEFAULT 0"), ("vueltas", "puesto INTEGER"),
+                               ("reglajes", "vueltas INTEGER"), ("reglajes", "aire INTEGER"), ("reglajes", "pista INTEGER"), ("reglajes", "sensacion TEXT")):
             if columna.split()[0] not in [f["name"] for f in self.base.execute(f"PRAGMA table_info({tabla})")]:
                 self.base.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna}")
 
@@ -228,6 +235,14 @@ class Piloto:
         if vuelta:
             decir += self._vuelta(lector, vuelta, conduccion)
         if carrera:
+            r = self.rivales
+            r.seguir(lector, self.actual["id"], ahora)
+            # En la parrilla o nada más verlos, pero nunca con la carrera ya lanzada.
+            if not r.presentado and len(lector.rivales) > 1 and not n.get("CompletedLaps"):
+                r.presentado = True
+                texto = r.presentacion(lector, circuito, self.actual["id"], time.time()) if (n.get("SpeedKmh") or 0) < 60 else ""
+                if texto:
+                    decir.append(("rivales", texto))
             for tipo, ganado, rival in self.duelos.seguir(lector, ahora):
                 self._cambiar("INSERT INTO duelos (sesion, hora, tipo, ganado, rival) VALUES (?,?,?,?,?)",
                               self._sesion(), time.time(), tipo, int(ganado), rival)
@@ -290,8 +305,13 @@ class Piloto:
         for faceta, nota in notas.items():
             if nota is not None:
                 self._cambiar(f"UPDATE sesiones SET {faceta}=? WHERE id=?", nota, a["id"])
-        self._cambiar("UPDATE reglajes SET despues=MIN(COALESCE(despues, 1e9), ?) WHERE id=(SELECT MAX(id) FROM reglajes) "
-                      "AND juego=? AND coche=? AND circuito=? AND hora > ?", tiempo, juego, coche, circuito, time.time() - 7200)
+        if vuelta.valida and not self.a_ciegas():
+            # Con el mejor tiempo se guarda el calor que hacía: sin eso, dos reglajes de días distintos no se comparan bien.
+            n = lector.datos["NewData"]
+            self._cambiar("UPDATE reglajes SET vueltas=COALESCE(vueltas, 0)+1, aire=CASE WHEN ?1 < COALESCE(despues, 1e9) THEN ?2 ELSE aire END, "
+                          "pista=CASE WHEN ?1 < COALESCE(despues, 1e9) THEN ?3 ELSE pista END, despues=MIN(COALESCE(despues, 1e9), ?1) "
+                          "WHERE id=(SELECT MAX(id) FROM reglajes) AND juego=?4 AND coche=?5 AND circuito=?6 AND hora > ?7",
+                          tiempo, round(n.get("AirTemperature") or 0) or None, round(n.get("RoadTemperature") or 0) or None, juego, coche, circuito, time.time() - 7200)
         decir = []
         # Con unas vueltas ya se puede comparar con la otra vez. En carrera no: bastante tiene.
         if len(a["tiempos"]) == (2 if lector.rally else 5) and "race" not in (a["clave"][4] or "").lower():
@@ -317,10 +337,31 @@ class Piloto:
         return [f["transito"] for f in self._sql("SELECT transito FROM paradas WHERE juego=? AND circuito=? ORDER BY hora DESC LIMIT 30", juego, circuito)]
 
     def anotar_reglaje(self, texto):
-        if self.actual:
+        texto = " ".join(str(texto).split())[:600]
+        if self.actual and texto:
             _, juego, coche, circuito, _ = self.actual["clave"]
-            self._cambiar("INSERT INTO reglajes (hora, juego, coche, circuito, texto, antes) VALUES (?,?,?,?,?,?)", time.time(),
-                          juego, coche, circuito, texto, min(self.actual["tiempos"], default=None))
+            antes = self._sql("SELECT MIN(tiempo) m FROM vueltas WHERE sesion IS ? AND valida", self.actual["id"])[0]["m"]
+            self._cambiar("INSERT INTO reglajes (hora, juego, coche, circuito, texto, antes, vueltas) VALUES (?,?,?,?,?,?,0)", time.time(), juego, coche, circuito, texto, antes)
+
+    def notar_reglaje(self, cual, texto):
+        self._cambiar("UPDATE reglajes SET sensacion=? WHERE id=?", " ".join(str(texto).split())[:300], int(cual))
+
+    def evolucion_de_reglajes(self, cuantos=12):
+        """De cada coche y circuito, la mejor vuelta con cada reglaje, desde el de partida."""
+        grupos = {}
+        for f in self._sql("SELECT * FROM (SELECT * FROM reglajes ORDER BY id DESC LIMIT 400) ORDER BY id"):
+            grupos.setdefault((f["juego"], f["coche"], f["circuito"]), []).append(f)
+        r = []
+        for (juego, coche, circuito), filas in grupos.items():
+            filas = filas[-15:]
+            versiones = [{"nombre": "Base", "tiempo": filas[0]["antes"]}] + [
+                {"nombre": f"V{i}", "tiempo": f["despues"], "id": f["id"], "hora": f["hora"], "texto": f["texto"], "sensacion": f["sensacion"] or "", "vueltas": f["vueltas"],
+                 "aire": f["aire"], "pista": f["pista"]} for i, f in enumerate(filas, 1)]
+            medidas = [v["tiempo"] for v in versiones if v["tiempo"]]
+            r.append({"juego": juego, "coche": coche, "circuito": circuito, "hora": filas[-1]["hora"], "probadas": sum(bool(v["tiempo"]) for v in versiones[1:]),
+                      "mejora": round(medidas[0] - min(medidas), 3) if len(medidas) > 1 else None,
+                      "versiones": [{**v, "escrito": self.escrito(v["tiempo"])} for v in versiones]})
+        return sorted(r, key=lambda x: -x["hora"])[:cuantos]
 
     # --- historial de sesiones ----------------------------------------------------
     def anotar_informe(self, sesion, salida, texto):
@@ -450,7 +491,7 @@ class Piloto:
                           "mejora": round(f["antes"] - f["despues"], 2) if f["antes"] and f["despues"] else None}
                          for f in self._sql("SELECT * FROM reglajes ORDER BY id DESC LIMIT 20")]}
 
-    def para_la_ia(self):
+    def para_la_ia(self, lector=None):
         """Resumen corto para que el ingeniero hable sabiendo con quién trata."""
         p = self.perfil()
         r = {"nombre": self.nombre, "cosas_que_me_ha_contado": [n["texto"] for n in self.notas_personales()[:15]]}
@@ -461,9 +502,11 @@ class Piloto:
                       "circuito_favorito": p["circuitos"][0]["nombre"], "coche_favorito": p["coches"][0]["nombre"]})
         if self.actual:
             _, juego, coche, circuito, tipo = self.actual["clave"]
+            if lector is not None and lector.jugando() and not lector.rally:
+                r["rivales_de_hoy_que_ya_conozco"] = self.rivales.para_la_ia(lector, self.actual["id"], time.time(), circuito)
             r["aqui_con_este_coche"] = simhub.sin_vacios({
                 "record": self.escrito(self.record(juego, coche, circuito)), "donde_suele_perder": self._punto_debil(juego, coche, circuito, tipo == "Rally"),
                 "memoria_de_este_sitio": self.memoria.para_la_ia((juego, coche, circuito), time.time()),
-                "ultimos_reglajes": [f"{x['texto']} (mejor vuelta {x['antes']} -> {x['despues']})" for x in p["reglajes"]
+                "ultimos_reglajes": [f"{x['texto']} (mejor vuelta {x['antes']} -> {x['despues']})" + (f". Lo que notó: {x['sensacion']}" if x["sensacion"] else "") for x in p["reglajes"]
                                      if (x["juego"], x["coche"], x["circuito"]) == (juego, coche, circuito) and x["despues"]][:3]})
         return simhub.sin_vacios(r)

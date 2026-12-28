@@ -1,4 +1,5 @@
 import http.client
+import percance
 import json
 import math
 import threading
@@ -348,7 +349,7 @@ GASOLINA = "Te queda gasolina para dos vueltas"
 SIGUE = {IZQUIERDA: "Sigue a la izquierda", DERECHA: "Sigue a la derecha", AMBOS: "Siguen a los dos lados"}
 NEGRA, REPARAR, DESPEJADA = "Bandera negra", "Bandera de reparación, entra a boxes", "Pista despejada"
 QUITA_LIMITADOR, FRENA_BOXES = "Quita el limitador", "Vas rápido en boxes"
-FRASES = (IZQUIERDA, DERECHA, AMBOS, LIBRE, *SIGUE.values(), AZUL, AMARILLA, DESPEJADA, NEGRA, REPARAR, GASOLINA, QUITA_LIMITADOR, FRENA_BOXES)
+FRASES = (IZQUIERDA, DERECHA, AMBOS, LIBRE, *SIGUE.values(), AZUL, AMARILLA, DESPEJADA, NEGRA, REPARAR, GASOLINA, QUITA_LIMITADOR, FRENA_BOXES, percance.ESPERA_COCHE, percance.VIA_LIBRE)
 RECORDAR_LADO = 5  # segundos con un coche al lado antes de recordarlo
 
 

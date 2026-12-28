@@ -61,13 +61,13 @@ end
 
 local function contestar(id, hechos, fallo)
   respuesta = { id = id, hechos = hechos, error = fallo }
-  mensaje = fallo or string.format('Reglaje guardado como "%s".', NOMBRE)
+  mensaje = fallo or (enCurso and enCurso.ciego and 'Listo. Sal a pista.') or string.format('Reglaje guardado como "%s".', NOMBRE)
   enCurso = nil
   espera = 0
 end
 
 local function empezar(orden)
-  guardar(COPIA)
+  if not orden.ciego then guardar(COPIA) end   -- en la prueba a ciegas se cambia varias veces: la copia es la de antes de empezar
   local hechos = {}
   for _, cambio in ipairs(orden.cambios) do
     local s = buscar(cambio.name)
@@ -77,7 +77,7 @@ local function empezar(orden)
       ac.setSetupSpinnerValue(cambio.name, nuevo)
     end
   end
-  enCurso = { id = orden.id, hechos = hechos, queda = 0.5 }
+  enCurso = { id = orden.id, hechos = hechos, queda = 0.5, ciego = orden.ciego }
 end
 
 local function terminar()
@@ -86,6 +86,11 @@ local function terminar()
     local s = buscar(h.name)
     if s then h.ahora = s.value end
     if s and math.abs(h.ahora - h.antes) > 1e-6 then buenos[#buenos + 1] = h end
+  end
+  -- A ciegas puede tocar el mismo que ya lleva, y no se debe notar.
+  if enCurso.ciego then
+    guardar(NOMBRE)
+    return contestar(enCurso.id, enCurso.hechos, nil)
   end
   if #buenos == 0 then return contestar(enCurso.id, {}, 'El juego no ha aceptado los cambios.') end
   guardar(NOMBRE)

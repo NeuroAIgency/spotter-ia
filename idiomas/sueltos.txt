@@ -278,3 +278,258 @@ Mejor|Best|Melhor|Meilleur|Migliore|Beste
 Antes|Before|Antes|Avant|Prima|Vorher
 Esquema de {0}, con {1#} curvas|Map of {0}, with {1#} corners|Mapa de {0}, com {1#} curvas|Plan de {0}, avec {1#} virages|Mappa di {0}, con {1#} curve|Plan von {0} mit {1#} Kurven
 Guardar|Save|Salvar|Enregistrer|Salva|Speichern
+Hoy corre {0}.|{0} is racing today.|Hoje {0} corre.|{0} court aujourd'hui.|Oggi corre {0}.|Heute fährt {0} mit.
+Ya os habéis visto una vez.|You've met once before.|Vocês já se enfrentaram uma vez.|Vous vous êtes déjà croisés une fois.|Vi siete già incontrati una volta.|Ihr seid schon einmal gegeneinander gefahren.
+Os habéis visto {0#} veces.|You've met {0#} times.|Vocês já se enfrentaram {0#} vezes.|Vous vous êtes croisés {0#} fois.|Vi siete incontrati {0#} volte.|Ihr seid schon {0#} Mal gegeneinander gefahren.
+Os habéis visto {0#} veces: has quedado por delante en {1#} y por detrás en {2#}.|You've met {0#} times: you finished ahead in {1#} and behind in {2#}.|Vocês já se enfrentaram {0#} vezes: você terminou à frente em {1#} e atrás em {2#}.|Vous vous êtes croisés {0#} fois : tu as fini devant {1#} fois et derrière {2#} fois.|Vi siete incontrati {0#} volte: hai chiuso davanti in {1#} e dietro in {2#}.|Ihr seid schon {0#} Mal gegeneinander gefahren: {1#} Mal warst du vorn, {2#} Mal dahinter.
+La última, {0} en {1}: no la acabaste.|The last time, {0} at {1}: you didn't finish.|A última, {0} em {1}: você não terminou.|La dernière, {0} à {1} : tu ne l'as pas finie.|L'ultima, {0} a {1}: non l'hai finita.|Zuletzt {0} in {1}: Du bist nicht ins Ziel gekommen.
+La última, {0} en {1}: su puesto, el {2#}; el tuyo, el {3#}.|The last time, {0} at {1}: they finished P{2#}, you finished P{3#}.|A última, {0} em {1}: o rival terminou em {2#}; você, em {3#}.|La dernière, {0} à {1} : sa place, {2#} ; la tienne, {3#}.|L'ultima, {0} a {1}: la sua posizione, {2#}; la tua, {3#}.|Zuletzt {0} in {1}: Platz {2#}, und du auf Platz {3#}.
+La última, {0} en {1}: su puesto, el {2#}.|The last time, {0} at {1}: they finished P{2#}.|A última, {0} em {1}: posição, {2#}.|La dernière, {0} à {1} : sa place, {2#}.|L'ultima, {0} a {1}: la sua posizione, {2#}.|Zuletzt {0} in {1}: Platz {2#}.
+Aquí su mejor vuelta fue {0} con el {1}.|Their best lap here was {0} in the {1}.|A melhor volta aqui foi {0} com o {1}.|Son meilleur tour ici : {0} avec la {1}.|Qui il suo giro migliore è stato {0} con la {1}.|Die beste Runde hier war {0} im {1}.
+Aquí su mejor vuelta fue {0}.|Their best lap here was {0}.|A melhor volta aqui foi {0}.|Son meilleur tour ici : {0}.|Qui il suo giro migliore è stato {0}.|Die beste Runde hier war {0}.
+Y hay {0#} conocidos más.|And there are {0#} more you know.|E há mais {0#} conhecidos.|Et il y en a {0#} autres que tu connais.|E ce ne sono altri {0#} che conosci.|Und {0#} weitere kennst du auch.
+Y hay otro conocido.|And there's one more you know.|E há mais um conhecido.|Et il y en a un autre que tu connais.|E ce n'è un altro che conosci.|Und noch jemanden kennst du.
+Os habéis visto|You've met|Já se enfrentaram|Déjà croisés|Vi siete visti|Schon getroffen
+{0#} carrera|{0#} race|{0#} corrida|{0#} course|{0#} gara|{0#} Rennen
+{0#} carreras|{0#} races|{0#} corridas|{0#} courses|{0#} gare|{0#} Rennen
+Contra quién has corrido|Who you've raced against|Contra quem você já correu|Contre qui tu as couru|Contro chi hai corso|Gegen wen du gefahren bist
+Buscar un nombre|Search for a name|Buscar um nome|Chercher un nom|Cerca un nome|Namen suchen
+Tú delante|You ahead|Você à frente|Toi devant|Tu davanti|Du vorn
+Tú detrás|You behind|Você atrás|Toi derrière|Tu dietro|Du dahinter
+Nivel|Level|Nível|Niveau|Livello|Niveau
+Última vez|Last time|Última vez|Dernière fois|Ultima volta|Zuletzt
+Nadie con ese nombre.|No one by that name.|Ninguém com esse nome.|Personne de ce nom.|Nessuno con questo nome.|Niemand mit diesem Namen.
+Al correr contra otros coches, aquí quedarán sus nombres, cómo acabasteis y sus tiempos. Solo se guarda en tu PC.|When you race against other cars, their names, how you both finished and their times will be kept here. It's only stored on your PC.|Ao correr contra outros carros, aqui ficarão os nomes, como vocês terminaram e os tempos. Fica guardado só no seu PC.|Quand tu cours contre d'autres voitures, leurs noms, vos résultats et leurs temps restent ici. Tout reste sur ton PC.|Quando corri contro altre auto, qui restano i nomi, come avete finito e i loro tempi. Si salva solo sul tuo PC.|Wenn du gegen andere fährst, bleiben hier ihre Namen, eure Ergebnisse und ihre Zeiten. Gespeichert wird nur auf deinem PC.
+Vais igual de rápido.|You're equally fast.|Vocês são igualmente rápidos.|Vous allez aussi vite l'un que l'autre.|Andate forte uguale.|Ihr seid gleich schnell.
+Suele sacarte {0#} s en su mejor vuelta.|Usually {0#} s faster than you on best lap.|Costuma ser {0#} s mais rápido que você na melhor volta.|Te prend en général {0#} s sur son meilleur tour.|Di solito ti dà {0#} s nel giro migliore.|In der besten Runde meist {0#} s schneller als du.
+Sueles sacarle {0#} s en la mejor vuelta.|You're usually {0#} s faster on best lap.|Você costuma ser {0#} s mais rápido na melhor volta.|Tu lui prends en général {0#} s sur le meilleur tour.|Di solito gli dai {0#} s nel giro migliore.|In der besten Runde bist du meist {0#} s schneller.
+Cuerpo a cuerpo, has ganado {0#} de {1#}.|Wheel to wheel, you've won {0#} of {1#}.|No corpo a corpo, você ganhou {0#} de {1#}.|Au corps à corps, tu en as gagné {0#} sur {1#}.|Nel corpo a corpo ne hai vinti {0#} su {1#}.|Im Zweikampf hast du {0#} von {1#} gewonnen.
+Repite tiempos y falla poco: tendrás que ganarle el puesto.|Consistent, with few mistakes: you'll have to earn the position.|Repete tempos e erra pouco: você vai ter que conquistar a posição.|Des temps réguliers et peu d'erreurs : il faudra aller chercher la place.|Ripete i tempi e sbaglia poco: la posizione te la dovrai guadagnare.|Konstante Zeiten, kaum Fehler: Den Platz musst du dir erkämpfen.
+Sus tiempos bailan mucho: si le aprietas, puede fallar.|Lap times jump around a lot: put on the pressure and a mistake may come.|Os tempos variam muito: se você apertar, pode errar.|Ses temps varient beaucoup : sous pression, l'erreur peut venir.|I suoi tempi ballano molto: se lo metti sotto pressione, può sbagliare.|Die Zeiten schwanken stark: Unter Druck kann ein Fehler passieren.
+¿Seguro? Pulsa otra vez|Sure? Click again|Tem certeza? Clique de novo|Sûr ? Clique encore|Sicuro? Clicca di nuovo|Sicher? Noch mal klicken
+Carreras juntos|Races together|Corridas juntos|Courses ensemble|Gare insieme|Gemeinsame Rennen
+Duelos contigo|Duels with you|Duelos com você|Duels avec toi|Duelli con te|Duelle mit dir
+Su mejor vuelta frente a la más rápida de su clase.|Their best lap against the fastest in class.|A melhor volta contra a mais rápida da classe.|Son meilleur tour face au plus rapide de sa catégorie.|Il suo giro migliore rispetto al più veloce della classe.|Die beste Runde im Vergleich zur schnellsten der Klasse.
+Lo parecidas que son sus vueltas.|How similar their laps are.|O quanto as voltas são parecidas.|La régularité de ses tours.|Quanto si somigliano i suoi giri.|Wie ähnlich die Runden sind.
+De los adelantamientos entre vosotros, cuántos se lleva.|Of the overtakes between you two, how many go their way.|Das ultrapassagens entre vocês, quantas o rival leva.|Des dépassements entre vous, combien tournent à son avantage.|Dei sorpassi tra voi, quanti ne vince.|Wie viele der Überholmanöver zwischen euch an die Gegenseite gehen.
+Su coche|Their car|Carro do rival|Sa voiture|La sua auto|Auto
+Su puesto|Their position|Posição do rival|Sa place|La sua posizione|Platz
+Tu puesto|Your position|Sua posição|Ta place|La tua posizione|Dein Platz
+Su mejor|Their best|Melhor do rival|Son meilleur|Il suo migliore|Bestzeit
+sin acabar|not finished|sem terminar|non terminée|non finita|nicht beendet
+Esquema de paradas|Pit stop plans|Esquema de paradas|Plans d'arrêts|Schema delle soste|Boxenstopp-Pläne
+Ya corrido|Already raced|Já corrido|Déjà couru|Già corso|Schon gefahren
+Con las gomas de ahora|On the current tyres|Com os pneus atuais|Avec les pneus actuels|Con le gomme attuali|Mit den aktuellen Reifen
+Con gomas nuevas|On new tyres|Com pneus novos|Avec des pneus neufs|Con gomme nuove|Mit neuen Reifen
+Tiempos calculados con tu ritmo, el desgaste de hoy y lo que cuesta parar aquí.|Times worked out from your pace, today's wear and what a stop costs here.|Tempos calculados com o seu ritmo, o desgaste de hoje e quanto custa parar aqui.|Temps calculés avec ton rythme, l'usure du jour et le coût d'un arrêt ici.|Tempi calcolati con il tuo passo, l'usura di oggi e quanto costa fermarsi qui.|Berechnet aus deinem Tempo, dem heutigen Verschleiß und dem Zeitverlust eines Stopps hier.
+El tráfico no se puede saber.|Traffic can't be predicted.|O tráfego não dá para prever.|Le trafic, on ne peut pas le prévoir.|Il traffico non si può prevedere.|Verkehr lässt sich nicht vorhersagen.
+Aún no sé cuánto te frenan las gomas gastadas: faltan vueltas seguidas para medirlo, y cambiar parecerá peor de lo que es.|I don't know yet how much worn tyres slow you down: it takes more laps in a row to measure, so changing them will look worse than it is.|Ainda não sei quanto os pneus gastos te atrasam: faltam voltas seguidas para medir, e trocar vai parecer pior do que é.|Je ne sais pas encore combien les pneus usés te ralentissent : il faut plus de tours d'affilée pour le mesurer, et changer paraîtra pire que ça ne l'est.|Non so ancora quanto ti rallentano le gomme usate: servono più giri di fila per misurarlo, e cambiare sembrerà peggio di quello che è.|Ich weiß noch nicht, wie sehr dich alte Reifen bremsen: Dafür braucht es mehr Runden am Stück, und ein Wechsel wirkt schlechter, als er ist.
+Lo que propone el ingeniero|What the engineer suggests|O que o engenheiro propõe|Ce que propose l'ingénieur|La proposta dell'ingegnere|Vorschlag des Ingenieurs
+El más rápido sobre el papel|Fastest on paper|O mais rápido no papel|Le plus rapide sur le papier|Il più veloce sulla carta|Auf dem Papier am schnellsten
+Una parada|One stop|Uma parada|Un arrêt|Una sosta|Ein Stopp
+Una parada, con gomas nuevas|One stop, with new tyres|Uma parada, com pneus novos|Un arrêt, avec pneus neufs|Una sosta, con gomme nuove|Ein Stopp mit neuen Reifen
+Dos paradas|Two stops|Duas paradas|Deux arrêts|Due soste|Zwei Stopps
+Parar antes|Stop earlier|Parar antes|S'arrêter plus tôt|Fermarsi prima|Früher stoppen
+Apurar|Stretch the stint|Esticar|Prolonger|Allungare|Stint verlängern
+Sin cambiar gomas|Without changing tyres|Sem trocar pneus|Sans changer les pneus|Senza cambiare gomme|Ohne Reifenwechsel
+Sin parar|No stop|Sem parar|Sans arrêt|Senza soste|Kein Stopp
+Tu plan|Your plan|Seu plano|Ton plan|Il tuo piano|Dein Plan
+{0#} vueltas, y las gomas acaban al {1#} %|{0#} laps, tyres end at {1#}%|{0#} voltas, e os pneus terminam em {1#}%|{0#} tours, pneus à {1#} % à la fin|{0#} giri, gomme al {1#}% alla fine|{0#} Runden, Reifen am Ende bei {1#} %
+Estás aquí|You are here|Você está aqui|Tu es ici|Sei qui|Du bist hier
+Con cambio de gomas|With a tyre change|Com troca de pneus|Avec changement de pneus|Con cambio gomme|Mit Reifenwechsel
+Sin cambio de gomas|No tyre change|Sem troca de pneus|Sans changement de pneus|Senza cambio gomme|Ohne Reifenwechsel
+Saldrías P{0#}|You'd come out P{0#}|Você sairia em P{0#}|Tu ressortirais P{0#}|Usciresti P{0#}|Du kämst auf P{0#} raus
+Con los huecos que hay ahora mismo|With the gaps as they are right now|Com as diferenças deste momento|Avec les écarts actuels|Con i distacchi di adesso|Bei den aktuellen Abständen
+Hacer este|Do this one|Fazer este|Choisir celui-ci|Fai questo|Diesen nehmen
+Es el plan que has elegido.|It's the plan you chose.|É o plano que você escolheu.|C'est le plan que tu as choisi.|È il piano che hai scelto.|Das ist der Plan, den du gewählt hast.
+Evolución del reglaje|Setup evolution|Evolução do acerto|Évolution du réglage|Evoluzione dell'assetto|Setup-Entwicklung
+Coche y circuito|Car and track|Carro e circuito|Voiture et circuit|Auto e circuito|Auto und Strecke
+¿Has tocado algo tú? Por ejemplo: alerón trasero de 5 a 7|Changed something yourself? For example: rear wing from 5 to 7|Você mexeu em algo? Por exemplo: asa traseira de 5 para 7|Tu as changé quelque chose ? Par exemple : aileron arrière de 5 à 7|Hai toccato qualcosa tu? Per esempio: ala posteriore da 5 a 7|Selbst etwas geändert? Zum Beispiel: Heckflügel von 5 auf 7
+Qué has cambiado|What you changed|O que você mudou|Ce que tu as changé|Cosa hai cambiato|Was du geändert hast
+Apuntar cambio|Log change|Anotar mudança|Noter le changement|Annota modifica|Änderung notieren
+Sal a pista para apuntar un cambio.|Go out on track to log a change.|Vá para a pista para anotar uma mudança.|Va en piste pour noter un changement.|Scendi in pista per annotare una modifica.|Fahr auf die Strecke, um eine Änderung zu notieren.
+Cada reglaje que ponga la IA, o que apuntes tú, será una versión. Aquí verás tu mejor vuelta con cada una y si vas a mejor.|Every setup the AI applies, or that you log, becomes a version. Here you'll see your best lap with each one and whether you're improving.|Cada acerto que a IA colocar, ou que você anotar, será uma versão. Aqui você verá sua melhor volta com cada uma e se está melhorando.|Chaque réglage mis par l'IA, ou noté par toi, devient une version. Tu verras ici ton meilleur tour avec chacune et si tu progresses.|Ogni assetto messo dall'IA, o annotato da te, sarà una versione. Qui vedrai il tuo giro migliore con ognuna e se migliori.|Jedes Setup, das die KI einstellt oder du notierst, wird eine Version. Hier siehst du deine beste Runde mit jeder und ob es besser wird.
+Mejora acumulada|Total gain|Melhora acumulada|Gain cumulé|Miglioramento totale|Gesamtgewinn
+Versiones probadas|Versions tested|Versões testadas|Versions testées|Versioni provate|Getestete Versionen
+Base|Base|Base|Base|Base|Basis
+El reglaje con el que empezaste|The setup you started with|O acerto com que você começou|Le réglage de départ|L'assetto con cui hai iniziato|Das Setup, mit dem du angefangen hast
+asfalto a {0#} °|track at {0#} °|asfalto a {0#} °|piste à {0#} °|asfalto a {0#} °|Asphalt {0#} °
+¿Cómo lo notas?|How does it feel?|Como você sente?|Comment tu le sens ?|Come lo senti?|Wie fühlt es sich an?
+La gráfica sale cuando des una vuelta limpia con el reglaje nuevo.|The chart appears once you do a clean lap with the new setup.|O gráfico aparece quando você der uma volta limpa com o acerto novo.|Le graphique apparaît après un tour propre avec le nouveau réglage.|Il grafico appare quando fai un giro pulito con il nuovo assetto.|Das Diagramm erscheint nach einer sauberen Runde mit dem neuen Setup.
+Mejor vuelta con cada reglaje|Best lap with each setup|Melhor volta com cada acerto|Meilleur tour avec chaque réglage|Giro migliore con ogni assetto|Beste Runde mit jedem Setup
+Cuanto más abajo, más rápido.|The lower, the faster.|Quanto mais baixo, mais rápido.|Plus c'est bas, plus c'est rapide.|Più in basso, più veloce.|Je tiefer, desto schneller.
+Tu dashboard|Your dashboard|Seu dashboard|Ton dashboard|La tua dashboard|Dein Dashboard
+Con datos de ejemplo. En pista verás los tuyos, y los avisos de coche al lado y banderas por encima.|Sample data. On track you'll see your own, with side-car and flag alerts on top.|Com dados de exemplo. Na pista você verá os seus, com os avisos de carro ao lado e bandeiras por cima.|Données d'exemple. En piste, tu verras les tiennes, avec les alertes de voiture à côté et de drapeaux par-dessus.|Con dati di esempio. In pista vedrai i tuoi, con gli avvisi di auto accanto e bandiere sopra.|Mit Beispieldaten. Auf der Strecke siehst du deine eigenen, mit Hinweisen auf Autos neben dir und Flaggen darüber.
+Para la pantalla del volante, una tableta o el móvil. Abajo tienes siempre al ingeniero: qué hace y lo último que ha dicho.|For your wheel screen, a tablet or your phone. The engineer is always at the bottom: what they're doing and the last thing they said.|Para a tela do volante, um tablet ou o celular. Embaixo está sempre o engenheiro: o que faz e a última coisa que disse.|Pour l'écran du volant, une tablette ou le téléphone. En bas, toujours l'ingénieur : ce qu'il fait et la dernière chose qu'il a dite.|Per lo schermo del volante, un tablet o il telefono. In basso c'è sempre l'ingegnere: cosa fa e l'ultima cosa che ha detto.|Für das Lenkraddisplay, ein Tablet oder das Handy. Unten ist immer der Ingenieur: was er gerade tut und was er zuletzt gesagt hat.
+Páginas|Pages|Páginas|Pages|Pagine|Seiten
+Ponerlo en SimHub|Add it to SimHub|Colocar no SimHub|L'ajouter à SimHub|Mettila in SimHub|In SimHub einfügen
+Guardar los cambios|Save changes|Salvar mudanças|Enregistrer les changements|Salva le modifiche|Änderungen speichern
+Volver a ponerlo|Add it again|Colocar de novo|Le remettre|Rimettila|Erneut einfügen
+Puesto. Si no lo ves en Dash Studio, cierra SimHub y vuelve a abrirlo.|Added. If you don't see it in Dash Studio, close SimHub and open it again.|Colocado. Se não aparecer no Dash Studio, feche o SimHub e abra de novo.|Ajouté. Si tu ne le vois pas dans Dash Studio, ferme SimHub et rouvre-le.|Fatto. Se non la vedi in Dash Studio, chiudi SimHub e riaprilo.|Eingefügt. Falls du es in Dash Studio nicht siehst, schließe SimHub und öffne es neu.
+Quitado de SimHub.|Removed from SimHub.|Removido do SimHub.|Retiré de SimHub.|Tolta da SimHub.|Aus SimHub entfernt.
+Cómo se abre|How to open it|Como abrir|Comment l'ouvrir|Come si apre|So öffnest du es
+Vista previa|Preview|Prévia|Aperçu|Anteprima|Vorschau
+Rojo|Red|Vermelho|Rouge|Rosso|Rot
+Blanco|White|Branco|Blanc|Bianco|Weiß
+Mapa|Map|Mapa|Carte|Mappa|Karte
+Espera|Standby|Espera|Attente|Attesa|Warten
+Para vueltas|Laps left|Para voltas|Tours|Per giri|Runden
+Gasto por vuelta|Fuel per lap|Gasto por volta|Conso par tour|Consumo al giro|Verbrauch/Runde
+Parar en la vuelta|Pit on lap|Parar na volta|Arrêt au tour|Sosta al giro|Stopp in Runde
+Saldrías|Exit pos.|Sairia|Sortie|Usciresti|Danach
+Con tu mejor vuelta|Vs your best lap|Com sua melhor volta|Avec ton meilleur tour|Col giro migliore|Zur besten Runde
+Presión|Pressure|Pressão|Pression|Pressione|Druck
+Agua|Water|Água|Eau|Acqua|Wasser
+Aceite|Oil|Óleo|Huile|Olio|Öl
+Asfalto|Track|Asfalto|Piste|Asfalto|Asphalt
+TC|TC|TC|TC|TC|TC
+ABS|ABS|ABS|ABS|ABS|ABS
+Reparto|Bias|Balanço|Répart.|Ripart.|Balance
+Con gomas|With tyres|Com pneus|Avec pneus|Con gomme|Mit Reifen
+Tu nota|Your score|Sua nota|Ta note|Il tuo voto|Deine Note
+Tu récord|Your record|Seu recorde|Ton record|Il tuo record|Dein Rekord
+Dónde más pierdes|Where you lose most|Onde você mais perde|Où tu perds le plus|Dove perdi di più|Wo du am meisten verlierst
+Tiempo del tramo|Stage time|Tempo do trecho|Temps de spéciale|Tempo della prova|Etappenzeit
+Lo que llevas de tramo|Stage progress|Quanto já fez do trecho|Avancée dans la spéciale|Avanzamento della prova|Fortschritt der Etappe
+Bandera naranja|Orange flag|Bandeira laranja|Drapeau orange|Bandiera arancione|Orange Flagge
+Bandera a cuadros|Chequered flag|Bandeira quadriculada|Drapeau à damier|Bandiera a scacchi|Zielflagge
+Sal a pista|Head out on track|Vá para a pista|Va en piste|Scendi in pista|Fahr raus auf die Strecke
+Vas 4. Müller detrás a ocho décimas y con gomas más nuevas.|You're P4. Müller is eight tenths behind on newer tyres.|Você está em 4. Müller atrás a oito décimos e com pneus mais novos.|Tu es 4. Müller derrière à huit dixièmes, avec des pneus plus neufs.|Sei 4. Müller dietro a otto decimi e con gomme più nuove.|Du bist auf 4. Müller acht Zehntel dahinter, mit neueren Reifen.
+Plan|Plan|Plano|Plan|Piano|Plan
+Hablar|Talk|Falar|Parler|Parla|Sprechen
+Callar|Quiet|Calar|Silence|Zitto|Still
+Entrenador|Coach|Treinador|Coach|Coach|Coach
+Por delante|Ahead|À frente|Devant|Davanti|Vor dir
+Por detrás|Behind|Atrás|Derrière|Dietro|Hinter dir
+En SimHub, entra en Dash Studio, busca «Spotter IA - Dashboard» y elige en qué pantalla lo quieres.|In SimHub, go to Dash Studio, look for "Spotter IA - Dashboard" and choose which screen you want it on.|No SimHub, entre no Dash Studio, procure "Spotter IA - Dashboard" e escolha em qual tela você o quer.|Dans SimHub, va dans Dash Studio, cherche « Spotter IA - Dashboard » et choisis l'écran où tu le veux.|In SimHub, entra in Dash Studio, cerca "Spotter IA - Dashboard" e scegli su quale schermo la vuoi.|Geh in SimHub zu Dash Studio, such „Spotter IA - Dashboard“ und wähle, auf welchem Bildschirm du es willst.
+En el móvil o la tableta, con el mismo wifi, abre esta dirección y búscalo en «Quick run»:|On your phone or tablet, on the same Wi-Fi, open this address and look for it under "Quick run":|No celular ou tablet, no mesmo Wi-Fi, abra este endereço e procure em "Quick run":|Sur ton téléphone ou ta tablette, avec le même Wi-Fi, ouvre cette adresse et cherche-le dans « Quick run » :|Sul telefono o tablet, con lo stesso Wi-Fi, apri questo indirizzo e cercala in "Quick run":|Öffne auf Handy oder Tablet im selben WLAN diese Adresse und such es unter „Quick run“:
+Pantalla de espera|Standby screen|Tela de espera|Écran d'attente|Schermata d'attesa|Wartebildschirm
+Fondo en movimiento|Moving background|Fundo em movimento|Fond animé|Sfondo in movimento|Bewegter Hintergrund
+Tus colores|Your colours|Suas cores|Tes couleurs|I tuoi colori|Deine Farben
+Color principal|Main colour|Cor principal|Couleur principale|Colore principale|Hauptfarbe
+Clips de los mejores momentos|Highlight clips|Clipes dos melhores momentos|Clips des meilleurs moments|Clip dei momenti migliori|Clips der besten Momente
+Cuando pasa algo bueno, se guarda en vídeo el último minuto. También con un botón del volante o diciéndole «guarda el clip». Es opcional: si no eliges nada, no se graba nada.|When something good happens, the last minute is saved as a video. Also with a wheel button or by saying "save the clip". It's optional: if you don't choose anything, nothing is recorded.|Quando acontece algo bom, o último minuto é salvo em vídeo. Também com um botão do volante ou dizendo "salva o clipe". É opcional: se você não escolher nada, nada é gravado.|Quand il se passe quelque chose de bien, la dernière minute est enregistrée en vidéo. Aussi avec un bouton du volant ou en disant « enregistre le clip ». C'est facultatif : si tu ne choisis rien, rien n'est enregistré.|Quando succede qualcosa di bello, l'ultimo minuto viene salvato in video. Anche con un pulsante del volante o dicendo "salva il clip". È facoltativo: se non scegli niente, non si registra niente.|Wenn etwas Gutes passiert, wird die letzte Minute als Video gespeichert. Auch per Lenkradtaste oder mit „speichere den Clip“. Das ist freiwillig: Wählst du nichts, wird nichts aufgenommen.
+Con qué grabas|What you record with|Com o que você grava|Avec quoi tu enregistres|Con cosa registri|Womit du aufnimmst
+No guardar clips|Don't save clips|Não salvar clipes|Ne pas enregistrer de clips|Non salvare clip|Keine Clips speichern
+Windows (ya lo tienes)|Windows (you already have it)|Windows (você já tem)|Windows (tu l'as déjà)|Windows (ce l'hai già)|Windows (hast du schon)
+Otro programa|Another program|Outro programa|Autre programme|Altro programma|Anderes Programm
+Tecla para guardar|Key to save|Tecla para salvar|Touche pour enregistrer|Tasto per salvare|Taste zum Speichern
+Abrir la configuración de Windows|Open Windows settings|Abrir as configurações do Windows|Ouvrir les paramètres Windows|Apri le impostazioni di Windows|Windows-Einstellungen öffnen
+En la app de NVIDIA, activa la repetición instantánea (Alt+Z) y pon su duración en 1 minuto.|In the NVIDIA app, turn on Instant Replay (Alt+Z) and set its length to 1 minute.|No app da NVIDIA, ative a repetição instantânea (Alt+Z) e defina a duração em 1 minuto.|Dans l'app NVIDIA, active la relecture instantanée (Alt+Z) et règle sa durée sur 1 minute.|Nell'app NVIDIA, attiva il replay immediato (Alt+Z) e imposta la durata su 1 minuto.|Schalte in der NVIDIA App die Sofortwiederholung ein (Alt+Z) und stell sie auf 1 Minute.
+En AMD Software, activa la repetición instantánea y pon su duración en 1 minuto. Comprueba allí que la tecla sea esta.|In AMD Software, turn on Instant Replay and set its length to 1 minute. Check there that the key matches this one.|No AMD Software, ative a repetição instantânea e defina a duração em 1 minuto. Confira lá se a tecla é esta.|Dans AMD Software, active la relecture instantanée et règle sa durée sur 1 minute. Vérifie que la touche est bien celle-ci.|In AMD Software, attiva il replay immediato e imposta la durata su 1 minuto. Controlla lì che il tasto sia questo.|Schalte in AMD Software die Sofortwiederholung ein und stell sie auf 1 Minute. Prüf dort, ob die Taste stimmt.
+Ya viene con Windows, no hay que instalar nada. Ábrelo aquí abajo, activa «Grabar lo que ha ocurrido» (en Windows 10, «Grabar en segundo plano») y pon 1 minuto.|It comes with Windows, nothing to install. Open it below, turn on "Record what happened" (on Windows 10, background recording) and set 1 minute.|Já vem com o Windows, não precisa instalar nada. Abra aqui embaixo, ative "Gravar o que aconteceu" (no Windows 10, gravação em segundo plano) e defina 1 minuto.|C'est inclus dans Windows, rien à installer. Ouvre-le ci-dessous, active « Enregistrer ce qui s'est passé » (sous Windows 10, l'enregistrement en arrière-plan) et règle sur 1 minute.|È già in Windows, non c'è niente da installare. Aprilo qui sotto, attiva "Registra cosa è successo" (in Windows 10, la registrazione in background) e imposta 1 minuto.|Das ist in Windows schon dabei, nichts zu installieren. Öffne es hier unten, schalte „Aufzeichnen, was passiert ist“ ein (unter Windows 10 die Hintergrundaufzeichnung) und stell 1 Minute ein.
+Pon la combinación que use tu programa para guardar la repetición. Vale la de OBS, por ejemplo.|Enter the shortcut your program uses to save the replay. OBS works, for example.|Coloque a combinação que seu programa usa para salvar a repetição. Vale a do OBS, por exemplo.|Mets le raccourci que ton programme utilise pour enregistrer la relecture. Celui d'OBS convient, par exemple.|Metti la combinazione che il tuo programma usa per salvare il replay. Va bene quella di OBS, per esempio.|Trag die Tastenkombination ein, mit der dein Programm die Wiederholung speichert. OBS geht zum Beispiel.
+Tienes la app de NVIDIA en este PC: elige NVIDIA.|You have the NVIDIA app on this PC: choose NVIDIA.|Você tem o app da NVIDIA neste PC: escolha NVIDIA.|Tu as l'app NVIDIA sur ce PC : choisis NVIDIA.|Hai l'app NVIDIA su questo PC: scegli NVIDIA.|Auf diesem PC ist die NVIDIA App: Wähle NVIDIA.
+Tienes AMD Software en este PC: elige AMD.|You have AMD Software on this PC: choose AMD.|Você tem o AMD Software neste PC: escolha AMD.|Tu as AMD Software sur ce PC : choisis AMD.|Hai AMD Software su questo PC: scegli AMD.|Auf diesem PC ist AMD Software: Wähle AMD.
+¿No tienes ningún grabador? No hace falta: Windows trae uno gratis. Elige «Windows».|Don't have a recorder? You don't need one: Windows includes one for free. Choose "Windows".|Não tem nenhum gravador? Não precisa: o Windows traz um grátis. Escolha "Windows".|Tu n'as pas d'enregistreur ? Pas besoin : Windows en a un, gratuit. Choisis « Windows ».|Non hai un registratore? Non serve: Windows ne ha uno gratis. Scegli "Windows".|Du hast kein Aufnahmeprogramm? Brauchst du nicht: Windows hat eins kostenlos dabei. Wähle „Windows“.
+Tecla pulsada. Mira si tu grabador dice que ha guardado un vídeo.|Key pressed. Check whether your recorder says it saved a video.|Tecla pressionada. Veja se o seu gravador diz que salvou um vídeo.|Touche envoyée. Regarde si ton enregistreur dit avoir sauvegardé une vidéo.|Tasto premuto. Guarda se il tuo registratore dice di aver salvato un video.|Taste gedrückt. Schau, ob dein Aufnahmeprogramm ein gespeichertes Video meldet.
+Elige antes con qué programa grabas.|Choose what you record with first.|Escolha antes com qual programa você grava.|Choisis d'abord avec quoi tu enregistres.|Scegli prima con quale programma registri.|Wähle zuerst, womit du aufnimmst.
+Escribe la combinación así: alt+f10|Write the shortcut like this: alt+f10|Escreva a combinação assim: alt+f10|Écris le raccourci comme ceci : alt+f10|Scrivi la combinazione così: alt+f10|Schreib die Tastenkombination so: alt+f10
+Solo funciona en Windows.|It only works on Windows.|Só funciona no Windows.|Ça ne marche que sous Windows.|Funziona solo su Windows.|Das geht nur unter Windows.
+Dos adelantamientos seguidos|Two overtakes in a row|Duas ultrapassagens seguidas|Deux dépassements de suite|Due sorpassi di fila|Zwei Überholmanöver nacheinander
+Cualquier adelantamiento|Any overtake|Qualquer ultrapassagem|N'importe quel dépassement|Qualsiasi sorpasso|Jedes Überholmanöver
+Récord personal|Personal record|Recorde pessoal|Record personnel|Record personale|Persönlicher Rekord
+Acabar en el podio|Finishing on the podium|Terminar no pódio|Finir sur le podium|Chiudere sul podio|Podestplatz
+Un golpe fuerte|A big crash|Uma batida forte|Un gros choc|Un botto|Ein heftiger Aufprall
+Guardar lo último en vídeo|Save the last bit as video|Salvar o último momento em vídeo|Enregistrer la dernière séquence|Salva gli ultimi istanti in video|Letzte Szene als Video speichern
+Elige tu grabador en la pestaña Ingeniero|Choose your recorder in the Engineer tab|Escolha seu gravador na aba Engenheiro|Choisis ton enregistreur dans l'onglet Ingénieur|Scegli il registratore nella scheda Ingegnere|Wähle dein Aufnahmeprogramm im Reiter Ingenieur
+Hecho, le he dado a guardar.|Done, I've hit save.|Pronto, mandei salvar.|C'est fait, j'ai lancé l'enregistrement.|Fatto, ho dato il comando di salvare.|Erledigt, ich habe auf Speichern gedrückt.
+Los clips están sin activar.|Clips aren't turned on.|Os clipes não estão ativados.|Les clips ne sont pas activés.|I clip non sono attivati.|Clips sind nicht aktiviert.
+Se eligen en la pestaña Ingeniero, y si no tienes grabador, sirve el de Windows.|You choose them in the Engineer tab, and if you have no recorder, the Windows one works.|Você escolhe na aba Engenheiro e, se não tiver gravador, serve o do Windows.|Ça se règle dans l'onglet Ingénieur, et si tu n'as pas d'enregistreur, celui de Windows suffit.|Si scelgono nella scheda Ingegnere e, se non hai un registratore, va bene quello di Windows.|Das stellst du im Reiter Ingenieur ein, und ohne eigenes Programm reicht das von Windows.
+Espera, viene coche|Wait, car coming|Espera, vem carro|Attends, voiture en approche|Aspetta, arriva un'auto|Warte, Auto kommt
+Libre, puedes volver|Clear, you can rejoin|Livre, pode voltar|Libre, tu peux revenir|Libero, puoi rientrare|Frei, du kannst zurück
+¡Ay, ese golpe! ¿Estás bien? El coche está tocado, dime si va raro.|Ouch, big hit! Are you OK? The car's damaged, tell me if it feels off.|Ai, que batida! Você está bem? O carro está danificado, me diga se está estranho.|Aïe, quel choc ! Ça va ? La voiture est touchée, dis-moi si elle réagit bizarrement.|Ahi, che botta! Stai bene? L'auto è danneggiata, dimmi se va strana.|Autsch, was für ein Schlag! Alles okay? Das Auto hat was abbekommen, sag mir, ob es komisch fährt.
+Hemos pillado daños. Respira y mira si va recto.|We've got damage. Breathe, and check it runs straight.|Temos danos. Respira e veja se ele anda reto.|On a des dégâts. Respire et vérifie qu'elle va droit.|Abbiamo dei danni. Respira e guarda se va dritta.|Wir haben Schaden. Durchatmen und schauen, ob es geradeaus fährt.
+¡Vaya golpe! ¿Estás bien? Tranquilo, mira si el coche va recto.|What a hit! Are you OK? Easy now, check the car runs straight.|Que batida! Você está bem? Calma, veja se o carro anda reto.|Quel choc ! Ça va ? Du calme, vérifie que la voiture va droit.|Che botta! Stai bene? Con calma, guarda se l'auto va dritta.|Was für ein Schlag! Alles okay? Ruhig bleiben, schau, ob das Auto geradeaus fährt.
+¡Menudo topetazo! Calma, sujeta el coche y sigue.|That was a big knock! Stay calm, catch the car and carry on.|Que pancada! Calma, segura o carro e segue.|Sacré coup ! Du calme, tiens la voiture et continue.|Che colpo! Calma, tieni l'auto e vai avanti.|Das war ein Rempler! Ruhig, fang das Auto ab und weiter.
+Tranquilo, no pasa nada. Vuelve a pista con cuidado.|Easy, no harm done. Rejoin carefully.|Calma, não foi nada. Volte à pista com cuidado.|Du calme, ce n'est rien. Reviens en piste prudemment.|Tranquillo, non è niente. Rientra in pista con attenzione.|Ruhig, nichts passiert. Fahr vorsichtig zurück auf die Strecke.
+Calma. Mira que no venga nadie y vuelve.|Stay calm. Check nobody's coming and rejoin.|Calma. Veja se não vem ninguém e volte.|Du calme. Vérifie que personne n'arrive et reviens.|Calma. Guarda che non arrivi nessuno e rientra.|Ruhig. Schau, dass keiner kommt, und fahr zurück.
+Ya estás rodando. Hemos perdido {puestos}, vas {posicion}. Queda carrera.|You're rolling again. We lost {puestos}, you're P{posicion}. There's still a race to run.|Você já está andando. Perdemos {puestos}, você está em {posicion}. Ainda tem corrida.|Tu roules à nouveau. On a perdu {puestos}, tu es {posicion}. La course n'est pas finie.|Sei di nuovo in marcia. Abbiamo perso {puestos}, sei {posicion}. C'è ancora gara.|Du fährst wieder. Wir haben {puestos} verloren, du bist auf {posicion}. Das Rennen ist noch lang.
+Venga, que seguimos. Vas {posicion}, {puestos} menos. A por ellos.|Come on, we go again. You're P{posicion}, {puestos} down. Go get them.|Vamos, seguimos. Você está em {posicion}, {puestos} a menos. Pra cima deles.|Allez, on continue. Tu es {posicion}, {puestos} de moins. Va les chercher.|Dai, si riparte. Sei {posicion}, {puestos} in meno. Andiamo a prenderli.|Los, weiter geht's. Du bist auf {posicion}, {puestos} verloren. Hol sie dir.
+Ya está, y no hemos perdido ningún puesto. Sigue a lo tuyo.|All good, and we didn't lose a place. Carry on.|Pronto, e não perdemos nenhuma posição. Siga em frente.|C'est bon, et on n'a perdu aucune place. Continue.|Tutto a posto, e non abbiamo perso posizioni. Continua così.|Geschafft, und wir haben keinen Platz verloren. Mach weiter.
+Salvado. Mismo puesto, coge ritmo otra vez.|Saved it. Same position, get back into your rhythm.|Salvo. Mesma posição, pegue o ritmo de novo.|Sauvé. Même place, reprends ton rythme.|Salvata. Stessa posizione, riprendi il ritmo.|Gerettet. Gleicher Platz, finde wieder deinen Rhythmus.
+un puesto|one place|uma posição|une place|una posizione|einen Platz
+{0#} puestos|{0#} places|{0#} posições|{0#} places|{0#} posizioni|{0#} Plätze
+Estela|Slipstream|Rastro|Traînée|Scia|Windschatten
+Cómic|Comic|Quadrinhos|BD|Fumetto|Comic
+Pincel|Brush|Pincel|Pinceau|Pennello|Pinsel
+Rotulador|Marker|Marcador|Feutre|Pennarello|Filzstift
+Firma|Signature|Assinatura|Signature|Firma|Unterschrift
+Gorda|Fat|Gorda|Épaisse|Grassa|Fett
+Bloque|Block|Bloco|Bloc|Blocco|Block
+Plantilla|Stencil|Estêncil|Pochoir|Stencil|Schablone
+Estrecha|Narrow|Estreita|Étroite|Stretta|Schmal
+Afilada|Sharp|Afiada|Tranchante|Affilata|Scharf
+Pintura|Paint|Tinta|Peinture|Vernice|Farbe
+Futuro|Future|Futuro|Futur|Futuro|Zukunft
+Estilo|Style|Estilo|Style|Stile|Stil
+Sombra|Shadow|Sombra|Ombre|Ombra|Schatten
+Contorno|Outline|Contorno|Contour|Contorno|Kontur
+Doble contorno|Double outline|Contorno duplo|Double contour|Doppio contorno|Doppelte Kontur
+Relieve|3D|Relevo|Relief|Rilievo|Relief
+Limpio|Clean|Limpo|Épuré|Pulito|Schlicht
+Ráfagas|Speed lines|Rajadas|Traits de vitesse|Raffiche|Tempolinien
+Flechas|Arrows|Setas|Flèches|Frecce|Pfeile
+Focos|Spotlights|Holofotes|Projecteurs|Fari|Scheinwerfer
+Ondas|Waves|Ondas|Ondes|Onde|Wellen
+Puesto. La letra es nueva: cierra SimHub y vuelve a abrirlo para que la coja.|Added. The font is new: close SimHub and open it again so it picks it up.|Colocado. A letra é nova: feche o SimHub e abra de novo para que ele a reconheça.|Ajouté. La police est nouvelle : ferme SimHub et rouvre-le pour qu'il la prenne.|Fatto. Il carattere è nuovo: chiudi SimHub e riaprilo perché lo riconosca.|Eingefügt. Die Schrift ist neu: Schließe SimHub und öffne es neu, damit sie geladen wird.
+Prueba a ciegas|Blind test|Teste às cegas|Test à l'aveugle|Prova alla cieca|Blindtest
+Empezar la prueba|Start the test|Começar o teste|Commencer le test|Inizia la prova|Test starten
+Vueltas por tanda|Laps per stint|Voltas por série|Tours par série|Giri per serie|Runden pro Serie
+{0#} vueltas por tanda|{0#} laps per stint|{0#} voltas por série|{0#} tours par série|{0#} giri per serie|{0#} Runden pro Serie
+¿Ese cambio es mejor, o solo lo parece? Te pone el reglaje de antes y el nuevo en cuatro tandas, sin decirte cuál llevas. Tú ruedas y le pones nota; al final te enseña los tiempos.|Is that change really better, or does it just feel that way? It fits the old and the new setup over four stints without telling you which one you have. You drive and give a score; at the end it shows you the times.|Essa mudança é melhor ou só parece? Ele coloca o acerto antigo e o novo em quatro séries, sem dizer qual você está usando. Você anda e dá uma nota; no final, mostra os tempos.|Ce changement est-il vraiment meilleur, ou est-ce une impression ? Il met l'ancien et le nouveau réglage sur quatre séries, sans te dire lequel tu as. Tu roules et tu le notes ; à la fin, il te montre les temps.|Quella modifica è davvero migliore o lo sembra soltanto? Ti mette l'assetto di prima e quello nuovo in quattro serie, senza dirti quale hai. Tu giri e gli dai un voto; alla fine ti mostra i tempi.|Ist die Änderung wirklich besser oder fühlt sie sich nur so an? Du fährst vier Serien mit dem alten und dem neuen Setup, ohne zu wissen, welches drauf ist. Du fährst und vergibst eine Note, am Ende siehst du die Zeiten.
+Hazla en práctica, con el mismo combustible y sin tráfico.|Do it in practice, with the same fuel and no traffic.|Faça no treino, com o mesmo combustível e sem tráfego.|Fais-le en essais, avec la même quantité d'essence et sans trafic.|Falla in prova, con lo stesso carburante e senza traffico.|Mach ihn im Training, mit gleicher Spritmenge und ohne Verkehr.
+Pide antes un cambio con «¿Qué le toco?» o «Créame un reglaje».|First ask for a change with "What should I change?" or "Make me a setup".|Peça antes uma mudança no acerto com os botões acima.|Demande d'abord un changement avec les boutons ci-dessus.|Chiedi prima una modifica con i pulsanti qui sopra.|Fordere zuerst mit den Tasten oben eine Änderung an.
+Necesita Assetto Corsa con la app Spotter IA: es el único juego donde puede cambiarlo sin que lo veas.|It needs Assetto Corsa with the Spotter IA app: it's the only game where it can change the setup without you seeing.|Precisa do Assetto Corsa com o app Spotter IA: é o único jogo em que ele pode mudar sem você ver.|Il faut Assetto Corsa avec l'app Spotter IA : c'est le seul jeu où il peut changer le réglage sans que tu le voies.|Serve Assetto Corsa con l'app Spotter IA: è l'unico gioco in cui può cambiarlo senza che tu lo veda.|Dafür brauchst du Assetto Corsa mit der Spotter-IA-App: Nur dort kann das Setup gewechselt werden, ohne dass du es siehst.
+Entra en boxes y abre el menú de reglajes. Lo pone solo; no mires los números.|Go to the pits and open the setup menu. It's done for you; don't look at the numbers.|Entre nos boxes e abra o menu de acertos. Ele coloca sozinho; não olhe os números.|Rentre aux stands et ouvre le menu des réglages. Il le met tout seul ; ne regarde pas les chiffres.|Rientra ai box e apri il menu degli assetti. Lo mette da solo; non guardare i numeri.|Fahr an die Box und öffne das Setup-Menü. Es wird automatisch eingestellt; schau nicht auf die Zahlen.
+Da {0#} vueltas limpias.|Do {0#} clean laps.|Dê {0#} voltas limpas.|Fais {0#} tours propres.|Fai {0#} giri puliti.|Fahr {0#} saubere Runden.
+Llevas {0#}.|Done so far: {0#}.|Você já fez {0#}.|Fait : {0#}.|Fatti: {0#}.|Bisher: {0#}.
+¿Cómo lo has notado?|How did it feel?|Como você sentiu?|Comment tu l'as senti ?|Come l'hai sentito?|Wie hat es sich angefühlt?
+También puedes decírselo por radio.|You can also say it over the radio.|Você também pode dizer pelo rádio.|Tu peux aussi le dire à la radio.|Puoi dirglielo anche via radio.|Du kannst es auch per Funk sagen.
+Entra en boxes y abre el menú de reglajes, y te deja el que llevabas.|Go to the pits and open the setup menu, and you'll get back the one you had.|Entre nos boxes e abra o menu de acertos, e ele devolve o que você tinha.|Rentre aux stands et ouvre le menu des réglages : il te remet celui que tu avais.|Rientra ai box e apri il menu degli assetti, e ti rimette quello che avevi.|Fahr an die Box und öffne das Setup-Menü, dann bekommst du dein altes zurück.
+Cancelando|Cancelling|Cancelando|Annulation|Annullamento|Wird abgebrochen
+Tanda {0#} de {1#}|Stint {0#} of {1#}|Série {0#} de {1#}|Série {0#} sur {1#}|Serie {0#} di {1#}|Serie {0#} von {1#}
+1, muy mal.|1, very bad.|1, muito ruim.|1, très mauvais.|1, pessimo.|1, sehr schlecht.
+5, perfecto.|5, perfect.|5, perfeito.|5, parfait.|5, perfetto.|5, perfekt.
+Cancelar la prueba|Cancel the test|Cancelar o teste|Annuler le test|Annulla la prova|Test abbrechen
+Cada punto es una vuelta: a la izquierda, las rápidas|Each dot is a lap: the fast ones are on the left|Cada ponto é uma volta: à esquerda, as rápidas|Chaque point est un tour : les rapides à gauche|Ogni punto è un giro: a sinistra i veloci|Jeder Punkt ist eine Runde: links die schnellen
+El de antes|The old one|O antigo|L'ancien|Quello di prima|Das alte
+El nuevo|The new one|O novo|Le nouveau|Quello nuovo|Das neue
+el de antes|the old one|o antigo|l'ancien|quello di prima|das alte
+el nuevo|the new one|o novo|le nouveau|quello nuovo|das neue
+de media|on average|em média|en moyenne|di media|im Schnitt
+Mejor vuelta|Best lap|Melhor volta|Meilleur tour|Giro migliore|Beste Runde
+Este es el que te quedas.|This is the one you're keeping.|É com este que você fica.|C'est celui que tu gardes.|È quello che tieni.|Das behältst du.
+Quedarme con este|Keep this one|Ficar com este|Garder celui-ci|Tieni questo|Dieses behalten
+Llevabas:|You had:|Você usou:|Tu avais :|Avevi:|Du hattest:
+Estamos en una prueba a ciegas.|We're in the middle of a blind test.|Estamos em um teste às cegas.|On est en plein test à l'aveugle.|Siamo in una prova alla cieca.|Wir sind mitten in einem Blindtest.
+Acábala o cancélala antes de tocar el reglaje.|Finish or cancel it before touching the setup.|Termine ou cancele antes de mexer no acerto.|Termine-le ou annule-le avant de toucher au réglage.|Finiscila o annullala prima di toccare l'assetto.|Beende ihn oder brich ihn ab, bevor du das Setup änderst.
+Primero necesito un cambio que probar.|First I need a change to test.|Primeiro preciso de uma mudança para testar.|Il me faut d'abord un changement à tester.|Prima mi serve una modifica da provare.|Erst brauche ich eine Änderung zum Testen.
+Pulsa «¿Qué le toco?» y vuelve.|Ask for a setup change and come back.|Peça uma mudança de acerto e volte.|Demande un changement de réglage et reviens.|Chiedi una modifica dell'assetto e torna.|Fordere eine Setup-Änderung an und komm zurück.
+Empezamos la prueba a ciegas.|Let's start the blind test.|Vamos começar o teste às cegas.|On commence le test à l'aveugle.|Iniziamo la prova alla cieca.|Wir starten den Blindtest.
+No mires los números.|Don't look at the numbers.|Não olhe os números.|Ne regarde pas les chiffres.|Non guardare i numeri.|Schau nicht auf die Zahlen.
+He tenido que parar la prueba: {0}|I had to stop the test: {0}|Tive que parar o teste: {0}|J'ai dû arrêter le test : {0}|Ho dovuto fermare la prova: {0}|Ich musste den Test abbrechen: {0}
+Prueba cancelada.|Test cancelled.|Teste cancelado.|Test annulé.|Prova annullata.|Test abgebrochen.
+Llevas el reglaje que tenías.|You have the setup you had before.|Você está com o acerto que tinha.|Tu as le réglage que tu avais.|Hai l'assetto che avevi.|Du hast wieder dein altes Setup.
+Hecho.|Done.|Pronto.|C'est fait.|Fatto.|Erledigt.
+Ya lo llevas puesto.|It's on the car.|Já está no carro.|Il est sur la voiture.|È già sull'auto.|Es ist auf dem Auto.
+Listo.|Ready.|Pronto.|Prêt.|Pronto.|Fertig.
+Sal y da {0#} vueltas limpias.|Go out and do {0#} clean laps.|Saia e dê {0#} voltas limpas.|Sors et fais {0#} tours propres.|Esci e fai {0#} giri puliti.|Fahr raus und dreh {0#} saubere Runden.
+Vale, con eso basta.|OK, that's enough.|Certo, já basta.|OK, ça suffit.|Va bene, basta così.|Okay, das reicht.
+Del 1 al 5, ¿cómo lo has notado?|From 1 to 5, how did it feel?|De 1 a 5, como você sentiu?|De 1 à 5, comment tu l'as senti ?|Da 1 a 5, come l'hai sentito?|Von 1 bis 5, wie hat es sich angefühlt?
+Ahora no toca poner nota.|It's not time to score yet.|Agora não é hora de dar nota.|Ce n'est pas le moment de noter.|Non è il momento di dare un voto.|Jetzt ist keine Note dran.
+Apuntado.|Got it.|Anotado.|C'est noté.|Segnato.|Notiert.
+Vuelve a boxes y abre el menú de reglajes: vamos con la tanda {0#} de {1#}.|Back to the pits and open the setup menu: on to stint {0#} of {1#}.|Volte aos boxes e abra o menu de acertos: vamos para a série {0#} de {1#}.|Reviens aux stands et ouvre le menu des réglages : on passe à la série {0#} sur {1#}.|Torna ai box e apri il menu degli assetti: passiamo alla serie {0#} di {1#}.|Zurück an die Box und das Setup-Menü öffnen: Weiter mit Serie {0#} von {1#}.
+Se acabó la prueba.|The test is over.|O teste acabou.|Le test est fini.|La prova è finita.|Der Test ist vorbei.
+No hay ninguna prueba en marcha.|There's no test running.|Não há nenhum teste em andamento.|Aucun test en cours.|Non c'è nessuna prova in corso.|Es läuft kein Test.
+Cancelada.|Cancelled.|Cancelado.|Annulé.|Annullata.|Abgebrochen.
+Entra en boxes y abre el menú de reglajes, y te dejo el que llevabas.|Go to the pits and open the setup menu, and I'll put back the one you had.|Entre nos boxes e abra o menu de acertos, e eu devolvo o que você tinha.|Rentre aux stands et ouvre le menu des réglages, je te remets celui que tu avais.|Rientra ai box e apri il menu degli assetti, e ti rimetto quello che avevi.|Fahr an die Box und öffne das Setup-Menü, dann stelle ich dein altes wieder ein.
+Acaba antes la prueba.|Finish the test first.|Termine o teste antes.|Termine d'abord le test.|Finisci prima la prova.|Beende zuerst den Test.
+No hay una diferencia clara: {0#} segundos por vuelta, y tus tiempos ya varían más que eso.|There's no clear difference: {0#} seconds a lap, and your times already vary more than that.|Não há diferença clara: {0#} segundos por volta, e seus tempos já variam mais do que isso.|Pas de différence nette : {0#} seconde par tour, et tes temps varient déjà plus que ça.|Non c'è una differenza chiara: {0#} secondi al giro, e i tuoi tempi variano già di più.|Kein klarer Unterschied: {0#} Sekunden pro Runde, und deine Zeiten schwanken schon stärker.
+Pero el que mejor notaste es el otro: ahí te engañaba la sensación.|But the one that felt best was the other: your feeling was fooling you there.|Mas o que você mais gostou foi o outro: aí a sensação te enganava.|Mais celui que tu as préféré est l'autre : là, ta sensation te trompait.|Ma quello che hai sentito meglio è l'altro: lì la sensazione ti ingannava.|Aber am besten hat sich das andere angefühlt: Da hat dich dein Gefühl getäuscht.
+El nuevo es {0#} segundos más rápido por vuelta.|The new one is {0#} seconds faster per lap.|O novo é {0#} segundos mais rápido por volta.|Le nouveau est plus rapide de {0#} seconde par tour.|Quello nuovo è più veloce di {0#} secondi al giro.|Das neue ist {0#} Sekunden pro Runde schneller.
+El de antes es {0#} segundos más rápido por vuelta.|The old one is {0#} seconds faster per lap.|O antigo é {0#} segundos mais rápido por volta.|L'ancien est plus rapide de {0#} seconde par tour.|Quello di prima è più veloce di {0#} secondi al giro.|Das alte ist {0#} Sekunden pro Runde schneller.
+El nuevo es {0#} segundos más rápido por vuelta, y también es el que mejor notaste.|The new one is {0#} seconds faster per lap, and it's also the one that felt best.|O novo é {0#} segundos mais rápido por volta, e também é o que você mais gostou.|Le nouveau est plus rapide de {0#} seconde par tour, et c'est aussi celui que tu as préféré.|Quello nuovo è più veloce di {0#} secondi al giro, ed è anche quello che hai sentito meglio.|Das neue ist {0#} Sekunden pro Runde schneller und hat sich auch am besten angefühlt.
+El de antes es {0#} segundos más rápido por vuelta, y también es el que mejor notaste.|The old one is {0#} seconds faster per lap, and it's also the one that felt best.|O antigo é {0#} segundos mais rápido por volta, e também é o que você mais gostou.|L'ancien est plus rapide de {0#} seconde par tour, et c'est aussi celui que tu as préféré.|Quello di prima è più veloce di {0#} secondi al giro, ed è anche quello che hai sentito meglio.|Das alte ist {0#} Sekunden pro Runde schneller und hat sich auch am besten angefühlt.
+Aun así, te sentiste mejor con el nuevo.|Even so, you felt better with the new one.|Mesmo assim, você se sentiu melhor com o novo.|Malgré tout, tu t'es mieux senti avec le nouveau.|Comunque ti sei trovato meglio con quello nuovo.|Trotzdem hast du dich mit dem neuen wohler gefühlt.
+Aun así, te sentiste mejor con el de antes.|Even so, you felt better with the old one.|Mesmo assim, você se sentiu melhor com o antigo.|Malgré tout, tu t'es mieux senti avec l'ancien.|Comunque ti sei trovato meglio con quello di prima.|Trotzdem hast du dich mit dem alten wohler gefühlt.

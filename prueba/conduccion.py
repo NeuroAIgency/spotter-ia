@@ -107,6 +107,13 @@ class Conduccion:
         self._muestras, self._gomas, self._sucia, self._valida, self._sitios = [], [], sucia, True, []
         self._comentadas, self._dicho = set(), -1e9  # metros del último comentario en un tramo
 
+    def velocidad_normal(self):
+        """A cuánto suele pasar por donde está, según su mejor vuelta. None si aún no hay ninguna."""
+        mejor, pos = self.mejor, self._pos
+        if mejor is None or pos is None or getattr(mejor, "crudo", None) is None:
+            return None
+        return float(np.interp(pos, mejor.crudo["pos"], mejor.crudo["v"]))
+
     def muestra(self, lector, ahora):
         """Se llama con cada lectura. Devuelve la vuelta recién acabada si ha sido limpia."""
         if not lector.jugando():
