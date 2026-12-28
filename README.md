@@ -21,7 +21,7 @@ Habla y entiende español, inglés, portugués, francés, italiano y alemán.
 ## Qué necesitas
 
 - Windows 10 u 11 y SimHub.
-- Un plan de ChatGPT que incluya Codex. No usa API de pago.
+- Una cuenta de ChatGPT. Vale la gratuita: en nuestras pruebas da para unas 3.000 consultas al mes, aunque OpenAI puede cambiar el límite. No usa API de pago.
 - Para los reglajes automáticos en Assetto Corsa, Custom Shaders Patch.
 
 ## Instalar
