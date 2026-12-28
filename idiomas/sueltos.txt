@@ -706,3 +706,102 @@ Cifra a cifra|Digit by digit|Algarismo a algarismo|Chiffre par chiffre|Cifra per
 Ola|Wave|Onda|Vague|Onda|Welle
 Cae y rebota|Drops and bounces|Cai e ressalta|Tombe et rebondit|Cade e rimbalza|Fällt und prallt ab
 Se acerca y se aleja|Moves in and out|Aproxima-se e afasta-se|S'approche et s'éloigne|Si avvicina e si allontana|Kommt näher und entfernt sich
+Puesto en tu clase|Class position|Posição na tua classe|Position dans ta classe|Posizione di classe|Platz in deiner Klasse
+Vueltas que quedan|Laps to go|Voltas que faltam|Tours restants|Giri rimasti|Runden übrig
+Tiempo que queda|Time left|Tempo que falta|Temps restant|Tempo rimasto|Restzeit
+Hora|Time|Hora|Heure|Ora|Uhrzeit
+Revoluciones|Revs|Rotações|Régime moteur|Giri motore|Drehzahl
+Velocidad máxima|Top speed|Velocidade máxima|Vitesse maxi|Velocità massima|Höchsttempo
+Barra de revoluciones|Rev bar|Barra de rotações|Barre de régime|Barra dei giri|Drehzahlleiste
+Marcha y velocidad|Gear and speed|Mudança e velocidade|Rapport et vitesse|Marcia e velocità|Gang und Tempo
+Luces de cambio|Shift lights|Luzes de mudança|Voyants de changement|Luci di cambiata|Schaltlichter
+Con tu récord|Vs your record|Face ao teu recorde|Avec ton record|Sul tuo record|Zu deinem Rekord
+Sector 1|Sector 1|Setor 1|Secteur 1|Settore 1|Sektor 1
+Mejor sector 1|Best sector 1|Melhor setor 1|Meilleur secteur 1|Miglior settore 1|Bester Sektor 1
+Sector 2|Sector 2|Setor 2|Secteur 2|Settore 2|Sektor 2
+Mejor sector 2|Best sector 2|Melhor setor 2|Meilleur secteur 2|Miglior settore 2|Bester Sektor 2
+Sector 3|Sector 3|Setor 3|Secteur 3|Settore 3|Sektor 3
+Mejor sector 3|Best sector 3|Melhor setor 3|Meilleur secteur 3|Miglior settore 3|Bester Sektor 3
+Barra de diferencia|Delta bar|Barra de diferença|Barre d'écart|Barra del distacco|Delta-Leiste
+Depósito|Fuel tank|Depósito|Réservoir|Serbatoio|Tank
+Presión de aceite|Oil pressure|Pressão do óleo|Pression d'huile|Pressione olio|Öldruck
+Aire|Air|Ar|Air|Aria|Luft
+Mapa motor|Engine map|Mapa do motor|Cartographie moteur|Mappa motore|Motorkennfeld
+Turbo|Turbo|Turbo|Turbo|Turbo|Turbo
+Daños|Damage|Danos|Dégâts|Danni|Schäden
+Batería|Battery|Bateria|Batterie|Batteria|Batterie
+Limitador|Limiter|Limitador|Limiteur|Limitatore|Limiter
+DRS|DRS|DRS|DRS|DRS|DRS
+Pedales|Pedals|Pedais|Pédales|Pedali|Pedale
+Temperatura de las gomas|Tyre temperature|Temperatura dos pneus|Température des pneus|Temperatura gomme|Reifentemperatur
+Goma que queda|Tyre left|Borracha que resta|Gomme restante|Gomma rimasta|Restprofil
+Presión de las gomas|Tyre pressure|Pressão dos pneus|Pression des pneus|Pressione gomme|Reifendruck
+Temperatura de los frenos|Brake temperature|Temperatura dos travões|Température des freins|Temperatura freni|Bremsentemperatur
+Los que tienes cerca|Cars near you|Quem tens por perto|Ceux qui sont près de toi|Chi hai vicino|Wer in deiner Nähe ist
+Reglaje propuesto|Suggested setup|Afinação proposta|Réglage proposé|Assetto proposto|Vorgeschlagenes Setup
+Parada puesta en el juego|Pit stop set in the game|Paragem definida no jogo|Arrêt réglé dans le jeu|Sosta impostata nel gioco|Im Spiel eingestellter Stopp
+Lo último que ha dicho|Last thing said|A última coisa que disse|Dernière phrase dite|Ultima cosa detta|Zuletzt gesagt
+Todas tus notas|All your ratings|Todas as tuas notas|Toutes tes notes|Tutti i tuoi voti|Alle deine Noten
+Estado de la radio|Radio status|Estado do rádio|État de la radio|Stato della radio|Funkstatus
+Repetir|Repeat|Repetir|Répéter|Ripeti|Wiederholen
+Avisos del spotter|Spotter calls|Avisos do spotter|Alertes du spotter|Avvisi dello spotter|Spotter-Ansagen
+Voz +|Voice +|Voz +|Voix +|Voce +|Stimme +
+Voz -|Voice -|Voz -|Voix -|Voce -|Stimme -
+Ver las paradas|Show pit stops|Ver as paragens|Voir les arrêts|Vedi le soste|Stopps zeigen
+Parada con gomas|Stop with tyres|Paragem com pneus|Arrêt avec pneus|Sosta con gomme|Stopp mit Reifen
+Parada sin gomas|Stop without tyres|Paragem sem pneus|Arrêt sans pneus|Sosta senza gomme|Stopp ohne Reifen
+Un litro más|One litre more|Mais um litro|Un litre de plus|Un litro in più|Ein Liter mehr
+Un litro menos|One litre less|Menos um litro|Un litre de moins|Un litro in meno|Ein Liter weniger
+Crear reglaje|Create setup|Criar afinação|Créer un réglage|Crea assetto|Setup erstellen
+Aplicar reglaje|Apply setup|Aplicar afinação|Appliquer le réglage|Applica assetto|Setup anwenden
+Deshacer reglaje|Undo setup|Desfazer afinação|Annuler le réglage|Annulla assetto|Setup zurücknehmen
+Guardar el clip|Save clip|Guardar o clip|Enregistrer le clip|Salva la clip|Clip speichern
+Tu dorsal|Your number|O teu número|Ton numéro|Il tuo numero|Deine Startnummer
+Franja con tus colores|Stripe in your colours|Faixa com as tuas cores|Bande à tes couleurs|Fascia con i tuoi colori|Streifen in deinen Farben
+Tramo recorrido|Stage progress|Troço percorrido|Spéciale parcourue|Prova percorsa|Prüfung gefahren
+Ruedas|Wheels|Rodas|Roues|Ruote|Räder
+Adorno|Decoration|Decoração|Décoration|Decorazione|Deko
+Carrera corta|Sprint race|Corrida curta|Course sprint|Gara sprint|Sprintrennen
+Duelo|Duel|Duelo|Duel|Duello|Duell
+Negro puro|Pure black|Preto puro|Noir pur|Nero puro|Reines Schwarz
+Azul marino|Navy blue|Azul-marinho|Bleu marine|Blu navy|Marineblau
+Verde inglés|Racing green|Verde inglês|Vert anglais|Verde inglese|Renngrün
+Vino|Burgundy|Bordô|Bordeaux|Bordeaux|Weinrot
+Morado|Purple|Roxo|Violet|Viola|Violett
+Grafito|Graphite|Grafite|Graphite|Grafite|Graphit
+Nada|Nothing|Nada|Rien|Niente|Nichts
+La barra de arriba|The top bar|A barra de cima|La barre du haut|La barra in alto|Die Leiste oben
+Los bordes|The edges|As margens|Les bords|I bordi|Die Ränder
+Toda la pantalla|The whole screen|O ecrã todo|Tout l'écran|Tutto lo schermo|Der ganze Bildschirm
+Toca un plan y el ingeniero lo sigue.|Tap a plan and your engineer follows it.|Toca num plano e o engenheiro segue-o.|Touche un plan et l'ingénieur le suit.|Tocca un piano e l'ingegnere lo segue.|Tippe auf einen Plan und der Ingenieur folgt ihm.
+Mi página|My page|A minha página|Ma page|La mia pagina|Meine Seite
+lista|ready|pronto|prête|pronta|bereit
+escuchando|listening|a ouvir|à l'écoute|in ascolto|hört zu
+hablando|talking|a falar|en train de parler|sta parlando|spricht
+pensando|thinking|a pensar|en réflexion|sta pensando|denkt nach
+Ver el esquema de paradas|Show the pit stop chart|Ver o esquema de paragens|Voir le schéma des arrêts|Vedi lo schema delle soste|Boxenstopp-Schema zeigen
+Sale unos segundos en el dashboard|Appears on the dashboard for a few seconds|Aparece uns segundos no dashboard|S'affiche quelques secondes sur le dashboard|Appare per qualche secondo sulla dashboard|Erscheint ein paar Sekunden im Dashboard
+Baja un punto la barra delantera.|Lower the front anti-roll bar one step.|Baixa um ponto a barra dianteira.|Baisse la barre avant d'un cran.|Abbassa di un punto la barra anteriore.|Vorderen Stabilisator eine Stufe weicher.
+Cuatro gomas y 32 litros|Four tyres and 32 litres|Quatro pneus e 32 litros|Quatre pneus et 32 litres|Quattro gomme e 32 litri|Vier Reifen und 32 Liter
+Coche detrás a ocho décimas.|Car behind, eight tenths.|Carro atrás a oito décimas.|Voiture derrière à huit dixièmes.|Auto dietro a otto decimi.|Auto hinter dir, acht Zehntel.
+Página nueva|New page|Página nova|Nouvelle page|Nuova pagina|Neue Seite
+Cambiar esta a mi gusto|Customise this one|Mudar esta ao meu gosto|Personnaliser celle-ci|Personalizza questa|Diese anpassen
+Borrar página|Delete page|Apagar página|Supprimer la page|Elimina pagina|Seite löschen
+Arrastra un widget para moverlo, y de su esquina para cambiar el tamaño. Pulsa uno de abajo para añadirlo.|Drag a widget to move it, or its corner to resize it. Click one below to add it.|Arrasta um widget para o mover, e pelo canto para mudar o tamanho. Clica num de baixo para o adicionar.|Glisse un widget pour le déplacer, et son coin pour changer sa taille. Clique sur un widget en dessous pour l'ajouter.|Trascina un widget per spostarlo, e dall'angolo per cambiarne la misura. Clicca uno qui sotto per aggiungerlo.|Ziehe ein Widget, um es zu verschieben, und an der Ecke, um die Größe zu ändern. Klicke unten eines an, um es hinzuzufügen.
+Fondo de las páginas|Page background|Fundo das páginas|Fond des pages|Sfondo delle pagine|Seitenhintergrund
+Números|Numbers|Números|Chiffres|Numeri|Zahlen
+Luz de cambio de marcha|Shift light|Luz de mudança|Voyant de changement de rapport|Luce di cambiata|Schaltlicht
+Qué parpadea cuando toca subir marcha.|What flashes when it's time to shift up.|O que pisca quando é altura de subir de mudança.|Ce qui clignote quand il faut monter un rapport.|Cosa lampeggia quando è ora di salire di marcia.|Was blinkt, wenn du hochschalten sollst.
+En el punto que marca SimHub para cada coche|At the point SimHub sets for each car|No ponto que o SimHub marca para cada carro|Au point fixé par SimHub pour chaque voiture|Nel punto indicato da SimHub per ogni auto|An dem Punkt, den SimHub je Auto vorgibt
+Desde el|From|A partir de|À partir de|Dal|Ab
+Que salga solo cuando haya varias estrategias|Show it by itself when there are several strategies|Aparecer sozinho quando houver várias estratégias|L'afficher tout seul quand il y a plusieurs stratégies|Mostralo da solo quando ci sono più strategie|Von selbst zeigen, wenn es mehrere Strategien gibt
+Ver cómo sale|See how it looks|Ver como aparece|Voir le résultat|Vedi come appare|Ansehen
+Páginas y su orden|Pages and their order|Páginas e a sua ordem|Pages et leur ordre|Pagine e ordine|Seiten und Reihenfolge
+Nombre de la página|Page name|Nome da página|Nom de la page|Nome della pagina|Name der Seite
+Caben ocho páginas tuyas. Borra alguna para hacer otra.|You can have eight pages of your own. Delete one to make another.|Cabem oito páginas tuas. Apaga alguma para fazer outra.|Tu peux avoir huit pages à toi. Supprimes-en une pour en faire une autre.|Puoi avere otto pagine tue. Eliminane una per farne un'altra.|Du kannst acht eigene Seiten haben. Lösche eine, um eine neue zu machen.
+En una página caben 24 widgets.|A page holds 24 widgets.|Numa página cabem 24 widgets.|Une page contient 24 widgets au maximum.|In una pagina ci stanno 24 widget.|Auf eine Seite passen 24 Widgets.
+No queda sitio. Encoge o quita algún widget.|No room left. Shrink or remove a widget.|Não há espaço. Encolhe ou tira algum widget.|Plus de place. Réduis ou enlève un widget.|Non c'è più spazio. Riduci o togli qualche widget.|Kein Platz mehr. Verkleinere oder entferne ein Widget.
+Añadir a la página|Add to the page|Adicionar à página|Ajouter à la page|Aggiungi alla pagina|Zur Seite hinzufügen
+Flechas para mover, mayúsculas y flechas para el tamaño, Supr para quitar|Arrows to move, Shift and arrows to resize, Delete to remove|Setas para mover, Shift e setas para o tamanho, Delete para tirar|Flèches pour déplacer, Maj et flèches pour la taille, Suppr pour enlever|Frecce per spostare, Maiusc e frecce per la misura, Canc per togliere|Pfeiltasten zum Verschieben, Umschalt und Pfeile für die Größe, Entf zum Entfernen
+Empieza con:|Start with:|Começa com:|Commencer avec :|Inizia con:|Beginne mit:
+Después|After|Depois|Après|Dopo|Danach

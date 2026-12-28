@@ -6,6 +6,7 @@ import json
 import os
 import queue
 import random
+import re
 import sys
 import tempfile
 import threading
@@ -340,6 +341,8 @@ class Avisos:
             return
         self.seguido = ahora
         antes, sucesos = PERCANCE.activo, CARRERA.seguir(lector, ahora)
+        if any(s["tipo"] in ("plan_combustible", "plan_gomas") for s in sucesos):
+            mostrar_paradas(25)
         for s in sucesos:
             CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
         CLIPS.seguir(ahora)
@@ -650,6 +653,8 @@ def nuevo_turno():
 
 def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
+    if HABLA_DE_PARADAS.search(pregunta):
+        mostrar_paradas(30)
     if idioma.codigo() != "es":
         pass  # las órdenes al momento solo se entienden en español; en los demás idiomas las entiende la IA
     elif LECTOR.rally:
@@ -757,6 +762,15 @@ def decir(boca, texto, recordar=True, vigente=lambda: True, urgente=False, caduc
             reproducir(destino, texto, boca, urgente, caduca)
 
 
+PARADAS_A_LA_VISTA = {"hasta": 0.0}
+HABLA_DE_PARADAS = re.compile(r"\b(?:estrateg|strateg|parad|parar\b|paro\b|paramos|boxes|pit|paragem|paragens|arr[êe]t|sost[ae]|boxen)", re.I)
+
+
+def mostrar_paradas(segundos=20):
+    """El esquema de paradas sale solo en el dashboard: con varios planes para elegir, se entiende mejor dibujado."""
+    PARADAS_A_LA_VISTA["hasta"] = time.monotonic() + segundos
+
+
 def pulsar(accion):
     """Llega desde el volante, el teclado o los controles de SimHub. No debe tardar."""
     if accion == "hablar":
@@ -775,12 +789,16 @@ def pulsar(accion):
         CLIPS.guardar(time.monotonic())
     elif accion == "caja":
         CAJA.guardar()
+    elif accion == "paradas":
+        mostrar_paradas()
     elif accion in ("litros_mas", "litros_menos"):
         # Con una ruleta llegan muchos seguidos: se juntan y se manda uno solo al juego.
         base = LITROS["pedidos"] if LITROS["pedidos"] is not None else PARADA.puesta.get("litros") or 0
         LITROS.update(pedidos=max(0, base + (1 if accion == "litros_mas" else -1)), hora=time.monotonic())
         ORDENES.put("litros")
     elif accion in botones.ACCIONES:
+        if accion in ("estrategia", "puesto_salida"):
+            mostrar_paradas()
         CALLAR.set()
         ORDENES.put(accion)
 

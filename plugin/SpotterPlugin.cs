@@ -45,12 +45,12 @@ namespace SpotterIA
             this.AttachDelegate("Volumen", () => Motor.Numero("Volumen"));
             this.AttachDelegate("Record", () => Motor.Dato("Record"));
             this.AttachDelegate("ParadaPuesta", () => Motor.Dato("ParadaPuesta"));
-            foreach (string dato in new[] { "ReglajePropuesto", "Plan", "Curva", "DondePierdes" })
+            foreach (string dato in new[] { "ReglajePropuesto", "Plan", "Curva", "DondePierdes", "Plan1", "Plan2", "Plan3", "Plan4" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Dato(cual));
             }
-            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica" })
+            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica", "EsquemaAqui", "EsquemaALaVista" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Numero(cual));
@@ -89,6 +89,11 @@ namespace SpotterIA
             Accion("AplicarReglaje", "setup_aplicar");
             Accion("DeshacerReglaje", "setup_deshacer");
             Accion("QuienAjusta", "setup_modo");
+            Accion("GuardarClip", "clip");
+            Accion("GuardarCaja", "caja");
+            Accion("VerEsquema", "paradas");
+            Accion("OcultarEsquema", "ocultar_paradas");
+            for (int plan = 1; plan <= 4; plan++) Accion("ElegirPlan" + plan, "elegir_plan" + plan);
         }
 
         private void Accion(string nombre, string accion)

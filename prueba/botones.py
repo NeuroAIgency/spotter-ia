@@ -20,6 +20,7 @@ ACCIONES = {
     "neumaticos": ("¿Cómo van las gomas?", "Al instante, sin gastar ChatGPT"),
     "rivales": ("¿A quién tengo cerca?", "Al instante, sin gastar ChatGPT"),
     "estrategia": ("¿Cuál es el plan?", "Al instante, sin gastar ChatGPT"),
+    "paradas": ("Ver el esquema de paradas", "Sale unos segundos en el dashboard"),
     "parte": ("Parte de carrera", "Lo piensa ChatGPT"),
     "parada_poner": ("Pon la parada del plan", "La deja puesta en el menú del juego"),
     "parada_gomas": ("Parada: con gomas", ""),
@@ -39,7 +40,7 @@ ACCIONES = {
 
 
 GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repetir", "silencio", "avisos", "clip", "caja")),
-          ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "parte")),
+          ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "paradas", "parte")),
           ("Parada en boxes", ("parada_poner", "parada_gomas", "parada_sin_gomas", "litros_mas", "litros_menos", "puesto_salida", "parada_modo")),
           ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_modo")))
 GRUPO = {accion: grupo for grupo, acciones in GRUPOS for accion in acciones}

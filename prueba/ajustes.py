@@ -39,6 +39,15 @@ def leer_json(archivo, defecto, tipo=None):
     return valor
 
 
+def de_texto(texto, defecto, tipo):
+    """JSON que llega de fuera: si no vale, el valor de fábrica."""
+    try:
+        valor = json.loads(texto)
+    except ValueError:
+        return defecto
+    return valor if isinstance(valor, tipo) else defecto
+
+
 def guardar(archivo, texto):
     """Escribe aparte y cambia de golpe: o queda el valor viejo o el nuevo, nunca medio."""
     archivo = Path(archivo)

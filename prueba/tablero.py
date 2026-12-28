@@ -30,6 +30,10 @@ DE_LUZ = {"aristas": "Aristas", "tunel": "Túnel de luz", "noche": "Pista de noc
 PIEZAS_DE_VIDEO = {"fondo.webm": 40_000_000, "fondo.mp4": 40_000_000, "fondo.jpg": 4_000_000, "numero.png": 6_000_000, "textura.jpg": 6_000_000}
 LIGEROS = {"franjas": "Franjas", "rafagas": "Ráfagas", "cuadros": "Bandera a cuadros", "flechas": "Flechas", "focos": "Focos", "ondas": "Ondas", "liso": "Liso"}
 FONDOS = {**DE_LUZ, **LIGEROS}
+# Fondo, cajas, carriles, letra pequeña y franja de la radio. El primero es el de siempre; los demás se cambian por él al acabar de dibujar.
+TEMAS = {"noche": ("Noche", "0B0E12", "141920", "28313C", "9AA6B4", "11161C"), "negro": ("Negro puro", "000000", "0E0E10", "2A2A2E", "A6A6AE", "070708"), "azul": ("Azul marino", "06101F", "0E1B31", "24395C", "9FB2D1", "0A1527"),
+         "verde": ("Verde inglés", "06130D", "0E2018", "23442F", "9FC2B0", "091A12"), "vino": ("Vino", "15090E", "251118", "4A2431", "CBA7B3", "1C0D13"), "morado": ("Morado", "0F0A1A", "1B1330", "382A5C", "B3A8D1", "140E24"), "grafito": ("Grafito", "17191C", "24272B", "40454C", "B7BDC5", "1D2023")}
+CAMBIOS = {"no": "Nada", "barra": "La barra de arriba", "marco": "Los bordes", "fondo": "Toda la pantalla"}
 PAGINAS = {"carrera": "Carrera", "coche": "Coche", "rivales": "Rivales", "mapa": "Mapa", "ingeniero": "Ingeniero", "rally": "Rally"}
 RUEDAS = (("FrontLeft", "Delantera izq.", 88, 27.4, 86, 410), ("FrontRight", "Delantera der.", 91, 27.6, 84, 425),
           ("RearLeft", "Trasera izq.", 84, 26.9, 90, 320), ("RearRight", "Trasera der.", 86, 27.0, 89, 330))
@@ -47,9 +51,9 @@ def _luz(color):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def _legible(color):
+def _legible(color, caja=CAJA):
     """El mismo color, aclarado lo justo para que se lea sobre el fondo oscuro."""
-    while (_luz(color) + 0.05) / (_luz(CAJA) + 0.05) < 4.5:
+    while (_luz(color) + 0.05) / (_luz(caja) + 0.05) < 4.5:
         color = "".join(f"{round(int(color[i:i + 2], 16) * 0.88 + 255 * 0.12):02X}" for i in (0, 2, 4))
     return color
 
@@ -61,8 +65,9 @@ def _tiempo(expresion):
 class Hoja:
     """Una página: va juntando piezas."""
 
-    def __init__(self, acento, puro=None, segundo=None):
+    def __init__(self, acento, puro=None, segundo=None, nombre="", dorsal=""):
         self.piezas, self.acento, self.puro, self.segundo, self._n = [], acento, puro or acento, segundo or acento, 0
+        self.nombre, self.dorsal, self.sobre = nombre, dorsal, FONDO if _luz(self.puro) > .18 else "FFFFFF"
 
     def _poner(self, tipo, x, y, w, h, ata=None, **mas):
         self._n += 1
@@ -106,10 +111,15 @@ class Hoja:
         self._poner("ButtonItem", x, y, w, h, SimulateKey=False, TriggerSimHubInputName="", TriggerAction="SpotterPlugin." + accion, PressedOpacity=60, BackgroundColor="#00FFFFFF", Childrens=dentro)
 
     # --- lo que se repite en todas las páginas --------------------------------------------------
-    def marco(self):
+    def marco(self, cambio="barra", cambio_a=0, cambio_color=ROJO):
         rpm = f"isnull({J % 'Rpms'},0)/max(1,isnull({J % 'CarSettings_MaxRPM'},1))*100"
+        # Cuándo cambiar: lo que diga SimHub para ese coche, o el tanto por ciento que se haya puesto a mano.
+        ya = f"{rpm}>={cambio_a}" if cambio_a else f"isnull({J % 'CarSettings_RPMRedLineReached'},0)>0"
+        self.luz_de_cambio = (cambio, f"blink('spotter',70,{ya})", cambio_color)
+        if cambio == "fondo":
+            self.rect(0, 0, ANCHO, ALTO, cambio_color, 0, self.luz_de_cambio[1], False)
         self.barra(0, 0, ANCHO, 12, 78, rpm, self.acento)
-        self.rect(0, 0, ANCHO, 12, ROJO, 0, f"{rpm}>95", False)
+        self.rect(0, 0, ANCHO, 12, cambio_color, 0, ya if cambio != "barra" else self.luz_de_cambio[1], False)
         # La radio.
         y = 414
         self.rect(0, y, ANCHO, ALTO - y, "11161C", 0)
@@ -119,7 +129,13 @@ class Hoja:
         self.texto(68, y + 4, ANCHO - 84, 58, idioma.t("Vas 4. Müller detrás a ocho décimas y con gomas más nuevas."), 19, CLARO, 0, f"isnull({S % 'UltimaFrase'},'')", ajusta=True)
 
     def avisos(self):
-        """Encima de todo: coche al lado y banderas."""
+        """Encima de todo: la luz de cambio, coche al lado y banderas."""
+        cual, brilla, color = self.luz_de_cambio
+        if cual == "fondo":   # por encima de las cajas, a medias: se ve de reojo y los datos se siguen leyendo
+            self.rect(0, 0, ANCHO, ALTO, color, 0, brilla, False)["BackgroundColor"] = "#66" + color
+        elif cual == "marco":
+            for x, y, w, h in ((0, 0, ANCHO, 16), (0, ALTO - 16, ANCHO, 16), (0, 0, 16, ALTO), (ANCHO - 16, 0, 16, ALTO)):
+                self.rect(x, y, w, h, color, 0, brilla, False)
         for dato, x, inicio, fin in (("SpotterCarLeft", 0, "0,0.5", "1,0.5"), ("SpotterCarRight", ANCHO - 90, "1,0.5", "0,0.5")):
             self._poner("GradientItem", x, 12, 90, 402, {"Visible": f"isnull({J % dato},0)>0"}, Color=_degradado(ROJO, 85, inicio, fin), BackgroundColor="#00FFFFFF", Visible=False)
         antes = []
@@ -353,28 +369,55 @@ def espera(h, nombre="", dorsal="", animado=True, fondo="aristas", video="", con
     h.texto(376, 436, 400, 30, idioma.t("Tu nota") + ": 83", 17, CLARO, 2, f"if({nota}>0,'{idioma.t('Tu nota')}: '+format({nota},'0'),'')", True)
 
 
+def aviso_de_paradas(h):
+    """Cuando el ingeniero tiene varios planes, el esquema sale solo encima de la página que haya. El programa dice cuándo y cuánto."""
+    import casillas
+    ver = f"isnull({S % 'EsquemaALaVista'},0)>0"
+    h.rect(0, 12, ANCHO, 402, FONDO, 0, ver, False)   # aparte: SimHub recorta un poco las capas y por debajo asomaba la página
+    def dibujar():
+        casillas.paradas(h, 12, 12, ANCHO - 24, 326)
+        h.texto(24, 344, 500, 44, idioma.t("Toca un plan y el ingeniero lo sigue."), 16, SUAVE)
+        h.boton(ANCHO - 200, 346, 188, 44, "Cerrar", "OcultarEsquema")
+    p = _capa(h, 0, 12, ANCHO, 402, dibujar)
+    p.update(Visible=False, Bindings={"Visible": {"Formula": {"Expression": ver}, "Mode": 2, "TargetPropertyName": "Visible"}})
+
+
+def _con_tema(panel, tema, texto):
+    """Cambia los colores de la casa por los del tema, en las piezas y dentro de las fórmulas."""
+    nuevos = dict(zip(TEMAS["noche"][1:], TEMAS[tema][1:]))
+    nuevos[CLARO] = _legible(texto, TEMAS[tema][2])
+    return json.loads(re.sub(r"(?<=#[0-9A-F]{2})(?:" + "|".join(nuevos) + r")\b", lambda m: nuevos[m.group()], json.dumps(panel)))
+
+
 DIBUJOS = {"carrera": carrera, "coche": coche, "rivales": rivales, "mapa": mapa, "ingeniero": ingeniero, "rally": rally}
 
 
-def crear(color="#ffb000", color2="#2f6fd0", paginas=None, **de_espera):
-    puro, segundo = color[1:].upper(), color2[1:].upper()
-    paginas = [p for p in PAGINAS if p in (paginas or PAGINAS)] or ["carrera"]
+def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, **de_espera):
+    import casillas   # usa las medidas y los colores de aquí
+    puro, segundo, propias = color[1:].upper(), color2[1:].upper(), {p["id"]: p for p in propias}
+    paginas = [p for p in dict.fromkeys(paginas or PAGINAS) if p in PAGINAS or p in propias] or ["carrera"]
     ident = lambda que: str(uuid.uuid5(uuid.NAMESPACE_URL, "spotter-ia/tablero/" + que))
     pantallas = []
     for cual in ["espera", *paginas]:
-        h = Hoja(_legible(puro), puro, segundo)
+        h = Hoja(_legible(puro, TEMAS[tema][2]), puro, segundo, de_espera.get("nombre", ""), de_espera.get("dorsal", ""))
         if cual == "espera":
             espera(h, **de_espera)
         else:
-            h.marco()
-            DIBUJOS[cual](h)
+            h.marco(cambio, cambio_a, cambio_color[1:].upper())
+            if cual in propias:
+                casillas.pagina(h, propias[cual]["piezas"])
+            else:
+                DIBUJOS[cual](h)
+            if paradas_solas and cual != "rally":
+                aviso_de_paradas(h)
             h.avisos()
-        pantallas.append({"Name": idioma.t(PAGINAS.get(cual, "Espera")), "InGameScreen": cual != "espera", "IdleScreen": cual == "espera", "PitScreen": False, "ScreenId": ident(cual),
+        pantallas.append({"Name": propias[cual]["nombre"] if cual in propias else idioma.t(PAGINAS.get(cual, "Espera")), "InGameScreen": cual != "espera", "IdleScreen": cual == "espera", "PitScreen": False, "ScreenId": ident(cual),
                           "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": "#FF" + FONDO, "Items": h.piezas})
     ficha = {"Title": NOMBRE, "Author": "Spotter IA", "Description": "Carrera, coche, rivales, mapa, rally y tu ingeniero.", "ScreenCount": float(len(pantallas)), "InGameScreensIndexs": list(range(1, len(pantallas))),
              "IdleScreensIndexs": [0], "PitScreensIndexs": [], "MainPreviewIndex": 1, "IsOverlay": False, "Width": float(ANCHO), "Height": float(ALTO), "MetadataVersion": 2.0}
-    return {"Version": 2, "Id": ident("panel"), "BaseHeight": ALTO, "BaseWidth": ANCHO, "BackgroundColor": "#FF" + FONDO, "Screens": pantallas, "ShowOnScreenControls": True, "IsOverlay": False,
-            "EnableClickThroughOverlay": True, "EnableOnDashboardMessaging": True, "Metadata": ficha}, ficha
+    panel = {"Version": 2, "Id": ident("panel"), "BaseHeight": ALTO, "BaseWidth": ANCHO, "BackgroundColor": "#FF" + FONDO, "Screens": pantallas, "ShowOnScreenControls": True, "IsOverlay": False,
+            "EnableClickThroughOverlay": True, "EnableOnDashboardMessaging": True, "Metadata": ficha}
+    return _con_tema(panel, tema, color_texto[1:].upper()), ficha
 
 
 def direccion():

@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.30beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.31beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -296,6 +296,20 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    2. Pulsa "Ponerlo en SimHub". Dibuja el fondo como un vídeo, y tarda unos segundos. Si no sale en Dash Studio, reinicia SimHub.
    3. En Dash Studio busca "Spotter IA - Dashboard" y ábrelo en la pantalla que quieras.
       En el móvil o una tableta, con el mismo wifi: abre en su navegador la dirección que sale en la pestaña y búscalo en "Quick run".
+   TUS PROPIAS PÁGINAS
+   Pulsa "Página nueva" y elige con qué empiezas, o "Cambiar esta a mi gusto" en una de las de siempre: se hace una copia.
+   Hay 108 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
+   Arrástralo para moverlo, tira de su esquina para cambiar el tamaño y quítalo con la equis. También con el teclado: flechas,
+   mayúsculas con flechas y Supr. Caben ocho páginas tuyas con 24 widgets cada una. En "Páginas y su orden" eliges cuáles salen.
+   Lo que cambias se guarda como borrador; en SimHub no se ve hasta que pulsas "Guardar los cambios".
+   LUZ DE CAMBIO DE MARCHA
+   Elige qué parpadea al subir marcha: la barra de arriba, los bordes o toda la pantalla, y de qué color. Lo hace en el punto que
+   SimHub tenga para tu coche, o desde el tanto por ciento de revoluciones que pongas.
+   ESQUEMA DE PARADAS
+   Cuando el ingeniero tiene varias estrategias, el esquema sale solo unos segundos encima de la página. Toca un plan y lo sigue.
+   También sale al preguntarle por la parada, o con el botón "Ver el esquema de paradas". Se puede quitar en la pestaña Dashboard.
+   FONDO DE LAS PÁGINAS
+   Siete, además de tus dos colores y el de los números.
    Donde el juego no da un dato, sale un guion. Si cambias de idioma, vuelve a ponerlo para que cambien los letreros.
    Al volver a ponerlo se pierde lo que hayas retocado en él: si lo quieres a tu gusto, haz antes una copia en Dash Studio.
 

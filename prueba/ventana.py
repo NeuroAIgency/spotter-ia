@@ -26,6 +26,7 @@ import skins
 import sobre_juego
 import ajustes
 import botones
+import casillas
 import clonar
 import comentarios
 import equipo
@@ -450,6 +451,10 @@ def revisar(datos):
             eleccion = eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"})
             tablero.poner(spotter.DATOS, **eleccion)
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
+            (spotter.DATOS / "tablero_borrador.json").unlink(missing_ok=True)
+        return {}
+    if datos.get("que") == "tablero_borrador":   # lo que se está cambiando y aún no está en SimHub
+        ajustes.guardar_json(spotter.DATOS / "tablero_borrador.json", eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"}))
         return {}
     if datos.get("que") == "clips":
         if datos.get("ver"):
@@ -494,6 +499,15 @@ def hacer_equipo(datos):
 def boton(datos):
     """Asignar botones desde la pantalla, y las acciones que llegan de los controles de SimHub."""
     cual = datos.get("accion")
+    if str(cual).startswith("elegir_plan"):   # un toque en el esquema de paradas del dashboard
+        r, n = esquema(), str(cual)[-1]
+        if r and n.isdigit() and 0 < int(n) <= len(r["planes"]):
+            plan = r["planes"][int(n) - 1]
+            spotter.CARRERA.elegir([] if plan.get("ingeniero") else [{"vuelta": s["vuelta"], "gomas": s["gomas"]} for s in plan["paradas"]])
+            spotter.mostrar_paradas(4)
+        return
+    if cual == "ocultar_paradas":
+        return spotter.mostrar_paradas(0)
     if cual not in botones.ACCIONES:
         return
     que = datos.get("que")
@@ -532,6 +546,25 @@ def datos_de_carrera(plan):
     return d
 
 
+_ESQUEMA = {"hora": -9.0, "datos": {}, "cuantos": 0}
+
+
+def esquema_para_simhub(ahora):
+    """El esquema de paradas en líneas cortas, una por plan, para que el dashboard lo dibuje. Se rehace cada dos segundos: el plugin pregunta más a menudo."""
+    if ahora - _ESQUEMA["hora"] > 2:
+        r = esquema()
+        d = {"EsquemaAqui": 0, **{f"Plan{i}": "" for i in range(1, 5)}}
+        if r:
+            en = lambda v: round(100 * v / r["total"], 1)
+            d["EsquemaAqui"] = round(en(r["posicion"]))
+            for i, p in enumerate(r["planes"][:4], 1):
+                mas = f"+{rapidas.coma(p['mas'])} s" if p["mas"] else "0 s"
+                d[f"Plan{i}"] = "|".join((idioma.t(p["nombre"]), mas, f"P{p['sale']}" if p.get("sale") else "", "1" if p.get("elegido") else "0", ";".join(f"{en(t['desde'])},{en(t['hasta'])},{1 if t['nuevas'] else ''}" for t in p["tramos"][:4]),
+                                          ";".join(f"{en(s['vuelta'])},V{s['vuelta']}" + (f" · {s['litros']} L" if s["litros"] else "") for s in p["paradas"][:3])))
+        _ESQUEMA.update(hora=ahora, datos=d, cuantos=len(r["planes"]) if r else 0)
+    return {**_ESQUEMA["datos"], "EsquemaALaVista": int(ahora < spotter.PARADAS_A_LA_VISTA["hasta"] and _ESQUEMA["cuantos"] > 1)}
+
+
 def resumen_simple():
     """Lo que el plugin publica como propiedades de SimHub, una por línea."""
     plan = spotter.CARRERA.plan or {}
@@ -548,6 +581,7 @@ def resumen_simple():
     datos["ParadaPuesta"] = spotter.PARADA.estado(spotter.LECTOR)["puesta"]
     datos["ReglajePropuesto"] = (spotter.REGLAJE.propuesta or {}).get("detalle", "")
     datos.update(datos_de_carrera(plan))
+    datos.update(esquema_para_simhub(time.monotonic()))
     datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
     for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "Plan", "Curva", "DondePierdes"):
@@ -621,16 +655,21 @@ def conocidos():
     return fichas
 
 
-def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, animado=True, paginas=None, **mas):
+def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, animado=True, paginas=None, propias=(), cambio_a=0, paradas_solas=True, **mas):
     """Lo elegido para el dashboard, siempre con algo que valga. Lo que no se haya tocado sale de la pestaña Equipo y del perfil."""
     e = TALLER.equipo
     suyos = [c for c in e.get("colores") or [] if tablero.es_color(c)] if e.get("nombre") else []
     propio = lambda c, i, serie: c if tablero.es_color(c) else suyos[i] if len(suyos) > i else serie
     limpio = lambda x, n: " ".join(str(x).split())[:n]
+    propias = casillas.limpiar(propias)
+    suyas = [p for p in dict.fromkeys(paginas if isinstance(paginas, list) else []) if p in tablero.PAGINAS or any(p == x["id"] for x in propias)]
+    a = int(cambio_a) if str(cambio_a).isdigit() else 0
     return {"color": propio(color, 0, "#ffb000"), "color2": propio(color2, 1, "#2f6fd0"), "nombre": limpio(e.get("piloto") or spotter.PILOTO.nombre or "" if nombre is None else nombre, 18),
             "dorsal": limpio((e.get("dorsal") or "") if dorsal is None else dorsal, 3), "animado": animado not in (False, "0"),
-            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("textura", tablero.TEXTURAS), ("movimiento", {**tablero.MOVIMIENTOS_3D, **tablero.MOVIMIENTOS}), ("fondo", tablero.FONDOS))},
-            "paginas": [p for p in tablero.PAGINAS if p in (paginas or tablero.PAGINAS)] or list(tablero.PAGINAS)}
+            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("textura", tablero.TEXTURAS), ("movimiento", {**tablero.MOVIMIENTOS_3D, **tablero.MOVIMIENTOS}), ("fondo", tablero.FONDOS), ("tema", tablero.TEMAS))},
+            "cambio": mas["cambio"] if mas.get("cambio") in tablero.CAMBIOS else "barra", "cambio_a": a if 60 <= a <= 99 else 0, "paradas_solas": paradas_solas not in (False, "0"), "propias": propias,
+            **{k: mas[k] if tablero.es_color(mas.get(k)) else "#" + serie for k, serie in (("cambio_color", tablero.ROJO), ("color_texto", tablero.CLARO))},
+            "paginas": suyas or list(tablero.PAGINAS)}
 
 
 def esquema():
@@ -807,8 +846,8 @@ def estado(pestana):
         r["clips"] = spotter.CLIPS.estado()
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "tablero":
-        r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ)}
+        r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
@@ -833,7 +872,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
@@ -895,7 +934,7 @@ class Peticion(BaseHTTPRequestHandler):
             return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
         if ruta == "/api/tablero" and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
-            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(",")}))[0]).encode("utf-8"))
+            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(","), "propias": ajustes.de_texto(q.get("propias", "[]"), [], list)}))[0]).encode("utf-8"))
         if ruta == "/api/caja" and self._autorizada(self.headers.get("X-Token")):
             d = spotter.CAJA.leer(consulta.removeprefix("id="))
             if d:

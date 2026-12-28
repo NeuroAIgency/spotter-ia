@@ -5,7 +5,7 @@ const PISTA = "M70 250C60 190 90 120 150 95C215 68 250 120 300 105C360 87 400 40
 
 function piezaDeTablero(p) {
   if (!p.Visible) return null;
-  const mueve = Object.entries(p.Bindings || {}).filter(([k, b]) => b.Formula.Interpreter === 1), tipo = p.$type.split(".Models.")[1].split(",")[0], e = document.createElement("div"), color = c => c ? `#${c.slice(3)}${c.slice(1, 3)}` : "";
+  const mueve = Object.entries(p.Bindings || {}).filter(([k, b]) => b.Formula.Interpreter === 1 && !b.Formula.Expression.includes("$prop")), tipo = p.$type.split(".Models.")[1].split(",")[0], e = document.createElement("div"), color = c => c ? `#${c.slice(3)}${c.slice(1, 3)}` : "";
   e.style.cssText = `position:absolute;left:${p.Left}px;top:${p.Top}px;width:${p.Width}px;height:${p.Height}px;` + (p.Rotation ? `transform:rotate(${p.Rotation}deg);` : "") + (p.Opacity !== undefined ? `opacity:${p.Opacity / 100};` : "");
   if (mueve.length) { e.mueve = mueve.map(([k, b]) => [k, new Function(b.Formula.Expression)]); Tablero.moviles.push(e); }
   if (tipo === "TextItem") {
@@ -36,11 +36,11 @@ async function cargarLetras(t) {
 
 function verPagina(n) {
   const p = Tablero.panel; if (!p) return; Tablero.pagina = Math.max(0, Math.min(p.Screens.length - 1, n)); const hoja = document.createElement("div"); Tablero.moviles = [];
-  hoja.style.cssText = `position:absolute;left:0;top:0;width:${p.BaseWidth}px;height:${p.BaseHeight}px;transform-origin:0 0;transform:scale(${$("tableroVista").clientWidth / p.BaseWidth});background:#0b0e12`;
+  hoja.style.cssText = `position:absolute;left:0;top:0;width:${p.BaseWidth}px;height:${p.BaseHeight}px;transform-origin:0 0;transform:scale(${$("tableroVista").clientWidth / p.BaseWidth});background:#${p.Screens[Tablero.pagina].BackgroundColor.slice(3)}`;
   Tablero.conVideo = p.Screens[Tablero.pagina].Items.some(x => x.$type.includes("VideoItem"));
-  hoja.append(...p.Screens[Tablero.pagina].Items.map(piezaDeTablero).filter(Boolean)); $("tableroVista").replaceChildren(hoja); animar(hoja, [{opacity: .3}, {opacity: 1}], 200);
+  hoja.append(...p.Screens[Tablero.pagina].Items.map(piezaDeTablero).filter(Boolean)); const misma = Tablero.vista === Tablero.pagina; Tablero.vista = Tablero.pagina; $("tableroVista").replaceChildren(hoja); if (!misma) animar(hoja, [{opacity: .3}, {opacity: 1}], 200); if (ultimo.tablero) pintarEditor(ultimo.tablero);
   $("tableroVista").setAttribute("aria-label", `${T("Vista previa")}: ${p.Screens[Tablero.pagina].Name}`);
-  $("tableroPaginas").replaceChildren(...p.Screens.map((s, i) => { const b = document.createElement("button"); b.className = "boton" + (i === Tablero.pagina ? " activo" : ""); b.textContent = s.Name; b.setAttribute("aria-pressed", i === Tablero.pagina); b.onclick = () => verPagina(i); return b; }));
+  $("tableroPaginas").replaceChildren(...p.Screens.map((s, i) => { const b = document.createElement("button"); b.className = "boton" + (i === Tablero.pagina ? " activo" : ""); b.textContent = s.Name; b.setAttribute("aria-pressed", i === Tablero.pagina); b.onclick = () => { Editor.elegido = -1; verPagina(i); }; return b; }));
 }
 
 /** Un solo dibujante para todo: cada lienzo con WebGL propio agotaría la gráfica. */
@@ -97,14 +97,14 @@ function moverTablero() {
 }
 
 async function pedirTablero() {
-  const e = Tablero.elegido, q = new URLSearchParams({...e, animado: e.animado ? 1 : 0, paginas: e.paginas.join(",")}).toString(); if (q === Tablero.firma) return; Tablero.firma = q;
+  const e = Tablero.elegido, q = new URLSearchParams({...e, animado: e.animado ? 1 : 0, paradas_solas: e.paradas_solas ? 1 : 0, paginas: e.paginas.join(","), propias: JSON.stringify(e.propias)}).toString(); if (q === Tablero.firma) return; Tablero.firma = q;
   const r = await fetch("/api/tablero?" + q, {headers: {"X-Token": TOKEN}}); if (r.ok && Tablero.firma === q) { Tablero.panel = await r.json(); verPagina(Tablero.pagina); }
 }
 
-const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", "estilo", "textura", "movimiento", "fondo", "animado", "paginas"];
+const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", "estilo", "textura", "movimiento", "fondo", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas"];
 function pintarTablero(t) {
-  if (!Tablero.elegido) Tablero.elegido = Object.fromEntries(DE_TABLERO.map(k => [k, structuredClone(t[k])]));
-  const e = Tablero.elegido, distinto = DE_TABLERO.some(k => String(e[k]) !== String(t[k])), tocar = (k, v) => { e[k] = v; pintarTablero(ultimo.tablero); };
+  if (!Tablero.elegido) Tablero.elegido = Object.fromEntries(DE_TABLERO.map(k => [k, structuredClone((t.borrador || t)[k])]));
+  const e = Tablero.elegido, distinto = DE_TABLERO.some(k => JSON.stringify(e[k]) !== JSON.stringify(t[k])), tocar = (k, v) => { e[k] = v; pintarTablero(ultimo.tablero); };
   cambio("tableroColores", [e.color, e.color2], c => c.replaceChildren(...PAREJAS.map(([a, b]) => { const x = document.createElement("button"), si = a === e.color && b === e.color2; x.className = "tinte" + (si ? " activo" : ""); x.style.background = `linear-gradient(115deg,${a} 50%,${b} 50%)`; x.setAttribute("aria-label", `${a} ${b}`); x.setAttribute("aria-pressed", si); x.onclick = () => { e.color2 = b; tocar("color", a); }; return x; })));
   for (const [id, k] of [["tableroColor", "color"], ["tableroColor2", "color2"], ["tableroNombre", "nombre"], ["tableroDorsal", "dorsal"]]) { const x = $(id); if (x !== document.activeElement) x.value = e[k]; x.oninput = () => { if (k === "nombre" || k === "dorsal") Tablero.pagina = 0; tocar(k, x.value); }; }
   const deEspera = (k, v) => { Tablero.pagina = 0; tocar(k, v); };
@@ -113,11 +113,9 @@ function pintarTablero(t) {
   pintarMiniaturas(t);
   if (Tablero.cargadas === 2) pintarMuestras(t);
   $("tableroAnimado").disabled = e.fondo === "liso"; $("tableroAnimado").checked = e.animado; $("tableroAnimado").onchange = x => { Tablero.pagina = 0; tocar("animado", x.target.checked); };
-  cambio("tableroCuales", [e.paginas, Object.keys(t.todas)], c => c.replaceChildren(...Object.entries(t.todas).map(([k, n]) => { const l = el("label", null, "marca"), i = document.createElement("input"); i.type = "checkbox"; i.checked = e.paginas.includes(k); i.disabled = i.checked && e.paginas.length === 1;
-    i.onchange = () => tocar("paginas", Object.keys(t.todas).filter(x => x === k ? i.checked : e.paginas.includes(x))); l.append(i, el("span", n)); return l; })));
   poner("tableroPoner", t.puesto ? distinto ? "Guardar los cambios" : "Volver a ponerlo" : "Ponerlo en SimHub"); $("tableroQuitar").hidden = !t.puesto; $("tableroPoner").classList.toggle("principal", !t.puesto || distinto);
   $("tableroMovil").hidden = !t.direccion; poner("tableroDireccion", t.direccion);
-  cargarLetras(t); pedirTablero();
+  pintarPaginas(t); pintarColoresYLuz(t); pintarEditor(t); cargarLetras(t); pedirTablero();
   // Con un fondo ligero el dashboard no cambia al tocar el dorsal, pero la imagen sí.
   const ligero = JSON.stringify(e); if (Tablero.pagina === 0 && !(e.fondo in FONDOS_LUZ) && Tablero.panel && Tablero.ligero !== ligero) verPagina(0); Tablero.ligero = ligero;
 }
