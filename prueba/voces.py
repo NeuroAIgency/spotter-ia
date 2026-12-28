@@ -6,6 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+import idioma
+
 POR_DEFECTO = "Hombre 1"
 
 # nombre: (motor, modelo, tono, lentitud, temblor)
@@ -23,21 +25,45 @@ MIAS = "mis_voces"
 NIVEL = 0.16
 
 _cargado = {}
+_sin_voz = set()  # voces propias que no se han podido pasar a un idioma
 # Ninguno de los motores admite dos frases a la vez.
 _turno = threading.Lock()
 
 
 def lista(carpeta):
-    mias = sorted(p.stem for p in (carpeta / MIAS).glob("*.safetensors") if not p.stem.endswith(".tmp"))
-    return mias + list(VOCES)
+    # Con un punto en el nombre son copias a medias o la misma voz aprendida para otro idioma.
+    mias = sorted({p.stem for p in (carpeta / MIAS).glob("*.*") if p.suffix in (".safetensors", ".wav") and "." not in p.stem})
+    return mias + [v for v, d in VOCES.items() if d[0] != "piper" or idioma.codigo() == "es"]
 
 
 def _buscar(carpeta, nombre):
-    if nombre in VOCES:
+    if nombre in VOCES and (VOCES[nombre][0] != "piper" or idioma.codigo() == "es"):
         return VOCES[nombre]
-    if (carpeta / MIAS / f"{nombre}.safetensors").exists():
+    if nombre in lista(carpeta) and nombre not in VOCES and _en_este_idioma(carpeta / MIAS, nombre):
         return ("mia", nombre, 1.0, 1.0, 0.0)
     return VOCES[POR_DEFECTO]
+
+
+def _archivo(carpeta, nombre):
+    return carpeta / (f"{nombre}.safetensors" if idioma.codigo() == "es" else f"{nombre}.{idioma.codigo()}.safetensors")
+
+
+def _en_este_idioma(carpeta, nombre):
+    """Cada idioma tiene su modelo: la voz se aprende otra vez, de la misma grabación, la primera vez que hace falta."""
+    if _archivo(carpeta, nombre).exists():
+        return True
+    clave = (nombre, idioma.codigo())
+    if clave in _sin_voz:
+        return False
+    import clonar
+
+    try:
+        clonar.aprender(carpeta / f"{nombre}.wav", _archivo(carpeta, nombre))
+        return True
+    except (OSError, RuntimeError) as e:
+        _sin_voz.add(clave)
+        print("Esa voz se copió en otro idioma. Grábala de nuevo para usarla en este; mientras, uso otra.", str(e)[:200])
+        return False
 
 
 def _una_vez(clave, crear):
@@ -79,14 +105,14 @@ def _piper(carpeta, modelo):
 def _generar(carpeta, motor, modelo, tono, lentitud, texto):
     if motor == "super":
         tts = _super(carpeta)
-        audio, _ = tts.synthesize(texto, voice_style=tts.get_voice_style(voice_name=modelo), lang="es",
+        audio, _ = tts.synthesize(texto, voice_style=tts.get_voice_style(voice_name=modelo), lang=idioma.codigo(),
                                   speed=1.05 / (tono * lentitud))
         return np.asarray(audio, dtype=np.float64).squeeze(), tts.sample_rate
     if motor == "mia":
         import clonar
 
         with tempfile.TemporaryDirectory() as temporal:
-            return clonar.hablar(carpeta / MIAS / f"{modelo}.safetensors", texto, Path(temporal) / "voz.wav")
+            return clonar.hablar(_archivo(carpeta / MIAS, modelo), texto, Path(temporal) / "voz.wav")
     trozos = list(_piper(carpeta, modelo).synthesize(texto))
     return np.concatenate([t.audio_float_array for t in trozos]).astype(np.float64), trozos[0].sample_rate
 

@@ -7,7 +7,7 @@ const Radio = {e: "", trozos: [], trozo: -1, voz: null, aviso: 0};
 const PIES = {arrancando: "Arrancando. La primera vez puede tardar un minuto.", escuchando: "Te escucho", pensando: "Pensando", elegir: "Pulsa el botón que quieras usar"};
 
 function subtitulo(texto, clase = "") {
-  const s = $("subtitulo"), firma = clase + texto; if (s.dataset.firma === firma) return; s.dataset.firma = firma; s.className = clase; s.textContent = texto;
+  const s = $("subtitulo"), firma = clase + texto; if (s.dataset.firma === firma) return; s.dataset.firma = firma; s.className = clase; s.textContent = T(texto);
   if (texto) animar(s, [{opacity: 0, transform: "translateY(6px)"}, {opacity: 1, transform: "none"}], 220);
 }
 // Parte lo que dice en renglones y reparte el tiempo según lo largo que es cada palabra.
@@ -50,7 +50,7 @@ async function conectar() {
 
 // --- números que cambian -------------------------------------------------------
 function rodar(e, texto, sentido, clase) {
-  if (e.textContent === texto) return; const habia = e.textContent !== "–" && texto !== "–"; e.textContent = texto; if (!habia) return;
+  texto = T(texto); if (e.textContent === texto) return; const habia = e.textContent !== "–" && texto !== "–"; e.textContent = texto; if (!habia) return;
   animar(e, [{transform: `translateY(${sentido * 60}%)`, opacity: 0}, {transform: "none", opacity: 1}], 380);
   if (clase && !Bola.quieta()) { e.classList.remove("sube", "baja", "brilla"); void e.offsetWidth; e.classList.add(clase); }
 }
@@ -66,7 +66,7 @@ function reordenar(cuerpo, filas) {
   const viejas = new Map([...cuerpo.children].map(tr => [tr.dataset.k, tr]));
   const nuevas = filas.map(f => {
     const k = f.k + "#" + (vistos[f.k] = (vistos[f.k] || 0) + 1), tr = viejas.get(k) || el("tr"); tr.dataset.k = k; tr.className = f.clase || "";
-    f.celdas.forEach((x, i) => { const td = tr.children[i] || tr.appendChild(el("td")), t = String(x ?? ""); if (td.textContent !== t) td.textContent = t; }); return tr;
+    f.celdas.forEach((x, i) => { const td = tr.children[i] || tr.appendChild(el("td")), t = i < 3 ? String(x ?? "") : T(String(x ?? "")); if (td.textContent !== t) td.textContent = t; }); return tr;
   });
   if (nuevas.length !== cuerpo.children.length || nuevas.some((tr, i) => cuerpo.children[i] !== tr)) cuerpo.replaceChildren(...nuevas);
   if (quieto) return;

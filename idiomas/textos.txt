@@ -1,0 +1,1207 @@
+0|Arrancando...
+1|Voz 100 %
+2|Carrera
+3|Rivales
+4|Telemetría
+5|Coche
+6|Piloto
+7|Equipo
+8|Ingeniero
+9|Botones
+10|Mi voz
+11|Revisión
+12|Que se presente
+13|Ver toda la revisión
+14|Tramo
+15|Contra el reloj
+16|Ahora
+17|Última pasada
+18|Tu mejor
+19|Posición
+20|Vuelta
+21|Tiempos
+22|Actual
+23|Última
+24|Mejor
+25|Combustible
+26|Consumo por vuelta
+27|Vueltas que puedes dar
+28|Pedales y pista
+29|Aire y asfalto
+30|Gasolina
+31|Bandera
+32|Dónde pierdes tiempo
+33|Plan del ingeniero
+34|Gomas: igual
+35|Sin gomas
+36|Las cuatro
+37|Delanteras
+38|Traseras
+39|Poner
+40|¿En qué puesto salgo?
+41|Que la IA la deje puesta en el juego
+42|Neumáticos
+43|Radio
+44|Aquí verás lo que os decís. Mantén el botón de hablar y pregúntale algo.
+45|Para hablar, mantén
+46|Cambiar botón
+47|Ver también los mensajes técnicos
+48|Pos
+49|Con respecto a ti
+50|En pista
+51|Paradas
+52|Todavía no llegan datos de rivales.
+53|Reglaje
+54|Lo pongo yo
+55|Lo pone la IA
+56|Aplicar
+57|Deshacer
+58|¿Qué le toco?
+59|Créame un reglaje
+60|Cómo va el coche
+61|Curvas
+62|Entrada
+63|Medio
+64|Salida
+65|Explícamelo
+66|Entrenador: corrígeme al salir de cada curva (en práctica)
+67|Tu forma de conducir
+68|Tus notas
+69|Tu evolución
+70|Récords por circuito o tramo
+71|Circuito
+72|Récord
+73|Vueltas
+74|Punto débil
+75|Lo que sé de ti
+76|Recordar
+77|Tus sesiones
+78|Aquí irán quedando tus sesiones, vuelta a vuelta o tramo a tramo.
+79|Cuándo
+80|Tipo
+81|Puesto
+82|Guardar para Excel
+83|Cerrar
+84|Tiempo de cada vuelta, o de cada pasada en rally. Los puntos huecos no son válidos. Las vueltas que pasan por boxes no se miden.
+85|Lo que más corres
+86|Reglajes que hemos probado
+87|Tu equipo, pintado en tu coche
+88|De momento funciona con Assetto Corsa, y no encuentro el juego. Abre INSTALAR.bat y dile dónde está.
+89|Nuevo
+90|Borrar
+91|Nombre
+92|Dorsal
+93|Colores y dibujo
+94|Imágenes, textos y dorsales
+95|Imagen o logo
+96|Texto
+97|Código QR
+98|Logo de Spotter IA
+99|Añade algo y arrástralo por el coche.
+100|Piezas del coche
+101|Izquierda
+102|Derecha
+103|Delante
+104|Detrás
+105|Arriba
+106|Arrastra el coche para girarlo y las pegatinas para moverlas.
+107|Crear en el juego
+108|Calidad normal
+109|Calidad alta
+110|Crear en todos mis coches
+111|Pintar solo cualquier coche con el que salga a pista
+112|Quitar esta skin de todos los coches
+113|Personaje
+114|Voz
+115|Sonido de radio
+116|Cuánto habla por su cuenta
+117|Nada: solo cuando le pregunto
+118|Poco: estrategia, golpes y última vuelta
+119|Normal: además comenta lo que pasa
+120|Mucho: parte cada 3 vueltas
+121|No molestar: que no comente nada hasta que lo quite
+122|Avisos de coches a los lados y banderas
+123|Pantalla
+124|Animaciones (quítalas si el juego va justo)
+125|Sonido
+126|Micrófono: por dónde te oye
+127|Probar: grabar y escuchar
+128|Salida: por dónde habla
+129|Probar: que hable
+130|Buscar de nuevo
+131|Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.
+132|Crear mi voz
+133|El ingeniero puede hablar con tu voz. La primera vez son unos 15 minutos en total; las siguientes, menos de 2. Necesitas Internet y unos 2 GB libres.
+134|Empezar
+135|El clonador es gratis, pero su creador pide una cuenta en Hugging Face. Usa la misma cuenta en los tres pasos:
+136|Entra o regístrate (te mandan un correo para confirmar). Vuelve a esa página, rellena lo que pida y pulsa el botón de aceptar. Debe decir que ya tienes acceso.
+137|Abrir esa página
+138|Pulsa
+139|Create new token
+140|, elige arriba
+141|Read
+142|(no Fine-grained), ponle cualquier nombre y créala. Cópiala entera: empieza por hf_ y solo se ve una vez.
+143|Pégala aquí. Se guarda solo en tu PC; no se la pases a nadie.
+144|Comprobar
+145|Sin ruido ni música, a un palmo del micrófono. Pulsa Grabar, lee el texto entero con el tono que quieras que tenga y pulsa Parar.
+146|Grabar
+147|Crear voz
+148|Es mi voz, o tengo permiso de quien habla
+149|Qué funciona
+150|Comprobar ChatGPT otra vez
+151|Sugerencias y fallos
+152|Algo falla
+153|Tengo una idea
+154|Otra cosa
+155|Adjuntar el informe técnico
+156|Enviar
+157|Guardar el informe en el Escritorio
+158|Llega a quien hace el programa. El informe lleva el registro con lo que habéis dicho por radio, tus ajustes y los datos de la sesión, con los nombres de los rivales. No lleva claves, voces, grabaciones ni tu historial.
+159|Versión
+160|Actualizar ahora
+161|Buscar versión nueva
+162|Actualizar solo: baja las versiones nuevas sin que estés en pista y las instala al abrir SimHub
+163|Spotter IA
+164|Volumen de la voz
+165|Litros
+166|Litros a repostar
+167|Buscar un dato: fuel, tyre, lap...
+168|Buscar un dato
+169|Quién ajusta el coche
+170|Tu nombre
+171|Por ejemplo: prefiero un coche que subvire
+172|Algo que deba recordar
+173|Diseño
+174|Nombre del equipo
+175|El coche en 3D. Arrastra para girarlo o para mover lo que lleva puesto.
+176|Calidad
+177|Personalidad del ingeniero
+178|Cuánto habla
+179|Clave de Hugging Face
+180|Nombre de la voz
+181|Qué es
+182|Cuéntalo
+183|Qué hacías, qué ha pasado y qué esperabas. Si es de un juego o un coche, di cuál.
+184|Cómo contestarte
+185|Correo o Discord, si quieres respuesta
+186|Mantén pulsado para hablar
+187|POST
+188|X-Token
+189|Delantera izq.
+190|Delantera der.
+191|Trasera izq.
+192|Trasera der.
+193|Acelerador
+194|Freno
+195|Embrague
+196|Sal a pista y aquí verás la estrategia.
+197|Necesito estar en carrera y un par de vueltas para hacer las cuentas.
+198|Sin paradas
+199|medio aviso
+200|medio ok
+201|Faltan {0} de combustible: hay que ahorrar.
+202|Muy justos, sobran {0}: ahorra.
+203|Te sobran {0} de combustible.
+204|Parar en la vuelta {0}
+205|Motivo: {0}. Ventana: vueltas {1} a {2}.
+206|(mínimo {0} paradas)
+207|Repostar {0}{1}.
+208|Neumáticos: {0}.
+209|Goma en meta sin cambiar: {0} %.
+210|de {0} coches
+211|quedan {0} vueltas
+212|quedan {0}
+213|MPH
+214|de {0}
+215|En boxes
+216|Frenos
+217|{0} km
+218|Este juego no manda el tiempo ni la distancia del tramo.
+219|En marcha
+220|Quedan {0} km
+221|Tramo acabado
+222|Esperando la salida
+223|Se compara en marcha con tu mejor pasada
+224|Sale a partir de la segunda pasada
+225|con tu mejor pasada
+226|En tu última pasada no hay nada que pese, o fue la mejor.
+227|Al acabar la segunda pasada verás en qué kilómetros se te va el tiempo.
+228|Botón de hablar
+229|SimHub
+230|Arrancando el ingeniero
+231|No encuentro SimHub
+232|Casi listo
+233|Todo listo. Sal a pista.
+234|Está cargando la voz y el reconocimiento. La primera vez puede tardar un minuto.
+235|Arregla esto y entra en un juego:
+236|En cuanto entres en un juego y salgas a pista, aquí verás la carrera. Mientras, ya puedes hablar con él.
+237|En un tramo corres solo contra el reloj.
+238|· en boxes
+239|{0} datos en directo de SimHub
+240|Sin datos todavía.
+241|Voz {0} %
+242|Comentarios:
+243|Conectado:
+244|No veo ningún volante ni mando. Puedes usar el teclado.
+245|Asignar
+246|Quitar
+247|boton fantasma
+248|Probar
+249|Pulsa ahora el botón...
+250|Sin asignar
+251|Cancelar
+252|Cambiar
+253|A fondo
+254|Sin gas ni freno
+255|Gas y freno a la vez
+256|ABS actuando
+257|Control de tracción actuando
+258|Variación entre vueltas
+259|Conectado con Assetto Corsa: {0}.
+260|Esta sesión no deja cambiar el reglaje.
+261|Listo para cambiar.
+262|Para aplicar, abre el menú de reglajes en boxes.
+263|Abre Assetto Corsa para que pueda ver y cambiar el reglaje.
+264|Puedo aconsejarte en cualquier juego. Ponerlo yo solo, en Assetto Corsa con Custom Shaders Patch.
+265|Sin cambios pendientes.
+266|Para corregir que
+267|Esperando a que abras el menú de reglajes en boxes.
+268|{0} de curvas {1}
+269|En rally vas de lado aposta, así que no mido si el coche subvira o sobrevira. Dime tú qué hace ("se va de morro al entrar", "rebota en los baches") y te digo qué cambiar.
+270|Con {0} vueltas. Subvira: se va de morro. Sobrevira: se va de atrás.
+271|Da dos o tres vueltas limpias, sin pasar por boxes, y aquí verás si el coche se va de morro o de atrás en cada tipo de curva.
+272|Curva {0}
+273|Tu última pasada es la mejor o casi.
+274|Tu última vuelta es la mejor o casi.
+275|Aún no hay ningún tramo acabado.
+276|Aún no hay vueltas.
+277|Cuánto vas a fondo, si pisas gas y freno a la vez, cuánto actúan el ABS y el control de tracción.
+278|Sale al acabar un tramo.
+279|Sale con tus primeras vueltas limpias.
+280|El micrófono que use Windows
+281|La salida que use Windows
+282|{0} min {1} s
+283|Van {0}.
+284|Parar
+285|#voz .boton:not(#crear)
+286|no encuentro
+287|(sin asignar)
+288|Puesto en el juego
+289|Apuntado (ponlo tú en el juego)
+290|Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat.
+291|Aún no hay parada puesta en el juego.
+292|En este juego la parada la tienes que poner tú.
+293|El motor se ha parado. Reinicia SimHub.
+294|nav button
+295|Arrancando. La primera vez puede tardar un minuto.
+296|Te escucho
+297|Pensando
+298|Pulsa el botón que quieras usar
+299|Hablando
+300|la bola
+301|, o la bola
+302|Radio lista. Mantén {0} para hablar{1}.
+303|Sin conexión con el motor. Reinicia SimHub si no vuelve.
+304|Informe
+305|polygon[fill-opacity], circle, polygon[stroke-dasharray]
+306|nav button[aria-selected=true]
+307|DOMContentLoaded
+308|Enter
+309|Radar:
+310|sin datos
+311|{0} vueltas en {1} sesiones. {2} carreras acabadas, {3} victorias, {4} podios.
+312|Aún no nos conocemos. Rueda un poco y aquí irá saliendo tu perfil.
+313|igual que antes
+314|{0}{1} que antes
+315|Las 10 sesiones anteriores
+316|display:inline-block;width:18px;border-top:2px {0} {1};vertical-align:middle;margin-right:6px
+317|faltan datos
+318|Tu punto fuerte es {0} y lo que más puedes mejorar, {1}. Pasa el ratón por cada una para ver cómo se mide.
+319|La nota total sale cuando hay al menos tres. Ritmo necesita rivales; defensa y adelantamientos, tres duelos en carrera. Pasa el ratón por cada una para ver cómo se mide.
+320|Olvidar
+321|Cuéntale cosas hablando ("me gusta que el coche subvire", "corro los jueves") y las recordará. También puedes escribirlas aquí.
+322|{0} vueltas
+323|Circuitos
+324|Coches
+325|Todavía nada.
+326|sin probar
+327|▲ {0} s mejor
+328|▼ {0} s peor
+329|Aquí quedará cada reglaje que ponga la IA y si fuiste más rápido con él.
+330|Hacen falta dos sesiones con cuatro vueltas limpias o más.
+331|Nota por sesión, de {0} a {1}
+332|Rally
+333|Clasificación
+334|Práctica
+335|Contrarreloj
+336|Sin nombre
+337|Sin acabar
+338|{0} de {1}
+339|{0} con {1}
+340|pasada medida
+341|pasadas medidas
+342|vueltas medidas
+343|mejor {0}
+344|media {0}
+345|saliste {0} y acabaste {1}
+346|Con dos vueltas o pasadas, aquí sale la gráfica.
+347|Tiempo por vuelta. La mejor, {0}; la última, {1}.
+348|La mejor
+349|· puesto {0}
+350|· no válida
+351|Vuelta {0}: {1}\n{2}{3}{4}
+352|Bien
+353|Falla
+354|Atención
+355|Pendiente
+356|No es eso, cambiar
+357|Entrar en ChatGPT
+358|Elegir otro
+359|nav button[data-t="{0}"]
+360|scale(0) rotate(-40deg)
+361|Prueba {0}.
+362|La versión nueva ya está puesta, pero falta cambiar el plugin. Se cierra SimHub, Windows te pide permiso y se vuelve a abrir solo.
+363|La última vez falló: {0}
+364|La prueba {0} está bajada. {1}
+365|Cambiar el plugin
+366|Qué trae la prueba {0}
+367|Qué ha cambiado en la prueba {0}
+368|Falta cambiar el plugin
+369|Versión nueva: prueba {0}
+370|Guardando...
+371|Guardado en el Escritorio: {0}
+372|No he podido guardarlo:
+373|sin motivo
+374|No he podido guardarlo.
+375|Enviando...
+376|No he podido enviarlo.
+377|Actualizando. Vuelve en unos segundos.
+378|Liso
+379|Franjas
+380|Flecha
+381|Dos tonos
+382|Degradado
+383|Onda
+384|Mitades
+385|Panal
+386|Cristales
+387|Techo a contraste
+388|Rayas
+389|Tu imagen
+390|Velocidad
+391|Ángulos
+392|Líneas
+393|Camuflaje de prototipo
+394|Sin trama
+395|Rayas finas
+396|Cuadros
+397|Puntos
+398|Camuflaje
+399|Triángulos
+400|Carbono
+401|Espiga
+402|Puntos que crecen
+403|Tu imagen repetida
+404|La pantalla no puede dibujar en 3D en este PC.
+405|EXT_color_buffer_float
+406|WEBGL_compressed_texture_s3tc
+407|EXT_texture_compression_bptc
+408|DX10
+409|DXT1
+410|DXT3
+411|DXT5
+412|Condensada
+413|Bahnschrift Condensed
+414|Bahnschrift
+415|DIN Condensed
+416|Arial Narrow
+417|Gruesa
+418|Arial Black
+419|Helvetica Neue
+420|Cartel
+421|Arial Narrow Bold
+422|Digital
+423|A mano
+424|Segoe Script
+425|Brush Script MT
+426|Clásica
+427|Times New Roman
+428|no llega
+429|TU EQUIPO
+430|PILOTO
+431|700 {0}px {1}
+432|No encuentro qué pieza de este coche es la carrocería. Elígela tú en «Piezas del coche».
+433|Abriendo el coche...
+434|La tarjeta gráfica ha soltado el dibujo. Vuelve a elegir el coche.
+435|No puedo con este coche:
+436|Este coche no trae plantilla para skins: solo se le puede cambiar el color.
+437|Este coche usa el mismo trozo de textura en los dos costados. Ahí no se pueden poner textos ni imágenes: en uno saldrían del revés.
+438|Este coche no trae una base sin dibujos: se pinta liso, sin sus líneas y juntas.
+439|En blanco
+440|No he podido guardar:
+441|700 30px {0}
+442|Ponle un nombre al equipo.
+443|Creando la skin...
+444|Creada. Poniéndosela al coche en el juego...
+445|Creada. La tienes entre las skins de este coche en Content Manager.
+446|No he podido crearla:
+447|Parando...
+448|Sí, en los {0}
+449|MB
+450|GB
+451|Se va a crear en {0} coches. Ocupa unos {1} y tarda unos segundos por coche. Mejor con el juego cerrado.
+452|{0} de {1}: {2}
+453|WEBGL_lose_context
+454|Parado.
+455|{0}Creada en {1} coches.
+456|No he podido en {0}: {1}{2}.
+457|¿Seguro? Quitarla
+458|Quitada de {0} coches.
+459|No estaba en ningún coche.
+460|No he podido quitarla:
+461|No he podido pintar solo este coche:
+462|No he podido abrir esa imagen:
+463|formato desconocido
+464|Principal
+465|Segundo
+466|Detalle
+467|Trama
+468|Colores
+469|Dibujo
+470|Cambiar la imagen
+471|Elegir la imagen
+472|Tamaño
+473|Inclinación
+474|Dónde
+475|En todo
+476|En el color principal
+477|En el segundo color
+478|Grosor
+479|Intensidad
+480|Conservar las líneas y sombras del coche
+481|Dorsal {0}
+482|Imagen
+483|los dos costados
+484|costado izquierdo
+485|costado derecho
+486|{equipo}, {piloto} y {dorsal} se cambian solos por los tuyos.
+487|Quitar el fondo liso
+488|De un solo color
+489|Color
+490|Dirección
+491|Cuanto más corta, más grandes los cuadros y mejor se lee.
+492|Fondo
+493|Forma
+494|Símbolo y nombre
+495|Solo el símbolo
+496|Solo el nombre
+497|Segundo color
+498|Con borde
+499|Letra
+500|Placa
+501|Sin placa
+502|Redonda
+503|Cuadrada
+504|Color de la placa
+505|Color del borde
+506|Giro
+507|Sitio
+508|Duplicar
+509|Subir encima
+510|Elige un coche para ver sus piezas.
+511|Color de
+512|Con el diseño
+513|De un color
+514|Como venía
+515|El que llevas ahora
+516|El último que has usado
+517|Todos
+518|Creada y puesta. Mira el coche en el juego.
+519|Creada, pero no he podido ponérsela en marcha ({0}). Elígela en Content Manager la próxima vez que entres.
+520|NeuroAIgency/spotter-ia
+521|SpotterIA.zip
+522|SpotterIA.Piezas.dll
+523|SpotterIA.dll
+524|GitHub ha contestado {0}. Lo intento más tarde.
+525|Todavía no hay ninguna versión publicada.
+526|No he podido actualizar: {0}
+527|Buscando versión nueva...
+528|Tienes la última versión.
+529|La prueba {0} no arrancó en este PC y la he descartado. Espero a la siguiente.
+530|Se instalará la próxima vez que abras SimHub.
+531|la descarga no viene de donde debe
+532|Bajando la prueba {0}...
+533|el archivo es demasiado grande
+534|el archivo ha llegado dañado
+535|el archivo trae rutas raras
+536|la versión publicada está incompleta
+537|Actualizando componentes. Puede tardar unos minutos.
+538|CREATE_NO_WINDOW
+539|no he podido instalar los componentes:
+540|Instalando la prueba {0}...
+541|SpotterIA
+542|La versión nueva no arranca. Vuelvo a la anterior.
+543|Bypass
+544|Hidden
+545|CREATE_NEW_PROCESS_GROUP
+546|Ese aparato ya no está conectado.
+547|Ahora mismo se está usando el sonido. Vuelve a pulsar en un momento.
+548|Hablar con el ingeniero
+549|Mantener pulsado
+550|Subir la voz
+551|Vale una ruleta
+552|Bajar la voz
+553|Corta lo que esté diciendo
+554|Que se calle ahora
+555|Repetir lo último
+556|Activa o quita los comentarios que hace por su cuenta
+557|No molestar
+558|Activa o quita los avisos de coches a los lados y banderas
+559|Avisos de spotter
+560|Al instante, sin gastar ChatGPT
+561|¿Cómo voy de gasolina?
+562|¿Cómo van las gomas?
+563|¿A quién tengo cerca?
+564|¿Cuál es el plan?
+565|Lo piensa ChatGPT
+566|Parte de carrera
+567|La deja puesta en el menú del juego
+568|Pon la parada del plan
+569|Parada: con gomas
+570|Parada: sin gomas
+571|Parada: un litro más
+572|Parada: un litro menos
+573|Compara parar con gomas y sin gomas
+574|Cambia entre la IA y tú
+575|¿Quién prepara la parada?
+576|En práctica, te corrige al salir de cada curva
+577|Entrenador curva a curva
+578|Lo piensa ChatGPT con tus últimas vueltas
+579|¿Dónde pierdo tiempo?
+580|Cambios para lo que más falla, con lo medido
+581|¿Qué le toco al coche?
+582|Repasa todo: equilibrio en cada tipo de curva, caídas y presiones
+583|Aplicar los cambios
+584|Pone en el juego lo que ha propuesto
+585|Deshacer los cambios
+586|Vuelve a como estaba antes
+587|¿Quién ajusta el coche?
+588|Preguntas
+589|Parada en boxes
+590|Coche y conducción
+591|tecla {0}
+592|botón {0} de {1}
+593|cruceta {0} de {1}
+594|Av Pág
+595|Escape
+596|Espacio
+597|Intro
+598|Re Pág
+599|Retroceso
+600|Tabulador
+601|Fin
+602|Inicio
+603|Insert
+604|Supr
+605|{0} del bloque numérico
+606|número {0}
+607|Atención, piloto, aquí tu ingeniero. Salimos cuartos y tenemos a Müller pegado detrás, así que las dos primeras curvas, con cabeza. ¿Me recibes bien? Perfecto. La pista está a treinta y un grados y las gomas tardarán una vuelta en coger temperatura. ¡Venga, que hoy sí! Si ves bandera amarilla, levanta el pie y avísame. Quedan veinte vueltas, gasolina justa, y ni un solo error en la última chicane.
+608|Hola, así es como sueno con tu voz. ¿Salimos a pista?
+609|No puedo conectar con Hugging Face. Revisa Internet y vuelve a intentarlo.
+610|El clonador lleva más de {0} minutos sin contestar. Vuelve a intentarlo.
+611|El clonador se ha cerrado solo (código {0}).\n{1}
+612|GatedRepoError
+613|RepositoryNotFoundError
+614|Hugging Face no deja descargar el modelo: falta aceptar las condiciones con la misma cuenta de la clave.
+615|Connect
+616|LocalEntryNotFound
+617|Offline
+618|Timeout
+619|No se ha podido descargar el modelo. Revisa Internet y vuelve a intentarlo.
+620|No queda sitio en el disco. Hacen falta unos 2 GB libres.
+621|El clonador ha fallado: {0}: {1}
+622|No se ha podido instalar el clonador. Revisa Internet y repite.
+623|Eso no parece una clave. Empieza por "hf_" y no lleva espacios. Cópiala con su botón Copy.
+624|Hugging Face dice que esa clave no vale. Crea otra y cópiala entera.
+625|La clave de «{0}» es de tipo Fine-grained y no sirve. Crea una de tipo Read.
+626|La clave está bien, pero la cuenta «{0}» no ha aceptado las condiciones. Haz el paso 1 con esa misma cuenta y pulsa Comprobar otra vez.
+627|La clave guardada ya no vale. Crea otra y pégala.
+628|Hugging Face no responde bien ahora mismo. Prueba en unos minutos.
+629|No se oye nada. Elige otro micrófono en Ingeniero, Sonido, y repite.
+630|Suena saturado. Aléjate del micrófono o baja su volumen y repite.
+631|Es muy corto ({0} segundos). Lee el texto entero, con calma.
+632|Ponle un nombre a la voz.
+633|Ese nombre ya lo usa otra voz.
+634|La copia ha salido muda. Repite la grabación, más cerca del micrófono y sin ruido.
+635|Se acaba de dar la salida de la carrera
+636|¡Semáforo verde! Sin prisas, que esto es largo.
+637|¡Venga, que ya estamos! Cabeza en las primeras curvas.
+638|El piloto acaba de adelantar a otro
+639|¡Qué adelantamiento! Ya eres {posicion}.
+640|¡Toma ya! {piloto} fuera, vas {posicion}.
+641|Limpio y por dentro. {piloto} ni lo ha visto.
+642|Otro piloto acaba de adelantarle
+643|Nos ha pasado {piloto}. Tranquilo, que se la devolvemos.
+644|Vamos {posicion}. No pasa nada, pégate a {piloto}.
+645|Acaba de hacer su mejor vuelta personal
+646|Eso es, {tiempo}. Así sí.
+647|¡Vueltón! {tiempo}, tu mejor de hoy.
+648|Tiene al de delante a menos de un segundo
+649|Tienes a {piloto} a tiro, menos de un segundo.
+650|Ya hueles a {piloto}. Paciencia y busca el hueco.
+651|El de detrás está a menos de un segundo
+652|Ojo, {piloto} detrás y muy cerca.
+653|{piloto} te está respirando en la nuca. Cubre el interior.
+654|Un rival cercano entra a boxes
+655|Se mete {piloto} en el pit. Pista libre, a volar.
+656|{piloto} entra a boxes. Aprieta ahora.
+657|Con la gasolina que tiene no llega al final y le propones parada
+658|Atento: con esta gasolina no llegamos. Paramos en la vuelta {vuelta} y cargamos {cantidad}.
+659|Te cuento el plan: entra al final de la vuelta {vuelta}, metemos {cantidad} y hasta meta.
+660|Las gomas no aguantan hasta el final y le propones parada
+661|Las gomas no llegan. Paramos en la vuelta {vuelta} y ponemos nuevas.
+662|Llega al final sin parar
+663|Buenas noticias: llegamos con lo que hay, no paramos.
+664|Cuentas hechas: ni una parada. Cuida las gomas.
+665|Tiene que entrar a boxes al final de esta vuelta
+666|Box, box. Entra al final de esta vuelta.
+667|Esta vuelta entramos. Box, box.
+668|Acaba de salir de boxes
+669|Buena parada. Primera vuelta con calma.
+670|Ya estás fuera. Ojo con las gomas frías.
+671|Los neumáticos están muy gastados
+672|Las gomas están al {porcentaje} por ciento. Mímalas.
+673|El coche acaba de recibir un golpe con daños
+674|Hemos pillado daños. Con cuidado.
+675|¡Ay, ese golpe! El coche está tocado, dime si va raro.
+676|Empieza la última vuelta
+677|Queda una. Sin tonterías, que vas {posicion}.
+678|¡Última vuelta! Vas {posicion}, tráelo a casa.
+679|Acaba de cruzar la meta
+680|Se acabó. {posicion} en meta, para celebrar o aprender.
+681|¡Bandera a cuadros! Acabas {posicion}. Buen trabajo.
+682|Rally: va por un punto del tramo (por ejemplo, la mitad) y se compara con su mejor tiempo
+683|{punto}: {diferencia}.
+684|Rally: va por la mitad del tramo
+685|Mitad del tramo. Quedan {quedan}.
+686|Rally: empieza el último kilómetro del tramo
+687|Queda un kilómetro. Sin regalar nada.
+688|Último kilómetro. Tráelo entero.
+689|frases de serie
+690|frases con su personalidad
+691|preparando las frases de su personalidad...
+692|respuesta sin frases
+693|frases de serie (no se han podido crear las suyas)
+694|Tú
+695|delantera derecha
+696|delantera izquierda
+697|trasera derecha
+698|trasera izquierda
+699|menos de una décima
+700|una décima
+701|{0} décimas
+702|{0} segundos
+703|empezó a media vuelta
+704|pasó por boxes
+705|hubo un salto en los datos
+706|Inner
+707|Middle
+708|Outer
+709|empezó a medio tramo
+710|El último tramo no cuenta: {0}.
+711|Este juego no dice por dónde vas: del tramo solo puedo guardar el tiempo.
+712|Del último tramo faltan datos: guardo solo el tiempo.
+713|faltaron datos
+714|La última vuelta no cuenta: {0}.
+715|La última vuelta no cuenta: fue mucho más lenta que las demás.
+716|subvira mucho
+717|sobrevira mucho
+718|aceleras {0} metros tarde
+719|frenas {0} metros antes
+720|pasas {0} por hora más lento
+721|entras pasado y aceleras {0} metros tarde
+722|Curva {0}: {1}.
+723|Curva {0}: bien, ganas {1}.
+724|Esperando la salida del tramo.
+725|Este tramo no contará ({0}). El siguiente sí.
+726|Tramo en curso: {0} %.
+727|Sal a pista para empezar a medir.
+728|Esta vuelta no contará ({0}). La siguiente sí.
+729|Vuelta en curso: {0} %.
+730|Tramo en {0}.
+731|Ya tenemos referencia.
+732|¡Tu mejor tiempo aquí! Bajas {0}.
+733|A {0} de tu mejor.
+734|Donde más pierdes es en el {0}, {1}
+735|Tu mejor vuelta.
+736|Donde más pierdes es en la curva {0}, {1}
+737|NFKD
+738|Personal
+739|Documents
+740|No encuentro ese coche en Assetto Corsa.
+741|Assetto Corsa
+742|Este diseño no tiene nombre.
+743|El equipo ocupa demasiado.
+744|Esa imagen no me vale. Prueba con un PNG o un JPG más pequeño.
+745|No encuentro un nombre libre para la skin.
+746|La textura no ha llegado entera.
+747|Esa textura no es de este coche.
+748|No ha llegado ninguna textura.
+749|FrontLeft
+750|FrontRight
+751|RearLeft
+752|RearRight
+753|cambiar las delanteras
+754|cambiar las cuatro
+755|no hace falta cambiarlos
+756|Desktop
+757|explorer /select,"{0}"
+758|Informe Spotter IA {0}.zip
+759|Spotter IA, prueba {0}
+760|{0}, {1} núcleos, Python {2}
+761|Cuéntame un poco más.
+762|El informe pesa demasiado y no ha ido: guárdalo con el otro botón si te lo piden.
+763|Enviado, es el aviso {0}. ¡Gracias!{1}
+764|El buzón no contesta bien. Prueba más tarde.
+765|No he podido enviarlo. Mira si tienes Internet y vuelve a darle: no se ha borrado lo que has escrito.
+766|el archivo del coche está cortado
+767|Quien hizo este coche lo protegió y no deja leer el modelo. Prueba con otro.
+768|este archivo no es un coche de Assetto Corsa
+769|BB
+770|WHEEL_LF
+771|WHEEL_LR
+772|WHEEL_RF
+773|WHEEL_RR
+774|BBB
+775|no entiendo una pieza de este coche
+776|este coche no tiene piezas que se puedan dibujar
+777|Codex ha fallado:
+778|La inteligencia artificial ha fallado.
+779|sin explicación
+780|Comprobando tu sesión de ChatGPT...
+781|Me falta Codex.
+782|No encuentro Codex. Abre INSTALAR.bat.
+783|ChatGPT no ha contestado en {0} segundos.
+784|ChatGPT tarda demasiado.
+785|Conectado con ChatGPT.
+786|No puedo abrir Codex: {0}
+787|not logged in
+788|Sesión de ChatGPT iniciada.
+789|Termina de entrar en la página de ChatGPT que se ha abierto en el navegador.
+790|cambio de las cuatro gomas
+791|gomas delanteras
+792|gomas traseras
+793|sin cambiar gomas
+794|sin repostar
+795|{0} litros
+796|reparar daños
+797|sin reparar
+798|IRSDK_BROADCASTMSG
+799|Telemetry.PitSvFlags
+800|Telemetry.PitSvFuel
+801|iRacing no ha aceptado el cambio de gomas. Míralo en su menú.
+802|iRacing no ha aceptado la gasolina. Míralo en su menú.
+803|FL
+804|FR
+805|RL
+806|RR
+807|GET
+808|No entiendo la gasolina del menú de Le Mans Ultimate.
+809|El menú de Le Mans Ultimate no tiene gasolina.
+810|TIRES:
+811|{0} TIRE:
+812|No quedan gomas nuevas en Le Mans Ultimate.
+813|No puedo hablar con el menú de boxes de Le Mans Ultimate.
+814|Le Mans Ultimate no ha aceptado todos los cambios. Míralo en su menú.
+815|No veo la app Spotter IA dentro de Assetto Corsa.
+816|Assetto Corsa no ha contestado. Mira el menú de boxes.
+817|Todavía no estás en pista.
+818|Apuntado: {0}. En este juego lo tienes que poner tú en el menú.
+819|Listo: {0}.
+820|Listo
+821|Te he dejado puesta la parada: {0}.
+822|No me llegan datos de los rivales, así que no te lo puedo calcular.
+823|con gomas
+824|sin gomas
+825|solo pasando
+826|Dame una vuelta completa y te lo digo.
+827|{0} de tu clase
+828|y cargas {0} litros
+829|Si entras ahora{0},
+830|con gomas sales el {0}; {1}, el {2}.
+831|sales el {0}, cambies gomas o no.
+832|Con gomas tendrías a {0} pegado detrás.
+833|Es aproximado: aún no he visto ninguna parada en este circuito.
+834|Te llamas Paco, tienes 52 años y eres de Cádiz. Llevas toda la vida entre motores: fuiste mecánico de karts antes de ser mi ingeniero. Hablas con mucha guasa y expresiones de la calle, me llamas "figura", te vienes arriba cuando adelanto y me vacilas con cariño cuando la lío, pero el dato que importa nunca te lo saltas.
+835|Te llamas Álvaro y has pasado quince años en muros de Fórmula. Eres tranquilo y preciso, pero muy humano: felicitas cuando toca, calmas cuando me pongo nervioso y siempre propones qué hacer, con plan A y plan B.
+836|Te llamas Nico y eres un antiguo piloto que ahora entrena. Tienes muchísima energía, celebras cada cosa buena como si fuera un título y cuando voy mal me levantas el ánimo y me dices en qué centrarme.
+837|Te llamas Eusebio, mecánico jubilado de 78 años. Gruñes por todo, me llamas "chaval", comparas las carreras de ahora con las de tu época y sueltas batallitas muy cortas, aunque en el fondo estás orgulloso de mí.
+838|Te llamas Ramiro y eres el jefe del equipo. Eres sarcástico y exigente, te quejas del dinero que cuestan los golpes y me vacilas cuando fallo, sin insultar. Cuando lo hago bien te cuesta reconocerlo.
+839|Ritmo
+840|Tu mejor vuelta frente a la del más rápido de tu clase. Igualarlo es 100; a un 1 % de distancia, 90.
+841|Consistencia
+842|Lo parecidas que son tus vueltas limpias entre sí.
+843|Frenada
+844|Si frenas siempre en el mismo sitio. Variar 5 metros es un 87; 20 metros, un 50.
+845|Cuánto ritmo pierdes a lo largo de una tanda de 6 vueltas o más.
+846|Defensa
+847|Veces que aguantas la posición con un rival a menos de un segundo detrás.
+848|Adelantamientos
+849|Veces que completas el adelantamiento cuando tienes a un rival a menos de un segundo delante.
+850|, {0} kilómetros.
+851|Tramo de
+852|Se te suele ir hacia el {0}.
+853|Tu mejor tiempo es {0}.
+854|¡Récord personal en {0} con este coche! Bajas {1}.
+855|{0} milésimas
+856|Otra vez en {0} con el {1}. Tu récord aquí es {2}.
+857|La última vez se te iba el tiempo en la curva {0}.
+858|Todavía no me llegan datos del juego.
+859|Quedan {0} {1}
+860|. Aún no sé cuánto gastas por vuelta.
+861|, para {0} vueltas.
+862|Faltan {0} para acabar.
+863|Llegas, y sobran {0}.
+864|Este juego no me da la gasolina.
+865|Quedan {0} {1}.
+866|Este juego no me está dando el estado de las gomas.
+867|Goma que queda: delante, {0} izquierda y {1} derecha. Detrás, {2} y {3} por ciento.
+868|{0}, {1} a {2} segundos.
+869|No veo a nadie cerca.
+870|Aún no tengo plan: necesito estar en carrera y un par de vueltas.
+871|No paramos, pero vas muy justo de gasolina. Hay que ahorrar.
+872|No hace falta parar.
+873|Paramos al final de la vuelta {0}.
+874|Repostamos {0}.
+875|Gomas: {0}.
+876|SINTOMAS:
+877|RECUERDA:
+878|PARADA:
+879|BALLAST
+880|ENGINE_LIMITER
+881|FUEL
+882|RESTRICTOR
+883|TYRES
+884|barra estabilizadora delantera
+885|barra estabilizadora trasera
+886|amortiguador en compresión
+887|amortiguador en extensión
+888|amortiguador rápido en compresión
+889|amortiguador rápido en extensión
+890|tope de suspensión
+891|diferencial en aceleración
+892|diferencial en retención
+893|dureza del tope
+894|precarga del diferencial
+895|potencia de frenada
+896|relación final
+897|reparto de frenada
+898|asistencia de dirección
+899|BUMP_STOP
+900|DAMP
+901|PACKER_RANGE
+902|ROD_LENGTH
+903|SPRING_RATE
+904|WING
+905|muelles y alturas
+906|CAMBER
+907|DIFF
+908|PRESSURE
+909|TOE_OUT
+910|caídas y convergencias
+911|ARB
+912|BRAKE
+913|FINAL
+914|FRONT_BIAS
+915|GEAR
+916|INTERNAL_GEAR
+917|barras estabilizadoras
+918|cambio de marchas
+919|No encuentro un cambio que valga en este coche.
+920|; y {0} más, los tienes en pantalla.
+921|Cambia esto:
+922|{0} Ponlo tú, o dale a aplicar y lo pongo yo.
+923|{0}, de {1} a {2}
+924|Cambio {0}.
+925|Son {0} cambios, en {1}. Los tienes en pantalla.
+926|No tengo ningún cambio pendiente.
+927|En este juego no puedo tocar el reglaje. Tienes que ponerlo tú.
+928|No veo el juego. Tiene que estar abierto y con la app Spotter IA.
+929|Ese cambio era para otro coche o circuito. Pídeme uno nuevo.
+930|Entra en boxes y abre el menú de reglajes, que lo pongo yo.
+931|Lo estoy poniendo.
+932|Cancelado, no toco nada.
+933|No hay ningún cambio mío que deshacer.
+934|Ese cambio era de otro coche o circuito.
+935|Entra en boxes y abre el menú de reglajes, y lo dejo como estaba.
+936|Lo dejo como estaba.
+937|Ya está como antes, y guardado como {0}.
+938|Hecho. Está puesto y guardado como {0}. Sal, da tres vueltas y me cuentas.
+939|Physics.SteerAngle
+940|Telemetry.SteeringWheelAngle
+941|CurrentPlayerTelemetry.mUnfilteredSteering
+942|SteerInputRaw
+943|{0} {1} con {2}
+944|{0} h {1} min
+945|buscando SimHub...
+946|no encuentro SimHub. Ábrelo y déjalo abierto.
+947|SimHub conectado, esperando a que salgas a pista.
+948|leyendo {0}
+949|, modo rally
+950|falta contar
+951|falta cruzar
+952|Coche a la derecha
+953|Coche a la izquierda
+954|Coches a los dos lados
+955|Libre
+956|Bandera amarilla
+957|Bandera azul
+958|Te queda gasolina para dos vueltas
+959|Sigue a la derecha
+960|Sigue a la izquierda
+961|Siguen a los dos lados
+962|Bandera de reparación, entra a boxes
+963|Bandera negra
+964|Pista despejada
+965|Quita el limitador
+966|Vas rápido en boxes
+967|Flag_Black
+968|Flag_Blue
+969|Flag_Orange
+970|Flag_Yellow
+971|En un tramo no hay paradas. Eso se hace en la asistencia, antes de salir.
+972|(nada todavía)
+973|Mitad del tramo
+974|Tres cuartos de tramo
+975|Un cuarto de tramo
+976|{0} kilómetros
+977|Habla tú sin que te pregunte: una sola frase corta con algo útil que no os hayáis dicho ya.
+978|Aún no sé cuánto hace falta para llegar. Dame un par de vueltas.
+979|Pero no he entendido qué parada quieres.
+980|{0} Te lo digo yo: {1}
+981|Pregúntame cómo voy en el tramo, que eso lo sé sin ella.
+982|Pregúntame por gasolina, gomas, rivales o el plan, que eso lo sé sin ella.
+983|Pregunta del piloto: {0}
+984|Todavía no he dicho nada.
+985|Ya estoy otra vez contigo.
+986|Vale, me callo. Si me necesitas, pregunta.
+987|Avisos activados.
+988|Avisos desactivados.
+989|Ahora mismo el plan no tiene ninguna parada.
+990|Vale, la parada la preparas tú.
+991|Vale, la parada la preparo yo.
+992|Entrenador apagado.
+993|Entrenador en marcha. Te corrijo al salir de cada curva.
+994|¿Dónde pierdo tiempo y qué hago mal conduciendo? Dime lo más importante y cómo corregirlo.
+995|Acaba un tramo y te digo.
+996|Dame un par de vueltas limpias y te digo.
+997|¿Qué le cambio al coche para ir más rápido y más cómodo?
+998|, partiendo del que llevo puesto.
+999|Créame un reglaje equilibrado para este coche y este
+1000|Acabo de entrar en boxes tras una tanda. Dime cómo ha ido el coche, qué fallo yo y si hay que cambiar algo.
+1001|Vale, los cambios del coche los pongo yo.
+1002|Vale, yo te digo los cambios y los pones tú.
+1003|¿Cómo va la carrera y qué harías?
+1004|¿Cómo voy en el tramo?
+1005|Hecho
+1006|Ahora mismo te está escuchando o contestando. Prueba en un momento.
+1007|Ese micrófono no se puede usar. Mira si otro programa lo tiene cogido o si Windows le ha quitado el permiso.
+1008|No ha entrado sonido. Prueba con otro micrófono de la lista.
+1009|Te oye, pero muy bajo. Sube el micrófono en Windows o acércate.
+1010|Bien. Lo que has oído es lo que le llega al ingeniero.
+1011|Suena saturado. Baja el micrófono en Windows.
+1012|Prueba de radio.
+1013|No he podido escucharte. Prueba otra vez.
+1014|No me llega nada del micrófono. Elígelo en Ingeniero, Sonido.
+1015|Muy corto: mantén el botón pulsado mientras hablas.
+1016|El micrófono no recoge sonido. Prueba otro en Ingeniero, Sonido.
+1017|No te he entendido. Repítemelo.
+1018|¿Llego al final con esta gasolina?
+1019|El botón y el micrófono solo funcionan en Windows. Usa --autoprueba.
+1020|al entrar
+1021|al salir
+1022|en mitad de curva
+1023|más adelante
+1024|más atrás
+1025|DIFF_COAST
+1026|menos bloqueo
+1027|más bloqueo
+1028|alerón trasero
+1029|menos carga
+1030|más carga
+1031|alerón delantero
+1032|más blanda
+1033|más dura
+1034|muelle delante
+1035|más blando
+1036|más duro
+1037|muelle detrás
+1038|caída delante
+1039|menos caída negativa
+1040|más caída negativa
+1041|caída detrás
+1042|altura delante
+1043|más alta
+1044|más baja
+1045|altura detrás
+1046|DIFF_PRELOAD
+1047|menos precarga
+1048|más precarga
+1049|DAMP_BUMP
+1050|amortiguador en compresión delante
+1051|DAMP_REBOUND
+1052|amortiguador en extensión detrás
+1053|amortiguador en compresión detrás
+1054|DIFF_POWER
+1055|menos presión
+1056|más presión
+1057|presión delante
+1058|presión detrás
+1059|DAMP_FAST_BUMP
+1060|amortiguador rápido en compresión delante
+1061|amortiguador rápido en compresión detrás
+1062|DAMP_FAST_REBOUND
+1063|amortiguador rápido en extensión delante
+1064|amortiguador rápido en extensión detrás
+1065|amortiguador en extensión delante
+1066|BRAKE_POWER_MULT
+1067|menos potencia
+1068|más potencia
+1069|ARB_FRONT
+1070|ARB_REAR
+1071|LF
+1072|LR
+1073|un punto
+1074|{0} puntos
+1075|{0} {1} en {2}
+1076|interior {0} grados más caliente
+1077|el interior casi no trabaja más que el exterior
+1078|centro {0} grados más {1}
+1079|lo has pedido
+1080|salta en los baches
+1081|salta en los pianos
+1082|que vuelva a apoyar antes
+1083|toca el suelo
+1084|más apoyo en rápidas
+1085|más velocidad punta
+1086|bloqueas las ruedas de delante
+1087|bloqueas las ruedas de detrás
+1088|En rally me guío por lo que notes tú. Dime qué hace el coche y dónde: por ejemplo, que se va de morro al entrar en las lentas, o que rebota en los baches.
+1089|Para hacerlo bien necesito datos. Da dos o tres vueltas limpias, o dime qué notas: por ejemplo, que subvira al entrar en las lentas.
+1090|Con lo que deja tocar este coche no puedo mejorar eso sin estropear otra cosa.
+1091|En los datos el coche está equilibrado y las gomas trabajan bien. No toco nada. Si notas algo, dímelo.
+1092|coche sin identificar
+1093|Tramo de {0} metros
+1094|Tramo sin nombre
+1095|curva {0}
+1096|kilómetro {0}
+1097|clavado a tu mejor tiempo
+1098|{0} por {1} de tu mejor tiempo
+1099|Tramo sin
+1100|Este juego no me da el tiempo ni la distancia del tramo.
+1101|de {0}.
+1102|Llevas {0} kilómetros
+1103|Vas {0}.
+1104|Tramo acabado.
+1105|Esperando la salida.
+1106|Esperando la salida. Son {0} kilómetros.
+1107|Instalar el clonador
+1108|de 1 a 5 minutos, solo la primera vez
+1109|Permiso de Hugging Face
+1110|unos 5 minutos, solo la primera vez
+1111|220 MB, de 1 a 5 minutos, solo la primera vez
+1112|Descargar y comprobar el modelo
+1113|Grabar tu voz
+1114|medio minuto
+1115|Copiar la voz y probarla
+1116|de 10 segundos a 1 minuto
+1117|Descargando el modelo y comprobando que puede clonar.
+1118|Todo preparado. Ya puedes grabar.
+1119|Comprobando la instalación.
+1120|Instalando el clonador. No cierres SimHub.
+1121|Comprobando el permiso.
+1122|Haz estos tres pasos. Solo hace falta una vez.
+1123|Comprobando la clave.
+1124|Pega la clave en la casilla.
+1125|Grabación buena, {0} segundos. Ponle nombre, marca la casilla y pulsa Crear voz.
+1126|No puedo usar el micrófono: {0}
+1127|Grabando. Lee el texto entero y pulsa Parar.
+1128|Primero graba el texto.
+1129|Marca la casilla: solo se puede clonar tu voz o la de alguien que te haya dado permiso.
+1130|Copiando la voz y diciendo una frase de prueba.
+1131|Escucha: esta es tu voz.
+1132|Lista. El ingeniero ya habla con la voz «{0}».
+1133|Prueba de radio. ¿Me oyes bien?
+1134|Si no lo has oído, elige otra salida.
+1135|Lista actualizada.
+1136|Hola, así es como sueno. Te escucho.
+1137|Di algo durante 3 segundos...
+1138|Hablando...
+1139|Preséntate y dime algo para arrancar.
+1140|Buscando aparatos...
+1141|ChatGPT
+1142|La última respuesta tardó {0} s.
+1143|No encuentro SimHub. Ábrelo. Si está abierto, su puerto web tiene que ser el 8888.
+1144|Conectado.
+1145|Entra en un juego y sal a pista para comprobar sus datos.
+1146|Juego
+1147|Leyendo {0}.
+1148|Circuito: cuento vueltas.
+1149|Rally: sigo el tramo de la salida a la meta.
+1150|Tipo de carrera
+1151|Este juego no manda el tiempo ni la distancia del tramo. WRC 7, 8, 9 y 10 solo dan velocidad, revoluciones y marcha.
+1152|Todavía no sé qué tramo es. Sal a la línea de salida.
+1153|{0}, {1} km.
+1154|Todavía no me llegan. Si hay más coches en pista, activa en SimHub la integración de este juego.
+1155|Veo {0} coches.
+1156|Volante
+1157|Este juego no me da el giro del volante. El reglaje se guiará por lo que cuentes.
+1158|Me llega el giro: puedo analizar si subvira o sobrevira.
+1159|App de Assetto Corsa
+1160|No está instalada. Solo hace falta para Assetto Corsa: abre INSTALAR.bat y dile dónde está el juego.
+1161|Conectada.
+1162|Instalada, pero no responde. Mira que Custom Shaders Patch esté activo y actualizado, y vuelve a entrar en la sesión.
+1163|Instalada.
+1164|Altavoces
+1165|Micrófono
+1166|Windows no tiene ninguno conectado.
+1167|«{0}» no está conectado. Mientras, uso el de Windows.
+1168|El que tenga puesto Windows.
+1169|Sin asignar aquí. Si lo tienes puesto en SimHub, está bien.
+1170|Disco
+1171|Quedan {0} GB libres.
+1172|Solo quedan {0} GB. Libera espacio.
+1173|Sal de la pista primero: el ingeniero se queda sin radio unos segundos.
+1174|Se instala solo la próxima vez que lo abras.
+1175|PuestoConGomas
+1176|PuestoSinGomas
+1177|Spotter
+1178|Nota
+1179|lista de {0} elementos
+1180|Amarilla
+1181|Azul
+1182|Blanca
+1183|Naranja
+1184|Negra
+1185|Ninguna
+1186|Verde
+1187|A cuadros
+1188|KMH
+1189|Flag_Checkered
+1190|Otros
+1191|Content-Type
+1192|Content-Length
+1193|Cache-Control
+1194|Esa textura es demasiado grande.
+1195|LOCALAPPDATA
+1196|ProgramFiles
+1197|ProgramFiles(x86)
+1198|Google\Chrome\Application\chrome.exe
+1199|Microsoft\Edge\Application\msedge.exe
+1200|El spotter ya está abierto en otra ventana. Ciérrala y reinicia SimHub.
+1201|Hombre 1
+1202|Hombre {0}
+1203|Mujer {0}
+1204|Hola.
+1205|NONE
+1206|not compressed

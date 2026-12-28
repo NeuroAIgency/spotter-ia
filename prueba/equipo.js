@@ -22,7 +22,7 @@ const Equipo = (() => {
     f.promesa = traer("/api/imagen?id=" + id).then(b => b && createImageBitmap(new Blob([b]))).then(i => { f.imagen = i; f.lista = !!i; if (i) repintar(); }).catch(() => fotos.delete(id)); return null;
   }
   const lienzo = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-  const palabras = t => (t || "").replaceAll("{equipo}", e.nombre || "TU EQUIPO").replaceAll("{piloto}", e.piloto || "PILOTO").replaceAll("{dorsal}", e.dorsal || "7");
+  const palabras = t => (t || "").replaceAll("{equipo}", e.nombre || T("TU EQUIPO")).replaceAll("{piloto}", e.piloto || T("PILOTO")).replaceAll("{dorsal}", e.dorsal || "7");
   function dibujo(x) {
     let c;
     if (x.tipo === "imagen") {
@@ -113,7 +113,7 @@ const Equipo = (() => {
   function abrirTodo(g) { todo = g && g.disenos ? g : {actual: "mio", automatica: false, disenos: {mio: DE_SERIE()}}; e = todo.disenos[todo.actual] = {...DE_SERIE(), ...todo.disenos[todo.actual]}; }
   function usar(id) { if (guardarLuego) guardar(); todo.actual = id; e = todo.disenos[id] = {...DE_SERIE(), ...todo.disenos[id]}; elegido = null; historia = []; $("equipoDeshacer").disabled = true; formulario(); guardar().catch(err => decir(err.message, "alerta")); if (cargado) pintor.elegir(elegidas(pintor, coche), leerDe(coche)).then(() => repintar()); }
   function nuevo(estilo) {
-    const id = Math.random().toString(36).slice(2, 8), datos = e; todo.disenos[id] = estilo ? {...DE_SERIE(), ...structuredClone(estilo.d), nombre: "Spotter IA " + estilo.nombre, piloto: datos.piloto, dorsal: datos.dorsal, elementos: structuredClone(estilo.elementos)} : {...DE_SERIE(), piloto: datos.piloto, dorsal: datos.dorsal}; usar(id); $("equipoEstilos").hidden = true;
+    const id = Math.random().toString(36).slice(2, 8), datos = e; todo.disenos[id] = estilo ? {...DE_SERIE(), ...structuredClone(estilo.d), nombre: "Spotter IA " + T(estilo.nombre), piloto: datos.piloto, dorsal: datos.dorsal, elementos: structuredClone(estilo.elementos)} : {...DE_SERIE(), piloto: datos.piloto, dorsal: datos.dorsal}; usar(id); $("equipoEstilos").hidden = true;
   }
   // Las muestras se pintan sobre el coche que haya abierto.
   function muestras() {
@@ -146,17 +146,17 @@ const Equipo = (() => {
   }
   let hecha = null, parar = false;
   async function todos() {
-    const b = $("equipoTodos"); if (b.dataset.va) { parar = true; b.textContent = "Parando..."; return; } if (ocupado || !info || !info.coches) return; if (!e.nombre.trim()) return decir("Ponle un nombre al equipo.", "aviso");
-    if (!b.dataset.seguro) { b.dataset.seguro = 1; const n = info.coches.length; b.textContent = `Sí, en los ${n}`; decir(`Se va a crear en ${n} coches. Ocupa unos ${n < 170 ? n * 6 + " MB" : (n * .006).toFixed(1).replace(".", ",") + " GB"} y tarda unos segundos por coche. Mejor con el juego cerrado.`, "aviso"); setTimeout(() => { if (!b.dataset.va) { b.dataset.seguro = ""; b.textContent = "Crear en todos mis coches"; } }, 8000); return; }
-    b.dataset.va = 1; ocupado = true; parar = false; b.textContent = "Parar"; const p = new Pintor(lienzo(1022, 575)), mal = []; let bien = 0; const antes = e.calidad;
+    const b = $("equipoTodos"); if (b.dataset.va) { parar = true; b.textContent = T("Parando..."); return; } if (ocupado || !info || !info.coches) return; if (!e.nombre.trim()) return decir("Ponle un nombre al equipo.", "aviso");
+    if (!b.dataset.seguro) { b.dataset.seguro = 1; const n = info.coches.length; b.textContent = T(`Sí, en los ${n}`); decir(`Se va a crear en ${n} coches. Ocupa unos ${n < 170 ? n * 6 + " MB" : (n * .006).toFixed(1).replace(".", ",") + " GB"} y tarda unos segundos por coche. Mejor con el juego cerrado.`, "aviso"); setTimeout(() => { if (!b.dataset.va) { b.dataset.seguro = ""; b.textContent = T("Crear en todos mis coches"); } }, 8000); return; }
+    b.dataset.va = 1; ocupado = true; parar = false; b.textContent = T("Parar"); const p = new Pintor(lienzo(1022, 575)), mal = []; let bien = 0; const antes = e.calidad;
     try {
       if (guardarLuego) await guardar(); e.calidad = 2048;
       for (const [k, c] of info.coches.entries()) { if (parar) break; decir(`${k + 1} de ${info.coches.length}: ${c.nombre}`); try { await abrir(p, c.id); await crear(p, c.id); bien++; } catch (err) { mal.push(c.nombre); } sitioRayo = new Map(); }
-    } finally { e.calidad = antes; p.soltar(); p.gl.getExtension("WEBGL_lose_context")?.loseContext(); ocupado = false; delete b.dataset.va; b.dataset.seguro = ""; b.textContent = "Crear en todos mis coches"; }
+    } finally { e.calidad = antes; p.soltar(); p.gl.getExtension("WEBGL_lose_context")?.loseContext(); ocupado = false; delete b.dataset.va; b.dataset.seguro = ""; b.textContent = T("Crear en todos mis coches"); }
     decir(`${parar ? "Parado. " : ""}Creada en ${bien} coches.` + (mal.length ? ` No he podido en ${mal.length}: ${mal.slice(0, 6).join(", ")}${mal.length > 6 ? "..." : ""}.` : ""), mal.length ? "aviso" : "ok");
   }
   async function quitar() {
-    const b = $("equipoQuitar"); if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = "¿Seguro? Quitarla"; setTimeout(() => { b.dataset.seguro = ""; b.textContent = "Quitar esta skin de todos los coches"; }, 4000); return; }
+    const b = $("equipoQuitar"); if (!b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = T("¿Seguro? Quitarla"); setTimeout(() => { b.dataset.seguro = ""; b.textContent = T("Quitar esta skin de todos los coches"); }, 4000); return; }
     try { const r = await api("/api/equipo", {que: "quitar"}); decir(r.quitadas ? `Quitada de ${r.quitadas} coches.` : "No estaba en ningún coche.", "ok"); } catch (err) { decir("No he podido quitarla: " + err.message, "alerta"); }
   }
   // El coche que lleva y aún no tiene la skin del equipo: se le hace sin tener que abrir esta pestaña.
@@ -171,7 +171,7 @@ const Equipo = (() => {
   const fila = (nombre, ...c) => { const f = el("label", null, "campo"); f.append(el("span", nombre), ...c); return f; };
   const entrada = (tipo, valor, al, mas = {}) => { const i = el("input"); i.type = tipo; Object.assign(i, mas); if (tipo === "checkbox") { i.checked = !!valor; i.onchange = () => al(i.checked); } else { i.value = valor ?? ""; i.oninput = () => al(["range", "number"].includes(tipo) ? +i.value : i.value); } return i; };
   const tira = (valor, min, max, al) => entrada("range", valor, al, {min, max, step: (max - min) / 200}), elige = (opciones, valor, al) => { const s = el("select"); opciones.forEach(([v, t]) => { const o = el("option", t); o.value = v; s.append(o); }); s.value = valor; s.onchange = () => al(s.value); return s; };
-  const marca = (texto, valor, al) => { const l = el("label", null, "marca"); l.append(entrada("checkbox", valor, al), texto); return l; }, boton = (t, al, clase = "boton") => { const b = el("button", t, clase); b.type = "button"; b.onclick = al; return b; };
+  const marca = (texto, valor, al) => { const l = el("label", null, "marca"); l.append(entrada("checkbox", valor, al), T(texto)); return l; }, boton = (t, al, clase = "boton") => { const b = el("button", t, clase); b.type = "button"; b.onclick = al; return b; };
   async function importar(archivo) {
     if (!archivo) return null; const url = URL.createObjectURL(archivo);
     try {
@@ -185,7 +185,7 @@ const Equipo = (() => {
   function formulario() {
     $("equipoNombre").value = e.nombre; $("equipoPiloto").value = e.piloto; $("equipoDorsal").value = e.dorsal; $("equipoSola").checked = todo.automatica; $("equipoDiseno").replaceChildren(...Object.entries(todo.disenos).map(([k, d]) => { const o = el("option", d.nombre || "Sin nombre"); o.value = k; return o; })); $("equipoDiseno").value = todo.actual; $("equipoBorrar").disabled = Object.keys(todo.disenos).length < 2; $("equipoCalidad").value = e.calidad;
     $("equipoColores").replaceChildren(...["Principal", "Segundo", "Detalle", "Trama"].map((n, i) => { const c = el("label", null, "tinta"); c.append(entrada("color", e.colores[i], v => cambia(() => { e.colores[i] = v; }, {rapido: true})), el("span", n)); return c; }));
-    $("equipoPaletas").replaceChildren(...PALETAS.map((p, i) => { const b = boton("", () => cambia(() => { e.colores = [...p]; }, {todo: true}), "paleta"); b.title = b.ariaLabel = "Colores " + (i + 1); b.append(...p.slice(0, 3).map(c => { const s = el("i"); s.style.background = c; return s; })); return b; }));
+    $("equipoPaletas").replaceChildren(...PALETAS.map((p, i) => { const b = boton("", () => cambia(() => { e.colores = [...p]; }, {todo: true}), "paleta"); b.title = b.ariaLabel = T("Colores " + (i + 1)); b.append(...p.slice(0, 3).map(c => { const s = el("i"); s.style.background = c; return s; })); return b; }));
     const t = $("equipoDibujo"), dd = [fila("Dibujo", elige(Object.entries(DISENOS), e.diseno, v => cambia(() => { e.diseno = v; }, {todo: true})))]; const rr = (n, k, a, b) => fila(n, tira(e[k], a, b, v => cambia(() => { e[k] = v; }, {rapido: true})));
     if (e.diseno === "foto") dd.push(boton(e.foto ? "Cambiar la imagen" : "Elegir la imagen", () => pedirImagen(id => cambia(() => { e.foto = id; }, {todo: true}))));
     if (e.diseno !== "liso") { dd.push(rr("Posición", "pos", 0, 1), rr("Tamaño", "tam", 0, 1)); if (!["franjas", "foto"].includes(e.diseno)) dd.push(rr("Inclinación", "incl", -1.5, 1.5)); }
@@ -208,7 +208,7 @@ const Equipo = (() => {
       else if (x.tipo === "marca") caja.append(fila("Forma", elige([["completo", "Símbolo y nombre"], ["simbolo", "Solo el símbolo"], ["letras", "Solo el nombre"]], x.forma, pon("forma"))), fila("Color", entrada("color", x.color, pon("color", {rapido: true}))), fila("Segundo color", entrada("color", x.color2, pon("color2", {rapido: true}))), marca("Con borde", !!x.borde, v => cambia(() => { x.borde = v ? "#000000" : null; })));
       else { caja.append(fila("Letra", elige(Object.keys(LETRAS).map(l => [l, l]), x.letra, pon("letra"))), fila("Color", entrada("color", x.color, pon("color", {rapido: true}))), fila("Placa", elige([["no", "Sin placa"], ["redonda", "Redonda"], ["cuadrada", "Cuadrada"]], x.placa, pon("placa", {lista: true}))));
         if (x.placa !== "no") caja.append(fila("Color de la placa", entrada("color", x.colorPlaca, pon("colorPlaca", {rapido: true})))); caja.append(marca("Con borde", !!x.borde, v => cambia(() => { x.borde = v ? "#000000" : null; }, {lista: true}))); if (x.borde) caja.append(fila("Color del borde", entrada("color", x.borde, pon("borde", {rapido: true})))); }
-      const m = k => v => cambia(() => mover(x, {[k]: v}), {rapido: true}); const sueltaAncho = v => cambia(() => mover(x, {ancho: v, maximo: 9}), {rapido: true}); caja.append(fila("Tamaño", tira(s.ancho, .04, 1.4, s.ancla ? sueltaAncho : m("ancho"))), fila("Giro", tira(s.giro, -180, 180, m("giro"))), fila("Sitio", elige(Object.entries(SITIO).map(([k, v]) => [k, v[0].toUpperCase() + v.slice(1)]), s.lado, v => cambia(() => mover(x, {lado: v, ancla: null}), {lista: true}))));
+      const m = k => v => cambia(() => mover(x, {[k]: v}), {rapido: true}); const sueltaAncho = v => cambia(() => mover(x, {ancho: v, maximo: 9}), {rapido: true}); caja.append(fila("Tamaño", tira(s.ancho, .04, 1.4, s.ancla ? sueltaAncho : m("ancho"))), fila("Giro", tira(s.giro, -180, 180, m("giro"))), fila("Sitio", elige(Object.entries(SITIO).map(([k, v]) => [k, T(v)[0].toUpperCase() + T(v).slice(1)]), s.lado, v => cambia(() => mover(x, {lado: v, ancla: null}), {lista: true}))));
       const b = el("div", null, "fila"); b.append(boton("Duplicar", () => cambia(() => { const n = {...x, ...s, id: Math.random().toString(36).slice(2, 8), z: Math.min(1, s.z + .08)}; e.elementos.splice(i + 1, 0, n); elegido = n.id; }, {lista: true})), boton("Subir encima", () => cambia(() => { e.elementos.splice(i, 1); e.elementos.push(x); }, {lista: true})), boton("Quitar", () => cambia(() => { e.elementos.splice(i, 1); elegido = null; }, {lista: true}))); caja.append(b); d.append(caja); return d;
     })); $("equipoSinElementos").hidden = e.elementos.length > 0;
   }
@@ -216,7 +216,7 @@ const Equipo = (() => {
     const caja = $("equipoPiezas"); if (!pintor || !pintor.vao || !cargado) return caja.replaceChildren(el("p", "Elige un coche para ver sus piezas.", "nota"));
     const suyas = (e.coches[coche] || {piezas: {}}).piezas, van = elegidas(pintor, coche), aplicar = async () => { try { await pintor.elegir(elegidas(pintor, coche), leerDe(coche)); $("equipoCrear").disabled = !pintor.piezas.length; decir(avisos(pintor.piezas), "aviso"); repintar(); } catch (err) { decir(err.message, "alerta"); } };
     caja.replaceChildren(...pintor.ficha.materiales.filter(m => m.pintable).sort((a, b) => b.pintar - a.pintar || b.area - a.area).slice(0, 24).map(m => {
-      const v = suyas[m.nombre], modo = v && v[0] === "#" ? "color" : van.has(m.nombre) ? "diseno" : "no", f = el("div", null, "pieza"), col = entrada("color", modo === "color" ? v : "#222222", c => cambia(() => { delCoche(coche).piezas[m.nombre] = c; }, {rapido: true})); col.hidden = modo !== "color"; col.ariaLabel = "Color de " + m.nombre;
+      const v = suyas[m.nombre], modo = v && v[0] === "#" ? "color" : van.has(m.nombre) ? "diseno" : "no", f = el("div", null, "pieza"), col = entrada("color", modo === "color" ? v : "#222222", c => cambia(() => { delCoche(coche).piezas[m.nombre] = c; }, {rapido: true})); col.hidden = modo !== "color"; col.ariaLabel = T("Color de " + m.nombre);
       f.append(el("span", m.nombre.replace(/_/g, " ")), elige([["diseno", "Con el diseño"], ["color", "De un color"], ["no", "Como venía"]], modo, x => { cambia(() => { delCoche(coche).piezas[m.nombre] = x === "color" ? col.value : x; }); col.hidden = x !== "color"; aplicar(); }), col); return f;
     }));
   }
@@ -250,14 +250,14 @@ const Equipo = (() => {
     if (pestana !== "equipo") { if (cargado && !sobra) sobra = setTimeout(() => { pintor.soltar(); cargado = null; coche = null; }, 60000); return; } // lejos de la pestaña, que no ocupe memoria de vídeo
     clearTimeout(sobra); sobra = 0; info = i; if (!i.coches) return; $("equipoSinJuego").hidden = i.hay_juego; $("equipoTaller").hidden = !i.hay_juego; if (!i.hay_juego) return;
     if (!e) { abrirTodo(i.equipo); formulario(); }
-    cambio("equipoCoche", [i.coches, i.coche, i.jugando], s => { const uno = i.coches.find(c => c.id === i.coche), op = c => { const o = el("option", c.nombre); o.value = c.id; return o; }, g = (n, l) => { const x = document.createElement("optgroup"); x.label = n; x.append(...l.map(op)); return x; }; const antes = s.value; s.replaceChildren(...(uno ? [g(i.jugando ? "El que llevas ahora" : "El último que has usado", [uno])] : []), g("Todos", i.coches.filter(c => c !== uno))); if (antes && i.coches.some(c => c.id === antes)) s.value = antes; });
+    cambio("equipoCoche", [i.coches, i.coche, i.jugando], s => { const uno = i.coches.find(c => c.id === i.coche), op = c => { const o = el("option", c.nombre); o.value = c.id; return o; }, g = (n, l) => { const x = document.createElement("optgroup"); x.label = T(n); x.append(...l.map(op)); return x; }; const antes = s.value; s.replaceChildren(...(uno ? [g(i.jugando ? "El que llevas ahora" : "El último que has usado", [uno])] : []), g("Todos", i.coches.filter(c => c !== uno))); if (antes && i.coches.some(c => c.id === antes)) s.value = antes; });
     if (coche === null && i.coches.length) { const c = i.coches.some(x => x.id === i.coche) ? i.coche : i.coches[0].id; $("equipoCoche").value = c; elegirCoche(c); }
     if (hecha && hecha.en_marcha && i.vestido) { decir(i.vestido === "bien" ? "Creada y puesta. Mira el coche en el juego." : `Creada, pero no he podido ponérsela en marcha (${i.vestido}). Elígela en Content Manager la próxima vez que entres.`, i.vestido === "bien" ? "ok" : "aviso"); hecha = null; }
   }
   addEventListener("DOMContentLoaded", () => {
     const texto = (id, k) => $(id).oninput = ev => cambia(() => { e[k] = ev.target.value; }, {lista: true}); texto("equipoNombre", "nombre"); texto("equipoPiloto", "piloto"); $("equipoDorsal").oninput = ev => { ev.target.value = ev.target.value.replace(/[^\dA-Za-z]/g, "").slice(0, 3); cambia(() => { e.dorsal = ev.target.value; }, {lista: true}); };
     $("equipoCoche").onchange = ev => { elegirCoche(ev.target.value); lista(); }; $("equipoCrear").onclick = pulsarCrear; $("equipoSola").onchange = ev => cambia(() => { todo.automatica = ev.target.checked; });
-    $("equipoDiseno").onchange = ev => usar(ev.target.value); $("equipoNuevo").onclick = muestras; $("equipoBorrar").onclick = () => { const id = todo.actual, otro = Object.keys(todo.disenos).find(k => k !== id); if (!otro) return; const b = $("equipoBorrar"); if (b.dataset.seguro !== id) { b.dataset.seguro = id; b.textContent = "¿Seguro?"; setTimeout(() => { b.dataset.seguro = ""; b.textContent = "Borrar"; }, 3000); return; } b.dataset.seguro = ""; b.textContent = "Borrar"; clearTimeout(guardarLuego); guardarLuego = 0; usar(otro); delete todo.disenos[id]; formulario(); guardar(); };
+    $("equipoDiseno").onchange = ev => usar(ev.target.value); $("equipoNuevo").onclick = muestras; $("equipoBorrar").onclick = () => { const id = todo.actual, otro = Object.keys(todo.disenos).find(k => k !== id); if (!otro) return; const b = $("equipoBorrar"); if (b.dataset.seguro !== id) { b.dataset.seguro = id; b.textContent = T("¿Seguro?"); setTimeout(() => { b.dataset.seguro = ""; b.textContent = T("Borrar"); }, 3000); return; } b.dataset.seguro = ""; b.textContent = T("Borrar"); clearTimeout(guardarLuego); guardarLuego = 0; usar(otro); delete todo.disenos[id]; formulario(); guardar(); };
     $("equipoQr").onclick = () => anadir({tipo: "qr", texto: WEB, color: "#0b0d10", colorPlaca: "#ffffff", ancho: .16}); $("equipoMarca").onclick = () => anadir({tipo: "marca", forma: "completo", color: "#ffffff", color2: "#ffb000", ancho: .4}); $("equipoTodos").onclick = todos; $("equipoQuitar").onclick = quitar; $("equipoCalidad").onchange = ev => cambia(() => { e.calidad = +ev.target.value; });
     $("equipoImagen").onclick = () => pedirImagen(id => anadir({tipo: "imagen", img: id})); $("equipoTexto").onclick = () => anadir({tipo: "texto", texto: "Texto"}); $("equipoNumero").onclick = () => anadir({tipo: "dorsal", placa: "redonda", color: "#14171c", colorPlaca: "#ffffff"});
     $("equipoDeshacer").onclick = () => { const h = historia.pop(); if (!h) return; e = todo.disenos[todo.actual] = JSON.parse(h); ultimaFoto = 0; $("equipoDeshacer").disabled = !historia.length; if (!e.elementos.some(x => x.id === elegido)) elegido = null; formulario(); if (cargado) pintor.elegir(elegidas(pintor, coche), leerDe(coche)).then(() => repintar()); guardar(); };

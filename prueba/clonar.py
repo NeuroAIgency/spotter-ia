@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+import idioma
 import voces
 
 REPO = "kyutai/pocket-tts"
@@ -153,7 +154,7 @@ def comprobar_permiso(clave=None):
 
 
 def cargar():
-    PROCESO.pedir(1800, que="cargar", clonar=True)
+    PROCESO.pedir(1800, que="cargar", clonar=True, lengua=modelo())
 
 
 def revisar(audio):
@@ -182,25 +183,40 @@ def nombre_valido(nombre):
     return nombre
 
 
+def modelo():
+    return idioma.LENGUAS[idioma.codigo()][2]
+
+
+def aprender(grabacion, destino):
+    """La misma voz para el idioma que haya puesto ahora."""
+    if not grabacion.exists():
+        raise RuntimeError("no está la grabación")
+    nueva = destino.with_name("nueva.tmp.safetensors")
+    PROCESO.pedir(1800, que="aprender", wav=str(grabacion), destino=str(nueva), lengua=modelo())
+    PROCESO.cerrar()
+    nueva.replace(destino)
+
+
 def crear(carpeta, nombre, audio):
     """Copia la voz y no la da por buena hasta que ha dicho una frase con ella."""
     destino = carpeta / voces.MIAS
     destino.mkdir(parents=True, exist_ok=True)
     grabacion, nueva = destino / f"{nombre}.wav", destino / "nueva.tmp.safetensors"
     voces.guardar(audio, FRECUENCIA, grabacion)
-    PROCESO.pedir(900, que="aprender", wav=str(grabacion), destino=str(nueva))
+    PROCESO.pedir(900, que="aprender", wav=str(grabacion), destino=str(nueva), lengua=modelo())
     with tempfile.TemporaryDirectory() as temporal:
-        prueba, _ = hablar(nueva, PRUEBA, Path(temporal) / "prueba.wav")
+        prueba, _ = hablar(nueva, idioma.t(PRUEBA), Path(temporal) / "prueba.wav")
     if len(prueba) < FRECUENCIA or np.abs(prueba).max() < 0.02:
         nueva.unlink()
+        grabacion.unlink()
         raise RuntimeError("La copia ha salido muda. Repite la grabación, más cerca del micrófono y sin ruido.")
     PROCESO.cerrar()
-    nueva.replace(destino / f"{nombre}.safetensors")
+    nueva.replace(voces._archivo(destino, nombre))
 
 
 def hablar(voz, texto, destino):
     import wave
 
-    PROCESO.pedir(300, que="hablar", voz=str(voz), texto=texto, destino=str(destino))
+    PROCESO.pedir(300, que="hablar", voz=str(voz), texto=texto, destino=str(destino), lengua=modelo())
     with wave.open(str(destino), "rb") as w:
         return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768, w.getframerate()

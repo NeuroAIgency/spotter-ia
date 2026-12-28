@@ -26,6 +26,7 @@ import botones
 import clonar
 import comentarios
 import equipo
+import idioma
 import informe
 import personalidades
 import rapidas
@@ -41,6 +42,9 @@ FICHA = spotter.DATOS / "motor.txt"
 ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE}
 
 
+DICHO = re.compile(r"^((?:Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \([\d.,]+ s\))?: )(.*)$", re.S)
+
+
 class Registro:
     """Guarda lo que el programa escribe para enseñarlo en la ventana."""
 
@@ -51,7 +55,7 @@ class Registro:
 
     def write(self, texto):
         *completas, self.suelto = (self.suelto + texto).split("\n")
-        nuevas = [l for l in completas if l.strip()]
+        nuevas = [DICHO.sub(lambda m: m[1] + idioma.t(m[2]), l) for l in completas if l.strip()]
         self.lineas.extend(nuevas)
         if nuevas:
             self.diario.anotar(nuevas)
@@ -261,12 +265,32 @@ def poner_voz(nombre, radio):
     en_marcha(muestra)
 
 
+def cambiar_idioma(nuevo):
+    """La pantalla cambia al momento; la voz tarda lo que cueste grabar otra vez los avisos."""
+    propia = ajustes.leer(spotter.PERSONALIDAD)
+    preset = next((p for p in personalidades.PRESETS.values() if propia in (p, idioma.t(p))), None)
+    idioma.guardar(nuevo)
+    if preset:
+        ajustes.guardar(spotter.PERSONALIDAD, idioma.t(preset))
+    spotter.HISTORIAL.clear()  # lo hablado en el otro idioma le haría seguir en él
+
+    def poner():
+        spotter.COMENTARISTA.vaciar()
+        spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
+        spotter.decir(None, "Hola, a partir de ahora te hablo en este idioma.")
+        spotter.AVISOS.preparar()
+
+    en_marcha(poner)
+
+
 def ajustar(datos):
     voz, radio = spotter.leer_voz()
     if "voz" in datos or "radio" in datos:
         nueva = datos.get("voz", voz)
         if nueva in voces.lista(spotter.CARPETA_VOCES):
             poner_voz(nueva, datos.get("radio", radio))
+    if datos.get("idioma") in idioma.LENGUAS and datos["idioma"] != idioma.codigo():
+        cambiar_idioma(datos["idioma"])
     if "volumen" in datos:
         spotter.poner_volumen(datos["volumen"])
     for sentido in ("entrada", "salida"):
@@ -493,6 +517,8 @@ def resumen_simple():
     datos.update(datos_de_carrera(plan))
     datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
+    for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "Plan", "Curva", "DondePierdes"):
+        datos[clave] = idioma.t(datos[clave])
     return "\n".join(f"{k}={' '.join(str(v).split())}" for k, v in datos.items())
 
 
@@ -635,6 +661,14 @@ def estado(pestana):
     return r
 
 
+def idioma_js():
+    """El idioma elegido y sus textos, delante del código que los usa."""
+    d, cual = json.loads((spotter.BASE / "idiomas.json").read_text(encoding="utf-8")), idioma.codigo()
+    textos = {} if cual == "es" else {k: v[d["lenguas"].index(cual)] for k, v in d["textos"].items()}
+    cabeza = f"const IDIOMA = {json.dumps(cual)}, LENGUAS = {json.dumps({k: v[0] for k, v in idioma.LENGUAS.items()}, ensure_ascii=False)}, TEXTOS = {json.dumps(textos, ensure_ascii=False)};\n"
+    return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
+
+
 ESTATICOS = ("/piloto.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
@@ -701,6 +735,8 @@ class Peticion(BaseHTTPRequestHandler):
                 print("Equipo:", e)
                 return self._responder(400, json.dumps({"error": str(e)}).encode("utf-8"))
             return self._responder(200 if cuerpo is not None else 404, cuerpo or b"", "application/octet-stream")
+        if ruta == "/idioma.js" and self._propia():
+            return self._responder(200, idioma_js(), "text/javascript; charset=utf-8")
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
         if ruta == "/api/simple" and self._autorizada(self.headers.get("X-Token")):

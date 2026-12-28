@@ -20,6 +20,7 @@ import botones
 import comentarios
 import conduccion
 import estrategia
+import idioma
 import nube
 import parada
 import personalidades
@@ -77,7 +78,7 @@ PARADA = parada.Parada(REGLAJE, PILOTO, DATOS / "parada.txt")
 LITROS = {"pedidos": None, "hora": 0.0}
 
 INSTRUCCIONES = """Eres el ingeniero de pista de un piloto en un simulador y le hablas por radio.
-Habla como una persona de verdad en mitad de una carrera, en español de España: reacciona, opina y di qué harías,
+Habla como una persona de verdad en mitad de una carrera, en {lengua}: reacciona, opina y di qué harías,
 con tu carácter. No recites datos como un informe ni leas listas. De una a tres frases cortas, sin símbolos ni markdown.
 Los datos de abajo son los reales del simulador y las cuentas ya están hechas: no las rehagas. En estrategia manda el
 bloque "estrategia". Si un dato no aparece es que no se conoce: dilo con naturalidad, no lo inventes.
@@ -126,12 +127,21 @@ SIN_PARADAS = "En un tramo no hay paradas. Eso se hace en la asistencia, antes d
 def leer_personalidad():
     texto = ajustes.leer(PERSONALIDAD)
     if texto in personalidades.ANTIGUAS:
-        return personalidades.PRESETS[personalidades.ANTIGUAS[texto]]
-    return texto or personalidades.POR_DEFECTO
+        texto = personalidades.PRESETS[personalidades.ANTIGUAS[texto]]
+    return idioma.t(texto or personalidades.POR_DEFECTO)
+
+
+def lengua():
+    return idioma.LENGUAS[idioma.codigo()][1]
+
+
+def en_su_idioma():
+    return "" if idioma.codigo() == "es" else (f"\nTodo lo que digas, y lo que apuntes en RECUERDA, en {lengua()}, aunque los datos y estas instrucciones estén en español. "
+                                               "Usa las palabras que usaría un ingeniero de pista de allí.\n")
 
 
 def apuntar(quien, texto):
-    HISTORIAL.append(f"{quien}: {texto}")
+    HISTORIAL.append(f"{quien}: {idioma.t(texto)}")
 
 
 def datos_para_la_ia():
@@ -155,9 +165,9 @@ def pedir_a_codex(pedido, esfuerzo="low", **opciones):
 
 
 def preguntar_a_codex(pregunta, esfuerzo="low", **opciones):
-    return pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), datos=datos_para_la_ia(),
+    return pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), lengua=lengua(), datos=datos_para_la_ia(),
                                               historial="\n".join(HISTORIAL) or "(nada todavía)",
-                                              pregunta=(EN_RALLY if LECTOR.rally else "") + pregunta), esfuerzo, **opciones)
+                                              pregunta=(EN_RALLY if LECTOR.rally else "") + pregunta + en_su_idioma()), esfuerzo, **opciones)
 
 
 def cargar_modelos():
@@ -170,7 +180,7 @@ def cargar_modelos():
 
 
 def transcribir(oido, audio):
-    trozos, _ = oido.transcribe(audio, language="es", vad_filter=True)
+    trozos, _ = oido.transcribe(audio, language=idioma.codigo(), vad_filter=True)
     return " ".join(t.text.strip() for t in trozos).strip()
 
 
@@ -210,7 +220,7 @@ class Avisos:
         with tempfile.TemporaryDirectory() as carpeta:
             for frase in simhub.FRASES:
                 ruta = Path(carpeta) / "aviso.wav"
-                sintetizar(None, frase, ruta)
+                sintetizar(None, idioma.t(frase), ruta)
                 with wave.open(str(ruta), "rb") as w:
                     audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
                     frases[frase] = (audio, w.getframerate())
@@ -331,7 +341,7 @@ class Avisos:
             print("Spotter:", frase)
             AVISANDO.set()
             try:
-                emitir(onda, frecuencia, "low", voz=("spotter", frase))
+                emitir(onda, frecuencia, "low", voz=("spotter", idioma.t(frase)))
             except Exception as e:
                 print("No puedo reproducir el aviso:", e)
             finally:
@@ -388,7 +398,7 @@ def informe_de_carrera(resumen, datos, sesion):
             pedido = ("La carrera acaba de terminar. Haz el informe por radio en cuatro o cinco frases: cómo ha ido, lo mejor, lo que más tiempo o puestos "
                       "ha costado y una sola cosa concreta en la que trabajar. No repitas todos los números.\nLa carrera: " + json.dumps(resumen, ensure_ascii=False))
             texto = pedir_a_codex(INSTRUCCIONES.replace("De una a tres frases cortas", "En frases cortas").format(
-                personalidad=leer_personalidad(), datos=datos, historial="\n".join(HISTORIAL), pregunta=pedido), limite=90)
+                personalidad=leer_personalidad(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL), pregunta=pedido + en_su_idioma()), limite=90)
         except RuntimeError as e:
             print(e)
     if sesion:
@@ -408,8 +418,8 @@ def repaso_de_tramo(frase, datos, intento, sesion):
     pedido = (f"Acaba de terminar el tramo y ya le has dicho esto, no lo repitas: «{frase}» En dos o tres frases, cómo ha ido, en qué kilómetro se le va más y una sola "
               "cosa concreta para la próxima. El récord de los datos ya incluye esta pasada.")
     try:
-        texto = pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), datos=datos, historial="\n".join(HISTORIAL) or "(nada todavía)",
-                                                   pregunta=EN_RALLY + pedido), limite=60)
+        texto = pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL) or "(nada todavía)",
+                                                   pregunta=EN_RALLY + pedido + en_su_idioma()), limite=60)
     except RuntimeError as e:
         print(e)
         return
@@ -528,7 +538,9 @@ def nuevo_turno():
 
 def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
-    if LECTOR.rally:
+    if idioma.codigo() != "es":
+        pass  # las órdenes al momento solo se entienden en español; en los demás idiomas las entiende la IA
+    elif LECTOR.rally:
         if parada.pregunta_puesto(pregunta) or parada.entender(pregunta):
             apuntar("Piloto", pregunta)
             MENSAJE["pregunta"] = ""
@@ -610,6 +622,7 @@ def responder(boca, pregunta, crear=False):
 
 
 def decir(boca, texto, recordar=True, vigente=lambda: True):
+    texto = idioma.t(texto)
     with HABLANDO, tempfile.TemporaryDirectory() as carpeta:
         # Si está con el botón pulsado, primero que termine de hablar él.
         while HABLAR.is_set():

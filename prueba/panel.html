@@ -111,6 +111,7 @@
   .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
   @media(max-width:900px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 6}}
   @media(max-width:620px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}#volumen{margin-left:0}header{flex-wrap:wrap}}
+  #idiomaSel{width:auto;padding:5px 8px;font-size:14px;margin-left:auto}#idiomaSel+#volumen{margin-left:0}
   h1{line-height:0}#logoArriba{height:24px;width:auto;display:block}
   #equipoMandos{display:grid;gap:12px;align-content:start}#equipoVista{align-self:start;position:sticky;top:0}
   details.caja summary{font:600 13px var(--num);letter-spacing:1.3px;text-transform:uppercase;color:var(--suave);cursor:pointer}details[open].caja summary{margin-bottom:8px}
@@ -160,6 +161,7 @@
   <h1 aria-label="Spotter IA"><svg id="logoArriba" viewBox="0 0 727 100" aria-hidden="true"></svg></h1>
   <div class="pastilla" id="conexion">Arrancando...</div>
   <button class="pastilla" id="hayNueva" hidden></button>
+  <select id="idiomaSel" aria-label="Idioma" title="Idioma"></select>
   <label id="volumen" title="Volumen de la voz"><span id="volumenTexto">Voz 100 %</span><input type="range" id="volumenSel" min="0" max="200" step="10" aria-label="Volumen de la voz"></label>
 </header>
 <nav role="tablist">
@@ -387,6 +389,7 @@
 </main>
 <footer id="presencia" data-e=""><canvas id="bola" aria-hidden="true"></canvas><button id="bolaBoton" aria-label="Mantén pulsado para hablar"></button><p id="subtitulo" aria-live="polite"></p></footer>
 <div id="marco" data-b=""></div><div id="ladoIzq" class="lado"></div><div id="ladoDer" class="lado"></div>
+<script src="/idioma.js"></script>
 <script src="/bola.js"></script>
 <script src="/vida.js"></script>
 <script src="/piloto.js"></script>
@@ -402,12 +405,12 @@ let pestana = "carrera", ultimo = null, editando = false;
 
 function el(etiqueta, texto, clase) {
   const e = document.createElement(etiqueta);
-  if (texto !== undefined && texto !== null) e.textContent = texto;
+  if (texto !== undefined && texto !== null) e.textContent = T(String(texto));
   if (clase) e.className = clase;
   return e;
 }
-const poner_ = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-const poner = (id, v) => { const t = v === null || v === undefined || v === "" ? "–" : String(v); if ($(id).textContent !== t) $(id).textContent = t; };
+const poner_ = (e, t) => { t = T(t); if (e.textContent !== t) e.textContent = t; };
+const poner = (id, v) => { const t = v === null || v === undefined || v === "" ? "–" : T(String(v)); if ($(id).textContent !== t) $(id).textContent = t; };
 const enviar = (ruta, datos) => fetch(ruta, {method: "POST", headers: {"X-Token": TOKEN}, body: JSON.stringify(datos)});
 const hueco = v => v === null ? "–" : `${Math.abs(v).toFixed(1)} s ${v < 0 ? "delante" : "detrás"}`;
 
@@ -466,7 +469,7 @@ function pintarCarrera(c) {
     ruedas[i].valor.textContent = r.goma ? r.goma + " %" : "–";
     ruedas[i].i.style.width = (r.goma || 0) + "%";
     ruedas[i].i.style.background = r.goma < 30 ? "var(--rojo)" : r.goma < 60 ? "var(--ambar)" : "var(--verde)";
-    ruedas[i].pie.textContent = [r.temp && r.temp + " °", r.presion && "presión " + r.presion, r.freno && "freno " + r.freno + " °"].filter(Boolean).join(" · ") || " ";
+    ruedas[i].pie.textContent = [r.temp && r.temp + " °", r.presion && `${T("presión")} ${r.presion}`, r.freno && `${T("freno")} ${r.freno} °`].filter(Boolean).join(" · ") || " ";
   });
   [v.acelerador, v.freno, v.embrague].forEach((x, i) => { pedales[i].i.style.width = (x || 0) + "%"; pedales[i].v.textContent = Math.round(x || 0); });
   poner("temperaturas", c ? `${v.aire} ° / ${v.pista} °` : null);
@@ -477,7 +480,7 @@ function pintarTramo(c, perdidas) {
   const t = c && c.tramo; $("enPista").classList.toggle("rally", !!t);
   // Casi ningún juego de rally da el estado de las gomas; la temperatura de los frenos, alguno sí.
   const frenos = !!t && !c.ruedas.some(r => r.goma); $("enPista").classList.toggle("soloFrenos", frenos); poner("ruedasTitulo", frenos ? "Frenos" : "Neumáticos");
-  if (frenos) c.ruedas.forEach((r, i) => { ruedas[i].valor.textContent = r.freno ? r.freno + " °" : "–"; ruedas[i].pie.textContent = [r.temp && "goma " + r.temp + " °", r.presion && "presión " + r.presion].filter(Boolean).join(" · ") || " "; });
+  if (frenos) c.ruedas.forEach((r, i) => { ruedas[i].valor.textContent = r.freno ? r.freno + " °" : "–"; ruedas[i].pie.textContent = [r.temp && `${T("goma")} ${r.temp} °`, r.presion && `${T("presión")} ${r.presion}`].filter(Boolean).join(" · ") || " "; });
   $("temperaturasFila").hidden = !!t && !c.aire && !c.pista;
   if (!t) return;
   const km = x => x.toFixed(1).replace(".", ","), d = t.diferencia, dif = d === null ? null : Math.abs(d) < .05 ? "0,0" : `${d < 0 ? "−" : "+"}${km(Math.abs(d))}`;
@@ -522,7 +525,7 @@ function pintarRivales(lista) {
 function pintarTodo(pares) {
   const q = $("filtro").value.trim().toLowerCase();
   const claves = Object.keys(pares || {}).filter(k => k.toLowerCase().includes(q));
-  $("cuantos").textContent = pares ? `${claves.length} datos en directo de SimHub` : "Sin datos todavía.";
+  poner("cuantos", pares ? `${claves.length} datos en directo de SimHub` : "Sin datos todavía.");
   $("todo").replaceChildren(...claves.map(k => {
     const fila = el("div", null, "par");
     fila.append(el("span", k.replace(/^NewData\./, "")), el("b", pares[k] === null ? "–" : String(pares[k])));
@@ -532,7 +535,7 @@ function pintarTodo(pares) {
 
 function opciones(select, lista, valor) {
   const firma = lista.join("|");
-  if (select.dataset.firma !== firma) { select.dataset.firma = firma; select.replaceChildren(...lista.map(n => el("option", n))); }
+  if (select.dataset.firma !== firma) { select.dataset.firma = firma; select.replaceChildren(...lista.map(n => { const o = el("option", n); o.value = n; return o; })); }
   if (document.activeElement !== select) select.value = valor;
 }
 
@@ -544,17 +547,17 @@ function pintarAjustes(a) {
   poner("volumenTexto", `Voz ${a.volumen} %`);
   if (!editando) $("personalidad").value = a.personalidad;
   if (!$("presets").childElementCount) Object.keys(a.presets).forEach(n => {
-    const b = el("button", n, "boton"); b.type = "button";
-    b.onclick = () => { editando = false; $("personalidad").value = ultimo.ajustes.presets[n]; enviar("/api/ajuste", {personalidad: ultimo.ajustes.presets[n]}); };
+    const b = el("button", n, "boton"); b.type = "button"; b.dataset.n = n;
+    b.onclick = () => { editando = false; $("personalidad").value = T(ultimo.ajustes.presets[n]); enviar("/api/ajuste", {personalidad: T(ultimo.ajustes.presets[n])}); };
     $("presets").append(b);
   });
-  [...$("presets").children].forEach(b => b.classList.toggle("activo", a.presets[b.textContent] === a.personalidad));
+  [...$("presets").children].forEach(b => b.classList.toggle("activo", [a.presets[b.dataset.n], T(a.presets[b.dataset.n])].includes(a.personalidad)));
   poner("frases", "Comentarios: " + a.frases);
 }
 
 const filasBoton = {};
 function pintarBotones(b) {
-  $("mandos").textContent = b.mandos.length ? "Conectado: " + b.mandos.join(", ") : "No veo ningún volante ni mando. Puedes usar el teclado.";
+  poner("mandos", b.mandos.length ? "Conectado: " + b.mandos.join(", ") : "No veo ningún volante ni mando. Puedes usar el teclado.");
   b.lista.forEach(a => {
     let f = filasBoton[a.id];
     if (!f) {
@@ -611,7 +614,7 @@ function pintarCoche(c) {
   }
   $("cocheAplicar").disabled = !p || !p.aplicable || c.esperando;
   $("cocheDeshacer").disabled = !c.deshacer && !c.esperando;
-  $("cocheDeshacer").textContent = c.esperando ? "Cancelar" : "Deshacer";
+  poner("cocheDeshacer", c.esperando ? "Cancelar" : "Deshacer");
   const conDatos = eq && typeof eq === "object";
   $("equilibrio").replaceChildren(...(conDatos ? ["lentas", "medias", "rápidas"] : []).map(t => {
     const tr = el("tr"); tr.append(el("td", t[0].toUpperCase() + t.slice(1)));
@@ -652,14 +655,14 @@ function pintarClon(c) {
     }));
   }
   const reloj = c.segundos >= 60 ? `${Math.floor(c.segundos / 60)} min ${c.segundos % 60} s` : `${c.segundos} s`;
-  $("clonMensaje").textContent = c.mensaje + (c.mensaje && (c.ocupado || c.grabando) ? ` Van ${reloj}.` : "");
+  $("clonMensaje").textContent = T(c.mensaje) + (c.mensaje && (c.ocupado || c.grabando) ? T(` Van ${reloj}.`) : "");
   $("clonMensaje").className = c.lista ? "ok" : "aviso";
-  $("clonError").textContent = c.error;
+  $("clonError").textContent = T(c.error);
   $("nivelCaja").hidden = !c.grabando;
   $("nivelMicro").style.width = 100 * c.nivel + "%";
   $("nivelMicro").style.background = c.nivel > 0.97 ? "var(--rojo)" : c.nivel < 0.05 ? "var(--ambar)" : "var(--verde)";
-  $("guion").textContent = c.texto;
-  $("grabar").textContent = c.grabando ? "Parar" : "Grabar";
+  $("guion").textContent = T(c.texto);
+  poner("grabar", c.grabando ? "Parar" : "Grabar");
   $("crear").disabled = c.ocupado || c.grabando || !c.grabado;
   document.querySelectorAll("#voz .boton:not(#crear)").forEach(b => b.disabled = c.ocupado);
 }
@@ -708,6 +711,8 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 $("verTodo").onchange = e => { $("registro").classList.toggle("todo", e.target.checked); $("registro").scrollTop = 1e6; };
 $("previaHola").onclick = () => enviar("/api/accion", {que: "presentarse"}); $("previaRevision").onclick = () => irA("revision");
 $("cambiar").onclick = () => enviar("/api/boton", {que: "asignar", accion: "hablar"});
+$("idiomaSel").replaceChildren(...Object.entries(LENGUAS).map(([k, n]) => { const o = document.createElement("option"); o.value = k; o.textContent = n; return o; })); $("idiomaSel").value = IDIOMA;
+$("idiomaSel").onchange = async e => { e.target.disabled = true; await enviar("/api/ajuste", {idioma: e.target.value}); location.reload(); };
 $("volumenSel").oninput = e => enviar("/api/ajuste", {volumen: +e.target.value});
 $("volumenSel").onchange = e => e.target.blur();
 [["cocheAplicar", "setup_aplicar"], ["cocheDeshacer", "setup_deshacer"], ["cochePedir", "setup"], ["cocheCrear", "setup_crear"], ["cocheConducir", "conduccion"]].forEach(([b, a]) => $(b).onclick = () => enviar("/api/boton", {que: "pulsar", accion: a}));

@@ -29,7 +29,8 @@ AREAS = (("alerones", ("WING",)), ("muelles y alturas", ("SPRING_RATE", "ROD_LEN
          ("frenos", ("FRONT_BIAS", "BRAKE")), ("cambio de marchas", ("FINAL", "GEAR", "INTERNAL_GEAR")), ("barras estabilizadoras", ("ARB",)))
 MAXIMO, TOPE = 16, 6   # por si acaso: el taller ya se queda muy por debajo
 PIDE_COMPLETO = re.compile(r"\b(cr[eé]a\w*|haz\w*|hacer\w*|prep[aá]ra\w*|m[oó]nta\w*|(dame|quiero|necesito)\b.{0,15}\b(un|otro))\b.{0,40}\b(reglajes?|set[\s-]?ups?)\b"
-                           r"|\b(reglaje|set[\s-]?up)\b.{0,25}\b(completo|entero|complejo|nuevo|desde cero|a fondo)\b", re.I)
+                           r"|\b(reglaje|set[\s-]?up)\b.{0,25}\b(completo|entero|complejo|nuevo|desde cero|a fondo)\b"
+                           r"|\b(create|make|build|give|cri[ae]|crie|fa[çz]a?|cr[ée]e\w*|fais|crea\w*|fammi|erstell\w*|mach|bau)\b.{0,30}\b(set[\s-]?up|r[ée]glages?|assetto)\b", re.I)
 
 def partir(ajuste):
     if ajuste[-3:] in ("_LF", "_RF"):

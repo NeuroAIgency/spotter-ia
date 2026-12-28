@@ -7,6 +7,7 @@ import threading
 import time
 
 import ajustes
+import idioma
 import simhub
 
 # tipo: (prioridad, qué pasa, huecos permitidos, frases de reserva)
@@ -82,7 +83,7 @@ def pedido_de_banco(personalidad):
     return f"""Eres el ingeniero de pista de un piloto en un simulador. Este es tu personaje:
 {personalidad}
 
-Escribe lo que dirías por radio, en español de España, ante cada suceso. Cinco frases distintas por suceso, cortas
+Escribe lo que dirías por radio, en {idioma.LENGUAS[idioma.codigo()][1]}, ante cada suceso. Cinco frases distintas por suceso, cortas
 (como mucho 120 caracteres), habladas, con tu carácter y sin repetir la misma muletilla en todas.
 Los huecos entre llaves se rellenan solos; usa únicamente los indicados en cada suceso y no inventes datos.
 {{posicion}} es un número: escribe por ejemplo "vas el {{posicion}}". {{cantidad}} ya incluye la unidad.
@@ -109,7 +110,7 @@ class Comentarista:
     # --- frases -------------------------------------------------------------
     def cargar_banco(self, personalidad):
         """Usa el banco guardado de ese personaje o pide uno nuevo en segundo plano."""
-        huella = hashlib.sha1(personalidad.encode("utf-8")).hexdigest()[:12]
+        huella = hashlib.sha1((personalidad + ("" if idioma.codigo() == "es" else idioma.codigo())).encode("utf-8")).hexdigest()[:12]
         self._personaje = huella
         ruta = self.carpeta / f"frases_{huella}.json"
         if ruta.exists():

@@ -8,7 +8,7 @@ import traceback
 import wave
 
 
-def preparar(clonar):
+def preparar(clonar, lengua):
     import torch
     from pocket_tts import TTSModel
 
@@ -19,37 +19,37 @@ def preparar(clonar):
         import yaml
         from pocket_tts.utils.utils import download_if_necessary
 
-        ajustes = os.path.join(os.path.dirname(pocket_tts.__file__), "config", "spanish.yaml")
+        ajustes = os.path.join(os.path.dirname(pocket_tts.__file__), "config", f"{lengua}.yaml")
         with open(ajustes, encoding="utf-8") as f:
             download_if_necessary(yaml.safe_load(f)["weights_path"])
-    return TTSModel.load_model(language="spanish")
+    return TTSModel.load_model(language=lengua)
 
 
 class Taller:
     def __init__(self):
-        self.modelo = None
+        self.modelo = self.lengua = None
         self.voces = {}
 
-    def cargar(self, clonar):
-        if self.modelo is None or (clonar and not self.modelo.has_voice_cloning):
-            self.modelo = preparar(clonar)
+    def cargar(self, clonar, lengua):
+        if self.modelo is None or lengua != self.lengua or (clonar and not self.modelo.has_voice_cloning):
+            self.modelo, self.lengua = preparar(clonar, lengua), lengua
             self.voces = {}
         if clonar and not self.modelo.has_voice_cloning:
             raise RuntimeError("El modelo se ha descargado sin la parte que clona.")
         return {}
 
-    def aprender(self, wav, destino):
+    def aprender(self, wav, destino, lengua):
         from pathlib import Path
 
         from pocket_tts import export_model_state
 
-        self.cargar(True)
+        self.cargar(True, lengua)
         export_model_state(self.modelo.get_state_for_audio_prompt(Path(wav), truncate=True), destino)
         self.voces.pop(destino, None)
         return {}
 
-    def hablar(self, voz, texto, destino):
-        self.cargar(False)
+    def hablar(self, voz, texto, destino, lengua):
+        self.cargar(False, lengua)
         if voz not in self.voces:
             self.voces[voz] = self.modelo.get_state_for_audio_prompt(voz)
         audio = self.modelo.generate_audio(self.voces[voz], texto).squeeze().clamp(-1, 1)

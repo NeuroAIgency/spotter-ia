@@ -16,6 +16,8 @@ Un ingeniero de pista que habla, escucha y conoce tu carrera. Funciona dentro de
 - **Boxes:** cambia la parada en Assetto Corsa, iRacing y Le Mans Ultimate.
 - **Dash Studio:** piezas y botones para tus propios dashboards de SimHub.
 
+Habla y entiende español, inglés, portugués, francés, italiano y alemán.
+
 ## Qué necesitas
 
 - Windows 10 u 11 y SimHub.
@@ -46,6 +48,7 @@ La voz se procesa en tu PC. Lo que preguntas, junto con los datos de la carrera,
 | `plugin/` | El plugin de SimHub |
 | `piezas/` | Los componentes para Dash Studio |
 | `assettocorsa/` | La app para Assetto Corsa |
+| `idiomas/` | Las traducciones y cómo se montan |
 | `marca/` | El logo y el programa que lo dibuja |
 | `instalador/` | El instalador, las instrucciones y los plugins compilados |
 

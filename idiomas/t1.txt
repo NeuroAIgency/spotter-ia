@@ -1,0 +1,455 @@
+0|Starting...|Iniciando...|Démarrage...|Avvio...|Startet...
+1|Voice 100 %|Voz 100 %|Voix 100 %|Voce 100 %|Stimme 100 %
+2|Race|Corrida|Course|Gara|Rennen
+3|Rivals|Rivais|Rivaux|Avversari|Gegner
+4|Telemetry|Telemetria|Télémétrie|Telemetria|Telemetrie
+5|Car|Carro|Voiture|Auto|Auto
+6|Driver|Piloto|Pilote|Pilota|Fahrer
+7|Team|Equipe|Équipe|Team|Team
+8|Engineer|Engenheiro|Ingénieur|Ingegnere|Ingenieur
+9|Buttons|Botões|Boutons|Pulsanti|Tasten
+10|My voice|Minha voz|Ma voix|La mia voce|Meine Stimme
+11|Check|Revisão|Vérification|Verifica|Status
+12|Introduce yourself|Se apresente|Qu'il se présente|Fallo presentare|Stell dich vor
+13|See the full check|Ver toda a revisão|Voir toute la vérification|Vedi tutta la verifica|Ganze Prüfung ansehen
+14|Stage|Especial|Spéciale|Prova speciale|Wertungsprüfung
+15|Against the clock|Contra o relógio|Contre la montre|Contro il tempo|Gegen die Uhr
+16|Now|Agora|Maintenant|Adesso|Jetzt
+17|Last run|Última passagem|Dernier passage|Ultimo passaggio|Letzter Lauf
+18|Your best|Seu melhor|Ton meilleur|Il tuo migliore|Dein Bester
+19|Position|Posição|Position|Posizione|Position
+20|Lap|Volta|Tour|Giro|Runde
+21|Times|Tempos|Temps|Tempi|Zeiten
+22|Current|Atual|Actuel|Attuale|Aktuell
+23|Last|Última|Dernier|Ultimo|Letzte
+24|Best|Melhor|Meilleur|Migliore|Beste
+25|Fuel|Combustível|Carburant|Carburante|Kraftstoff
+26|Use per lap|Consumo por volta|Conso par tour|Consumo a giro|Verbrauch pro Runde
+27|Laps left in the tank|Voltas que dá para fazer|Tours possibles|Giri che puoi fare|Mögliche Runden
+28|Pedals and track|Pedais e pista|Pédales et piste|Pedali e pista|Pedale und Strecke
+29|Air and track|Ar e asfalto|Air et piste|Aria e asfalto|Luft und Asphalt
+30|Fuel|Gasolina|Essence|Benzina|Sprit
+31|Flag|Bandeira|Drapeau|Bandiera|Flagge
+32|Where you lose time|Onde você perde tempo|Où tu perds du temps|Dove perdi tempo|Wo du Zeit verlierst
+33|Engineer's plan|Plano do engenheiro|Plan de l'ingénieur|Piano dell'ingegnere|Plan des Ingenieurs
+34|Tyres: same|Pneus: iguais|Pneus : inchangés|Gomme: uguali|Reifen: gleich
+35|No tyres|Sem pneus|Sans pneus|Senza gomme|Keine Reifen
+36|All four|Os quatro|Les quatre|Tutte e quattro|Alle vier
+37|Fronts|Dianteiros|Avant|Anteriori|Vorne
+38|Rears|Traseiros|Arrière|Posteriori|Hinten
+39|Set|Aplicar|Régler|Imposta|Setzen
+40|Where will I come out?|Em que posição eu saio?|Je ressors à quelle place ?|In che posizione esco?|Auf welchem Platz komme ich raus?
+41|Let the AI set it in the game|Deixar a IA configurar no jogo|Laisser l'IA la régler dans le jeu|Lascia che la imposti l'IA nel gioco|Die KI im Spiel einstellen lassen
+42|Tyres|Pneus|Pneus|Gomme|Reifen
+43|Radio|Rádio|Radio|Radio|Funk
+44|Your conversation shows up here. Hold the talk button and ask something.|Aqui aparece a conversa de vocês. Segure o botão de falar e pergunte algo.|Vos échanges s'affichent ici. Maintiens le bouton pour parler et pose une question.|Qui vedrai cosa vi dite. Tieni premuto il pulsante per parlare e chiedi qualcosa.|Hier steht, was ihr euch sagt. Halte die Sprechtaste und frag etwas.
+45|To talk, hold|Para falar, segure|Pour parler, maintiens|Per parlare, tieni premuto|Zum Sprechen halten:
+46|Change button|Mudar botão|Changer de bouton|Cambia pulsante|Taste ändern
+47|Also show technical messages|Ver também as mensagens técnicas|Voir aussi les messages techniques|Mostra anche i messaggi tecnici|Auch technische Meldungen zeigen
+49|Relative to you|Em relação a você|Par rapport à toi|Rispetto a te|Zu dir
+50|On track|Na pista|En piste|In pista|Auf der Strecke
+51|Stops|Paradas|Arrêts|Soste|Stopps
+52|No rival data yet.|Ainda não chegam dados dos rivais.|Pas encore de données sur les rivaux.|Ancora nessun dato sugli avversari.|Noch keine Daten zu Gegnern.
+53|Setup|Setup|Réglages|Assetto|Setup
+54|I set it|Eu aplico|Je le règle|Lo imposto io|Ich stelle ein
+55|The AI sets it|A IA aplica|L'IA le règle|Lo imposta l'IA|Die KI stellt ein
+56|Apply|Aplicar|Appliquer|Applica|Anwenden
+57|Undo|Desfazer|Annuler|Annulla|Rückgängig
+58|What should I change?|O que eu mudo?|Qu'est-ce que je change ?|Cosa cambio?|Was soll ich ändern?
+59|Build me a setup|Crie um setup para mim|Crée-moi un réglage|Creami un assetto|Erstell mir ein Setup
+60|How the car behaves|Como está o carro|Comportement de la voiture|Come va l'auto|So fährt das Auto
+61|Corners|Curvas|Virages|Curve|Kurven
+62|Entry|Entrada|Entrée|Ingresso|Eingang
+63|Mid|Meio|Milieu|Centro|Mitte
+64|Exit|Saída|Sortie|Uscita|Ausgang
+65|Explain it|Me explica|Explique-moi|Spiegamelo|Erklär's mir
+66|Coach: correct me after each corner (in practice)|Treinador: me corrija ao sair de cada curva (no treino)|Coach : corrige-moi à la sortie de chaque virage (en essais)|Allenatore: correggimi all'uscita di ogni curva (in prova)|Coach: korrigiere mich nach jeder Kurve (im Training)
+67|How you drive|Seu jeito de pilotar|Ta façon de piloter|Come guidi|Deine Fahrweise
+68|Your ratings|Suas notas|Tes notes|I tuoi voti|Deine Noten
+69|Your progress|Sua evolução|Ton évolution|I tuoi progressi|Deine Entwicklung
+70|Records by track or stage|Recordes por pista ou especial|Records par circuit ou spéciale|Record per circuito o prova|Rekorde pro Strecke oder Prüfung
+71|Track|Pista|Circuit|Circuito|Strecke
+72|Record|Recorde|Record|Record|Rekord
+73|Laps|Voltas|Tours|Giri|Runden
+74|Weak spot|Ponto fraco|Point faible|Punto debole|Schwachstelle
+75|What I know about you|O que sei sobre você|Ce que je sais de toi|Cosa so di te|Was ich über dich weiß
+76|Remember|Lembrar|Retenir|Ricorda|Merken
+77|Your sessions|Suas sessões|Tes sessions|Le tue sessioni|Deine Sitzungen
+78|Your sessions will be kept here, lap by lap or stage by stage.|Aqui ficam suas sessões, volta a volta ou especial a especial.|Tes sessions seront gardées ici, tour par tour ou spéciale par spéciale.|Qui resteranno le tue sessioni, giro per giro o prova per prova.|Hier landen deine Sitzungen, Runde für Runde oder Prüfung für Prüfung.
+79|When|Quando|Quand|Quando|Wann
+80|Type|Tipo|Type|Tipo|Art
+81|Place|Posição|Place|Posto|Platz
+82|Save for Excel|Salvar para Excel|Enregistrer pour Excel|Salva per Excel|Für Excel speichern
+83|Close|Fechar|Fermer|Chiudi|Schließen
+84|Time of each lap, or each rally run. Hollow dots are not valid. Laps through the pits are not measured.|Tempo de cada volta, ou de cada passagem no rally. Os pontos vazados não valem. Voltas pelos boxes não são medidas.|Temps de chaque tour, ou de chaque passage en rallye. Les points creux ne sont pas valides. Les tours par les stands ne sont pas mesurés.|Tempo di ogni giro, o di ogni passaggio nel rally. I punti vuoti non sono validi. I giri ai box non si misurano.|Zeit jeder Runde oder jedes Rallye-Laufs. Hohle Punkte sind ungültig. Runden durch die Box werden nicht gemessen.
+85|What you drive most|O que você mais corre|Ce que tu roules le plus|Cosa corri di più|Was du am meisten fährst
+86|Setups we have tried|Setups que testamos|Réglages essayés|Assetti che abbiamo provato|Getestete Setups
+87|Your team, painted on your car|Sua equipe, pintada no seu carro|Ton équipe, peinte sur ta voiture|Il tuo team, dipinto sulla tua auto|Dein Team auf deinem Auto
+88|For now it works with Assetto Corsa, and I can't find the game. Open INSTALAR.bat and tell it where the game is.|Por enquanto funciona com Assetto Corsa, e não encontro o jogo. Abra INSTALAR.bat e indique onde ele está.|Pour l'instant, ça marche avec Assetto Corsa, et je ne trouve pas le jeu. Ouvre INSTALAR.bat et indique où il se trouve.|Per ora funziona con Assetto Corsa, e non trovo il gioco. Apri INSTALAR.bat e indica dove si trova.|Vorerst nur mit Assetto Corsa, und ich finde das Spiel nicht. Öffne INSTALAR.bat und gib an, wo es liegt.
+89|New|Novo|Nouveau|Nuovo|Neu
+90|Delete|Apagar|Supprimer|Elimina|Löschen
+91|Name|Nome|Nom|Nome|Name
+92|Number|Número|Numéro|Numero|Startnummer
+93|Colours and pattern|Cores e desenho|Couleurs et dessin|Colori e disegno|Farben und Design
+94|Images, text and numbers|Imagens, textos e números|Images, textes et numéros|Immagini, testi e numeri|Bilder, Texte und Nummern
+95|Image or logo|Imagem ou logo|Image ou logo|Immagine o logo|Bild oder Logo
+96|Text|Texto|Texte|Testo|Text
+97|QR code|Código QR|Code QR|Codice QR|QR-Code
+98|Spotter IA logo|Logo da Spotter IA|Logo Spotter IA|Logo Spotter IA|Spotter-IA-Logo
+99|Add something and drag it over the car.|Adicione algo e arraste pelo carro.|Ajoute quelque chose et fais-le glisser sur la voiture.|Aggiungi qualcosa e trascinalo sull'auto.|Füge etwas hinzu und zieh es über das Auto.
+100|Car parts|Peças do carro|Pièces de la voiture|Parti dell'auto|Fahrzeugteile
+101|Left|Esquerda|Gauche|Sinistra|Links
+102|Right|Direita|Droite|Destra|Rechts
+103|Front|Frente|Devant|Davanti|Vorne
+104|Rear|Atrás|Derrière|Dietro|Hinten
+105|Top|Em cima|Dessus|Sopra|Oben
+106|Drag the car to turn it and the stickers to move them.|Arraste o carro para girar e os adesivos para mover.|Fais glisser la voiture pour la tourner et les autocollants pour les déplacer.|Trascina l'auto per girarla e gli adesivi per spostarli.|Zieh das Auto zum Drehen und die Aufkleber zum Verschieben.
+107|Create in the game|Criar no jogo|Créer dans le jeu|Crea nel gioco|Im Spiel erstellen
+108|Normal quality|Qualidade normal|Qualité normale|Qualità normale|Normale Qualität
+109|High quality|Qualidade alta|Haute qualité|Qualità alta|Hohe Qualität
+110|Create on all my cars|Criar em todos os meus carros|Créer sur toutes mes voitures|Crea su tutte le mie auto|Auf allen Autos erstellen
+111|Paint any car I take to the track automatically|Pintar sozinho qualquer carro que eu levar à pista|Peindre tout seul chaque voiture que je sors en piste|Dipingi da solo ogni auto con cui scendo in pista|Jedes Auto, mit dem ich fahre, automatisch lackieren
+112|Remove this skin from all cars|Remover esta skin de todos os carros|Retirer ce skin de toutes les voitures|Togli questa skin da tutte le auto|Diesen Skin von allen Autos entfernen
+113|Character|Personagem|Personnage|Personaggio|Charakter
+114|Voice|Voz|Voix|Voce|Stimme
+115|Radio effect|Som de rádio|Effet radio|Effetto radio|Funkeffekt
+116|How much it talks on its own|Quanto fala por conta própria|Combien il parle de lui-même|Quanto parla da solo|Wie viel er von selbst redet
+117|Nothing: only when I ask|Nada: só quando eu pergunto|Rien : seulement si je demande|Niente: solo quando chiedo|Nichts: nur wenn ich frage
+118|A little: strategy, hits and last lap|Pouco: estratégia, batidas e última volta|Peu : stratégie, chocs et dernier tour|Poco: strategia, botte e ultimo giro|Wenig: Strategie, Treffer und letzte Runde
+119|Normal: also comments on what happens|Normal: também comenta o que acontece|Normal : commente aussi ce qui se passe|Normale: commenta anche cosa succede|Normal: kommentiert auch das Geschehen
+120|A lot: report every 3 laps|Muito: relatório a cada 3 voltas|Beaucoup : point tous les 3 tours|Molto: rapporto ogni 3 giri|Viel: Bericht alle 3 Runden
+121|Do not disturb: no comments until I turn it off|Não perturbe: sem comentários até eu desligar|Ne pas déranger : aucun commentaire tant que c'est actif|Non disturbare: nessun commento finché non lo tolgo|Nicht stören: keine Kommentare, bis ich es ausschalte
+122|Calls for cars alongside and flags|Avisos de carros ao lado e bandeiras|Annonces des voitures à côté et des drapeaux|Avvisi di auto a fianco e bandiere|Meldungen zu Autos daneben und Flaggen
+123|Screen|Tela|Écran|Schermo|Bildschirm
+124|Animations (turn them off if the game struggles)|Animações (desligue se o jogo estiver pesado)|Animations (à couper si le jeu rame)|Animazioni (toglile se il gioco fatica)|Animationen (aus, wenn das Spiel ruckelt)
+125|Sound|Som|Son|Audio|Ton
+126|Microphone: where it hears you|Microfone: por onde ele te ouve|Micro : par où il t'entend|Microfono: da dove ti sente|Mikrofon: womit er dich hört
+127|Test: record and listen|Testar: gravar e ouvir|Tester : enregistrer et écouter|Prova: registra e ascolta|Test: aufnehmen und anhören
+128|Output: where it talks|Saída: por onde ele fala|Sortie : par où il parle|Uscita: da dove parla|Ausgabe: worüber er spricht
+129|Test: say something|Testar: falar|Tester : le faire parler|Prova: fallo parlare|Test: sprechen lassen
+130|Search again|Procurar de novo|Rechercher|Cerca di nuovo|Neu suchen
+131|Press Assign and then the button, dial, D-pad or key. For a dial, assign one direction to up and the other to down.|Aperte Atribuir e depois o botão, o seletor giratório, o direcional ou a tecla. Para um seletor, use um sentido para subir e o outro para baixar.|Appuie sur Attribuer puis sur le bouton, la molette, la croix ou la touche. Pour une molette, un sens pour monter et l'autre pour baisser.|Premi Assegna e poi il pulsante, la manopola, la croce o il tasto. Per una manopola, un verso per alzare e l'altro per abbassare.|Drück Zuweisen und dann Taste, Drehregler, Steuerkreuz oder Tastaturtaste. Beim Drehregler eine Richtung für hoch, die andere für runter.
+132|Create my voice|Criar minha voz|Créer ma voix|Crea la mia voce|Meine Stimme erstellen
+133|The engineer can speak with your voice. The first time takes about 15 minutes in all; after that, under 2. You need Internet and about 2 GB free.|O engenheiro pode falar com a sua voz. Na primeira vez são uns 15 minutos no total; depois, menos de 2. Precisa de Internet e uns 2 GB livres.|L'ingénieur peut parler avec ta voix. La première fois, compte 15 minutes en tout ; ensuite, moins de 2. Il faut Internet et environ 2 Go libres.|L'ingegnere può parlare con la tua voce. La prima volta servono circa 15 minuti in tutto; poi meno di 2. Servono Internet e circa 2 GB liberi.|Der Ingenieur kann mit deiner Stimme sprechen. Beim ersten Mal dauert es etwa 15 Minuten, danach unter 2. Du brauchst Internet und rund 2 GB Platz.
+134|Start|Começar|Commencer|Inizia|Los geht's
+135|The cloner is free, but its maker asks for a Hugging Face account. Use the same account in all three steps:|O clonador é grátis, mas o criador pede uma conta no Hugging Face. Use a mesma conta nos três passos:|Le cloneur est gratuit, mais son créateur demande un compte Hugging Face. Utilise le même compte pour les trois étapes :|Il clonatore è gratis, ma il suo creatore chiede un account Hugging Face. Usa lo stesso account nei tre passi:|Der Stimmkloner ist gratis, sein Hersteller verlangt aber ein Hugging-Face-Konto. Nutze in allen drei Schritten dasselbe Konto:
+136|Log in or sign up (they email you to confirm). Go back to that page, fill in what it asks and press the accept button. It should say you already have access.|Entre ou cadastre-se (mandam um e-mail para confirmar). Volte a essa página, preencha o que pedir e aperte o botão de aceitar. Deve dizer que você já tem acesso.|Connecte-toi ou inscris-toi (un e-mail de confirmation arrive). Reviens sur cette page, remplis ce qu'on demande et accepte. Elle doit indiquer que tu as déjà accès.|Accedi o registrati (ti mandano una mail di conferma). Torna su quella pagina, compila quanto richiesto e accetta. Deve dire che hai già accesso.|Melde dich an oder registriere dich (es kommt eine Bestätigungsmail). Geh zurück auf die Seite, fülle alles aus und stimme zu. Dort muss stehen, dass du Zugriff hast.
+137|Open that page|Abrir essa página|Ouvrir cette page|Apri quella pagina|Diese Seite öffnen
+138|Press|Aperte|Appuie sur|Premi|Drück
+140|, choose at the top|, escolha em cima|, choisis en haut|, scegli in alto|, wähle oben
+142|(not Fine-grained), give it any name and create it. Copy all of it: it starts with hf_ and is only shown once.|(não Fine-grained), dê qualquer nome e crie. Copie inteira: começa com hf_ e só aparece uma vez.|(pas Fine-grained), donne-lui un nom et crée-la. Copie-la en entier : elle commence par hf_ et ne s'affiche qu'une fois.|(non Fine-grained), dalle un nome qualsiasi e creala. Copiala tutta: inizia con hf_ e si vede una sola volta.|(nicht Fine-grained), gib einen Namen ein und erstelle ihn. Kopiere ihn ganz: Er beginnt mit hf_ und wird nur einmal gezeigt.
+143|Paste it here. It is only stored on your PC; don't give it to anyone.|Cole aqui. Fica só no seu PC; não passe para ninguém.|Colle-la ici. Elle reste sur ton PC ; ne la donne à personne.|Incollala qui. Resta solo sul tuo PC; non darla a nessuno.|Hier einfügen. Er bleibt nur auf deinem PC; gib ihn niemandem.
+144|Check|Verificar|Vérifier|Controlla|Prüfen
+145|No noise or music, a hand's width from the microphone. Press Record, read the whole text in the tone you want it to have and press Stop.|Sem ruído nem música, a um palmo do microfone. Aperte Gravar, leia o texto inteiro no tom que quiser que ela tenha e aperte Parar.|Sans bruit ni musique, à une main du micro. Appuie sur Enregistrer, lis tout le texte avec le ton voulu et appuie sur Arrêter.|Senza rumori né musica, a un palmo dal microfono. Premi Registra, leggi tutto il testo con il tono che vuoi e premi Ferma.|Ohne Lärm und Musik, eine Handbreit vom Mikrofon. Drück Aufnehmen, lies den ganzen Text im gewünschten Ton und drück Stopp.
+146|Record|Gravar|Enregistrer|Registra|Aufnehmen
+147|Create voice|Criar voz|Créer la voix|Crea voce|Stimme erstellen
+148|It's my voice, or I have the speaker's permission|É minha voz, ou tenho permissão de quem fala|C'est ma voix, ou j'ai l'accord de la personne|È la mia voce, o ho il permesso di chi parla|Es ist meine Stimme oder ich habe die Erlaubnis
+149|What works|O que funciona|Ce qui marche|Cosa funziona|Was funktioniert
+150|Check ChatGPT again|Verificar o ChatGPT de novo|Revérifier ChatGPT|Controlla di nuovo ChatGPT|ChatGPT erneut prüfen
+151|Suggestions and bugs|Sugestões e falhas|Suggestions et bugs|Suggerimenti ed errori|Vorschläge und Fehler
+152|Something is broken|Algo falha|Quelque chose cloche|Qualcosa non va|Etwas geht nicht
+153|I have an idea|Tenho uma ideia|J'ai une idée|Ho un'idea|Ich habe eine Idee
+154|Something else|Outra coisa|Autre chose|Altro|Etwas anderes
+155|Attach the technical report|Anexar o relatório técnico|Joindre le rapport technique|Allega il rapporto tecnico|Technischen Bericht anhängen
+156|Send|Enviar|Envoyer|Invia|Senden
+157|Save the report to the Desktop|Salvar o relatório na Área de Trabalho|Enregistrer le rapport sur le Bureau|Salva il rapporto sul Desktop|Bericht auf dem Desktop speichern
+158|It goes to the people who make the program. The report includes what you said over the radio, your settings and the session data, with rivals' names. No keys, voices, recordings or your history.|Chega a quem faz o programa. O relatório leva o que vocês disseram pelo rádio, seus ajustes e os dados da sessão, com os nomes dos rivais. Não leva chaves, vozes, gravações nem seu histórico.|Ça arrive aux créateurs du programme. Le rapport contient vos échanges radio, tes réglages et les données de la session, avec les noms des rivaux. Pas de clés, de voix, d'enregistrements ni ton historique.|Arriva a chi fa il programma. Il rapporto contiene cosa vi siete detti via radio, le tue impostazioni e i dati della sessione, con i nomi degli avversari. Niente chiavi, voci, registrazioni né il tuo storico.|Es geht an die Entwickler. Der Bericht enthält euren Funk, deine Einstellungen und die Sitzungsdaten mit den Namen der Gegner. Keine Schlüssel, Stimmen, Aufnahmen oder deinen Verlauf.
+159|Version|Versão|Version|Versione|Version
+160|Update now|Atualizar agora|Mettre à jour|Aggiorna ora|Jetzt aktualisieren
+161|Look for a new version|Procurar versão nova|Chercher une nouvelle version|Cerca una nuova versione|Nach neuer Version suchen
+162|Update by itself: downloads new versions while you are off track and installs them when SimHub opens|Atualizar sozinho: baixa as versões novas quando você não está na pista e instala ao abrir o SimHub|Mise à jour automatique : télécharge hors piste et installe à l'ouverture de SimHub|Aggiorna da solo: scarica le nuove versioni quando non sei in pista e le installa all'apertura di SimHub|Automatisch aktualisieren: lädt neue Versionen abseits der Strecke und installiert sie beim Start von SimHub
+164|Voice volume|Volume da voz|Volume de la voix|Volume della voce|Stimmlautstärke
+165|Litres|Litros|Litres|Litri|Liter
+166|Litres to add|Litros a abastecer|Litres à ajouter|Litri da imbarcare|Liter zum Tanken
+167|Search a value: fuel, tyre, lap...|Buscar um dado: fuel, tyre, lap...|Chercher une donnée : fuel, tyre, lap...|Cerca un dato: fuel, tyre, lap...|Wert suchen: fuel, tyre, lap...
+168|Search a value|Buscar um dado|Chercher une donnée|Cerca un dato|Wert suchen
+169|Who sets up the car|Quem ajusta o carro|Qui règle la voiture|Chi regola l'auto|Wer das Auto einstellt
+170|Your name|Seu nome|Ton nom|Il tuo nome|Dein Name
+171|For example: I prefer a car that understeers|Por exemplo: prefiro um carro que saia de frente|Par exemple : je préfère une voiture sous-vireuse|Per esempio: preferisco un'auto sottosterzante|Zum Beispiel: Ich mag ein untersteuerndes Auto
+172|Something to remember|Algo para lembrar|Quelque chose à retenir|Qualcosa da ricordare|Etwas zum Merken
+173|Design|Design|Design|Design|Design
+174|Team name|Nome da equipe|Nom de l'équipe|Nome del team|Teamname
+175|The car in 3D. Drag to turn it or to move what it wears.|O carro em 3D. Arraste para girar ou para mover o que ele leva.|La voiture en 3D. Fais glisser pour la tourner ou déplacer ce qu'elle porte.|L'auto in 3D. Trascina per girarla o per spostare ciò che porta.|Das Auto in 3D. Zieh, um es zu drehen oder Aufkleber zu verschieben.
+176|Quality|Qualidade|Qualité|Qualità|Qualität
+177|Engineer's personality|Personalidade do engenheiro|Personnalité de l'ingénieur|Personalità dell'ingegnere|Persönlichkeit des Ingenieurs
+178|How much it talks|Quanto fala|Combien il parle|Quanto parla|Wie viel er redet
+179|Hugging Face key|Chave do Hugging Face|Clé Hugging Face|Chiave Hugging Face|Hugging-Face-Schlüssel
+180|Voice name|Nome da voz|Nom de la voix|Nome della voce|Name der Stimme
+181|What is it|O que é|C'est quoi|Cos'è|Worum geht es
+182|Tell us|Conte|Raconte|Racconta|Erzähl
+183|What you were doing, what happened and what you expected. If it's about a game or a car, say which.|O que você fazia, o que aconteceu e o que esperava. Se for de um jogo ou carro, diga qual.|Ce que tu faisais, ce qui s'est passé et ce que tu attendais. Si c'est lié à un jeu ou une voiture, dis lequel.|Cosa facevi, cos'è successo e cosa ti aspettavi. Se riguarda un gioco o un'auto, di' quale.|Was du getan hast, was passiert ist und was du erwartet hast. Bei einem Spiel oder Auto: welches.
+184|How to answer you|Como te responder|Comment te répondre|Come risponderti|Wie wir dir antworten
+185|Email or Discord, if you want a reply|E-mail ou Discord, se quiser resposta|E-mail ou Discord, si tu veux une réponse|Mail o Discord, se vuoi una risposta|E-Mail oder Discord, falls du eine Antwort willst
+186|Hold to talk|Segure para falar|Maintenir pour parler|Tieni premuto per parlare|Zum Sprechen halten
+189|Front left|Diant. esq.|Avant gauche|Ant. sinistra|Vorne links
+190|Front right|Diant. dir.|Avant droit|Ant. destra|Vorne rechts
+191|Rear left|Tras. esq.|Arrière gauche|Post. sinistra|Hinten links
+192|Rear right|Tras. dir.|Arrière droit|Post. destra|Hinten rechts
+193|Throttle|Acelerador|Accélérateur|Acceleratore|Gas
+194|Brake|Freio|Frein|Freno|Bremse
+195|Clutch|Embreagem|Embrayage|Frizione|Kupplung
+196|Go out on track and the strategy will show here.|Vá para a pista e aqui você verá a estratégia.|Sors en piste et la stratégie s'affichera ici.|Scendi in pista e qui vedrai la strategia.|Fahr auf die Strecke, dann siehst du hier die Strategie.
+197|I need to be in a race and a couple of laps to do the maths.|Preciso estar em corrida e de umas voltas para fazer as contas.|Il me faut être en course et quelques tours pour faire les calculs.|Mi serve essere in gara e un paio di giri per fare i conti.|Ich brauche ein Rennen und ein paar Runden zum Rechnen.
+198|No stops|Sem paradas|Sans arrêt|Nessuna sosta|Kein Stopp
+201|{0} of fuel short: you need to save.|Faltam {0} de combustível: tem que economizar.|Il manque {0} de carburant : il faut économiser.|Mancano {0} di carburante: bisogna risparmiare.|Es fehlen {0} Kraftstoff: sparen.
+202|Very tight, {0} spare: save.|Muito justo, sobram {0}: economize.|Très juste, il reste {0} : économise.|Molto al limite, avanzano {0}: risparmia.|Sehr knapp, {0} übrig: sparen.
+203|You have {0} of fuel to spare.|Sobram {0} de combustível.|Il te reste {0} de carburant en trop.|Ti avanzano {0} di carburante.|Du hast {0} Kraftstoff übrig.
+204|Pit on lap {0}|Parar na volta {0}|Arrêt au tour {0}|Sosta al giro {0}|Stopp in Runde {0}
+205|Reason: {0}. Window: laps {1} to {2}.|Motivo: {0}. Janela: voltas {1} a {2}.|Raison : {0}. Fenêtre : tours {1} à {2}.|Motivo: {0}. Finestra: giri dal {1} al {2}.|Grund: {0}. Fenster: Runden {1} bis {2}.
+206|(minimum {0} stops)|(mínimo {0} paradas)|(minimum {0} arrêts)|(minimo {0} soste)|(mindestens {0} Stopps)
+208|Tyres: {0}.|Pneus: {0}.|Pneus : {0}.|Gomme: {0}.|Reifen: {0}.
+209|Tyre left at the finish without a change: {0} %.|Pneu na chegada sem trocar: {0} %.|Pneu à l'arrivée sans changer : {0} %.|Gomma all'arrivo senza cambio: {0} %.|Reifen im Ziel ohne Wechsel: {0} %.
+210|of {0#} cars|de {0#} carros|sur {0#} voitures|di {0#} auto|von {0#} Autos
+211|{0#} laps left|faltam {0#} voltas|encore {0#} tours|mancano {0#} giri|noch {0#} Runden
+212|{0} left|faltam {0}|encore {0}|mancano {0}|noch {0}
+214|of {0#}|de {0#}|sur {0#}|di {0#}|von {0#}
+215|In the pits|Nos boxes|Aux stands|Ai box|In der Box
+216|Brakes|Freios|Freins|Freni|Bremsen
+218|This game doesn't send the stage time or distance.|Este jogo não envia o tempo nem a distância da especial.|Ce jeu n'envoie ni le temps ni la distance de la spéciale.|Questo gioco non invia né il tempo né la distanza della prova.|Dieses Spiel liefert weder Zeit noch Distanz der Prüfung.
+219|Under way|Em andamento|En cours|In corso|Läuft
+220|{0#} km to go|Faltam {0#} km|Encore {0#} km|Mancano {0#} km|Noch {0#} km
+221|Stage finished|Especial concluída|Spéciale terminée|Prova finita|Prüfung beendet
+222|Waiting for the start|Esperando a largada|En attente du départ|In attesa della partenza|Warten auf den Start
+223|Compared live with your best run|Comparado ao vivo com sua melhor passagem|Comparé en direct à ton meilleur passage|Confronto in diretta con il tuo miglior passaggio|Live-Vergleich mit deinem besten Lauf
+224|Shows from your second run|Aparece a partir da segunda passagem|S'affiche dès le deuxième passage|Appare dal secondo passaggio|Erscheint ab dem zweiten Lauf
+225|against your best run|com sua melhor passagem|par rapport à ton meilleur passage|rispetto al tuo miglior passaggio|zu deinem besten Lauf
+226|Nothing major in your last run, or it was the best.|Na última passagem não há nada que pese, ou foi a melhor.|Rien de marquant au dernier passage, ou c'était le meilleur.|Nell'ultimo passaggio niente di rilevante, o è stato il migliore.|Im letzten Lauf nichts Auffälliges, oder es war der beste.
+227|After your second run you'll see at which kilometres you lose time.|Ao acabar a segunda passagem você verá em que quilômetros perde tempo.|Après le deuxième passage, tu verras à quels kilomètres tu perds du temps.|Dopo il secondo passaggio vedrai a quali chilometri perdi tempo.|Nach dem zweiten Lauf siehst du, bei welchen Kilometern du Zeit verlierst.
+228|Talk button|Botão de falar|Bouton pour parler|Pulsante per parlare|Sprechtaste
+230|Starting the engineer|Iniciando o engenheiro|Démarrage de l'ingénieur|Avvio dell'ingegnere|Ingenieur startet
+231|I can't find SimHub|Não encontro o SimHub|Je ne trouve pas SimHub|Non trovo SimHub|Ich finde SimHub nicht
+232|Almost ready|Quase pronto|Presque prêt|Quasi pronto|Fast fertig
+233|All set. Go out on track.|Tudo pronto. Vá para a pista.|Tout est prêt. Sors en piste.|Tutto pronto. Scendi in pista.|Alles bereit. Ab auf die Strecke.
+234|Loading the voice and speech recognition. The first time can take a minute.|Carregando a voz e o reconhecimento. Na primeira vez pode levar um minuto.|Chargement de la voix et de la reconnaissance. La première fois peut prendre une minute.|Sto caricando la voce e il riconoscimento. La prima volta può richiedere un minuto.|Stimme und Spracherkennung werden geladen. Beim ersten Mal dauert es bis zu einer Minute.
+235|Fix this and start a game:|Resolva isto e entre em um jogo:|Règle ça et lance un jeu :|Sistema questo ed entra in un gioco:|Behebe das und starte ein Spiel:
+236|As soon as you enter a game and go on track, the race shows here. Meanwhile, you can already talk to it.|Assim que entrar em um jogo e for à pista, você verá a corrida aqui. Enquanto isso, já pode falar com ele.|Dès que tu lances un jeu et sors en piste, la course s'affiche ici. En attendant, tu peux déjà lui parler.|Appena entri in un gioco e scendi in pista, qui vedrai la gara. Intanto puoi già parlargli.|Sobald du im Spiel auf die Strecke gehst, siehst du hier das Rennen. Reden kannst du schon jetzt mit ihm.
+237|On a stage you race alone against the clock.|Numa especial você corre sozinho contra o relógio.|En spéciale, tu roules seul contre la montre.|In una prova corri da solo contro il tempo.|In einer Prüfung fährst du allein gegen die Uhr.
+238|· in the pits|· nos boxes|· aux stands|· ai box|· in der Box
+239|{0} live values from SimHub|{0} dados ao vivo do SimHub|{0} données en direct de SimHub|{0} dati in diretta da SimHub|{0} Live-Werte von SimHub
+240|No data yet.|Ainda sem dados.|Pas encore de données.|Ancora nessun dato.|Noch keine Daten.
+241|Voice {0#} %|Voz {0#} %|Voix {0#} %|Voce {0#} %|Stimme {0#} %
+242|Comments:|Comentários:|Commentaires :|Commenti:|Kommentare:
+243|Connected:|Conectado:|Connecté :|Collegato:|Verbunden:
+244|I can't see a wheel or gamepad. You can use the keyboard.|Não vejo nenhum volante nem controle. Você pode usar o teclado.|Je ne vois ni volant ni manette. Tu peux utiliser le clavier.|Non vedo volanti né gamepad. Puoi usare la tastiera.|Kein Lenkrad oder Gamepad gefunden. Du kannst die Tastatur nutzen.
+245|Assign|Atribuir|Attribuer|Assegna|Zuweisen
+246|Remove|Remover|Retirer|Togli|Entfernen
+248|Test|Testar|Tester|Prova|Testen
+249|Press the button now...|Aperte o botão agora...|Appuie maintenant sur le bouton...|Premi ora il pulsante...|Jetzt die Taste drücken...
+250|Not assigned|Sem atribuir|Non attribué|Non assegnato|Nicht zugewiesen
+251|Cancel|Cancelar|Annuler|Annulla|Abbrechen
+252|Change|Mudar|Changer|Cambia|Ändern
+253|Flat out|Pé embaixo|À fond|A fondo|Vollgas
+254|Neither throttle nor brake|Sem acelerador nem freio|Ni gaz ni frein|Né gas né freno|Weder Gas noch Bremse
+255|Throttle and brake together|Acelerador e freio juntos|Gaz et frein ensemble|Gas e freno insieme|Gas und Bremse zugleich
+256|ABS working|ABS atuando|ABS actif|ABS in azione|ABS aktiv
+257|Traction control working|Controle de tração atuando|Antipatinage actif|Controllo di trazione in azione|Traktionskontrolle aktiv
+258|Spread between laps|Variação entre voltas|Écart entre les tours|Variazione tra i giri|Schwankung zwischen Runden
+259|Connected to Assetto Corsa: {0}.|Conectado ao Assetto Corsa: {0}.|Connecté à Assetto Corsa : {0}.|Collegato ad Assetto Corsa: {0}.|Verbunden mit Assetto Corsa: {0}.
+260|This session doesn't allow setup changes.|Esta sessão não deixa mudar o setup.|Cette session interdit de changer les réglages.|Questa sessione non permette di cambiare l'assetto.|Diese Sitzung erlaubt keine Setup-Änderungen.
+261|Ready to change.|Pronto para mudar.|Prêt à changer.|Pronto a cambiare.|Bereit zum Ändern.
+262|To apply, open the setup menu in the pits.|Para aplicar, abra o menu de setup nos boxes.|Pour appliquer, ouvre le menu des réglages aux stands.|Per applicare, apri il menu assetto ai box.|Zum Anwenden das Setup-Menü in der Box öffnen.
+263|Open Assetto Corsa so I can see and change the setup.|Abra o Assetto Corsa para eu ver e mudar o setup.|Ouvre Assetto Corsa pour que je voie et change les réglages.|Apri Assetto Corsa così posso vedere e cambiare l'assetto.|Öffne Assetto Corsa, damit ich das Setup sehen und ändern kann.
+264|I can advise you in any game. I can only set it myself in Assetto Corsa with Custom Shaders Patch.|Posso aconselhar em qualquer jogo. Aplicar sozinho, só no Assetto Corsa com Custom Shaders Patch.|Je peux te conseiller dans tous les jeux. Régler moi-même : seulement dans Assetto Corsa avec Custom Shaders Patch.|Posso consigliarti in qualsiasi gioco. Impostarlo da solo, solo in Assetto Corsa con Custom Shaders Patch.|Beraten kann ich in jedem Spiel. Selbst einstellen nur in Assetto Corsa mit Custom Shaders Patch.
+265|No pending changes.|Sem mudanças pendentes.|Aucun changement en attente.|Nessuna modifica in sospeso.|Keine offenen Änderungen.
+267|Waiting for you to open the setup menu in the pits.|Esperando você abrir o menu de setup nos boxes.|J'attends que tu ouvres le menu des réglages aux stands.|Aspetto che tu apra il menu assetto ai box.|Warte, bis du das Setup-Menü in der Box öffnest.
+269|In rally you slide on purpose, so I don't measure under or oversteer. Tell me what it does ("it pushes on entry", "it bounces over bumps") and I'll tell you what to change.|No rally você anda de lado de propósito, então não meço se o carro sai de frente ou de traseira. Me diga o que ele faz ("sai de frente na entrada", "quica nas ondulações") e eu digo o que mudar.|En rallye, tu glisses exprès, donc je ne mesure ni sous-virage ni survirage. Dis-moi ce qu'elle fait (« elle tire tout droit à l'entrée », « elle rebondit sur les bosses ») et je te dirai quoi changer.|Nel rally vai di traverso apposta, quindi non misuro se sottosterza o sovrasterza. Dimmi tu cosa fa («va dritta in ingresso», «rimbalza sulle buche») e ti dico cosa cambiare.|In der Rallye driftest du absichtlich, daher messe ich kein Unter- oder Übersteuern. Sag mir, was es tut („schiebt am Eingang“, „springt auf Bodenwellen“), dann sage ich dir, was zu ändern ist.
+270|From {0} laps. Understeer: the front washes out. Oversteer: the rear steps out.|Com {0} voltas. Subesterço: sai de frente. Sobre-esterço: sai de traseira.|Sur {0} tours. Sous-virage : l'avant décroche. Survirage : l'arrière décroche.|Con {0} giri. Sottosterzo: scivola davanti. Sovrasterzo: scivola dietro.|Aus {0} Runden. Untersteuern: schiebt über vorn. Übersteuern: Heck bricht aus.
+271|Do two or three clean laps without pitting and you'll see here whether the front or rear slides in each kind of corner.|Dê duas ou três voltas limpas, sem passar pelos boxes, e aqui verá se o carro sai de frente ou de traseira em cada tipo de curva.|Fais deux ou trois tours propres sans passer aux stands et tu verras ici si l'avant ou l'arrière glisse dans chaque type de virage.|Fai due o tre giri puliti senza passare dai box e qui vedrai se scivola davanti o dietro in ogni tipo di curva.|Fahr zwei, drei saubere Runden ohne Box, dann siehst du hier, ob vorn oder hinten rutscht, je Kurventyp.
+272|Corner {0#}|Curva {0#}|Virage {0#}|Curva {0#}|Kurve {0#}
+273|Your last run is the best, or close.|Sua última passagem é a melhor ou quase.|Ton dernier passage est le meilleur, ou presque.|Il tuo ultimo passaggio è il migliore o quasi.|Dein letzter Lauf ist der beste oder fast.
+274|Your last lap is the best, or close.|Sua última volta é a melhor ou quase.|Ton dernier tour est le meilleur, ou presque.|Il tuo ultimo giro è il migliore o quasi.|Deine letzte Runde ist die beste oder fast.
+275|No finished stage yet.|Ainda não há especial concluída.|Aucune spéciale terminée pour l'instant.|Ancora nessuna prova finita.|Noch keine Prüfung beendet.
+276|No laps yet.|Ainda não há voltas.|Pas encore de tours.|Ancora nessun giro.|Noch keine Runden.
+277|How much you're flat out, whether you press throttle and brake together, how much ABS and traction control work.|Quanto você anda de pé embaixo, se pisa acelerador e freio juntos, quanto atuam o ABS e o controle de tração.|Combien tu es à fond, si tu presses gaz et frein ensemble, combien l'ABS et l'antipatinage agissent.|Quanto vai a fondo, se premi gas e freno insieme, quanto agiscono ABS e controllo di trazione.|Wie oft du Vollgas gibst, ob du Gas und Bremse zugleich trittst, wie viel ABS und Traktionskontrolle arbeiten.
+278|Shows after you finish a stage.|Aparece ao concluir uma especial.|S'affiche après une spéciale.|Appare a fine prova.|Erscheint nach einer Prüfung.
+279|Shows with your first clean laps.|Aparece com suas primeiras voltas limpas.|S'affiche dès tes premiers tours propres.|Appare con i tuoi primi giri puliti.|Erscheint mit deinen ersten sauberen Runden.
+280|The microphone Windows uses|O microfone que o Windows usar|Le micro utilisé par Windows|Il microfono usato da Windows|Das Mikrofon von Windows
+281|The output Windows uses|A saída que o Windows usar|La sortie utilisée par Windows|L'uscita usata da Windows|Die Ausgabe von Windows
+283|{0} so far.|Já são {0}.|Déjà {0}.|Sono passati {0}.|Bisher {0}.
+284|Stop|Parar|Arrêter|Ferma|Stopp
+287|(not assigned)|(sem atribuir)|(non attribué)|(non assegnato)|(nicht zugewiesen)
+288|Set in the game|Configurado no jogo|Réglé dans le jeu|Impostato nel gioco|Im Spiel gesetzt
+289|Noted (set it yourself in the game)|Anotado (configure você no jogo)|Noté (à régler toi-même dans le jeu)|Annotato (impostalo tu nel gioco)|Notiert (stell es selbst im Spiel ein)
+290|To change the stop, the Spotter IA app must be inside Assetto Corsa. Open INSTALAR.bat again.|Para mudar a parada, o app Spotter IA precisa estar dentro do Assetto Corsa. Abra INSTALAR.bat de novo.|Pour changer l'arrêt, l'app Spotter IA doit être dans Assetto Corsa. Rouvre INSTALAR.bat.|Per cambiare la sosta, l'app Spotter IA deve essere dentro Assetto Corsa. Riapri INSTALAR.bat.|Um den Stopp zu ändern, muss die App Spotter IA in Assetto Corsa sein. Öffne INSTALAR.bat erneut.
+291|No stop set in the game yet.|Ainda não há parada configurada no jogo.|Aucun arrêt réglé dans le jeu.|Ancora nessuna sosta impostata nel gioco.|Noch kein Stopp im Spiel gesetzt.
+292|In this game you have to set the stop yourself.|Neste jogo quem configura a parada é você.|Dans ce jeu, c'est à toi de régler l'arrêt.|In questo gioco la sosta la devi impostare tu.|In diesem Spiel musst du den Stopp selbst einstellen.
+293|The engine has stopped. Restart SimHub.|O motor parou. Reinicie o SimHub.|Le moteur s'est arrêté. Redémarre SimHub.|Il motore si è fermato. Riavvia SimHub.|Das Programm ist stehen geblieben. Starte SimHub neu.
+295|Starting. The first time can take a minute.|Iniciando. Na primeira vez pode levar um minuto.|Démarrage. La première fois peut prendre une minute.|Avvio. La prima volta può richiedere un minuto.|Startet. Beim ersten Mal dauert es bis zu einer Minute.
+296|Listening|Te escuto|Je t'écoute|Ti ascolto|Ich höre
+297|Thinking|Pensando|Je réfléchis|Sto pensando|Denkt nach
+298|Press the button you want to use|Aperte o botão que quer usar|Appuie sur le bouton à utiliser|Premi il pulsante che vuoi usare|Drück die gewünschte Taste
+299|Talking|Falando|Il parle|Sta parlando|Spricht
+300|the ball|a bola|la boule|la sfera|die Kugel
+303|No connection with the engine. Restart SimHub if it doesn't come back.|Sem conexão com o motor. Reinicie o SimHub se não voltar.|Pas de connexion au moteur. Redémarre SimHub si ça ne revient pas.|Nessuna connessione con il motore. Riavvia SimHub se non torna.|Keine Verbindung. Starte SimHub neu, falls sie nicht zurückkommt.
+309|Radar:|Radar:|Radar :|Radar:|Radar:
+310|no data|sem dados|pas de données|nessun dato|keine Daten
+311|{0} laps in {1} sessions. {2} races finished, {3} wins, {4} podiums.|{0} voltas em {1} sessões. {2} corridas concluídas, {3} vitórias, {4} pódios.|{0} tours en {1} sessions. {2} courses finies, {3} victoires, {4} podiums.|{0} giri in {1} sessioni. {2} gare finite, {3} vittorie, {4} podi.|{0} Runden in {1} Sitzungen. {2} Rennen beendet, {3} Siege, {4} Podien.
+312|We don't know each other yet. Drive a bit and your profile will build up here.|Ainda não nos conhecemos. Ande um pouco e aqui vai aparecendo seu perfil.|On ne se connaît pas encore. Roule un peu et ton profil se remplira ici.|Non ci conosciamo ancora. Gira un po' e qui apparirà il tuo profilo.|Wir kennen uns noch nicht. Fahr ein bisschen, dann entsteht hier dein Profil.
+313|same as before|igual a antes|comme avant|uguale a prima|wie zuvor
+315|The previous 10 sessions|As 10 sessões anteriores|Les 10 sessions précédentes|Le 10 sessioni precedenti|Die 10 Sitzungen davor
+317|not enough data|faltam dados|données insuffisantes|mancano dati|zu wenig Daten
+318|Your strong point is {0} and what you can improve most, {1}. Hover over each one to see how it's measured.|Seu ponto forte é {0} e o que mais pode melhorar, {1}. Passe o mouse em cada um para ver como é medido.|Ton point fort : {0}. Ce que tu peux le plus améliorer : {1}. Survole chacun pour voir comment c'est mesuré.|Il tuo punto forte è {0} e ciò che puoi migliorare di più, {1}. Passa il mouse su ognuno per vedere come si misura.|Deine Stärke: {0}. Am meisten verbessern kannst du: {1}. Fahr mit der Maus darüber, um zu sehen, wie gemessen wird.
+319|The overall rating needs at least three. Pace needs rivals; defence and overtaking, three duels in a race. Hover over each one to see how it's measured.|A nota total sai com pelo menos três. Ritmo precisa de rivais; defesa e ultrapassagens, três duelos em corrida. Passe o mouse em cada um para ver como é medido.|La note globale demande au moins trois notes. Le rythme demande des rivaux ; défense et dépassements, trois duels en course. Survole chacun pour voir comment c'est mesuré.|Il voto totale esce con almeno tre. Il ritmo richiede avversari; difesa e sorpassi, tre duelli in gara. Passa il mouse su ognuno per vedere come si misura.|Die Gesamtnote braucht mindestens drei. Tempo braucht Gegner; Verteidigung und Überholen drei Duelle im Rennen. Fahr mit der Maus darüber, um zu sehen, wie gemessen wird.
+320|Forget|Esquecer|Oublier|Dimentica|Vergessen
+321|Tell it things by voice ("I like a car that understeers", "I race on Thursdays") and it will remember. You can also type them here.|Conte coisas falando ("gosto de carro que sai de frente", "corro às quintas") e ele vai lembrar. Também pode escrever aqui.|Raconte-lui des choses à voix haute (« j'aime une voiture sous-vireuse », « je cours le jeudi ») et il s'en souviendra. Tu peux aussi les écrire ici.|Raccontagli le cose a voce («mi piace l'auto sottosterzante», «corro il giovedì») e le ricorderà. Puoi anche scriverle qui.|Erzähl ihm etwas („ich mag Untersteuern“, „ich fahre donnerstags“), er merkt es sich. Du kannst es auch hier eintippen.
+322|{0#} laps|{0#} voltas|{0#} tours|{0#} giri|{0#} Runden
+323|Tracks|Pistas|Circuits|Circuiti|Strecken
+324|Cars|Carros|Voitures|Auto|Autos
+325|Nothing yet.|Nada ainda.|Rien pour l'instant.|Ancora niente.|Noch nichts.
+326|not tried|sem testar|pas essayé|non provato|nicht getestet
+327|▲ {0} s better|▲ {0} s melhor|▲ {0} s de mieux|▲ {0} s meglio|▲ {0} s besser
+328|▼ {0} s worse|▼ {0} s pior|▼ {0} s de moins bien|▼ {0} s peggio|▼ {0} s schlechter
+329|Every setup the AI applies is kept here, and whether you were faster with it.|Aqui fica cada setup que a IA aplicar e se você foi mais rápido com ele.|Chaque réglage appliqué par l'IA est gardé ici, et si tu as été plus rapide avec.|Qui resta ogni assetto impostato dall'IA e se con quello sei andato più forte.|Hier steht jedes Setup der KI und ob du damit schneller warst.
+330|Needs two sessions with four or more clean laps.|São necessárias duas sessões com quatro voltas limpas ou mais.|Il faut deux sessions avec au moins quatre tours propres.|Servono due sessioni con quattro giri puliti o più.|Braucht zwei Sitzungen mit mindestens vier sauberen Runden.
+331|Rating per session, from {0} to {1}|Nota por sessão, de {0} a {1}|Note par session, de {0} à {1}|Voto per sessione, da {0} a {1}|Note pro Sitzung, von {0} bis {1}
+332|Rally|Rally|Rallye|Rally|Rallye
+333|Qualifying|Classificação|Qualifications|Qualifica|Qualifying
+334|Practice|Treino|Essais|Prove|Training
+335|Time attack|Contra o tempo|Contre-la-montre|A tempo|Zeitfahren
+336|No name|Sem nome|Sans nom|Senza nome|Ohne Namen
+337|Not finished|Sem concluir|Non terminé|Non finita|Nicht beendet
+338|{0#} of {1#}|{0#} de {1#}|{0#} sur {1#}|{0#} di {1#}|{0#} von {1#}
+343|best {0}|melhor {0}|meilleur {0}|migliore {0}|beste {0}
+344|average {0}|média {0}|moyenne {0}|media {0}|Schnitt {0}
+345|started {0} and finished {1}|largou em {0} e terminou em {1}|parti {0}e et arrivé {1}e|partito {0}º e arrivato {1}º|Start {0}, Ziel {1}
+346|With two or more laps or runs, the chart shows here.|Com duas voltas ou passagens, aqui aparece o gráfico.|Avec deux tours ou passages, le graphique s'affiche ici.|Con due giri o passaggi, qui appare il grafico.|Ab zwei Runden oder Läufen erscheint hier das Diagramm.
+347|Time per lap. Best, {0}; last, {1}.|Tempo por volta. A melhor, {0}; a última, {1}.|Temps par tour. Meilleur : {0} ; dernier : {1}.|Tempo per giro. Il migliore, {0}; l'ultimo, {1}.|Zeit pro Runde. Beste {0}; letzte {1}.
+348|The best|A melhor|Le meilleur|Il migliore|Die beste
+352|Good|Bem|Bien|Bene|Gut
+353|Failing|Falha|En panne|Non va|Fehler
+354|Attention|Atenção|Attention|Attenzione|Achtung
+355|Pending|Pendente|En attente|In sospeso|Offen
+356|Wrong, change it|Não é isso, mudar|Ce n'est pas ça, changer|Non è così, cambia|Stimmt nicht, ändern
+357|Log in to ChatGPT|Entrar no ChatGPT|Se connecter à ChatGPT|Accedi a ChatGPT|Bei ChatGPT anmelden
+358|Choose another|Escolher outro|En choisir un autre|Scegline un altro|Anderes wählen
+361|Test {0#}.|Teste {0#}.|Test {0#}.|Prova {0#}.|Test {0#}.
+362|The new version is in, but the plugin still has to be swapped. SimHub closes, Windows asks for permission and it opens again by itself.|A versão nova já está instalada, mas falta trocar o plugin. O SimHub fecha, o Windows pede permissão e ele abre de novo sozinho.|La nouvelle version est en place, mais il reste à changer le plugin. SimHub se ferme, Windows demande l'autorisation et il se rouvre tout seul.|La nuova versione c'è già, ma manca il plugin. SimHub si chiude, Windows chiede il permesso e si riapre da solo.|Die neue Version ist da, aber das Plugin fehlt noch. SimHub schließt, Windows fragt nach Erlaubnis, dann öffnet es sich wieder.
+363|Last time it failed: {0}|Da última vez falhou: {0}|La dernière fois, échec : {0}|L'ultima volta è fallito: {0}|Zuletzt fehlgeschlagen: {0}
+364|Test {0#} is downloaded. {1}|O teste {0#} está baixado. {1}|Le test {0#} est téléchargé. {1}|La prova {0#} è scaricata. {1}|Test {0#} ist geladen. {1}
+365|Swap the plugin|Trocar o plugin|Changer le plugin|Cambia il plugin|Plugin tauschen
+366|What's in test {0#}|O que traz o teste {0#}|Contenu du test {0#}|Cosa porta la prova {0#}|Neu in Test {0#}
+367|What changed in test {0#}|O que mudou no teste {0#}|Changements du test {0#}|Cosa è cambiato nella prova {0#}|Änderungen in Test {0#}
+368|Plugin needs swapping|Falta trocar o plugin|Plugin à changer|Manca il plugin|Plugin tauschen
+369|New version: test {0#}|Versão nova: teste {0#}|Nouvelle version : test {0#}|Nuova versione: prova {0#}|Neue Version: Test {0#}
+370|Saving...|Salvando...|Enregistrement...|Salvataggio...|Speichert...
+371|Saved to the Desktop: {0}|Salvo na Área de Trabalho: {0}|Enregistré sur le Bureau : {0}|Salvato sul Desktop: {0}|Auf dem Desktop gespeichert: {0}
+372|I couldn't save it:|Não consegui salvar:|Impossible d'enregistrer :|Non sono riuscito a salvarlo:|Speichern fehlgeschlagen:
+373|no reason given|sem motivo|sans raison|senza motivo|kein Grund
+374|I couldn't save it.|Não consegui salvar.|Impossible d'enregistrer.|Non sono riuscito a salvarlo.|Speichern fehlgeschlagen.
+375|Sending...|Enviando...|Envoi...|Invio...|Sendet...
+376|I couldn't send it.|Não consegui enviar.|Impossible d'envoyer.|Non sono riuscito a inviarlo.|Senden fehlgeschlagen.
+377|Updating. It will be back in a few seconds.|Atualizando. Volta em alguns segundos.|Mise à jour. De retour dans quelques secondes.|Aggiornamento. Torna tra qualche secondo.|Aktualisiert. In ein paar Sekunden wieder da.
+378|Plain|Liso|Uni|Tinta unita|Einfarbig
+379|Stripes|Faixas|Bandes|Strisce|Rallyestreifen
+380|Arrow|Flecha|Flèche|Freccia|Pfeil
+381|Two-tone|Dois tons|Deux tons|Bicolore|Zweifarbig
+382|Gradient|Degradê|Dégradé|Sfumato|Verlauf
+383|Wave|Onda|Vague|Onda|Welle
+384|Halves|Metades|Moitiés|Metà|Hälften
+385|Honeycomb|Colmeia|Nid d'abeille|Nido d'ape|Waben
+386|Shards|Cristais|Éclats|Cristalli|Splitter
+387|Contrast roof|Teto contrastante|Toit contrasté|Tetto a contrasto|Kontrastdach
+388|Bars|Listras|Rayures|Righe|Streifen
+389|Your image|Sua imagem|Ton image|La tua immagine|Dein Bild
+390|Speed|Velocidade|Vitesse|Velocità|Tempo
+391|Angles|Ângulos|Angles|Angoli|Winkel
+392|Lines|Linhas|Lignes|Linee|Linien
+393|Prototype camouflage|Camuflagem de protótipo|Camouflage de prototype|Mimetica da prototipo|Erlkönig-Tarnung
+394|No texture|Sem trama|Sans trame|Senza trama|Kein Muster
+395|Fine stripes|Listras finas|Rayures fines|Righe sottili|Feine Streifen
+396|Checks|Xadrez|Damier|Scacchi|Karos
+397|Dots|Pontos|Points|Puntini|Punkte
+398|Camouflage|Camuflagem|Camouflage|Mimetica|Tarnmuster
+399|Triangles|Triângulos|Triangles|Triangoli|Dreiecke
+400|Carbon|Carbono|Carbone|Carbonio|Carbon
+401|Herringbone|Espinha de peixe|Chevrons|Spina di pesce|Fischgrät
+402|Growing dots|Pontos crescentes|Points croissants|Puntini che crescono|Wachsende Punkte
+403|Your image, repeated|Sua imagem repetida|Ton image répétée|La tua immagine ripetuta|Dein Bild, gekachelt
+404|The screen can't draw in 3D on this PC.|A tela não consegue desenhar em 3D neste PC.|L'écran ne peut pas dessiner en 3D sur ce PC.|Lo schermo non può disegnare in 3D su questo PC.|3D-Darstellung ist auf diesem PC nicht möglich.
+412|Condensed|Condensada|Condensée|Condensato|Schmal
+417|Heavy|Grossa|Grasse|Grosso|Fett
+420|Poster|Cartaz|Affiche|Manifesto|Plakat
+422|Digital|Digital|Digitale|Digitale|Digital
+423|Handwritten|À mão|Manuscrite|A mano|Handschrift
+426|Classic|Clássica|Classique|Classico|Klassisch
+429|YOUR TEAM|SUA EQUIPE|TON ÉQUIPE|IL TUO TEAM|DEIN TEAM
+430|DRIVER|PILOTO|PILOTE|PILOTA|FAHRER
+432|I can't tell which part of this car is the bodywork. Choose it yourself under "Car parts".|Não descubro qual peça deste carro é a carroceria. Escolha em «Peças do carro».|Je ne trouve pas quelle pièce est la carrosserie. Choisis-la dans « Pièces de la voiture ».|Non trovo quale parte di quest'auto è la carrozzeria. Sceglila tu in «Parti dell'auto».|Ich finde die Karosserie dieses Autos nicht. Wähle sie unter „Fahrzeugteile“.
+433|Opening the car...|Abrindo o carro...|Ouverture de la voiture...|Apro l'auto...|Auto wird geöffnet...
+434|The graphics card dropped the picture. Choose the car again.|A placa de vídeo soltou o desenho. Escolha o carro de novo.|La carte graphique a perdu le dessin. Rechoisis la voiture.|La scheda grafica ha perso il disegno. Scegli di nuovo l'auto.|Die Grafikkarte hat das Bild verloren. Wähle das Auto erneut.
+435|I can't handle this car:|Não consigo com este carro:|Impossible avec cette voiture :|Non ci riesco con quest'auto:|Dieses Auto geht nicht:
+436|This car has no skin template: only its colour can be changed.|Este carro não traz modelo para skins: só dá para mudar a cor.|Cette voiture n'a pas de gabarit de skin : seule la couleur peut changer.|Quest'auto non ha un modello per skin: si può cambiare solo il colore.|Dieses Auto hat keine Skin-Vorlage: Nur die Farbe lässt sich ändern.
+437|This car uses the same piece of texture on both sides. Text and images can't go there: one side would be mirrored.|Este carro usa o mesmo pedaço de textura nos dois lados. Ali não dá para pôr textos nem imagens: um lado sairia espelhado.|Cette voiture utilise la même texture des deux côtés. Pas de texte ni d'image à cet endroit : un côté serait inversé.|Quest'auto usa lo stesso pezzo di texture sui due lati. Lì niente testi né immagini: su un lato uscirebbero al contrario.|Dieses Auto nutzt auf beiden Seiten dasselbe Texturstück. Texte und Bilder gehen dort nicht: Eine Seite wäre gespiegelt.
+438|This car has no clean base: it's painted flat, without its lines and gaps.|Este carro não traz uma base sem desenhos: é pintado liso, sem linhas e juntas.|Cette voiture n'a pas de base vierge : peinte à plat, sans ses lignes et jointures.|Quest'auto non ha una base pulita: si dipinge piatta, senza linee e giunture.|Dieses Auto hat keine saubere Basis: Es wird flach lackiert, ohne Linien und Fugen.
+439|Blank|Em branco|Vierge|Vuoto|Leer
+440|I couldn't save:|Não consegui salvar:|Impossible d'enregistrer :|Non sono riuscito a salvare:|Speichern fehlgeschlagen:
+442|Give the team a name.|Dê um nome à equipe.|Donne un nom à l'équipe.|Dai un nome al team.|Gib dem Team einen Namen.
+443|Creating the skin...|Criando a skin...|Création du skin...|Creo la skin...|Skin wird erstellt...
+444|Created. Putting it on the car in the game...|Criada. Colocando no carro dentro do jogo...|Créé. Application sur la voiture en jeu...|Creata. La metto sull'auto nel gioco...|Erstellt. Wird im Spiel aufs Auto gelegt...
+445|Created. It's among this car's skins in Content Manager.|Criada. Está entre as skins deste carro no Content Manager.|Créé. Il est parmi les skins de cette voiture dans Content Manager.|Creata. La trovi tra le skin di quest'auto in Content Manager.|Erstellt. Du findest ihn bei den Skins dieses Autos im Content Manager.
+446|I couldn't create it:|Não consegui criar:|Création impossible :|Non sono riuscito a crearla:|Erstellen fehlgeschlagen:
+447|Stopping...|Parando...|Arrêt...|Mi fermo...|Stoppt...
+448|Yes, on all {0#}|Sim, nos {0#}|Oui, sur les {0#}|Sì, su tutte e {0#}|Ja, auf allen {0#}
+451|It will be created on {0} cars. It takes about {1} and a few seconds per car. Better with the game closed.|Vai ser criada em {0} carros. Ocupa uns {1} e leva alguns segundos por carro. Melhor com o jogo fechado.|Il sera créé sur {0} voitures. Environ {1} et quelques secondes par voiture. De préférence jeu fermé.|Verrà creata su {0} auto. Occupa circa {1} e servono pochi secondi per auto. Meglio a gioco chiuso.|Wird auf {0} Autos erstellt. Braucht etwa {1} und ein paar Sekunden pro Auto. Am besten bei geschlossenem Spiel.
+454|Stopped.|Parado.|Arrêté.|Fermato.|Gestoppt.
+457|Sure? Remove it|Certeza? Remover|Sûr ? Retirer|Sicuro? Toglila|Sicher? Entfernen
+458|Removed from {0} cars.|Removida de {0} carros.|Retiré de {0} voitures.|Tolta da {0} auto.|Von {0} Autos entfernt.
+459|It wasn't on any car.|Não estava em nenhum carro.|Il n'était sur aucune voiture.|Non era su nessuna auto.|Er war auf keinem Auto.
+460|I couldn't remove it:|Não consegui remover:|Impossible de le retirer :|Non sono riuscito a toglierla:|Entfernen fehlgeschlagen:
+461|I couldn't paint this car by myself:|Não consegui pintar este carro sozinho:|Impossible de peindre cette voiture tout seul :|Non sono riuscito a dipingere da solo quest'auto:|Automatisches Lackieren fehlgeschlagen:
+462|I couldn't open that image:|Não consegui abrir essa imagem:|Impossible d'ouvrir cette image :|Non sono riuscito ad aprire quell'immagine:|Bild lässt sich nicht öffnen:
+463|unknown format|formato desconhecido|format inconnu|formato sconosciuto|unbekanntes Format
+464|Main|Principal|Principale|Principale|Haupt
+465|Second|Segunda|Seconde|Secondo|Zweite
+466|Detail|Detalhe|Détail|Dettaglio|Detail
+467|Texture|Trama|Trame|Trama|Muster
+469|Pattern|Desenho|Dessin|Disegno|Design
+470|Change the image|Mudar a imagem|Changer l'image|Cambia immagine|Bild ändern
+471|Choose the image|Escolher a imagem|Choisir l'image|Scegli immagine|Bild wählen
+472|Size|Tamanho|Taille|Dimensione|Größe
+473|Slant|Inclinação|Inclinaison|Inclinazione|Neigung
+474|Where|Onde|Où|Dove|Wo
+475|Everywhere|Em tudo|Partout|Ovunque|Überall
+476|On the main colour|Na cor principal|Sur la couleur principale|Sul colore principale|Auf der Hauptfarbe
+477|On the second colour|Na segunda cor|Sur la seconde couleur|Sul secondo colore|Auf der Zweitfarbe
+478|Thickness|Espessura|Épaisseur|Spessore|Stärke
+479|Strength|Intensidade|Intensité|Intensità|Intensität
+480|Keep the car's lines and shadows|Manter as linhas e sombras do carro|Garder les lignes et ombres de la voiture|Mantieni linee e ombre dell'auto|Linien und Schatten des Autos behalten
+481|Number {0}|Número {0}|Numéro {0}|Numero {0}|Nummer {0}
+482|Image|Imagem|Image|Immagine|Bild
+483|both sides|os dois lados|les deux côtés|i due lati|beide Seiten
+484|left side|lado esquerdo|côté gauche|lato sinistro|linke Seite
+485|right side|lado direito|côté droit|lato destro|rechte Seite
+486|{equipo}, {piloto} and {dorsal} are replaced with yours.|{equipo}, {piloto} e {dorsal} são trocados pelos seus.|{equipo}, {piloto} et {dorsal} sont remplacés par les tiens.|{equipo}, {piloto} e {dorsal} diventano i tuoi.|{equipo}, {piloto} und {dorsal} werden durch deine ersetzt.
+487|Remove the plain background|Remover o fundo liso|Retirer le fond uni|Togli lo sfondo uniforme|Einfarbigen Hintergrund entfernen
+488|Single colour|De uma cor só|Une seule couleur|Un solo colore|Nur eine Farbe
+489|Colour|Cor|Couleur|Colore|Farbe
+490|Address|Endereço|Adresse|Indirizzo|Adresse
+491|The shorter it is, the bigger the squares and the easier to scan.|Quanto mais curto, maiores os quadrados e melhor se lê.|Plus c'est court, plus les carrés sont gros et lisibles.|Più è corto, più grandi i quadratini e meglio si legge.|Je kürzer, desto größer die Quadrate und besser lesbar.
+492|Background|Fundo|Fond|Sfondo|Hintergrund
+493|Shape|Forma|Forme|Forma|Form
+494|Symbol and name|Símbolo e nome|Symbole et nom|Simbolo e nome|Symbol und Name
+495|Symbol only|Só o símbolo|Symbole seul|Solo il simbolo|Nur Symbol
+496|Name only|Só o nome|Nom seul|Solo il nome|Nur Name
+497|Second colour|Segunda cor|Seconde couleur|Secondo colore|Zweite Farbe
+498|With outline|Com contorno|Avec contour|Con bordo|Mit Rand
+499|Font|Letra|Police|Carattere|Schrift
+500|Plate|Placa|Plaque|Targa|Schild
+501|No plate|Sem placa|Sans plaque|Senza targa|Ohne Schild
+502|Round|Redonda|Ronde|Rotonda|Rund
+503|Square|Quadrada|Carrée|Quadrata|Eckig
+504|Plate colour|Cor da placa|Couleur de la plaque|Colore della targa|Schildfarbe
+505|Outline colour|Cor do contorno|Couleur du contour|Colore del bordo|Randfarbe
+506|Rotation|Giro|Rotation|Rotazione|Drehung
+507|Place|Lugar|Emplacement|Posto|Ort
+508|Duplicate|Duplicar|Dupliquer|Duplica|Duplizieren
+509|Bring to front|Trazer para a frente|Mettre devant|Porta sopra|Nach vorn
+510|Choose a car to see its parts.|Escolha um carro para ver as peças.|Choisis une voiture pour voir ses pièces.|Scegli un'auto per vederne le parti.|Wähle ein Auto, um seine Teile zu sehen.
+512|With the design|Com o design|Avec le design|Con il design|Mit dem Design
+513|One colour|De uma cor|Une couleur|Un colore|Eine Farbe
+514|As it came|Como veio|D'origine|Com'era|Wie original
+515|The one you're driving now|O que você está usando agora|Celle que tu conduis|Quella che stai guidando|Dein aktuelles Auto
+516|The last one you used|O último que você usou|La dernière utilisée|L'ultima che hai usato|Zuletzt benutzt
+517|All|Todos|Toutes|Tutte|Alle
+518|Created and on the car. Look at it in the game.|Criada e aplicada. Veja o carro no jogo.|Créé et appliqué. Regarde la voiture en jeu.|Creata e messa. Guarda l'auto nel gioco.|Erstellt und angelegt. Schau dir das Auto im Spiel an.
+519|Created, but I couldn't put it on live ({0}). Choose it in Content Manager next time.|Criada, mas não consegui aplicar ao vivo ({0}). Escolha no Content Manager na próxima vez.|Créé, mais impossible de l'appliquer en direct ({0}). Choisis-le dans Content Manager la prochaine fois.|Creata, ma non sono riuscito a metterla al volo ({0}). Sceglila in Content Manager la prossima volta.|Erstellt, aber live nicht anlegbar ({0}). Wähle ihn nächstes Mal im Content Manager.

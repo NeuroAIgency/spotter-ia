@@ -14,11 +14,11 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = "23"
+VERSION = "24"
 BUZON = "https://spotter-ia-buzon.ivanpn98.workers.dev/v1/aviso"
 CABE = 1_250_000  # lo que admite el buzón por aviso
 MAXIMO = 1_000_000
-AJUSTES = ("modos.json", "voz.json", "audio.json", "avisos.json", "comentarios.txt", "volumen.txt", "botones.json", "reglaje.txt", "parada.txt", "simhub.txt", "assettocorsa.txt",
+AJUSTES = ("idioma.txt", "modos.json", "voz.json", "audio.json", "avisos.json", "comentarios.txt", "volumen.txt", "botones.json", "reglaje.txt", "parada.txt", "simhub.txt", "assettocorsa.txt",
            "motor_error.txt", "fallo_grave.txt")
 
 

@@ -74,15 +74,17 @@ def frase(cual, lector, carrera):
 
 
 # Cuando ChatGPT no contesta, lo que se puede saber sin él se dice igual.
-SIN_IA = (("gasolina", r"gasolina|combustible|dep[oó]sito|fuel|litros?|\bllego\b|llegamos"), ("estrategia", r"\bparo\b|paramos|parada|boxes|estrategia|\bplan\b"),
-          ("neumaticos", r"\bgomas?\b|neum[aá]ticos?|ruedas?"), ("rivales", r"delante|detr[aá]s|rival|qui[eé]n|distancia|hueco|segundos"))
+SIN_IA = (("gasolina", r"gasolina|combust|dep[oó]sito|fuel|lit(ro|re|er)s?|\bllego\b|llegamos|\bgas\b|essence|carburant|benzina|sprit|kraftstoff|tanque|r[ée]servoir"),
+          ("estrategia", r"\bparo\b|paramos|parada|box|estrat|strat|\bplan|\bstop|\bpits?\b|arr[êe]t|sost[ae]"),
+          ("neumaticos", r"\bgom(as?|m[ae])\b|neum[aá]ticos?|ruedas?|ty?i?res?\b|pneus?|reifen"),
+          ("rivales", r"delante|detr[aá]s|riva[li]|qui[eé]n|distancia|hueco|segundos|ahead|behind|\bwho\b|\bgap|frente|atr[áa]s|quem|devant|derri[èe]re|\bqui\b|davanti|dietro|\bchi\b|\bvor|hinter|\bwer\b"))
 
 
 def sin_ia(pregunta, lector, carrera):
     if not lector.jugando():
         return None
     cual = next((c for c, patron in SIN_IA if re.search(patron, pregunta, re.I)), None)
-    if not cual and lector.rally and re.search(r"tramo|tiempo|kil[oó]metro|c[oó]mo voy|queda", pregunta, re.I):
+    if not cual and lector.rally and re.search(r"tramo|tiempo|kil[oó]metro|c[oó]mo voy|queda|stage|how am i|especial|sp[ée]ciale|prova|pr[üu]fung", pregunta, re.I):
         cual = "estrategia"
     return frase(cual, lector, carrera) if cual else None
 

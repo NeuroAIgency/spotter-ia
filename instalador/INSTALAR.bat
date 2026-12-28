@@ -5,7 +5,7 @@ cmd /k ""%~f0""
 exit /b
 
 :inicio
-title Spotter con IA - prueba 23
+title Spotter con IA - prueba 24
 cd /d "%~dp0"
 set "DEST=%LOCALAPPDATA%\SpotterIA"
 set "SPOTTER_DATOS=%DEST%"
@@ -17,7 +17,7 @@ rem El clonador y el reconocimiento traen cada uno su copia de OpenMP.
 set "KMP_DUPLICATE_LIB_OK=TRUE"
 set "PATH=%DEST%\codex;%SystemRoot%\System32;%PATH%"
 
-echo SPOTTER CON IA - PRUEBA 23
+echo SPOTTER CON IA - PRUEBA 24
 echo.
 if not exist app\ventana.py goto sin_descomprimir
 if not exist app\clonador_proceso.py goto sin_descomprimir

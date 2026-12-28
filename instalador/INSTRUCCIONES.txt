@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 23)
+﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 24)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -72,7 +72,16 @@ Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y
 Botones      Qué hace cada botón.
 Mi voz       Hacer que hable con tu voz.
 Revisión     Qué funciona y qué no, versiones nuevas, y contarnos un fallo o una idea. Un punto rojo avisa de que ChatGPT no va.
-Arriba a la derecha está el volumen de la voz, de 0 a 200 %.
+Arriba a la derecha están el idioma y el volumen de la voz, de 0 a 200 %.
+
+IDIOMA: español, inglés, portugués, francés, italiano y alemán
+   Se elige arriba, junto al volumen. Cambian la pantalla, la voz, lo que te entiende, los avisos y las respuestas de la IA.
+   La pantalla cambia al momento. La voz tarda unos segundos, porque graba otra vez los avisos.
+   Háblale en el idioma que hayas puesto. Los personajes también se adaptan: Paco pasa a ser Frank, Marcel...
+   Si has creado tu voz, la aprende sola para el idioma nuevo la primera vez: necesita Internet y tarda unos minutos.
+   Las dos voces antiguas (mexicano y argentina) solo hablan español.
+   Las órdenes de la parada ("cárgame 22 litros") son inmediatas en español. En los demás idiomas tardan unos segundos.
+   Siguen en español el instalador, estas instrucciones y lo que sale en los menús de SimHub y dentro de Assetto Corsa.
 
 MICRÓFONO Y ALTAVOCES (pestaña Ingeniero, abajo, Sonido)
    Elige por dónde te oye y por dónde habla. Al cambiarlo se prueba solo: con la salida dice una frase, y con el

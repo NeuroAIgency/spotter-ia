@@ -1,0 +1,172 @@
+Idioma|Language|Idioma|Langue|Lingua|Sprache
+{0#} pasada medida|{0#} run measured|{0#} passagem medida|{0#} passage mesuré|{0#} passaggio misurato|{0#} Lauf gemessen
+{0#} pasadas medidas|{0#} runs measured|{0#} passagens medidas|{0#} passages mesurés|{0#} passaggi misurati|{0#} Läufe gemessen
+{0#} vueltas medidas|{0#} laps measured|{0#} voltas medidas|{0#} tours mesurés|{0#} giri misurati|{0#} Runden gemessen
+▲ +{0#} que antes|▲ +{0#} than before|▲ +{0#} que antes|▲ +{0#} qu'avant|▲ +{0#} di prima|▲ +{0#} als zuvor
+▼ {0#} que antes|▼ {0#} than before|▼ {0#} que antes|▼ {0#} qu'avant|▼ {0#} di prima|▼ {0#} als zuvor
+Vuelta {0#}: {1}|Lap {0#}: {1}|Volta {0#}: {1}|Tour {0#} : {1}|Giro {0#}: {1}|Runde {0#}: {1}
+puesto {0#}|P{0#}|P{0#}|P{0#}|P{0#}|P{0#}
+no válida|not valid|não vale|non valide|non valido|ungültig
+Radio lista. Mantén {0} para hablar.|Radio ready. Hold {0} to talk.|Rádio pronto. Segure {0} para falar.|Radio prête. Maintiens {0} pour parler.|Radio pronta. Tieni premuto {0} per parlare.|Funk bereit. Halte {0} zum Sprechen.
+Radio lista. Mantén {0} para hablar, o la bola.|Radio ready. Hold {0} to talk, or the ball.|Rádio pronto. Segure {0} para falar, ou a bola.|Radio prête. Maintiens {0} pour parler, ou la boule.|Radio pronta. Tieni premuto {0} per parlare, o la sfera.|Funk bereit. Halte {0} zum Sprechen, oder die Kugel.
+Repostar {0#}.|Add {0#}.|Abastecer {0#}.|Ajouter {0#}.|Imbarcare {0#}.|{0#} tanken.
+Repostar {0#} (mínimo {1#} paradas).|Add {0#} (minimum {1#} stops).|Abastecer {0#} (mínimo {1#} paradas).|Ajouter {0#} (minimum {1#} arrêts).|Imbarcare {0#} (minimo {1#} soste).|{0#} tanken (mindestens {1#} Stopps).
+{0#} {1#} con {2#}|{0#} {1#} point {2#}|{0#} {1#} e {2#}|{0#} {1#} virgule {2#}|{0#} {1#} e {2#}|{0#} {1#} Komma {2#}
+{0#} {1#} con {2#}.|{0#} {1#} point {2#}.|{0#} {1#} e {2#}.|{0#} {1#} virgule {2#}.|{0#} {1#} e {2#}.|{0#} {1#} Komma {2#}.
+Kilómetro {0#}|Kilometre {0#}|Quilômetro {0#}|Kilomètre {0#}|Chilometro {0#}|Kilometer {0#}
+Kilómetro {0#}: {1}.|Kilometre {0#}: {1}.|Quilômetro {0#}: {1}.|Kilomètre {0#} : {1}.|Chilometro {0#}: {1}.|Kilometer {0#}: {1}.
+Kilómetro {0#}: {1}|Kilometre {0#}: {1}|Quilômetro {0#}: {1}|Kilomètre {0#} : {1}|Chilometro {0#}: {1}|Kilometer {0#}: {1}
+Kilómetro {0#}: {1#} s, {2}|Kilometre {0#}: {1#} s, {2}|Quilômetro {0#}: {1#} s, {2}|Kilomètre {0#} : {1#} s, {2}|Chilometro {0#}: {1#} s, {2}|Kilometer {0#}: {1#} s, {2}
+Curva {0#}: {1#} s, {2}|Corner {0#}: {1#} s, {2}|Curva {0#}: {1#} s, {2}|Virage {0#} : {1#} s, {2}|Curva {0#}: {1#} s, {2}|Kurve {0#}: {1#} s, {2}
+Curva {0#}: {1}|Corner {0#}: {1}|Curva {0#}: {1}|Virage {0#} : {1}|Curva {0#}: {1}|Kurve {0#}: {1}
+Donde más pierdes es en la curva {0#}, {1}: {2}.|You lose most in corner {0#}, {1}: {2}.|Onde você mais perde é na curva {0#}, {1}: {2}.|Tu perds le plus au virage {0#}, {1} : {2}.|Dove perdi di più è alla curva {0#}, {1}: {2}.|Am meisten verlierst du in Kurve {0#}, {1}: {2}.
+Donde más pierdes es en la curva {0#}, {1}.|You lose most in corner {0#}, {1}.|Onde você mais perde é na curva {0#}, {1}.|Tu perds le plus au virage {0#}, {1}.|Dove perdi di più è alla curva {0#}, {1}.|Am meisten verlierst du in Kurve {0#}, {1}.
+Donde más pierdes es en el kilómetro {0#}, {1}: {2}.|You lose most at kilometre {0#}, {1}: {2}.|Onde você mais perde é no quilômetro {0#}, {1}: {2}.|Tu perds le plus au kilomètre {0#}, {1} : {2}.|Dove perdi di più è al chilometro {0#}, {1}: {2}.|Am meisten verlierst du bei Kilometer {0#}, {1}: {2}.
+Donde más pierdes es en el kilómetro {0#}, {1}.|You lose most at kilometre {0#}, {1}.|Onde você mais perde é no quilômetro {0#}, {1}.|Tu perds le plus au kilomètre {0#}, {1}.|Dove perdi di più è al chilometro {0#}, {1}.|Am meisten verlierst du bei Kilometer {0#}, {1}.
+litros|litres|litros|litres|litri|Liter
+galones|gallons|galões|gallons|galloni|Gallonen
+{0#} galones|{0#} gallons|{0#} galões|{0#} gallons|{0#} galloni|{0#} Gallonen
+Quedan {0#} {1}, para {2#} vueltas.|{0#} {1} left, for {2#} laps.|Restam {0#} {1}, para {2#} voltas.|Il reste {0#} {1}, pour {2#} tours.|Restano {0#} {1}, per {2#} giri.|Noch {0#} {1}, für {2#} Runden.
+Aún no sé cuánto gastas por vuelta.|I don't know your use per lap yet.|Ainda não sei quanto você gasta por volta.|Je ne sais pas encore combien tu consommes par tour.|Non so ancora quanto consumi a giro.|Deinen Verbrauch pro Runde kenne ich noch nicht.
+Delante, {0} a {1#} segundos.|Ahead, {0}, {1#} seconds.|À frente, {0} a {1#} segundos.|Devant, {0} à {1#} secondes.|Davanti, {0} a {1#} secondi.|Vor dir {0}, {1#} Sekunden.
+Detrás, {0} a {1#} segundos.|Behind, {0}, {1#} seconds.|Atrás, {0} a {1#} segundos.|Derrière, {0} à {1#} secondes.|Dietro, {0} a {1#} secondi.|Hinter dir {0}, {1#} Sekunden.
+Si entras ahora, con gomas sales el {0}; {1}, el {2}.|If you pit now, with tyres you come out P{0}; {1}, P{2}.|Se entrar agora, com pneus você sai em P{0}; {1}, em P{2}.|Si tu rentres maintenant, avec pneus tu ressors P{0} ; {1}, P{2}.|Se entri ora, con le gomme esci P{0}; {1}, P{2}.|Wenn du jetzt reinkommst, kommst du mit Reifen auf Platz {0} raus; {1} auf {2}.
+Si entras ahora y cargas {0#} litros, con gomas sales el {1}; {2}, el {3}.|If you pit now and take {0#} litres, with tyres you come out P{1}; {2}, P{3}.|Se entrar agora e colocar {0#} litros, com pneus você sai em P{1}; {2}, em P{3}.|Si tu rentres maintenant avec {0#} litres, avec pneus tu ressors P{1} ; {2}, P{3}.|Se entri ora e metti {0#} litri, con le gomme esci P{1}; {2}, P{3}.|Wenn du jetzt reinkommst und {0#} Liter tankst, kommst du mit Reifen auf Platz {1} raus; {2} auf {3}.
+Si entras ahora, sales el {0}, cambies gomas o no.|If you pit now, you come out P{0}, tyres or not.|Se entrar agora, sai em P{0}, trocando pneus ou não.|Si tu rentres maintenant, tu ressors P{0}, avec ou sans pneus.|Se entri ora, esci P{0}, che cambi gomme o no.|Wenn du jetzt reinkommst, kommst du auf Platz {0} raus, mit oder ohne Reifen.
+Si entras ahora y cargas {0#} litros, sales el {1}, cambies gomas o no.|If you pit now and take {0#} litres, you come out P{1}, tyres or not.|Se entrar agora e colocar {0#} litros, sai em P{1}, trocando pneus ou não.|Si tu rentres maintenant avec {0#} litres, tu ressors P{1}, avec ou sans pneus.|Se entri ora e metti {0#} litri, esci P{1}, che cambi gomme o no.|Wenn du jetzt reinkommst und {0#} Liter tankst, kommst du auf Platz {1} raus, mit oder ohne Reifen.
+Llevas {0#} kilómetros de {1#}.|You've done {0#} kilometres of {1#}.|Você fez {0#} quilômetros de {1#}.|Tu as fait {0#} kilomètres sur {1#}.|Hai fatto {0#} chilometri su {1#}.|Du hast {0#} von {1#} Kilometern.
+Llevas {0#} kilómetros.|You've done {0#} kilometres.|Você fez {0#} quilômetros.|Tu as fait {0#} kilomètres.|Hai fatto {0#} chilometri.|Du hast {0#} Kilometer.
+{0} por delante de tu mejor tiempo|{0} ahead of your best time|{0} à frente do seu melhor tempo|{0} d'avance sur ton meilleur temps|{0} di vantaggio sul tuo miglior tempo|{0} vor deiner Bestzeit
+{0} por detrás de tu mejor tiempo|{0} behind your best time|{0} atrás do seu melhor tempo|{0} de retard sur ton meilleur temps|{0} di ritardo sul tuo miglior tempo|{0} hinter deiner Bestzeit
+{0} por delante de tu mejor tiempo.|{0} ahead of your best time.|{0} à frente do seu melhor tempo.|{0} d'avance sur ton meilleur temps.|{0} di vantaggio sul tuo miglior tempo.|{0} vor deiner Bestzeit.
+{0} por detrás de tu mejor tiempo.|{0} behind your best time.|{0} atrás do seu melhor tempo.|{0} de retard sur ton meilleur temps.|{0} di ritardo sul tuo miglior tempo.|{0} hinter deiner Bestzeit.
+Clavado a tu mejor tiempo.|Bang on your best time.|Cravado no seu melhor tempo.|Pile sur ton meilleur temps.|Identico al tuo miglior tempo.|Genau auf deiner Bestzeit.
+Una décima|A tenth|Um décimo|Un dixième|Un decimo|Eine Zehntel
+Mitad del tramo: {0}.|Halfway: {0}.|Metade da especial: {0}.|Mi-spéciale : {0}.|Metà prova: {0}.|Halbe Prüfung: {0}.
+Un cuarto de tramo: {0}.|One quarter: {0}.|Um quarto da especial: {0}.|Un quart de la spéciale : {0}.|Un quarto di prova: {0}.|Ein Viertel: {0}.
+Tres cuartos de tramo: {0}.|Three quarters: {0}.|Três quartos da especial: {0}.|Trois quarts de la spéciale : {0}.|Tre quarti di prova: {0}.|Drei Viertel: {0}.
+{0}, {1#} kilómetros.|{0}, {1#} kilometres.|{0}, {1#} quilômetros.|{0}, {1#} kilomètres.|{0}, {1#} chilometri.|{0}, {1#} Kilometer.
+Tramo de {0#} metros.|{0#} metre stage.|Especial de {0#} metros.|Spéciale de {0#} mètres.|Prova di {0#} metri.|Prüfung mit {0#} Metern.
+Te lo digo yo: {0}|Here's what I know: {0}|Eu mesmo digo: {0}|Voici ce que je sais : {0}|Te lo dico io: {0}|Das weiß ich selbst: {0}
+subvira {0} en {1}|understeers {0} in {1}|sai de frente {0} nas {1}|sous-vire {0} dans les {1}|sottosterza {0} nelle {1}|untersteuert {0} in {1}
+sobrevira {0} en {1}|oversteers {0} in {1}|sai de traseira {0} nas {1}|survire {0} dans les {1}|sovrasterza {0} nelle {1}|übersteuert {0} in {1}
+lentas|slow corners|curvas lentas|virages lents|curve lente|langsamen Kurven
+medias|medium corners|curvas médias|virages moyens|curve medie|mittleren Kurven
+rápidas|fast corners|curvas rápidas|virages rapides|curve veloci|schnellen Kurven
+Lentas|Slow|Lentas|Lents|Lente|Langsame
+Medias|Medium|Médias|Moyens|Medie|Mittlere
+Rápidas|Fast|Rápidas|Rapides|Veloci|Schnelle
+neutro|neutral|neutro|neutre|neutro|neutral
+subvira|understeer|sai de frente|sous-vire|sottosterza|Untersteuern
+sobrevira|oversteer|sai de traseira|survire|sovrasterza|Übersteuern
+caliente|hotter|quente|chaud|caldo|heißer
+frío|colder|frio|froid|freddo|kälter
+Para corregir que {0}.|To fix: {0}.|Para corrigir: {0}.|Pour corriger : {0}.|Per correggere: {0}.|Um zu beheben: {0}.
+en rally no se mide|not measured in rally|no rally não se mede|pas mesuré en rallye|nel rally non si misura|in der Rallye nicht gemessen
+sin datos del volante en este juego|no steering data in this game|sem dados do volante neste jogo|pas de données du volant dans ce jeu|nessun dato dello sterzo in questo gioco|keine Lenkdaten in diesem Spiel
+un punto {0}|one click {0}|um ponto {0}|un cran {0}|un click {0}|ein Klick {0}
+{0#} puntos {1}|{0#} clicks {1}|{0#} pontos {1}|{0#} crans {1}|{0#} click {1}|{0#} Klicks {1}
+Cambia esto: {0}.|Change this: {0}.|Mude isto: {0}.|Change ceci : {0}.|Cambia questo: {0}.|Ändere das: {0}.
+Cambia esto: {0}; y {1#} más, los tienes en pantalla.|Change this: {0}; and {1#} more, on screen.|Mude isto: {0}; e mais {1#}, estão na tela.|Change ceci : {0} ; et {1#} autres, à l'écran.|Cambia questo: {0}; e altri {1#}, li hai sullo schermo.|Ändere das: {0}; und {1#} weitere, siehe Bildschirm.
+Ponlo tú, o dale a aplicar y lo pongo yo.|Set it yourself, or press apply and I will.|Aplique você, ou aperte aplicar e eu aplico.|Fais-le toi-même, ou clique sur appliquer et je m'en charge.|Impostalo tu, o premi applica e ci penso io.|Stell es selbst ein oder drück Anwenden, dann mache ich es.
+amortiguador en compresión|bump damper|amortecedor em compressão|amortisseur en compression|ammortizzatore in compressione|Dämpfer Druckstufe
+amortiguador en extensión|rebound damper|amortecedor em extensão|amortisseur en détente|ammortizzatore in estensione|Dämpfer Zugstufe
+amortiguador en compresión delante|front bump damper|amortecedor em compressão dianteiro|amortisseur avant en compression|ammortizzatore anteriore in compressione|Druckstufe vorne
+amortiguador en compresión detrás|rear bump damper|amortecedor em compressão traseiro|amortisseur arrière en compression|ammortizzatore posteriore in compressione|Druckstufe hinten
+amortiguador en extensión delante|front rebound damper|amortecedor em extensão dianteiro|amortisseur avant en détente|ammortizzatore anteriore in estensione|Zugstufe vorne
+amortiguador en extensión detrás|rear rebound damper|amortecedor em extensão traseiro|amortisseur arrière en détente|ammortizzatore posteriore in estensione|Zugstufe hinten
+amortiguador rápido en compresión delante|front fast bump|compressão rápida dianteira|compression rapide avant|compressione veloce anteriore|schnelle Druckstufe vorne
+amortiguador rápido en compresión detrás|rear fast bump|compressão rápida traseira|compression rapide arrière|compressione veloce posteriore|schnelle Druckstufe hinten
+amortiguador rápido en extensión delante|front fast rebound|extensão rápida dianteira|détente rapide avant|estensione veloce anteriore|schnelle Zugstufe vorne
+amortiguador rápido en extensión detrás|rear fast rebound|extensão rápida traseira|détente rapide arrière|estensione veloce posteriore|schnelle Zugstufe hinten
+convergencia delante|front toe|convergência dianteira|pincement avant|convergenza anteriore|Spur vorne
+convergencia detrás|rear toe|convergência traseira|pincement arrière|convergenza posteriore|Spur hinten
+tope de suspensión delante|front packer|batente dianteiro|butée avant|packer anteriore|Federwegbegrenzer vorne
+tope de suspensión detrás|rear packer|batente traseiro|butée arrière|packer posteriore|Federwegbegrenzer hinten
+dureza del tope delante|front bump stop rate|dureza do batente dianteiro|dureté de butée avant|durezza tampone anteriore|Anschlagpuffer vorne
+dureza del tope detrás|rear bump stop rate|dureza do batente traseiro|dureté de butée arrière|durezza tampone posteriore|Anschlagpuffer hinten
+alerones|wings|asas|ailerons|ali|Flügel
+amortiguadores|dampers|amortecedores|amortisseurs|ammortizzatori|Dämpfer
+presiones|pressures|pressões|pressions|pressioni|Drücke
+diferencial|differential|diferencial|différentiel|differenziale|Differenzial
+frenos|brakes|freios|freins|freni|Bremsen
+otros|others|outros|autres|altri|Sonstiges
+Alerones|Wings|Asas|Ailerons|Ali|Flügel
+Muelles y alturas|Springs and ride height|Molas e alturas|Ressorts et hauteurs|Molle e altezze|Federn und Fahrhöhen
+Amortiguadores|Dampers|Amortecedores|Amortisseurs|Ammortizzatori|Dämpfer
+Caídas y convergencias|Camber and toe|Cambagem e convergência|Carrossage et pincement|Camber e convergenza|Sturz und Spur
+Presiones|Pressures|Pressões|Pressions|Pressioni|Drücke
+Diferencial|Differential|Diferencial|Différentiel|Differenziale|Differenzial
+Cambio de marchas|Gearing|Câmbio|Boîte de vitesses|Rapporti del cambio|Übersetzung
+Barras estabilizadoras|Anti-roll bars|Barras estabilizadoras|Barres antiroulis|Barre antirollio|Stabilisatoren
+Frenos|Brakes|Freios|Freins|Freni|Bremsen
+{0} izq.|{0} left|{0} esq.|{0} gauche|{0} sin.|{0} links
+{0} der.|{0} right|{0} dir.|{0} droite|{0} des.|{0} rechts
+Se ha cerrado tu sesión de ChatGPT.|Your ChatGPT session has closed.|Sua sessão do ChatGPT foi encerrada.|Ta session ChatGPT s'est fermée.|La tua sessione ChatGPT si è chiusa.|Deine ChatGPT-Sitzung wurde beendet.
+Pulsa «Entrar en ChatGPT».|Press "Log in to ChatGPT".|Aperte «Entrar no ChatGPT».|Clique sur « Se connecter à ChatGPT ».|Premi «Accedi a ChatGPT».|Drück „Bei ChatGPT anmelden“.
+Has llegado al límite de uso de ChatGPT.|You've hit your ChatGPT usage limit.|Você chegou ao limite de uso do ChatGPT.|Tu as atteint la limite d'utilisation de ChatGPT.|Hai raggiunto il limite d'uso di ChatGPT.|Du hast das Nutzungslimit von ChatGPT erreicht.
+Has llegado al límite de uso de tu plan de ChatGPT. Se renueva solo; mientras, lo demás sigue funcionando.|You've hit the usage limit of your ChatGPT plan. It renews by itself; meanwhile, everything else keeps working.|Você chegou ao limite do seu plano do ChatGPT. Ele se renova sozinho; enquanto isso, o resto continua funcionando.|Tu as atteint la limite de ton forfait ChatGPT. Elle se renouvelle toute seule ; en attendant, le reste fonctionne.|Hai raggiunto il limite del tuo piano ChatGPT. Si rinnova da solo; intanto il resto funziona.|Du hast das Limit deines ChatGPT-Tarifs erreicht. Es erneuert sich von selbst; alles andere läuft weiter.
+No llego a ChatGPT.|I can't reach ChatGPT.|Não consigo chegar ao ChatGPT.|Je n'arrive pas à joindre ChatGPT.|Non raggiungo ChatGPT.|ChatGPT ist nicht erreichbar.
+No hay conexión con ChatGPT. Puede ser tu Internet o que ellos tengan un problema.|No connection to ChatGPT. It may be your Internet or a problem on their side.|Sem conexão com o ChatGPT. Pode ser sua Internet ou um problema deles.|Pas de connexion à ChatGPT. C'est peut-être ton Internet ou un problème chez eux.|Nessuna connessione a ChatGPT. Può essere il tuo Internet o un loro problema.|Keine Verbindung zu ChatGPT. Es liegt an deinem Internet oder an deren Seite.
+Codex necesita actualizarse.|Codex needs updating.|O Codex precisa ser atualizado.|Codex doit être mis à jour.|Codex va aggiornato.|Codex muss aktualisiert werden.
+Codex se ha quedado antiguo. Abre INSTALAR.bat: lo actualiza.|Codex is out of date. Open INSTALAR.bat: it updates it.|O Codex ficou antigo. Abra INSTALAR.bat: ele atualiza.|Codex est obsolète. Ouvre INSTALAR.bat : il le met à jour.|Codex è vecchio. Apri INSTALAR.bat: lo aggiorna.|Codex ist veraltet. Öffne INSTALAR.bat, das aktualisiert es.
+Creada en {0#} coches.|Created on {0#} cars.|Criada em {0#} carros.|Créé sur {0#} voitures.|Creata su {0#} auto.|Auf {0#} Autos erstellt.
+No he podido en {0#}: {1}.|Failed on {0#}: {1}.|Não consegui em {0#}: {1}.|Échec sur {0#} : {1}.|Non riuscito su {0#}: {1}.|Auf {0#} fehlgeschlagen: {1}.
+Enviado, es el aviso {0#}.|Sent, it's report {0#}.|Enviado, é o aviso {0#}.|Envoyé, c'est l'avis {0#}.|Inviato, è la segnalazione {0#}.|Gesendet, Meldung Nr. {0#}.
+¡Gracias!|Thank you!|Obrigado!|Merci !|Grazie!|Danke!
+Leyendo {0}|Reading {0}|Lendo {0}|Lecture de {0}|Leggo {0}|Liest {0}
+Leyendo {0}, modo rally|Reading {0}, rally mode|Lendo {0}, modo rally|Lecture de {0}, mode rallye|Leggo {0}, modalità rally|Liest {0}, Rallye-Modus
+Buscando SimHub...|Looking for SimHub...|Procurando o SimHub...|Recherche de SimHub...|Cerco SimHub...|Suche SimHub...
+No encuentro SimHub. Ábrelo y déjalo abierto.|I can't find SimHub. Open it and leave it open.|Não encontro o SimHub. Abra e deixe aberto.|Je ne trouve pas SimHub. Ouvre-le et laisse-le ouvert.|Non trovo SimHub. Aprilo e lascialo aperto.|SimHub nicht gefunden. Öffne es und lass es offen.
+Oficial|Official|Oficial|Officiel|Ufficiale|Offiziell
+Ámbar|Amber|Âmbar|Ambre|Ambra|Bernstein
+Noche|Night|Noite|Nuit|Notte|Nacht
+Fábrica|Factory|Fábrica|Usine|Fabbrica|Werk
+Prototipo|Prototype|Protótipo|Prototype|Prototipo|Prototyp
+Resistencia|Endurance|Resistência|Endurance|Endurance|Langstrecke
+Colores {0#}|Colours {0#}|Cores {0#}|Couleurs {0#}|Colori {0#}|Farben {0#}
+Color de {0}|Colour of {0}|Cor de {0}|Couleur de {0}|Colore di {0}|Farbe von {0}
+arriba|up|para cima|haut|su|hoch
+abajo|down|para baixo|bas|giù|runter
+izquierda|left|esquerda|gauche|sinistra|links
+derecha|right|direita|droite|destra|rechts
+Anciano|Old man|Idoso|Vieil homme|Anziano|Alter Mann
+Anciana|Old woman|Idosa|Vieille dame|Anziana|Alte Frau
+Vozarrón|Deep voice|Vozeirão|Grosse voix|Vocione|Tiefe Stimme
+Ardilla|Squirrel|Esquilo|Écureuil|Scoiattolo|Eichhörnchen
+Mexicano (voz antigua)|Mexican (Spanish only)|Mexicano (só espanhol)|Mexicain (espagnol uniquement)|Messicano (solo spagnolo)|Mexikaner (nur Spanisch)
+Argentina (voz antigua)|Argentinian (Spanish only)|Argentina (só espanhol)|Argentine (espagnol uniquement)|Argentina (solo spagnolo)|Argentinierin (nur Spanisch)
+Paco, el colega|Frank, your mate|Paulão, o parceiro|Marcel, le pote|Gino, l'amico|Manni, der Kumpel
+Ingeniero de Fórmula 1|Formula 1 engineer|Engenheiro de Fórmula 1|Ingénieur de Formule 1|Ingegnere di Formula 1|Formel-1-Ingenieur
+Entrenador motivador|Motivating coach|Treinador motivador|Coach motivant|Allenatore motivatore|Motivierender Coach
+Abuelo cascarrabias|Grumpy grandad|Vovô ranzinza|Papi grincheux|Nonno brontolone|Grantiger Opa
+Jefe borde|Snarky boss|Chefe ácido|Patron cassant|Capo acido|Bissiger Chef
+Acabas {0#}.|You finish P{0#}.|Você termina em P{0#}.|Tu finis P{0#}.|Finisci P{0#}.|Du wirst P{0#}.
+Acabas sin puesto.|You finish without a position.|Você termina sem posição.|Tu finis sans classement.|Finisci senza posizione.|Du bleibst ohne Platzierung.
+Acabas {0#}, saliendo {1#}.|You finish P{0#}, from P{1#}.|Você termina em P{0#}, largando em P{1#}.|Tu finis P{0#}, parti P{1#}.|Finisci P{0#}, partendo P{1#}.|Du wirst P{0#}, gestartet von P{1#}.
+Acabas {0#}, saliendo {1#}: {2#} ganados.|You finish P{0#}, from P{1#}: {2#} places gained.|Você termina em P{0#}, largando em P{1#}: {2#} ganhas.|Tu finis P{0#}, parti P{1#} : {2#} places gagnées.|Finisci P{0#}, partendo P{1#}: {2#} guadagnate.|Du wirst P{0#}, gestartet von P{1#}: {2#} gewonnen.
+Acabas {0#}, saliendo {1#}: {2#} perdidos.|You finish P{0#}, from P{1#}: {2#} places lost.|Você termina em P{0#}, largando em P{1#}: {2#} perdidas.|Tu finis P{0#}, parti P{1#} : {2#} places perdues.|Finisci P{0#}, partendo P{1#}: {2#} perse.|Du wirst P{0#}, gestartet von P{1#}: {2#} verloren.
+Tu mejor vuelta, {0}.|Your best lap, {0}.|Sua melhor volta, {0}.|Ton meilleur tour, {0}.|Il tuo miglior giro, {0}.|Deine beste Runde: {0}.
+Dorsal|Number|Número|Numéro|Numero|Startnummer
+Entrada|Entry|Entrada|Entrée|Ingresso|Eingang
+¿Seguro?|Sure?|Certeza?|Sûr ?|Sicuro?|Sicher?
+combustible|fuel|combustível|carburant|carburante|Kraftstoff
+neumáticos|tyres|pneus|pneus|gomme|Reifen
+Esa voz se copió en otro idioma. Grábala de nuevo para usarla en este; mientras, uso otra.|That voice was copied in another language. Record it again to use it in this one; meanwhile I'm using another.|Essa voz foi copiada em outro idioma. Grave de novo para usar neste; enquanto isso, uso outra.|Cette voix a été copiée dans une autre langue. Réenregistre-la pour celle-ci ; en attendant, j'en utilise une autre.|Quella voce è stata copiata in un'altra lingua. Registrala di nuovo per usarla in questa; intanto ne uso un'altra.|Diese Stimme wurde in einer anderen Sprache kopiert. Nimm sie für diese neu auf; solange nutze ich eine andere.
+Cambiando de idioma. Tarda unos segundos.|Changing language. It takes a few seconds.|Mudando de idioma. Leva alguns segundos.|Changement de langue. Quelques secondes.|Cambio lingua. Servono alcuni secondi.|Sprache wird gewechselt. Dauert ein paar Sekunden.
+Hola, a partir de ahora te hablo en este idioma.|Hi, from now on I'll talk to you in English.|Olá, a partir de agora falo com você em português.|Salut, à partir de maintenant je te parle en français.|Ciao, d'ora in poi ti parlo in italiano.|Hallo, ab jetzt spreche ich Deutsch mit dir.
+{0#} s delante|{0#} s ahead|{0#} s à frente|{0#} s devant|{0#} s davanti|{0#} s vorn
+{0#} s detrás|{0#} s behind|{0#} s atrás|{0#} s derrière|{0#} s dietro|{0#} s dahinter
+en boxes|in the pits|nos boxes|aux stands|ai box|in der Box
+presión|pressure|pressão|pression|pressione|Druck
+freno|brake|freio|frein|freno|Bremse
+goma|tyre|pneu|pneu|gomma|Reifen
+curva|corner|curva|virage|curva|Kurve
+Espera a la siguiente.|Wait for the next one.|Espere a próxima.|Attends le suivant.|Aspetta la prossima.|Warte auf die nächste.
+Micrófono: {0}|Microphone: {0}|Microfone: {0}|Micro : {0}|Microfono: {0}|Mikrofon: {0}
+Altavoces: {0}|Speakers: {0}|Alto-falantes: {0}|Haut-parleurs : {0}|Altoparlanti: {0}|Lautsprecher: {0}
+el de Windows|the Windows one|o do Windows|celui de Windows|quello di Windows|das von Windows
+los de Windows|the Windows ones|os do Windows|ceux de Windows|quelli di Windows|die von Windows
+Listo. Para hablar, mantén {0}|Ready. To talk, hold {0}|Pronto. Para falar, segure {0}|Prêt. Pour parler, maintiens {0}|Pronto. Per parlare, tieni premuto {0}|Bereit. Zum Sprechen halten: {0}
+arriba|up|para cima|haut|su|hoch
+abajo|down|para baixo|bas|giù|runter
