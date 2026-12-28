@@ -98,6 +98,14 @@ function trazarse(svg) {
 }
 function abrirse(svg) { svg.querySelectorAll("polygon[fill-opacity], circle, polygon[stroke-dasharray]").forEach(x => animar(x, [{transform: "scale(.1)", opacity: 0}, {transform: "none", opacity: 1}], 620)); }
 
+// --- encima del juego -------------------------------------------------------------------
+const Sobre = {puesto: null, fallo: ""};
+function pintarSobre(s) {
+  Sobre.puesto = s.puesto; if ($("sobreFuerza") !== document.activeElement) $("sobreFuerza").value = s.fuerza;
+  $("sobreQuitar").hidden = !s.puesto; $("sobrePoner").hidden = s.puesto;
+  poner("sobreMensaje", Sobre.fallo || (s.puesto ? "Ya está en SimHub. Ábrelo en Dash Studio, pestaña Overlays: en «Spotter IA» pulsa Load. Con AUTO se abre solo cada vez. Si cambias cuánto brilla, vuelve a pulsar Load." : ""));
+}
+
 // --- pestañas ------------------------------------------------------------------------
 function subrayar(suave) {
   const b = document.querySelector("nav button[aria-selected=true]"), m = $("subrayado"); m.style.transition = suave && !Bola.quieta() ? "" : "none";
@@ -117,6 +125,8 @@ addEventListener("DOMContentLoaded", () => {
   const hablar = si => { if (si === pulsada) return; pulsada = si; enviar("/api/boton", {que: si ? "pulsar" : "soltar", accion: "hablar"}); };
   bola.onpointerdown = e => { bola.setPointerCapture(e.pointerId); hablar(true); }; bola.onpointerup = bola.onpointercancel = () => hablar(false);
   bola.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); hablar(true); } }; bola.onkeyup = e => e.key === "Enter" && hablar(false); bola.onblur = () => hablar(false);
+  const sobre = async (boton, datos) => { boton.disabled = true; try { const r = await enviar("/api/revision", {que: "sobre_juego", ...datos}), x = r.status === 204 ? {} : await r.json().catch(() => ({})); Sobre.fallo = x?.error || ""; } finally { boton.disabled = false; } };
+  $("sobrePoner").onclick = e => sobre(e.target, {fuerza: $("sobreFuerza").value}); $("sobreQuitar").onclick = e => sobre(e.target, {quitar: true}); $("sobreFuerza").onchange = e => { if (Sobre.puesto) sobre(e.target, {fuerza: e.target.value}); };
   $("animaciones").onchange = e => { Bola.viva(e.target.checked); enviar("/api/ajuste", {animaciones: e.target.checked}); };
   conectar();
 });

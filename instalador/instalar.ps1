@@ -17,6 +17,15 @@ function Buscar-SimHub {
     return $null
 }
 
+# Con permisos de administrador, SimHub deja de entenderse con el programa del volante y con la telemetria de los juegos.
+# Si esta ventana los tiene, se le pide al Explorador que lo abra el, que va sin ellos.
+function Abrir-SimHub([string]$simhub) {
+    $exe = Join-Path $simhub 'SimHubWPF.exe'
+    $yo = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    if ($yo.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Start-Process -FilePath explorer.exe -ArgumentList "`"$exe`"" }
+    else { Start-Process -FilePath $exe -WorkingDirectory $simhub }
+}
+
 function Cerrar-SimHub {
     while ($abierto = Get-Process -Name SimHubWPF -ErrorAction SilentlyContinue) {
         $ruta = $abierto | ForEach-Object { $_.Path } | Where-Object { $_ } | Select-Object -First 1
@@ -74,7 +83,7 @@ function Instalar-Plugin {
     }
     Copiar-Dlls $simhub
     Write-Host 'Plugin copiado. Abriendo SimHub...'
-    Start-Process -FilePath (Join-Path $simhub 'SimHubWPF.exe') -WorkingDirectory $simhub
+    Abrir-SimHub $simhub
 }
 
 function Buscar-AssettoCorsa {
@@ -132,7 +141,7 @@ function Actualizar-Plugin {
     } catch {
         Set-Content -LiteralPath $error_ -Value $_.Exception.Message -Encoding UTF8
     }
-    Start-Process -FilePath $exe -WorkingDirectory $simhub
+    Abrir-SimHub $simhub
 }
 
 try {

@@ -24,8 +24,6 @@ Z=$(mktemp -d)/SpotterIA.zip; cp "spotter-ia-prueba$N.zip" "$Z"
 git add -A
 git diff --cached --quiet || git commit -q -m "$NOMBRE
 
-$NOTAS
-
-Co-Authored-By: Claude Code <noreply@anthropic.com>"
+$NOTAS"
 git push -q origin main
 gh release create "v$N" "$Z" --target main --title "$NOMBRE" --notes "$NOTAS"

@@ -324,7 +324,12 @@
         <label class="marca"><input type="checkbox" id="silencio">No molestar: que no comente nada hasta que lo quite</label>
         <label class="marca"><input type="checkbox" id="avisos">Avisos de coches a los lados y banderas</label>
         <h2 style="margin-top:18px">Pantalla</h2>
-        <label class="marca" style="margin-top:0"><input type="checkbox" id="animaciones" checked>Animaciones (quítalas si el juego va justo)</label></div>
+        <label class="marca" style="margin-top:0"><input type="checkbox" id="animaciones" checked>Animaciones (quítalas si el juego va justo)</label>
+        <h2 style="margin-top:18px">Encima del juego</h2>
+        <p class="nota">Un brillo rojo por el lado donde tienes un coche y una franja con el color de la bandera. Lo enseña SimHub: el juego tiene que ir en ventana sin bordes.</p>
+        <div class="fila"><select id="sobreFuerza" aria-label="Cuánto brilla" style="width:auto"><option value="suave">Suave</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option></select>
+          <button class="boton principal" id="sobrePoner">Poner sobre el juego</button><button class="boton" id="sobreQuitar" hidden>Quitar</button></div>
+        <p class="nota" id="sobreMensaje" role="status" style="margin-top:8px"></p></div>
       <div class="caja c12"><h2>Sonido</h2>
         <div class="rejilla">
           <div class="c6"><label class="nota" for="audioEntrada">Micrófono: por dónde te oye</label><select id="audioEntrada" style="margin-top:4px"></select>
@@ -678,6 +683,7 @@ function pintar(e) {
   $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
   apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
+  if (e.sobre_juego) pintarSobre(e.sobre_juego);
   if ($("animaciones") !== document.activeElement) $("animaciones").checked = e.animaciones; Bola.viva(e.animaciones); document.body.classList.toggle("quieto", !e.animaciones);
   if (pestana === "rivales") pintarRivales(e.rivales);
   if (pestana === "telemetria") pintarTodo(e.telemetria);

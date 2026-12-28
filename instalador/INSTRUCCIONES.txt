@@ -1,11 +1,12 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.25beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.26beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
 1. INSTALAR O ACTUALIZAR (la primera vez de 10 a 20 minutos; actualizar, de 1 a 3)
 -----------------------------------------------------------------------------------
 1. Botón derecho en el ZIP, "Extraer todo". No lo abras desde dentro del ZIP.
-2. En la carpeta nueva, abre INSTALAR.bat. Si Windows avisa: "Más información" y "Ejecutar de todas formas".
+2. En la carpeta nueva, abre INSTALAR.bat con doble clic, no como administrador. Si Windows avisa: "Más información" y
+   "Ejecutar de todas formas".
 3. Si te pide cerrar SimHub: icono junto al reloj, botón derecho, Salir. Luego pulsa Intro en la ventana negra.
 4. Pasan 6 pasos. No cierres la ventana negra: mientras el coche corra o los números avancen, está trabajando.
 5. Si se abre el navegador, entra con tu cuenta de ChatGPT. Solo pasa la primera vez.
@@ -28,7 +29,8 @@ DESPUÉS SE ACTUALIZA SOLO
 
 2. USARLO
 ---------
-1. Abre SimHub. El spotter arranca solo.
+1. Abre SimHub normal, NO como administrador: así no se entiende con el programa del volante ni lee bien los juegos.
+   El spotter arranca solo.
 2. Entra en "Spotter IA", en el menú de la izquierda. Tarda de 10 a 40 segundos en estar listo.
 3. Oirás "Prueba de radio": ya funciona.
 4. Entra al juego y sal a pista. Arriba debe poner "Leyendo" y el nombre del juego.
@@ -47,6 +49,13 @@ LA BOLA DE ABAJO (en todas las pestañas)
    También puedes hablarle manteniendo pulsada la bola con el ratón.
    Los bordes de la pantalla se iluminan en rojo por el lado donde tienes un coche, y del color de la bandera que haya.
    Si el juego va justo de rendimiento, quita "Animaciones" en la pestaña Ingeniero.
+
+ENCIMA DEL JUEGO
+   En la pestaña Ingeniero, "Poner sobre el juego". Ves un brillo rojo por el lado donde tienes un coche y una franja arriba con el
+   color de la bandera. El resto del tiempo no se ve nada.
+   Después, en SimHub: Dash Studio, pestaña Overlays. En "Spotter IA" pulsa Load. Con AUTO se abre solo cada vez.
+   El juego tiene que ir en ventana sin bordes. En realidad virtual no se ve.
+   Se coloca solo según tu pantalla. Con tres monitores, pulsa Load y arrastra cada tira a su sitio.
 
 AVISOS DEL SPOTTER (al instante, sin gastar ChatGPT)
    Coche a la izquierda o a la derecha, a los dos lados, si sigue ahí cada 5 segundos, y libre.
@@ -379,7 +388,7 @@ grabaciones ni tu historial.
 "Falta instalar el spotter"          Abre INSTALAR.bat y deja que termine.
 "No encuentro SimHub"                El puerto web de SimHub tiene que ser el 8888.
 No te oye o no lo oyes                Ingeniero, Sonido: elige el micrófono y la salida, y pulsa Probar.
-No oye el botón                      Asígnalo otra vez en Botones. Si el juego va como administrador, abre SimHub igual.
+No oye el botón                      Asígnalo otra vez en Botones.
 No contesta la IA                    Mira ChatGPT en Revisión: te dice si es la sesión, el límite de uso o Internet.
 Habla demasiado                      Ingeniero, "Cuánto habla", o asigna un botón a "No molestar".
 No pone el reglaje                   Assetto Corsa abierto, en boxes y en el menú de reglajes. Mira qué dice la pestaña Coche.

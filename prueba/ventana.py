@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 
 import actualizar
+import permisos
+import sobre_juego
 import ajustes
 import botones
 import clonar
@@ -213,6 +215,7 @@ class CrearVoz:
 
 
 CLON = CrearVoz()
+ADMINISTRADOR = permisos.como_administrador()
 ACTUALIZADOR = actualizar.Actualizador(spotter.DATOS, spotter.BASE)
 PLUGIN = {"viejo": False, "error": ""}
 SONIDO = {"mensaje": "", "ocupado": False}
@@ -347,6 +350,8 @@ def revision():
         fila("SimHub", "mal", "No encuentro SimHub. Ábrelo. Si está abierto, su puerto web tiene que ser el 8888.")
     else:
         fila("SimHub", "bien", "Conectado.")
+    if ADMINISTRADOR:
+        fila("Permisos de SimHub", "mal", "SimHub está abierto como administrador. Así puede fallar el volante y la lectura de los juegos. Ciérralo y ábrelo normal; si se abre siempre así, quítalo en las propiedades de su icono, en Compatibilidad.")
     if not lector.jugando():
         fila("Juego", "espera", "Entra en un juego y sal a pista para comprobar sus datos.")
     else:
@@ -431,6 +436,12 @@ def revisar(datos):
     if datos.get("que") == "modo" and spotter.LECTOR.jugando():
         spotter.LECTOR.cambiar_modo()
         ajustes.guardar_json(spotter.AJUSTES_MODOS, spotter.LECTOR.modos)
+    if datos.get("que") == "sobre_juego":
+        if datos.get("quitar"):
+            sobre_juego.quitar(spotter.DATOS)
+        else:
+            ajustes.guardar(spotter.DATOS / "sobre_juego.txt", datos.get("fuerza") if datos.get("fuerza") in sobre_juego.FUERZAS else "normal")
+            sobre_juego.poner(spotter.DATOS, datos.get("fuerza"))
     if datos.get("que") == "buscar":
         en_marcha(ACTUALIZADOR.buscar)
     if datos.get("que") == "aviso":
@@ -647,6 +658,8 @@ def estado(pestana):
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
         r["previa"] = {"listo": spotter.LISTO.is_set(), "filas": revision()}
+    if pestana == "ingeniero":
+        r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
