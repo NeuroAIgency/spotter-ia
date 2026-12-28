@@ -601,6 +601,14 @@ def rivales():
     return filas
 
 
+def aqui():
+    """Dónde está rodando ahora, para el esquema del circuito."""
+    a = spotter.PILOTO.actual
+    if not a or not spotter.LECTOR.jugando():
+        return None
+    return {"juego": a["clave"][1], "coche": a["clave"][2], "circuito": a["clave"][3], "vueltas": len(a["tiempos"]), "pos": round(spotter.CONDUCCION._pos or 0, 4)}
+
+
 def recordar(datos):
     if "nombre" in datos:
         spotter.PILOTO.poner_nombre(datos["nombre"])
@@ -608,6 +616,16 @@ def recordar(datos):
         spotter.PILOTO.olvidar(datos.get("id", 0))
     elif datos.get("que") == "anotar":
         spotter.PILOTO.recordar(datos.get("texto", ""))
+    elif datos.get("que") == "curva":
+        juego, circuito = str(datos["juego"]), str(datos["circuito"])
+        spotter.PILOTO.memoria.nombrar(juego, circuito, int(datos["metros"]), datos.get("texto"))
+        a = spotter.PILOTO.actual
+        if a and a["clave"][1] == juego and a["clave"][3] == circuito:
+            spotter.CONDUCCION.nombres = spotter.PILOTO.memoria.nombres(juego, circuito)
+    elif datos.get("que") == "espejo":
+        archivo, juego = spotter.DATOS / "espejos.json", str(datos["juego"])
+        espejos = ajustes.leer_json(archivo, [], list)
+        ajustes.guardar_json(archivo, [j for j in espejos if j != juego] if juego in espejos else [*espejos, juego])
 
 
 def radio():
@@ -653,7 +671,7 @@ def estado(pestana):
         "clon": CLON.estado(),
         "sonido": {**spotter.AUDIO.estado(), **SONIDO},
         "actualizacion": {**ACTUALIZADOR.resumen(), "plugin": PLUGIN["viejo"], "error": PLUGIN["error"]}, "nube": spotter.NUBE.estado, "animaciones": ajustes.leer(spotter.DATOS / "animaciones.txt", "si") != "no",
-        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), "rally": spotter.LECTOR.rally, **spotter.REGLAJE.estado()},
+        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), "rally": spotter.LECTOR.rally, "aqui": aqui(), **spotter.REGLAJE.estado()},
     }
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
@@ -682,7 +700,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
@@ -743,6 +761,11 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta == "/api/circuito" and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
             ficha = spotter.PILOTO.memoria.ficha(q.get("juego", ""), q.get("coche", ""), q.get("circuito", ""), spotter.PILOTO.escrito)
+            if ficha:
+                espejos = ajustes.leer_json(spotter.DATOS / "espejos.json", [], list)
+                ficha["espejo"] = ficha["juego"] in espejos
+                ficha["mapa"] = spotter.PILOTO.mapas.leer(ficha["juego"], ficha["circuito"], ficha["espejo"])
+                ficha["velocidad"] = spotter.CONDUCCION.comparativa(ficha.pop("archivo"), ficha["rally"])
             return self._responder(200, json.dumps(ficha).encode("utf-8"))
         if ruta in DEL_EQUIPO and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}

@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.27beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.28beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -221,7 +221,12 @@ LO QUE RECUERDA
    MEMORIA DE CADA CIRCUITO O TRAMO, CON CADA COCHE. Guarda cuánto pierdes en cada curva y por qué (frenas antes, aceleras tarde, pasas
    más lento o entras pasado). Al llegar te recuerda dónde perdías la última vez y, con cinco vueltas dadas (dos pasadas en rally), qué
    has arreglado y dónde se te va ahora. En carrera se lo calla. Pregúntale también: "¿qué tal voy aquí respecto a la otra vez?".
-   En Piloto, pulsa en un circuito de la tabla de récords para ver todas sus curvas. Empieza a guardarse desde esta versión.
+   En Piloto, pulsa en un circuito de la tabla de récords para ver todas sus curvas. Empieza a guardarse desde la versión 27.
+   EL ESQUEMA DEL CIRCUITO. Sale solo tras la primera vuelta limpia, en Piloto y, mientras ruedas, en la pestaña Coche. Cada curva lleva su
+   número y su color: verde, la haces bien; amarillo, mejorable; rojo, ahí pierdes tiempo. El punto blanco eres tú.
+   Pulsa una curva y ves cuánto pierdes al frenar y al salir, por qué, y tu velocidad ahí comparada con la de tu mejor vuelta.
+   También puedes ponerle nombre ("Spoon", "Eau Rouge"): por radio la llamará así, con cualquier coche. En rally va por kilómetros.
+   Los números los pone el programa y pueden no coincidir con los oficiales. Si el dibujo sale al revés, dale a "Dale la vuelta".
    También recuerda tu mejor vuelta entera, así que te corrige desde la primera. Si hoy vas mucho más lento, por ejemplo con lluvia,
    compara solo con las vueltas de hoy.
    Si le cuentas algo tuyo hablando ("me gusta que el coche subvire", "quiero bajar de 1:46"), lo apunta.

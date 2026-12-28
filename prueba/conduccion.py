@@ -30,16 +30,21 @@ def suavizar(x, n=5):
 
 
 class Vuelta:
-    def __init__(self, muestras, tiempo, gomas, valida=True, puntos=PUNTOS):
+    def __init__(self, muestras, tiempo, gomas, valida=True, puntos=PUNTOS, sitios=None):
         self.tiempo, self.gomas, self.valida = tiempo, gomas, valida
         datos = np.array(muestras, dtype=float)
         _, unicos = np.unique(np.maximum.accumulate(datos[:, 0]), return_index=True)
         datos = datos[unicos]
         self.crudo = {c: datos[:, i] for i, c in enumerate(CAMPOS)}
+        if sitios is not None and len(sitios) == len(muestras):
+            donde = np.asarray(sitios, dtype=float)[unicos]
+            self.crudo["x"], self.crudo["z"] = donde[:, 0], donde[:, 1]
         rejilla = np.linspace(0, 1, puntos)
         self.t = np.interp(rejilla, self.crudo["pos"], self.crudo["t"] - self.crudo["t"][0])
         self.v = np.interp(rejilla, self.crudo["pos"], self.crudo["v"])
         self.guinada = np.interp(rejilla, self.crudo["pos"], self.crudo["guinada"])
+        self.gas = np.interp(rejilla, self.crudo["pos"], self.crudo["gas"])
+        self.freno = np.interp(rejilla, self.crudo["pos"], self.crudo["freno"])
 
 
 def buscar_curvas(vuelta):
@@ -78,6 +83,7 @@ class Conduccion:
     def __init__(self, carpeta=None):
         self.carpeta = Path(carpeta) if carpeta else None  # donde se guardan las mejores vueltas y pasadas
         self.cerrojo = threading.Lock()
+        self.nombres = []  # (metros, nombre) de las curvas que ha bautizado el piloto
         self.reiniciar(None)
 
     def reiniciar(self, clave):
@@ -98,7 +104,7 @@ class Conduccion:
         self._intento = self._acabado = None
 
     def _empezar(self, sucia=""):
-        self._muestras, self._gomas, self._sucia, self._valida = [], [], sucia, True
+        self._muestras, self._gomas, self._sucia, self._valida, self._sitios = [], [], sucia, True, []
         self._comentadas, self._dicho = set(), -1e9  # metros del último comentario en un tramo
 
     def muestra(self, lector, ahora):
@@ -150,6 +156,9 @@ class Conduccion:
         self._muestras.append((pos, t, n.get("SpeedKmh") or 0, n.get("Throttle") or 0, n.get("Brake") or 0,
                                lector.giro if lector.giro is not None else np.nan, n.get("OrientationYawVelocity") or 0,
                                n.get("ABSActive") or 0, n.get("TCActive") or 0))
+        donde = n.get("CarCoordinates")
+        if isinstance(donde, (list, tuple)) and len(donde) >= 3 and (donde[0] or donde[2]):
+            self._sitios.append((donde[0], donde[2]))
 
     # --- rally ------------------------------------------------------------------------
     def _muestra_de_tramo(self, lector):
@@ -185,20 +194,22 @@ class Conduccion:
         if len(m) < 200 or m[0][0] > 0.05 or m[-1][0] < 0.95:
             self.aviso = "Del último tramo faltan datos: guardo solo el tiempo."
             return Pasada(t.final)
-        pasada = Vuelta(m, t.final, None, True, max(PUNTOS, round(self.largo / PASO)))
+        pasada = Vuelta(m, t.final, None, True, max(PUNTOS, round(self.largo / PASO)), self._sitios)
         with self.cerrojo:
             self.aviso = ""
             self.vueltas = (self.vueltas + [pasada])[-8:]
             t.diferencia = pasada.tiempo - self.mejor.tiempo if self.mejor else None
+            antigua = self.mejor
             if self.mejor is None or pasada.tiempo < self.mejor.tiempo:
                 self.mejor = pasada
                 self.curvas = buscar_curvas(pasada)
                 self._guardar(m, pasada)
+            self._guardar_ultima(pasada, antigua if pasada is self.mejor else None)
             self._cache = None
         return pasada
 
     def _archivo(self):
-        return self.carpeta / (hashlib.sha1("|".join(map(str, self.clave)).encode("utf-8")).hexdigest()[:16] + ".npz")
+        return self.carpeta / (self.archivo() + ".npz")
 
     def _guardar(self, muestras, vuelta):
         """Otro día se vuelve al mismo sitio: sin la mejor vuelta entera no habría con qué comparar ni serían las mismas curvas."""
@@ -214,6 +225,52 @@ class Conduccion:
                 viejo.unlink()
         except OSError as e:
             print("No he podido guardar la pasada:", e)
+
+    def _guardar_ultima(self, vuelta, antigua=None):
+        """La última, para ponerla al lado de la mejor aunque se cierre el programa. Si la última es la mejor, se guarda la que lo era antes."""
+        if not self.carpeta:
+            return
+        vuelta = antigua or vuelta
+        try:
+            c = self.carpeta / "ultimas"
+            c.mkdir(parents=True, exist_ok=True)
+            with open(c / "guardando.tmp", "wb") as f:
+                np.savez_compressed(f, tiempo=vuelta.tiempo, antigua=antigua is not None, **{k: getattr(vuelta, k).astype(np.float32) for k in ("t", "v", "gas", "freno")})
+            (c / "guardando.tmp").replace(c / self._archivo().name)
+            for viejo in sorted(c.glob("*.npz"), key=lambda a: a.stat().st_mtime)[:-GUARDADOS]:
+                viejo.unlink()
+        except OSError as e:
+            print("No he podido guardar la vuelta:", e)
+
+    def archivo(self):
+        """Con qué nombre se guardan las vueltas de este coche en este sitio."""
+        return hashlib.sha1("|".join(map(str, self.clave)).encode("utf-8")).hexdigest()[:16] if self.clave else None
+
+    def comparativa(self, archivo, rally, puntos=600):
+        """La mejor vuelta y la última, punto a punto, y dónde empieza y acaba cada curva."""
+        if not self.carpeta or not archivo:
+            return None
+        try:
+            with np.load(self.carpeta / (archivo + ".npz")) as d:
+                mejor = Vuelta(d["muestras"], float(d["tiempo"]), None, True, max(PUNTOS, round(float(d["largo"]) / PASO)) if rally else PUNTOS)
+                largo = float(d["largo"])
+            with np.load(self.carpeta / "ultimas" / (archivo + ".npz")) as d:
+                ultima = {k: d[k].astype(float) for k in ("t", "v", "gas", "freno")}
+                tiempo, antigua = float(d["tiempo"]), bool(d["antigua"])
+        except Exception:
+            return None
+        pos, en = np.linspace(0, 1, puntos), lambda x: np.interp(np.linspace(0, 1, puntos), np.linspace(0, 1, len(x)), x)
+        lista = lambda x, n=0: [round(v, n) for v in x.tolist()]
+        return {"largo": largo, "tiempos": [mejor.tiempo, tiempo], "misma": abs(mejor.tiempo - tiempo) < 0.0005, "antigua": antigua, "mejor": lista(en(mejor.v)), "ultima": lista(en(ultima["v"])),
+                "diferencia": lista(en(ultima["t"]) - en(mejor.t), 2), "freno": [lista(en(mejor.freno)), lista(en(ultima["freno"]))],
+                "curvas": [(c["inicio"], c["vertice"], c["fin"]) for c in buscar_curvas(mejor)]}
+
+    def llamar(self, i):
+        """«curva 12», o «curva Spoon» si le ha puesto nombre."""
+        if self.rally:
+            return lugar(self.sitio(i), True)
+        metros = self.curvas[i]["vertice"] * (self.largo or 5000)
+        return "curva " + next((n for m, n in self.nombres if abs(m - metros) <= 60), str(i + 1))
 
     def _recuperar(self):
         if not self.carpeta or not self._archivo().exists():
@@ -243,7 +300,7 @@ class Conduccion:
         if motivo:
             self.aviso = f"La última vuelta no cuenta: {motivo}."
             return None
-        vuelta = Vuelta(m, m[-1][1] - m[0][1], np.mean(self._gomas, axis=0) if self._gomas else None, self._valida)
+        vuelta = Vuelta(m, m[-1][1] - m[0][1], np.mean(self._gomas, axis=0) if self._gomas else None, self._valida, sitios=self._sitios)
         with self.cerrojo:
             if self.vueltas and vuelta.tiempo > 1.2 * min(v.tiempo for v in self.vueltas):
                 self.aviso = "La última vuelta no cuenta: fue mucho más lenta que las demás."
@@ -253,9 +310,11 @@ class Conduccion:
             self.hoy += 1
             if self.de_hoy is None or vuelta.tiempo < self.de_hoy.tiempo:
                 self.de_hoy = vuelta
-            if vuelta.valida and (self.de_siempre is None or vuelta.tiempo < self.de_siempre.tiempo):
+            antigua = self.de_siempre
+            if vuelta.valida and (antigua is None or vuelta.tiempo < antigua.tiempo):
                 self.de_siempre = vuelta
                 self._guardar(m, vuelta)
+            self._guardar_ultima(vuelta, antigua if vuelta is self.de_siempre else None)
             referencia = self._referencia()
             if referencia is not self.mejor:
                 self.mejor = referencia
@@ -358,6 +417,11 @@ class Conduccion:
         perdido, velocidad = float(yo["tiempo"] - ref["tiempo"]), float(yo["minima"] - ref["minima"])
         return perdido, velocidad, metros("gas"), -metros("frena")
 
+    def _hasta_el_vertice(self, i, crudo):
+        """De lo que pierde en la curva, cuánto es frenando y entrando. El resto es saliendo."""
+        medio = lambda c: float(np.diff(np.interp((self._tramos()[i][0], self.curvas[i]["vertice"]), c["pos"], c["t"]))[0])
+        return medio(crudo) - medio(self.mejor.crudo)
+
     def comparar_curva(self, i, crudo):
         """Cuánto pierde en la curva i respecto a su mejor vuelta y por qué: (segundos, causa, km/h de diferencia)."""
         d = self._diferencias(i, crudo)
@@ -393,8 +457,8 @@ class Conduccion:
                 self._dicho = self._pos * self.largo
                 return f"{lugar(self.sitio(i), True).capitalize()}: {causa}."
             if perdido > 0.08 and causa:
-                return f"Curva {i + 1}: {causa}."
-            return f"Curva {i + 1}: bien, ganas {numero_hablado(-perdido)}." if perdido < -0.04 else None
+                return f"C{self.llamar(i)[1:]}: {causa}."
+            return f"C{self.llamar(i)[1:]}: bien, ganas {numero_hablado(-perdido)}." if perdido < -0.04 else None
         return None
 
     # --- dónde pierde el piloto ----------------------------------------------
@@ -417,7 +481,7 @@ class Conduccion:
         for i, c in enumerate(self.curvas):
             d = self._diferencias(i, vuelta.crudo)
             if d:
-                r.append({"sitio": self.sitio(i), "metros": round(c["vertice"] * largo), "perdido": d[0], "lento": -d[1], "tarde": d[2], "antes": d[3]})
+                r.append({"sitio": self.sitio(i), "metros": round(c["vertice"] * largo), "perdido": d[0], "lento": -d[1], "tarde": d[2], "antes": d[3], "entrada": self._hasta_el_vertice(i, vuelta.crudo)})
         return r
 
     def variacion_de_frenada(self, largo):
@@ -485,7 +549,7 @@ class Conduccion:
                     "equilibrio_del_coche": {f"{f} de curvas {t}": f"{self.nombre_equilibrio(r)} ({r:+.1f} grados)" for (f, t), r in sorted(self.equilibrio().items())}
                     or ("en rally no se mide" if self.rally else "sin datos del volante en este juego"),
                     "ultima_vuelta_respecto_a_su_mejor": round(ultima.tiempo - self.mejor.tiempo, 2),
-                    "donde_mas_pierde": [{**({} if self.rally else {"curva": c}), "donde": lugar(c, self.rally).capitalize(), "segundos": round(s, 2),
+                    "donde_mas_pierde": [{**({} if self.rally else {"curva": c}), "donde": lugar(c, True).capitalize() if self.rally else "C" + self.llamar(c - 1)[1:], "segundos": round(s, 2),
                                           "diferencia_de_velocidad_kmh": round(v), "causa": p}
                                          for c, s, v, p in self.perdidas(ultima)[:3] if s > 0.03],
                     "habitos": self.habitos(), "temperatura_de_gomas": self.gomas(),
@@ -517,6 +581,6 @@ class Conduccion:
         peor = [p for p in self.perdidas(vuelta) if p[1] > 0.05][:1]
         if peor:
             curva, segundos, _, causa = peor[0]
-            texto += f" Donde más pierdes es en la curva {curva}, {numero_hablado(segundos)}"
+            texto += f" Donde más pierdes es en la {self.llamar(curva - 1)}, {numero_hablado(segundos)}"
             texto += f": {causa}." if causa else "."
         return texto

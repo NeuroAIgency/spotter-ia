@@ -19,8 +19,8 @@ Kilómetro {0#}: {1}|Kilometre {0#}: {1}|Quilômetro {0#}: {1}|Kilomètre {0#} :
 Kilómetro {0#}: {1#} s, {2}|Kilometre {0#}: {1#} s, {2}|Quilômetro {0#}: {1#} s, {2}|Kilomètre {0#} : {1#} s, {2}|Chilometro {0#}: {1#} s, {2}|Kilometer {0#}: {1#} s, {2}
 Curva {0#}: {1#} s, {2}|Corner {0#}: {1#} s, {2}|Curva {0#}: {1#} s, {2}|Virage {0#} : {1#} s, {2}|Curva {0#}: {1#} s, {2}|Kurve {0#}: {1#} s, {2}
 Curva {0#}: {1}|Corner {0#}: {1}|Curva {0#}: {1}|Virage {0#} : {1}|Curva {0#}: {1}|Kurve {0#}: {1}
-Donde más pierdes es en la curva {0#}, {1}: {2}.|You lose most in corner {0#}, {1}: {2}.|Onde você mais perde é na curva {0#}, {1}: {2}.|Tu perds le plus au virage {0#}, {1} : {2}.|Dove perdi di più è alla curva {0#}, {1}: {2}.|Am meisten verlierst du in Kurve {0#}, {1}: {2}.
-Donde más pierdes es en la curva {0#}, {1}.|You lose most in corner {0#}, {1}.|Onde você mais perde é na curva {0#}, {1}.|Tu perds le plus au virage {0#}, {1}.|Dove perdi di più è alla curva {0#}, {1}.|Am meisten verlierst du in Kurve {0#}, {1}.
+Donde más pierdes es en la curva {0}, {1}: {2}.|You lose most in corner {0}, {1}: {2}.|Onde você mais perde é na curva {0}, {1}: {2}.|Tu perds le plus au virage {0}, {1} : {2}.|Dove perdi di più è alla curva {0}, {1}: {2}.|Am meisten verlierst du in Kurve {0}, {1}: {2}.
+Donde más pierdes es en la curva {0}, {1}.|You lose most in corner {0}, {1}.|Onde você mais perde é na curva {0}, {1}.|Tu perds le plus au virage {0}, {1}.|Dove perdi di più è alla curva {0}, {1}.|Am meisten verlierst du in Kurve {0}, {1}.
 Donde más pierdes es en el kilómetro {0#}, {1}: {2}.|You lose most at kilometre {0#}, {1}: {2}.|Onde você mais perde é no quilômetro {0#}, {1}: {2}.|Tu perds le plus au kilomètre {0#}, {1} : {2}.|Dove perdi di più è al chilometro {0#}, {1}: {2}.|Am meisten verlierst du bei Kilometer {0#}, {1}: {2}.
 Donde más pierdes es en el kilómetro {0#}, {1}.|You lose most at kilometre {0#}, {1}.|Onde você mais perde é no quilômetro {0#}, {1}.|Tu perds le plus au kilomètre {0#}, {1}.|Dove perdi di più è al chilometro {0#}, {1}.|Am meisten verlierst du bei Kilometer {0#}, {1}.
 litros|litres|litros|litres|litri|Liter
@@ -201,20 +201,20 @@ frenabas {0#} metros antes|you were braking {0#} metres early|você freava {0#} 
 acelerabas {0#} metros tarde|you were getting on the throttle {0#} metres late|você acelerava {0#} metros tarde|tu accélérais {0#} mètres trop tard|acceleravi {0#} metri tardi|du bist {0#} Meter zu spät aufs Gas
 pasabas {0#} por hora más lento|you were {0#} km/h slower through it|você passava {0#} por hora mais lento|tu passais {0#} km/h moins vite|passavi {0#} all'ora più lento|du warst {0#} km/h langsamer
 entrabas pasado y acelerabas {0#} metros tarde|you were overshooting and getting on the throttle {0#} metres late|você entrava passado e acelerava {0#} metros tarde|tu entrais trop vite et tu accélérais {0#} mètres trop tard|entravi lungo e acceleravi {0#} metri tardi|du kamst zu schnell rein und bist {0#} Meter zu spät aufs Gas
-La curva {0#} era donde más perdías, {1}: {2}.|Corner {0#} was where you lost the most, {1}: {2}.|A curva {0#} era onde você mais perdia, {1}: {2}.|Le virage {0#} était celui où tu perdais le plus, {1} : {2}.|La curva {0#} era dove perdevi di più, {1}: {2}.|In Kurve {0#} hast du am meisten verloren, {1}: {2}.
-La curva {0#} era donde más perdías, {1}.|Corner {0#} was where you lost the most, {1}.|A curva {0#} era onde você mais perdia, {1}.|Le virage {0#} était celui où tu perdais le plus, {1}.|La curva {0#} era dove perdevi di più, {1}.|In Kurve {0#} hast du am meisten verloren, {1}.
+La curva {0} era donde más perdías, {1}: {2}.|Corner {0} was where you lost the most, {1}: {2}.|A curva {0} era onde você mais perdia, {1}: {2}.|Le virage {0} était celui où tu perdais le plus, {1} : {2}.|La curva {0} era dove perdevi di più, {1}: {2}.|In Kurve {0} hast du am meisten verloren, {1}: {2}.
+La curva {0} era donde más perdías, {1}.|Corner {0} was where you lost the most, {1}.|A curva {0} era onde você mais perdia, {1}.|Le virage {0} était celui où tu perdais le plus, {1}.|La curva {0} era dove perdevi di più, {1}.|In Kurve {0} hast du am meisten verloren, {1}.
 El kilómetro {0#} era donde más perdías, {1}: {2}.|Kilometre {0#} was where you lost the most, {1}: {2}.|O quilômetro {0#} era onde você mais perdia, {1}: {2}.|Le kilomètre {0#} était celui où tu perdais le plus, {1} : {2}.|Il chilometro {0#} era dove perdevi di più, {1}: {2}.|Bei Kilometer {0#} hast du am meisten verloren, {1}: {2}.
 El kilómetro {0#} era donde más perdías, {1}.|Kilometre {0#} was where you lost the most, {1}.|O quilômetro {0#} era onde você mais perdia, {1}.|Le kilomètre {0#} était celui où tu perdais le plus, {1}.|Il chilometro {0#} era dove perdevi di più, {1}.|Bei Kilometer {0#} hast du am meisten verloren, {1}.
-Y después, la curva {0#}.|And after that, corner {0#}.|E depois, a curva {0#}.|Et ensuite, le virage {0#}.|E dopo, la curva {0#}.|Und danach Kurve {0#}.
+Y después, la curva {0}.|And after that, corner {0}.|E depois, a curva {0}.|Et ensuite, le virage {0}.|E dopo, la curva {0}.|Und danach Kurve {0}.
 Y después, el kilómetro {0#}.|And after that, kilometre {0#}.|E depois, o quilômetro {0#}.|Et ensuite, le kilomètre {0#}.|E dopo, il chilometro {0#}.|Und danach Kilometer {0#}.
-La curva {0#} ya la tienes: antes perdías {1}.|You've got corner {0#} now: you used to lose {1}.|A curva {0#} você já domina: antes perdia {1}.|Le virage {0#}, tu le tiens : avant, tu perdais {1}.|La curva {0#} ormai è tua: prima perdevi {1}.|Kurve {0#} hast du jetzt im Griff: Früher hast du {1} verloren.
+La curva {0} ya la tienes: antes perdías {1}.|You've got corner {0} now: you used to lose {1}.|A curva {0} você já domina: antes perdia {1}.|Le virage {0}, tu le tiens : avant, tu perdais {1}.|La curva {0} ormai è tua: prima perdevi {1}.|Kurve {0} hast du jetzt im Griff: Früher hast du {1} verloren.
 El kilómetro {0#} ya lo tienes: antes perdías {1}.|You've got kilometre {0#} now: you used to lose {1}.|O quilômetro {0#} você já domina: antes perdia {1}.|Le kilomètre {0#}, tu le tiens : avant, tu perdais {1}.|Il chilometro {0#} ormai è tuo: prima perdevi {1}.|Kilometer {0#} hast du jetzt im Griff: Früher hast du {1} verloren.
-Ahora se te va en la curva {0#}: {1}.|Now you're losing it in corner {0#}: {1}.|Agora você perde na curva {0#}: {1}.|Maintenant, tu perds au virage {0#} : {1}.|Ora perdi alla curva {0#}: {1}.|Jetzt verlierst du in Kurve {0#}: {1}.
-Ahora se te va en la curva {0#}.|Now you're losing it in corner {0#}.|Agora você perde na curva {0#}.|Maintenant, tu perds au virage {0#}.|Ora perdi alla curva {0#}.|Jetzt verlierst du in Kurve {0#}.
+Ahora se te va en la curva {0}: {1}.|Now you're losing it in corner {0}: {1}.|Agora você perde na curva {0}: {1}.|Maintenant, tu perds au virage {0} : {1}.|Ora perdi alla curva {0}: {1}.|Jetzt verlierst du in Kurve {0}: {1}.
+Ahora se te va en la curva {0}.|Now you're losing it in corner {0}.|Agora você perde na curva {0}.|Maintenant, tu perds au virage {0}.|Ora perdi alla curva {0}.|Jetzt verlierst du in Kurve {0}.
 Ahora se te va en el kilómetro {0#}: {1}.|Now you're losing it at kilometre {0#}: {1}.|Agora você perde no quilômetro {0#}: {1}.|Maintenant, tu perds au kilomètre {0#} : {1}.|Ora perdi al chilometro {0#}: {1}.|Jetzt verlierst du bei Kilometer {0#}: {1}.
 Ahora se te va en el kilómetro {0#}.|Now you're losing it at kilometre {0#}.|Agora você perde no quilômetro {0#}.|Maintenant, tu perds au kilomètre {0#}.|Ora perdi al chilometro {0#}.|Jetzt verlierst du bei Kilometer {0#}.
-La curva {0#} se te sigue resistiendo: {1}.|Corner {0#} is still beating you: {1}.|A curva {0#} continua resistindo: {1}.|Le virage {0#} te résiste encore : {1}.|La curva {0#} ti resiste ancora: {1}.|Kurve {0#} macht dir immer noch zu schaffen: {1}.
-La curva {0#} se te sigue resistiendo.|Corner {0#} is still beating you.|A curva {0#} continua resistindo.|Le virage {0#} te résiste encore.|La curva {0#} ti resiste ancora.|Kurve {0#} macht dir immer noch zu schaffen.
+La curva {0} se te sigue resistiendo: {1}.|Corner {0} is still beating you: {1}.|A curva {0} continua resistindo: {1}.|Le virage {0} te résiste encore : {1}.|La curva {0} ti resiste ancora: {1}.|Kurve {0} macht dir immer noch zu schaffen: {1}.
+La curva {0} se te sigue resistiendo.|Corner {0} is still beating you.|A curva {0} continua resistindo.|Le virage {0} te résiste encore.|La curva {0} ti resiste ancora.|Kurve {0} macht dir immer noch zu schaffen.
 El kilómetro {0#} se te sigue resistiendo: {1}.|Kilometre {0#} is still beating you: {1}.|O quilômetro {0#} continua resistindo: {1}.|Le kilomètre {0#} te résiste encore : {1}.|Il chilometro {0#} ti resiste ancora: {1}.|Kilometer {0#} macht dir immer noch zu schaffen: {1}.
 El kilómetro {0#} se te sigue resistiendo.|Kilometre {0#} is still beating you.|O quilômetro {0#} continua resistindo.|Le kilomètre {0#} te résiste encore.|Il chilometro {0#} ti resiste ancora.|Kilometer {0#} macht dir immer noch zu schaffen.
 Pulsa en un circuito para ver sus curvas.|Click a circuit to see its corners.|Clique em um circuito para ver suas curvas.|Clique sur un circuit pour voir ses virages.|Clicca su un circuito per vedere le sue curve.|Klicke auf eine Strecke, um ihre Kurven zu sehen.
@@ -242,3 +242,39 @@ te has ido {0#} veces|you went off {0#} times|você saiu {0#} vezes|tu es sorti 
 Salida|Start|Largada|Départ|Partenza|Start
 Meta|Finish|Chegada|Arrivée|Traguardo|Ziel
 Las {0#} curvas, por orden, con lo que pierdes en cada una|The {0#} corners, in order, with what you lose in each|As {0#} curvas, em ordem, com o que você perde em cada uma|Les {0#} virages, dans l'ordre, avec ce que tu perds dans chacun|Le {0#} curve, in ordine, con quello che perdi in ognuna|Die {0#} Kurven der Reihe nach, mit deinem Zeitverlust in jeder
+¿Sale al revés? Dale la vuelta|Is it mirrored? Flip it|Está espelhado? Inverta|C'est à l'envers ? Retourne-le|È al contrario? Capovolgilo|Spiegelverkehrt? Umdrehen
+Mejorable|Could be better|Dá para melhorar|Améliorable|Migliorabile|Ausbaufähig
+Pierdes tiempo|Losing time|Perdendo tempo|Tu perds du temps|Perdi tempo|Zeitverlust
+Pierdes frenando y entrando|Lost braking and turning in|Perda freando e entrando|Perdu au freinage et en entrée|Perso in frenata e ingresso|Verlust beim Bremsen und Einlenken
+Pierdes acelerando al salir|Lost on corner exit|Perda acelerando na saída|Perdu à l'accélération en sortie|Perso accelerando in uscita|Verlust beim Herausbeschleunigen
+Frenando y entrando|Braking and turning in|Freando e entrando|Au freinage et en entrée|In frenata e ingresso|Bremsen und Einlenken
+Acelerando al salir|On corner exit|Acelerando na saída|À l'accélération en sortie|Accelerando in uscita|Herausbeschleunigen
+Dónde se te va|Where it's going|Onde você perde|Où ça part|Dove lo perdi|Wo du sie verlierst
+Ninguna curva se te resiste. Toca bajar tu mejor vuelta.|No corner is beating you. Time to lower your best lap.|Nenhuma curva resiste. Hora de baixar sua melhor volta.|Aucun virage ne te résiste. Il est temps d'améliorer ton meilleur tour.|Nessuna curva ti resiste. È ora di abbassare il tuo giro migliore.|Keine Kurve macht dir zu schaffen. Zeit für eine neue Bestrunde.
+Da unas vueltas más y aquí saldrá dónde pierdes.|Do a few more laps and you'll see here where you lose time.|Dê mais algumas voltas e aqui aparecerá onde você perde.|Fais encore quelques tours et tu verras ici où tu perds.|Fai ancora qualche giro e qui vedrai dove perdi.|Fahr noch ein paar Runden, dann siehst du hier, wo du verlierst.
+Pulsa una curva para verla de cerca.|Click a corner to see it up close.|Clique em uma curva para vê-la de perto.|Clique sur un virage pour le voir de près.|Clicca su una curva per vederla da vicino.|Klicke auf eine Kurve, um sie genau anzusehen.
+Ver todo|See all|Ver tudo|Tout voir|Vedi tutto|Alles zeigen
+La tienes.|You've got it.|Você domina.|Tu la tiens.|È tua.|Die sitzt.
+Faltan vueltas para saber qué tal la haces.|It needs more laps to tell how you're doing.|Faltam voltas para saber como você a faz.|Il manque des tours pour savoir où tu en es.|Mancano giri per capire come la fai.|Es fehlen noch Runden, um das zu beurteilen.
+Ponle nombre: Spoon, Eau Rouge...|Name it: Spoon, Eau Rouge...|Dê um nome: Spoon, Eau Rouge...|Donne-lui un nom : Spoon, Eau Rouge...|Dalle un nome: Spoon, Eau Rouge...|Gib ihr einen Namen: Spoon, Eau Rouge...
+Nombre de la curva|Corner name|Nome da curva|Nom du virage|Nome della curva|Name der Kurve
+Por radio la llamará así.|That's what you'll hear on the radio.|É assim que ela será chamada no rádio.|C'est ainsi qu'il l'appellera à la radio.|Alla radio la chiamerà così.|So wird sie im Funk genannt.
+La comparación de velocidad sale cuando des una vuelta limpia con esta versión.|The speed comparison appears once you do a clean lap with this version.|A comparação de velocidade aparece quando você der uma volta limpa com esta versão.|La comparaison de vitesse apparaît après un tour propre avec cette version.|Il confronto di velocità compare dopo un giro pulito con questa versione.|Der Geschwindigkeitsvergleich erscheint nach einer sauberen Runde mit dieser Version.
+Velocidad en esta curva|Speed in this corner|Velocidade nesta curva|Vitesse dans ce virage|Velocità in questa curva|Geschwindigkeit in dieser Kurve
+Velocidad en toda la vuelta|Speed over the whole lap|Velocidade na volta inteira|Vitesse sur tout le tour|Velocità su tutto il giro|Geschwindigkeit über die ganze Runde
+Velocidad en la última vuelta y en la mejor|Speed on your last and best laps|Velocidade na última volta e na melhor|Vitesse du dernier tour et du meilleur|Velocità dell'ultimo giro e del migliore|Geschwindigkeit in der letzten und der besten Runde
+Tu mejor vuelta, {0}: es también la última|Your best lap, {0}: it's also the latest|Sua melhor volta, {0}: também é a última|Ton meilleur tour, {0} : c'est aussi le dernier|Il tuo giro migliore, {0}: è anche l'ultimo|Deine beste Runde, {0}: zugleich die letzte
+Tu mejor de antes, {0}|Your previous best, {0}|Sua melhor anterior, {0}|Ton meilleur d'avant, {0}|Il tuo migliore di prima, {0}|Deine vorherige Bestrunde, {0}
+Última, {0}|Latest, {0}|Última, {0}|Dernier, {0}|Ultimo, {0}|Letzte, {0}
+Mejor, {0}|Best, {0}|Melhor, {0}|Meilleur, {0}|Migliore, {0}|Beste, {0}
+Aquí perdiste {0} s|You lost {0} s here|Aqui você perdeu {0} s|Ici, tu as perdu {0} s|Qui hai perso {0} s|Hier hast du {0} s verloren
+Aquí ganaste {0} s|You gained {0} s here|Aqui você ganhou {0} s|Ici, tu as gagné {0} s|Qui hai guadagnato {0} s|Hier hast du {0} s gewonnen
+Aquí has ganado {0} s|You've gained {0} s here|Aqui você ganhou {0} s|Ici, tu as gagné {0} s|Qui hai guadagnato {0} s|Hier hast du {0} s gutgemacht
+Aquí has perdido {0} s|You've lost {0} s here|Aqui você perdeu {0} s|Ici, tu as perdu {0} s|Qui hai perso {0} s|Hier hast du {0} s eingebüßt
+Aquí, clavadas|Dead even here|Aqui, iguais|Ici, à égalité|Qui, identici|Hier gleichauf
+A {0} km|At {0} km|A {0} km|À {0} km|A {0} km|Bei {0} km
+Última|Latest|Última|Dernier|Ultimo|Letzte
+Mejor|Best|Melhor|Meilleur|Migliore|Beste
+Antes|Before|Antes|Avant|Prima|Vorher
+Esquema de {0}, con {1#} curvas|Map of {0}, with {1#} corners|Mapa de {0}, com {1#} curvas|Plan de {0}, avec {1#} virages|Mappa di {0}, con {1#} curve|Plan von {0} mit {1#} Kurven
+Guardar|Save|Salvar|Enregistrer|Salva|Speichern

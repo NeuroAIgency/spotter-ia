@@ -53,19 +53,19 @@ function pintarPiloto(p) {
 }
 
 // --- la memoria de un circuito o tramo ------------------------------------------------------
-let sitioAbierto = null;
+let sitioAbierto = null, Sitio = null;
 const ESTADOS = {corregida: "Corregida", sigue: "Se resiste", nueva: "Empeora", falla: "Pierdes aquí", bien: "Bien"}, COLORES = {corregida: "#3ecf6b", sigue: "#ff5a4d", nueva: "#ffb000", falla: "#ff5a4d", bien: "#5b6775"};
 const segundosDe = v => v === null ? "–" : `+${v.toFixed(2)} s`;
 async function abrirSitio(r, sola) {
-  const res = await fetch("/api/circuito?" + new URLSearchParams({juego: r.juego, coche: r.coche, circuito: r.circuito}), {headers: {"X-Token": TOKEN}}), f = res.ok ? await res.json() : null;
+  const f = await pedirSitio(r);
   if (sola && !sitioAbierto) return; sitioAbierto = {juego: r.juego, coche: r.coche, circuito: r.circuito, vueltas: r.vueltas};
-  $("sitioCaja").hidden = false; poner("sitioTitulo", `${r.circuito} · ${r.coche}`); $("sitioTabla").hidden = $("sitioNota").hidden = !f; $("sitioMapa").replaceChildren(); $("sitioCurvas").replaceChildren();
+  $("sitioCaja").hidden = false; poner("sitioTitulo", `${r.circuito} · ${r.coche}`); $("sitioTabla").hidden = $("sitioNota").hidden = !f; $("sitioMapa").hidden = !f; $("sitioCurvas").replaceChildren();
   if (!f) { poner("sitioFrase", "Todavía no tengo curvas guardadas de este sitio. Se guardan desde esta versión: da unas vueltas limpias y aparecerán aquí."); poner("sitioDatos", " "); }
   else {
     const v = f.visitas, u = v.at(-1), a = v.at(-2);
     poner("sitioDatos", [`${v.length} ${v.length === 1 ? "visita guardada" : "visitas guardadas"}`, `última ${fecha(u.hora)}: ${u.vueltas} vueltas`, u.mejor && `mejor ${u.mejor}`, a && `la anterior, ${fecha(a.hora)}` + (a.mejor ? `: ${a.mejor}` : "")].filter(Boolean).map(T).join(" · "));
     poner("sitioFrase", f.frase || (v.length === 1 ? "Es la primera visita que guardo. La próxima vez te diré qué curvas has arreglado y cuáles no." : "Sin cambios que contar respecto a la otra vez."));
-    $("sitioMapa").append(tiraDeCurvas(f));
+    Sitio ||= crearEsquema($("sitioMapa")); Sitio.pintar(f);
     const tope = Math.max(.3, ...f.curvas.flatMap(c => [c.hoy || 0, c.antes || 0]));
     $("sitioCurvas").replaceChildren(...f.curvas.map(c => {
       const tr = el("tr"), barra = (x, color) => { const td = el("td"); if (x !== null) { const b = el("span", null, "barra"), i = el("i"); llenar(i, x / tope); i.style.background = color; b.append(i); td.append(b); } td.append(segundosDe(x)); return td; };
@@ -85,7 +85,7 @@ function tiraDeCurvas(f) {
     baja = px - antes < 26 && !baja; antes = px; s.append(g, texto(px, baja ? y + 42 : y - 24, c.numero, "#c6ced8", 13)); });
   return s;
 }
-addEventListener("DOMContentLoaded", () => { $("sitioCerrar").onclick = () => { sitioAbierto = null; $("sitioCaja").hidden = true; }; });
+addEventListener("DOMContentLoaded", () => { $("sitioCerrar").onclick = () => { sitioAbierto = null; $("sitioCaja").hidden = true; }; $("sitioMapa").addEventListener("cambiado", () => sitioAbierto && abrirSitio(sitioAbierto, true)); });
 
 function pintarEvolucion(caja, serie) {
   if (serie.length < 2) return caja.replaceChildren(el("p", "Hacen falta dos sesiones con cuatro vueltas limpias o más.", "nota"));

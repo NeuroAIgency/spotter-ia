@@ -6,6 +6,7 @@ import threading
 import time
 from pathlib import Path
 
+import mapa
 import memoria
 import simhub
 from tramo import coma, lugar
@@ -121,6 +122,7 @@ class Piloto:
             self._recuperar(archivo)
         self.actual = None
         self.memoria = memoria.Memoria(self._sql, self._cambiar, self._varios)
+        self.mapas = mapa.Mapas(archivo.with_name("mapas"))
         self.duelos = Duelos()
         self.nombre_juego = ""
         self._cache = None
@@ -166,6 +168,7 @@ class Piloto:
             CREATE TABLE IF NOT EXISTS perdidas (sesion INTEGER, curva INTEGER, segundos REAL);
             CREATE TABLE IF NOT EXISTS curvas (sesion INTEGER, metros INTEGER, sitio INTEGER, vueltas INTEGER, segundos REAL, trompos INTEGER, tarde REAL, antes REAL, lento REAL,
                 PRIMARY KEY (sesion, metros)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS nombres (juego TEXT, circuito TEXT, metros INTEGER, nombre TEXT);
             CREATE TABLE IF NOT EXISTS duelos (id INTEGER PRIMARY KEY, sesion INTEGER, hora REAL, tipo TEXT, ganado INTEGER, rival TEXT);
             CREATE TABLE IF NOT EXISTS reglajes (id INTEGER PRIMARY KEY, hora REAL, juego TEXT, coche TEXT, circuito TEXT, texto TEXT,
                 antes REAL, despues REAL);
@@ -173,7 +176,7 @@ class Piloto:
             CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY, hora REAL, texto TEXT);
             CREATE TABLE IF NOT EXISTS ajustes (nombre TEXT PRIMARY KEY, valor TEXT);
             CREATE INDEX IF NOT EXISTS por_sesion ON vueltas (sesion);""")
-        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("sesiones", "largo REAL"), ("vueltas", "puesto INTEGER")):
+        for tabla, columna in (("sesiones", "salida INTEGER"), ("sesiones", "informe TEXT"), ("sesiones", "largo REAL"), ("sesiones", "archivo TEXT"), ("curvas", "entrada REAL DEFAULT 0"), ("vueltas", "puesto INTEGER")):
             if columna.split()[0] not in [f["name"] for f in self.base.execute(f"PRAGMA table_info({tabla})")]:
                 self.base.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna}")
 
@@ -214,6 +217,7 @@ class Piloto:
             nuevo_sitio = self.actual is None or self.actual["clave"][1:4] != clave[1:4]
             self.actual = {"clave": clave, "id": None, "tiempos": [], "tanda": []}
             self.duelos = Duelos()
+            conduccion.nombres = self.memoria.nombres(clave[1], circuito)
             if nuevo_sitio and n.get("CarModel") and circuito:
                 texto = self.reencuentro(*clave[1:4])
                 if texto:
@@ -275,7 +279,9 @@ class Piloto:
         for curva, segundos, *_ in conduccion.perdidas(vuelta)[:3]:
             if segundos > 0.05:
                 self._cambiar("INSERT INTO perdidas VALUES (?,?,?)", a["id"], curva, segundos)
-        self.memoria.apuntar(a["id"], conduccion.medidas(vuelta), conduccion.largo)
+        self.memoria.apuntar(a["id"], conduccion.medidas(vuelta), conduccion.largo, conduccion.archivo())
+        if vuelta.crudo is not None:
+            self.mapas.aprender(juego, circuito, vuelta, conduccion.largo, not lector.rally)
         a["tiempos"].append(tiempo)
         a["tanda"].append(tiempo)
         notas = {"ritmo": nota_ritmo(lector, min(a["tiempos"])), "consistencia": nota_consistencia(a["tiempos"]),

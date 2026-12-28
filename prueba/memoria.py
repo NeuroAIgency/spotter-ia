@@ -46,33 +46,44 @@ def juntar(filas):
     """Suma filas de la misma curva. Las medias no cuentan los trompos."""
     n = sum(f["vueltas"] for f in filas)
     media = lambda k: sum(f[k] for f in filas) / n if n else 0.0
-    return {"vueltas": n, "trompos": sum(f["trompos"] for f in filas), "media": media("segundos"), "tarde": media("tarde"), "antes": media("antes"), "lento": media("lento")}
+    return {"vueltas": n, "trompos": sum(f["trompos"] for f in filas), "media": media("segundos"), "tarde": media("tarde"), "antes": media("antes"), "lento": media("lento"), "entrada": media("entrada")}
 
 
 class Memoria:
     def __init__(self, sql, cambiar, varios):
         self._sql, self._cambiar, self._varios = sql, cambiar, varios
 
-    def apuntar(self, sesion, medidas, largo):
-        filas = [(sesion, m["metros"], m["sitio"], *((0, 0.0, 1, 0.0, 0.0, 0.0) if m["perdido"] > TROMPO else (1, m["perdido"], 0, m["tarde"], m["antes"], m["lento"]))) for m in medidas]
+    # --- los nombres que les pone el piloto ------------------------------------------------
+    def nombres(self, juego, circuito):
+        return [(f["metros"], f["nombre"]) for f in self._sql("SELECT metros, nombre FROM nombres WHERE juego=? AND circuito=?", juego, circuito)]
+
+    def nombrar(self, juego, circuito, metros, nombre):
+        """Vale para todos los coches. Sin nombre, vuelve a su número."""
+        self._cambiar("DELETE FROM nombres WHERE juego=? AND circuito=? AND ABS(metros-?) <= 60", juego, circuito, metros)
+        nombre = " ".join(str(nombre or "").split())[:24]
+        if nombre:
+            self._cambiar("INSERT INTO nombres VALUES (?,?,?,?)", juego, circuito, metros, nombre)
+
+    def apuntar(self, sesion, medidas, largo, archivo=None):
+        filas = [(sesion, m["metros"], m["sitio"], *((0, 0.0, 1, 0.0, 0.0, 0.0, 0.0) if m["perdido"] > TROMPO else (1, m["perdido"], 0, m["tarde"], m["antes"], m["lento"], m.get("entrada", 0.0)))) for m in medidas]
         if filas:
-            self._varios("INSERT INTO curvas VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(sesion, metros) DO UPDATE SET sitio=excluded.sitio, vueltas=vueltas+excluded.vueltas, "
-                         "segundos=segundos+excluded.segundos, trompos=trompos+excluded.trompos, tarde=tarde+excluded.tarde, antes=antes+excluded.antes, lento=lento+excluded.lento", filas)
+            self._varios("INSERT INTO curvas (sesion, metros, sitio, vueltas, segundos, trompos, tarde, antes, lento, entrada) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(sesion, metros) DO UPDATE SET sitio=excluded.sitio, vueltas=vueltas+excluded.vueltas, "
+                         "segundos=segundos+excluded.segundos, trompos=trompos+excluded.trompos, tarde=tarde+excluded.tarde, antes=antes+excluded.antes, lento=lento+excluded.lento, entrada=entrada+excluded.entrada", filas)
         if medidas and largo:
-            self._cambiar("UPDATE sesiones SET largo=? WHERE id=? AND largo IS NOT ?", largo, sesion, largo)
+            self._cambiar("UPDATE sesiones SET largo=?, archivo=? WHERE id=? AND (largo IS NOT ? OR archivo IS NOT ?)", largo, archivo, sesion, largo, archivo)
 
     def visitas(self, juego, coche, circuito):
         """De la más antigua a la última: cuándo, vueltas, mejor tiempo y sus curvas."""
-        sesiones = self._sql("SELECT s.id, s.hora, s.tipo, s.largo, MAX(v.hora) fin, COUNT(v.id) n, MIN(CASE WHEN v.valida THEN v.tiempo END) mejor FROM sesiones s "
+        sesiones = self._sql("SELECT s.id, s.hora, s.tipo, s.largo, s.archivo, MAX(v.hora) fin, COUNT(v.id) n, MIN(CASE WHEN v.valida THEN v.tiempo END) mejor FROM sesiones s "
                              "JOIN vueltas v ON v.sesion=s.id WHERE s.juego=? AND s.coche=? AND s.circuito=? GROUP BY s.id ORDER BY s.hora", juego, coche, circuito)
         r = []
         for s in sesiones:
             if not r or s["hora"] - r[-1]["fin"] > ENTRE_VISITAS:
-                r.append({"hora": s["hora"], "fin": s["hora"], "vueltas": 0, "mejor": None, "sesiones": [], "largo": None, "rally": s["tipo"] == "Rally"})
+                r.append({"hora": s["hora"], "fin": s["hora"], "vueltas": 0, "mejor": None, "sesiones": [], "largo": None, "archivo": None, "rally": s["tipo"] == "Rally"})
             v = r[-1]
             v["fin"], v["vueltas"] = max(v["fin"], s["fin"] or 0), v["vueltas"] + s["n"]
             v["mejor"] = min((x for x in (v["mejor"], s["mejor"]) if x), default=None)
-            v["largo"] = s["largo"] or v["largo"]
+            v["largo"], v["archivo"] = s["largo"] or v["largo"], s["archivo"] or v["archivo"]
             v["sesiones"].append(s["id"])
         return r
 
@@ -91,12 +102,14 @@ class Memoria:
                 grupos[-1].append(f)
             else:
                 grupos.append([f])
-        curvas = []
+        curvas, bautizadas = [], self.nombres(juego, circuito)
         for g in grupos:
             por_visita = [juntar([f for f in g if f["visita"] == i]) for i in range(len(visitas))]
             nueva = max(g, key=lambda f: (f["visita"], f["sesion"], f["vueltas"]))
             curvas.append({"sitio": nueva["sitio"], "metros": round(sum(f["metros"] for f in g) / len(g)), "visitas": [p if p["vueltas"] >= VUELTAS[rally] else None for p in por_visita],
                            "trompos": por_visita[-1]["trompos"]})
+            curvas[-1]["nombre"] = next((n for m, n in bautizadas if abs(m - curvas[-1]["metros"]) <= 60), None)
+            curvas[-1]["como"] = f"curva {curvas[-1]['nombre']}" if curvas[-1]["nombre"] and not rally else lugar(nueva["sitio"], rally)
         for c in curvas:
             hoy, antes = c["visitas"][-1], next((v for v in reversed(c["visitas"][:-1]) if v), None)
             c["hoy"], c["antes"] = hoy, antes
@@ -114,10 +127,10 @@ class Memoria:
         malas = sorted((c for c in r["curvas"] if c["hoy"] and c["hoy"]["media"] >= FALLA[r["rally"]]), key=lambda c: -c["hoy"]["media"])[:2]
         if not malas:
             return ""
-        sitio, porque = lugar(malas[0]["sitio"], r["rally"]), frase_causa(causa_de(malas[0]["hoy"]), True)
+        sitio, porque = malas[0]["como"], frase_causa(causa_de(malas[0]["hoy"]), True)
         texto = f"{'El' if r['rally'] else 'La'} {sitio} era donde más perdías, {hace(ahora - r['visitas'][-1]['fin'])}" + (f": {porque}." if porque else ".")
         if len(malas) > 1:
-            texto += f" Y después, {'el' if r['rally'] else 'la'} {lugar(malas[1]['sitio'], r['rally'])}."
+            texto += f" Y después, {'el' if r['rally'] else 'la'} {malas[1]['como']}."
         return texto
 
     def balance(self, clave):
@@ -128,14 +141,14 @@ class Memoria:
         el, de = ("El" if r["rally"] else "La"), lambda e: sorted((c for c in r["curvas"] if c["estado"] == e), key=lambda c: -(c["antes"] if e == "corregida" else c["hoy"])["media"])
         frases = []
         for c in de("corregida")[:1]:
-            frases.append(f"{el} {lugar(c['sitio'], r['rally'])} ya {'lo' if r['rally'] else 'la'} tienes: antes perdías {numero_hablado(c['antes']['media'])}.")
+            frases.append(f"{el} {c['como']} ya {'lo' if r['rally'] else 'la'} tienes: antes perdías {numero_hablado(c['antes']['media'])}.")
         for c in de("nueva")[:1]:
             porque = frase_causa(causa_de(c["hoy"]))
-            frases.append(f"Ahora se te va en {el.lower()} {lugar(c['sitio'], r['rally'])}" + (f": {porque}." if porque else "."))
+            frases.append(f"Ahora se te va en {el.lower()} {c['como']}" + (f": {porque}." if porque else "."))
         if len(frases) < 2:
             for c in de("sigue")[:1]:
                 porque = frase_causa(causa_de(c["hoy"]))
-                frases.append(f"{el} {lugar(c['sitio'], r['rally'])} se te sigue resistiendo" + (f": {porque}." if porque else "."))
+                frases.append(f"{el} {c['como']} se te sigue resistiendo" + (f": {porque}." if porque else "."))
         return " ".join(frases)
 
     # --- para la IA y para la pantalla ---------------------------------------------------
@@ -144,7 +157,7 @@ class Memoria:
         if not r:
             return None
         def una(c):
-            x = {"sitio": lugar(c["sitio"], r["rally"]), "estado": {"corregida": "la fallaba y ya no", "nueva": "antes la hacía bien y ahora pierde", "sigue": "la fallaba y la sigue fallando", "falla": "pierde aquí"}[c["estado"]]}
+            x = {"sitio": c["como"], "estado": {"corregida": "la fallaba y ya no", "nueva": "antes la hacía bien y ahora pierde", "sigue": "la fallaba y la sigue fallando", "falla": "pierde aquí"}[c["estado"]]}
             if c["hoy"]:
                 x["pierde_de_media_segundos"], x["por_que"] = round(c["hoy"]["media"], 2), frase_causa(causa_de(c["hoy"]))
             if c["antes"]:
@@ -158,17 +171,22 @@ class Memoria:
             o = self.comparar(clave[0], f["coche"], clave[2], 3)
             malas = sorted((c for c in o["curvas"] if c["estado"] in ("sigue", "nueva", "falla")), key=lambda c: -c["hoy"]["media"])[:3]
             if malas:
-                otros.append({"coche": f["coche"], "pierde_en": [lugar(c["sitio"], o["rally"]) + (f" ({frase_causa(causa_de(c['hoy']))})" if causa_de(c["hoy"]) else "") for c in malas]})
+                otros.append({"coche": f["coche"], "pierde_en": [c["como"] + (f" ({frase_causa(causa_de(c['hoy']))})" if causa_de(c["hoy"]) else "") for c in malas]})
         visitas = r["visitas"]
         return {"visitas_a_este_sitio": len(visitas), **({"la_anterior": hace(ahora - visitas[-2]["fin"])} if len(visitas) > 1 else {}), "curvas": [una(c) for c in curvas], **({"con_otros_coches": otros} if otros else {})}
+
+    @staticmethod
+    def color(hoy, rally):
+        return None if not hoy else "rojo" if hoy["media"] >= FALLA[rally] else "verde" if hoy["media"] <= BIEN[rally] else "ambar"
 
     def ficha(self, juego, coche, circuito, escrito):
         r = self.comparar(juego, coche, circuito)
         if not r:
             return None
         largo = r["largo"] or max(c["metros"] for c in r["curvas"]) * 1.05
-        return {"circuito": circuito, "coche": coche, "rally": r["rally"], "largo": round(largo), "frase": self.balance((juego, coche, circuito)),
+        return {"juego": juego, "archivo": next((v["archivo"] for v in reversed(r["visitas"]) if v["archivo"]), None), "circuito": circuito, "coche": coche, "rally": r["rally"], "largo": round(largo), "frase": self.balance((juego, coche, circuito)),
                 "visitas": [{"hora": v["hora"], "vueltas": v["vueltas"], "mejor": escrito(v["mejor"])} for v in r["visitas"]],
-                "curvas": [{"nombre": lugar(c["sitio"], r["rally"]).capitalize(), "numero": coma(c["sitio"] / 10) if r["rally"] else str(c["sitio"]), "donde": round(min(1, c["metros"] / largo), 4), "estado": c["estado"],
+                "curvas": [{"nombre": c["como"][0].upper() + c["como"][1:], "propio": c["nombre"] or "", "metros": c["metros"], "color": self.color(c["hoy"], r["rally"]), "numero": coma(c["sitio"] / 10) if r["rally"] else str(c["sitio"]), "donde": round(min(1, c["metros"] / largo), 4), "estado": c["estado"],
                             "hoy": round(max(0, c["hoy"]["media"]), 3) if c["hoy"] else None, "antes": round(max(0, c["antes"]["media"]), 3) if c["antes"] else None,
+                            "entrada": round(max(0, c["hoy"]["entrada"]), 3) if c["hoy"] else None, "salida": round(max(0, c["hoy"]["media"] - c["hoy"]["entrada"]), 3) if c["hoy"] else None,
                             "causa": frase_causa(causa_de(c["hoy"])) if c["hoy"] and c["hoy"]["media"] >= BIEN[r["rally"]] else "", "trompos": c["trompos"]} for c in r["curvas"]]}

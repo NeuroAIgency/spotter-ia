@@ -60,6 +60,13 @@
   .pila{display:grid;gap:12px;grid-template-rows:auto 1fr;min-width:0}
   #vecinos{margin-top:8px}#vecinos .par span{color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vecinos small{color:var(--suave);font-size:12px;margin-right:6px}
   #vecinos b.cerca{color:var(--ambar)}
+  .esqArriba{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:20px;align-items:center}.esqDibujo svg{display:block;width:100%;height:auto;max-height:min(56vh,560px)}.esqDibujo.sin svg{max-height:none}
+  .esqLeyenda{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:6px}.esqLeyenda i,.esqLista i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}.esqLeyenda .enlace{margin-left:auto;font-size:12px}
+  .esqCurva{cursor:pointer;outline:0;transition:opacity .2s}.esqTramo{transition:stroke-width .2s}.esqBola{transition:fill .2s}.esqCurva:hover .esqTramo,.esqCurva:focus-visible .esqTramo,.esqCurva.elegida .esqTramo{stroke-width:19}.esqCurva:hover .esqBola,.esqCurva:focus-visible .esqBola,.esqCurva.elegida .esqBola{fill:#2b3541}.esqCurva.lejos{opacity:.42}.esqCurva.lejos:hover{opacity:1}
+  .esqNombre{fill:#eef2f6;paint-order:stroke;stroke:#141920;stroke-width:5px}
+  .esqLista{display:grid;gap:6px}.esqLista button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;background:var(--alto);border:1px solid transparent;border-radius:9px;padding:8px 12px;color:var(--texto);font:inherit;cursor:pointer}.esqLista button:hover{border-color:#465364}.esqLista b{font:600 15px var(--num)}.esqLista small{grid-column:2/-1;color:var(--suave);font-size:12px}
+  .esqDatos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.esqDato{background:var(--alto);border-radius:9px;padding:8px 12px}.esqDato small{display:block;color:var(--suave);font-size:12px}.esqDato b{font:700 24px/1.2 var(--num)}.esqGrafica{margin-top:16px}.esqGrafica svg{display:block;width:100%;height:auto}.esqGrafica h2{margin:0}.esqGrafica .esqLeyenda{margin:0}
+  @media(max-width:900px){.esqArriba{grid-template-columns:minmax(0,1fr)}}
   .estadoCurva{display:inline-block;padding:1px 9px;border-radius:6px;background:var(--alto);color:var(--suave);font-size:12px}.estadoCurva.corregida{background:#12301f;color:#7fe3a0}.estadoCurva.sigue,.estadoCurva.falla{background:#3a1d1c;color:#ffaaa2}.estadoCurva.nueva{background:#332707;color:#ffd06b}
   #sitioCurvas .barra{width:120px;display:inline-block;vertical-align:middle;margin:0 8px 0 0}#sitioCurvas td:nth-child(4){white-space:normal}
   table{width:100%;border-collapse:collapse;font-size:15px}
@@ -241,6 +248,7 @@
 
   <section id="coche">
     <div class="rejilla">
+      <div class="caja c12" id="aquiCaja" hidden><h2 id="aquiTitulo"></h2><div id="aquiEsquema"></div></div>
       <div class="caja c5"><h2>Reglaje</h2>
         <p class="nota" id="cocheConexion"></p>
         <div class="fila" role="radiogroup" aria-label="Quién ajusta el coche">
@@ -404,6 +412,7 @@
 <script src="/bola.js"></script>
 <script src="/vida.js"></script>
 <script src="/piloto.js"></script>
+<script src="/esquema.js"></script>
 <script src="/sesiones.js"></script>
 <script src="/pintor.js"></script>
 <script src="/marca.js"></script>
@@ -610,6 +619,7 @@ function filasDeCambios(cambios) {
   return filas;
 }
 function pintarCoche(c) {
+  pintarAqui(c.aqui);
   const a = c.analisis, eq = a.equilibrio_del_coche;
   poner("cocheConexion", c.conectado ? `Conectado con Assetto Corsa: ${c.coche}. ` + (c.impuesto ? "Esta sesión no deja cambiar el reglaje." : c.editable ? "Listo para cambiar." : "Para aplicar, abre el menú de reglajes en boxes.")
     : c.instalada ? "Abre Assetto Corsa para que pueda ver y cambiar el reglaje." : "Puedo aconsejarte en cualquier juego. Ponerlo yo solo, en Assetto Corsa con Custom Shaders Patch.");
