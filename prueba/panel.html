@@ -111,6 +111,20 @@
   .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
   @media(max-width:900px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 6}}
   @media(max-width:620px){.c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}#volumen{margin-left:0}header{flex-wrap:wrap}}
+  h1{line-height:0}#logoArriba{height:24px;width:auto;display:block}
+  #equipoMandos{display:grid;gap:12px;align-content:start}#equipoVista{align-self:start;position:sticky;top:0}
+  details.caja summary{font:600 13px var(--num);letter-spacing:1.3px;text-transform:uppercase;color:var(--suave);cursor:pointer}details[open].caja summary{margin-bottom:8px}
+  .campo{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;margin-top:7px;font-size:14px}.campo>span{color:var(--suave)}
+  input[type=color]{width:100%;height:32px;padding:2px;background:var(--alto);border:1px solid var(--linea);border-radius:8px;cursor:pointer}input[type=range]{width:100%;accent-color:var(--ambar)}
+  #equipoColores{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tinta{display:grid;gap:3px;font-size:12px;color:var(--suave)}.tinta input{height:38px}
+  #equipoPaletas{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.paleta{display:flex;padding:0;border:1px solid var(--linea);border-radius:6px;overflow:hidden;cursor:pointer;background:none}.paleta i{width:13px;height:22px}
+  #equipoEstilos{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:10px}#equipoEstilos[hidden]{display:none}.muestra{display:grid;gap:4px;padding:6px;background:var(--alto);border:1px solid var(--linea);border-radius:9px;color:var(--texto);font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer}.muestra:hover{border-color:var(--ambar)}.muestra img,.muestra i{width:100%;aspect-ratio:440/230;border-radius:6px;background:radial-gradient(ellipse at 50% 80%,#3a444f,#171c22 75%)}
+  #equipoDibujo>.boton{margin-top:7px}.elemento{border-bottom:1px solid var(--alto)}.cabeza{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%;background:none;border:0;color:var(--texto);font:inherit;padding:9px 0;cursor:pointer;text-align:left}.cabeza b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cabeza span{flex:none}
+  .elemento.abierto .cabeza b{color:var(--ambar)}.dentro{padding:0 0 12px}.dentro .boton{padding:7px 12px;font-size:14px}
+  .pieza{display:grid;grid-template-columns:1fr 140px;gap:8px;align-items:center;padding:5px 0}.pieza span{overflow-wrap:anywhere}.pieza select{padding:6px 8px;font-size:14px}.pieza input{grid-column:2}
+  #equipoLienzo{display:block;width:100%;height:min(56vh,560px);margin-top:10px;border-radius:10px;background:radial-gradient(ellipse at 50% 78%,#2b333d,#11151a 70%);cursor:grab;touch-action:none}
+  #equipoMirar .boton{padding:6px 11px;font-size:14px}#equipoMirar .nota{margin-left:auto}#equipoMensaje{min-height:18px;margin-top:8px}
+  @media(max-width:900px){#equipoMandos,#equipoVista{grid-column:span 12}#equipoVista{position:static;order:-1}}
   .pastilla{transition:color .4s}
   .grande{display:inline-block}
   .sube{animation:sube 1.4s ease-out}.baja{animation:baja 1.4s ease-out}.brilla{animation:brilla 1.4s ease-out}
@@ -143,7 +157,7 @@
 </style>
 <body>
 <header>
-  <h1>SPOTTER <b>IA</b></h1>
+  <h1 aria-label="Spotter IA"><svg id="logoArriba" viewBox="0 0 727 100" aria-hidden="true"></svg></h1>
   <div class="pastilla" id="conexion">Arrancando...</div>
   <button class="pastilla" id="hayNueva" hidden></button>
   <label id="volumen" title="Volumen de la voz"><span id="volumenTexto">Voz 100 %</span><input type="range" id="volumenSel" min="0" max="200" step="10" aria-label="Volumen de la voz"></label>
@@ -154,6 +168,7 @@
   <button role="tab" data-t="telemetria">Telemetría</button>
   <button role="tab" data-t="coche">Coche</button>
   <button role="tab" data-t="piloto">Piloto</button>
+  <button role="tab" data-t="equipo">Equipo</button>
   <button role="tab" data-t="ingeniero">Ingeniero</button>
   <button role="tab" data-t="botones">Botones</button>
   <button role="tab" data-t="voz">Mi voz</button>
@@ -261,6 +276,33 @@
     </div>
   </section>
 
+  <section id="equipo">
+    <div class="caja" id="equipoSinJuego" hidden><p class="medio">Tu equipo, pintado en tu coche</p><p style="margin-top:6px;max-width:70ch">De momento funciona con Assetto Corsa, y no encuentro el juego. Abre INSTALAR.bat y dile dónde está.</p></div>
+    <div class="rejilla" id="equipoTaller">
+      <div class="c4" id="equipoMandos">
+        <div class="caja"><div class="fila" style="margin-top:0;flex-wrap:nowrap"><select id="equipoDiseno" aria-label="Diseño" style="min-width:0"></select><button class="boton" id="equipoNuevo">Nuevo</button><button class="boton fantasma" id="equipoBorrar">Borrar</button></div><div id="equipoEstilos" hidden></div></div>
+        <details class="caja" open><summary>Equipo</summary>
+          <label class="campo"><span>Nombre</span><input type="text" id="equipoNombre" maxlength="40" placeholder="Nombre del equipo"></label>
+          <label class="campo"><span>Piloto</span><input type="text" id="equipoPiloto" maxlength="40" placeholder="Tu nombre"></label>
+          <label class="campo"><span>Dorsal</span><input type="text" id="equipoDorsal" maxlength="3"></label></details>
+        <details class="caja" open><summary>Colores y dibujo</summary><div id="equipoColores"></div><div id="equipoPaletas"></div><div id="equipoDibujo"></div></details>
+        <details class="caja" open><summary>Imágenes, textos y dorsales</summary>
+          <div class="fila" style="margin-top:0"><button class="boton" id="equipoImagen">Imagen o logo</button><button class="boton" id="equipoTexto">Texto</button><button class="boton" id="equipoNumero">Dorsal</button><button class="boton" id="equipoQr">Código QR</button><button class="boton" id="equipoMarca">Logo de Spotter IA</button></div>
+          <p class="nota" id="equipoSinElementos">Añade algo y arrástralo por el coche.</p><div id="equipoElementos"></div></details>
+        <details class="caja"><summary>Piezas del coche</summary><div id="equipoPiezas"></div></details>
+      </div>
+      <div class="caja c8" id="equipoVista">
+        <div class="fila" style="margin-top:0;flex-wrap:nowrap"><select id="equipoCoche" aria-label="Coche"></select><button class="boton" id="equipoDeshacer" disabled>Deshacer</button></div>
+        <canvas id="equipoLienzo" aria-label="El coche en 3D. Arrastra para girarlo o para mover lo que lleva puesto."></canvas>
+        <div class="fila" id="equipoMirar"><button class="boton" data-mirar="lado">Izquierda</button><button class="boton" data-mirar="otro">Derecha</button><button class="boton" data-mirar="delante">Delante</button><button class="boton" data-mirar="detras">Detrás</button><button class="boton" data-mirar="arriba">Arriba</button><span class="nota">Arrastra el coche para girarlo y las pegatinas para moverlas.</span></div>
+        <p id="equipoMensaje" class="nota" role="status"> </p>
+        <div class="fila"><button class="boton principal" id="equipoCrear" disabled>Crear en el juego</button><select id="equipoCalidad" aria-label="Calidad" style="width:auto"><option value="2048">Calidad normal</option><option value="4096">Calidad alta</option></select><button class="boton" id="equipoTodos">Crear en todos mis coches</button></div>
+        <label class="marca"><input type="checkbox" id="equipoSola">Pintar solo cualquier coche con el que salga a pista</label>
+        <button class="boton fantasma" id="equipoQuitar" style="margin-top:8px;padding-left:0">Quitar esta skin de todos los coches</button>
+      </div>
+    </div>
+  </section>
+
   <section id="ingeniero">
     <div class="rejilla">
       <div class="caja c7"><h2>Personaje</h2>
@@ -325,11 +367,14 @@
     <div class="rejilla">
       <div class="caja c7"><h2>Qué funciona</h2><div id="comprobaciones"></div>
         <div class="fila"><button class="boton" id="recomprobar">Comprobar ChatGPT otra vez</button></div></div>
-      <div class="caja c5"><h2>Si algo falla</h2>
-        <p>Guarda un informe y envíalo. Dice qué estaba pasando, sin tener que hacer capturas.</p>
-        <div class="fila"><button class="boton principal" id="informe">Guardar informe</button></div>
+      <div class="caja c5"><h2>Sugerencias y fallos</h2>
+        <div class="fila" style="margin-top:0"><select id="avisoTipo" aria-label="Qué es" style="width:auto"><option value="fallo">Algo falla</option><option value="sugerencia">Tengo una idea</option><option value="otro">Otra cosa</option></select></div>
+        <textarea id="avisoTexto" maxlength="4000" style="margin-top:8px" aria-label="Cuéntalo" placeholder="Qué hacías, qué ha pasado y qué esperabas. Si es de un juego o un coche, di cuál."></textarea>
+        <input type="text" id="avisoContacto" maxlength="120" style="margin-top:8px" aria-label="Cómo contestarte" placeholder="Correo o Discord, si quieres respuesta">
+        <label class="marca"><input type="checkbox" id="avisoAdjuntar" checked>Adjuntar el informe técnico</label>
+        <div class="fila"><button class="boton principal" id="avisoEnviar">Enviar</button><button class="boton" id="informe">Guardar el informe en el Escritorio</button></div>
         <p class="nota" id="informeMensaje" role="status" style="margin-top:8px"></p>
-        <p class="nota" style="margin-top:12px">Lleva el registro con lo que habéis dicho por radio, tus ajustes y los datos de la sesión, con los nombres de los rivales. No lleva claves, voces, grabaciones ni tu historial.</p>
+        <p class="nota" style="margin-top:12px">Llega a quien hace el programa. El informe lleva el registro con lo que habéis dicho por radio, tus ajustes y los datos de la sesión, con los nombres de los rivales. No lleva claves, voces, grabaciones ni tu historial.</p>
         </div>
       <div class="caja c12"><h2>Versión</h2>
         <p><b id="versionActual"></b> <span class="nota" id="versionEstado"></span></p>
@@ -346,7 +391,11 @@
 <script src="/vida.js"></script>
 <script src="/piloto.js"></script>
 <script src="/sesiones.js"></script>
+<script src="/pintor.js"></script>
+<script src="/marca.js"></script>
+<script src="/estilos.js"></script>
 <script>
+(() => { const l = document.getElementById("logoArriba"), p = (d, c, x) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); e.setAttribute("fill", c); e.setAttribute("transform", `translate(${x})`); l.append(e); }; p(MARCA.pista, "#eef2f6", 0); p(MARCA.bola, "#ffb000", 0); p(MARCA.letras.spotter, "#eef2f6", MARCA.separa); p(MARCA.letras.ia, "#ffb000", MARCA.separa); })();
 const TOKEN = new URLSearchParams(location.search).get("t");
 const $ = id => document.getElementById(id);
 let pestana = "carrera", ultimo = null, editando = false;
@@ -637,12 +686,13 @@ function pintar(e) {
   pintarVersion(e.actualizacion);
   const falla = !["bien", "comprobando", "entrando"].includes(e.nube.estado); $("hayFallo").hidden = !falla; $("hayFallo").title = falla ? e.nube.detalle : "";
   pintarClon(e.clon);
+  Equipo.pintar(e.equipo);
 }
 
 let ronda = 0, espera = 0;
 async function pedir() {
   const mia = ++ronda; clearTimeout(espera); let e = null;
-  try { e = await (await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}})).json(); } catch (err) { /* se avisa abajo */ }
+  try { e = await (await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}, signal: AbortSignal.timeout(10000)})).json(); } catch (err) { /* se avisa abajo */ }
   if (mia !== ronda) return;  // han cambiado de pestaña mientras tanto: manda la petición nueva
   if (e) { try { pintar(e); } catch (err) { console.error(err); } }
   else { poner("conexion", "El motor se ha parado. Reinicia SimHub."); $("conexion").classList.remove("bien"); $("conexion").classList.add("mal"); }
@@ -685,7 +735,8 @@ $("comprobar").onclick = comprobar;
 $("clave").onpaste = () => setTimeout(comprobar, 0);
 $("crear").onclick = () => enviar("/api/clon", {que: "crear", nombre: $("nombre").value, permiso: $("permiso").checked});
 addEventListener("pagehide", () => navigator.sendBeacon("/api/adios", JSON.stringify({t: TOKEN})));
-pedir();
 </script>
+<script src="/equipo.js"></script>
+<script>pedir();</script>
 </body>
 </html>

@@ -7,11 +7,13 @@ import os
 import re
 import secrets
 import shutil
+import struct
 import subprocess
 import sys
 import threading
 import time
 import traceback
+import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,6 +25,7 @@ import ajustes
 import botones
 import clonar
 import comentarios
+import equipo
 import informe
 import personalidades
 import rapidas
@@ -357,11 +360,20 @@ def revision():
     return filas
 
 
-def guardar_informe(_=None):
+def enviar_aviso(datos):
+    juego = (spotter.LECTOR.datos or {}).get("GameName")
+    return {"mensaje": informe.enviar(datos.get("tipo"), datos.get("texto", ""), datos.get("contacto", ""), juego, hacer_informe if datos.get("adjuntar") else None)}
+
+
+def hacer_informe(destino=None):
     extra = {"datos_de_simhub": spotter.LECTOR.datos, "rivales": spotter.LECTOR.rivales, "assetto_corsa": spotter.REGLAJE.app(), "plan": spotter.CARRERA.plan,
              "analisis": spotter.CONDUCCION.resumen(), "sonido": spotter.AUDIO.estado(),
              "tramo": {k: v for k, v in vars(spotter.LECTOR.tramo).items()} if spotter.LECTOR.rally else None, "modos": spotter.LECTOR.modos}
-    archivo = informe.guardar(spotter.DATOS, revision(), extra, (TOKEN,))
+    return informe.guardar(spotter.DATOS, revision(), extra, (TOKEN,), destino)
+
+
+def guardar_informe(_=None):
+    archivo = hacer_informe()
     informe.ensenar(archivo)
     return {"archivo": archivo.name}
 
@@ -397,6 +409,8 @@ def revisar(datos):
         ajustes.guardar_json(spotter.AJUSTES_MODOS, spotter.LECTOR.modos)
     if datos.get("que") == "buscar":
         en_marcha(ACTUALIZADOR.buscar)
+    if datos.get("que") == "aviso":
+        return enviar_aviso(datos)
     if datos.get("que") == "informe":
         return guardar_informe()
     if datos.get("que") == "csv":
@@ -405,6 +419,19 @@ def revisar(datos):
         spotter.NUBE.entrar()
     elif datos.get("que") == "comprobar":
         en_marcha(spotter.NUBE.comprobar)
+
+
+def hacer_equipo(datos):
+    if datos.get("que") == "empezar":
+        TALLER.empezar(datos["coche"])
+    elif datos.get("que") == "terminar":
+        return TALLER.terminar(datos)
+    elif datos.get("que") == "quitar":
+        return {"quitadas": TALLER.quitar()}
+    elif datos.get("que") == "no_se_puede":
+        TALLER.intentados.add(datos.get("coche"))
+    else:
+        return TALLER.guardar(datos)
 
 
 def boton(datos):
@@ -596,6 +623,9 @@ def estado(pestana):
         r["previa"] = {"listo": spotter.LISTO.is_set(), "filas": revision()}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
+    r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
+    if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
+        r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
         r["revision"] = {"filas": revision(), "version": informe.VERSION}
     if pestana == "telemetria" and spotter.LECTOR.datos:
@@ -605,11 +635,17 @@ def estado(pestana):
     return r
 
 
-ESTATICOS = ("/piloto.js", "/sesiones.js", "/bola.js", "/vida.js")
+ESTATICOS = ("/piloto.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+
+
+TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
+DEL_EQUIPO = {"/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
+              "/api/imagen": lambda q: TALLER.imagen(q["id"])}
 
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # la página pide todos sus archivos de golpe; con las 5 de serie se rechaza alguno y sale en blanco
 
     def __init__(self):
         super().__init__(("127.0.0.1", 0), Peticion)
@@ -657,6 +693,14 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta == "/api/sesion" and self._autorizada(self.headers.get("X-Token")):
             sesion = spotter.PILOTO.sesion(consulta.removeprefix("id=")) if consulta.removeprefix("id=").isdigit() else None
             return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
+        if ruta in DEL_EQUIPO and self._autorizada(self.headers.get("X-Token")):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
+            try:
+                cuerpo = DEL_EQUIPO[ruta](q)
+            except (OSError, ValueError, KeyError, struct.error) as e:
+                print("Equipo:", e)
+                return self._responder(400, json.dumps({"error": str(e)}).encode("utf-8"))
+            return self._responder(200 if cuerpo is not None else 404, cuerpo or b"", "application/octet-stream")
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
         if ruta == "/api/simple" and self._autorizada(self.headers.get("X-Token")):
@@ -693,15 +737,26 @@ class Peticion(BaseHTTPRequestHandler):
 
     def do_POST(self):
         largo = int(self.headers.get("Content-Length") or 0)
+        if self.path.startswith("/api/pintura?") and self._autorizada(self.headers.get("X-Token")):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
+            try:
+                if largo > 4096 * 4096 * 4:
+                    raise ValueError("Esa textura es demasiado grande.")
+                TALLER.pintar(q["c"], q["n"], int(q["l"]), q.get("a") == "1", self.rfile.read(largo))
+                return self._responder(200, b"{}")
+            except (OSError, ValueError, KeyError) as e:
+                print("Equipo:", e)
+                self.close_connection = True
+                return self._responder(200, json.dumps({"error": str(e)}).encode("utf-8"))
         try:
-            datos = json.loads(self.rfile.read(min(largo, 4_000_000)) or b"{}")
+            datos = json.loads(self.rfile.read(min(largo, 8_000_000)) or b"{}")
         except ValueError:
             return self._responder(400)
         if self.path == "/api/adios" and self._autorizada(datos.get("t")):
             self.server.adios = time.monotonic()
             return self._responder(204)
         rutas = {"/api/ajuste": ajustar, "/api/accion": accion, "/api/clon": clonado, "/api/boton": boton,
-                 "/api/piloto": recordar, "/api/revision": revisar}
+                 "/api/piloto": recordar, "/api/revision": revisar, "/api/equipo": hacer_equipo}
         if self.path not in rutas or not self._autorizada(self.headers.get("X-Token")):
             return self._responder(403)
         respuesta = None
@@ -750,12 +805,12 @@ def motor():
             print("No he podido cargar la voz o el reconocimiento." + (" Lo intento otra vez en 20 segundos." if intento < 2 else ""), traceback.format_exc())
             time.sleep(20)
     else:
-        print("HA FALLADO. En la pestaña Revisión, pulsa «Guardar informe» y envíalo.")
+        print("HA FALLADO. Cuéntalo en la pestaña Revisión, con el informe técnico marcado.")
         return
     try:
         spotter.escuchar(oido, boca)
     except Exception:
-        print("HA FALLADO. En la pestaña Revisión, pulsa «Guardar informe» y envíalo.\n" + traceback.format_exc())
+        print("HA FALLADO. Cuéntalo en la pestaña Revisión, con el informe técnico marcado.\n" + traceback.format_exc())
 
 
 def al_dia():

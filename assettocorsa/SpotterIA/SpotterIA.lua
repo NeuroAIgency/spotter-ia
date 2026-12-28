@@ -5,6 +5,7 @@ local COPIA = 'Spotter IA (copia anterior)'
 local RUTA_ESTADO = __dirname .. '/estado.json'
 local RUTA_ORDEN = __dirname .. '/orden.json'
 local RUTA_PARADA = __dirname .. '/parada.json'
+local RUTA_SKIN = __dirname .. '/skin.json'
 
 local espera = 0
 local ultimaOrden = nil
@@ -13,6 +14,7 @@ local enCurso = nil
 local mensaje = 'Esperando al ingeniero.'
 local parada = { ultima = nil, espera = 0, respuesta = nil, pendiente = nil }
 local tiempos = nil
+local skin = { ultima = nil, espera = 0, respuesta = nil }
 
 local function intentar(f, ...)
   local bien, valor = pcall(f, ...)
@@ -167,6 +169,30 @@ local function pasoParada(dt)
   end
 end
 
+-- La skin del equipo, puesta en el coche sin salir de la sesión. Solo se ve en este PC.
+local function pasoSkin(dt)
+  skin.espera = skin.espera - dt
+  if skin.espera > 0 then return end
+  skin.espera = 1
+  if not io.fileExists(RUTA_SKIN) then return end
+  local texto = io.load(RUTA_SKIN)
+  local orden = texto and #texto > 0 and intentar(JSON.parse, texto)
+  if type(orden) ~= 'table' or not orden.id or orden.id == skin.ultima then return end
+  local primera = skin.ultima == nil and skin.respuesta == nil
+  skin.ultima = orden.id
+  -- Al entrar en una sesión nueva manda la skin que haya elegido el piloto, no la última que se probó.
+  if primera and os.time() - (tonumber(orden.id) or 0) > 30 then return end
+  if orden.coche ~= ac.getCarID(0) then return end
+  local coche = ac.findNodes('carRoot:0')
+  if coche:empty() or not coche.applySkin then
+    skin.respuesta = { id = orden.id, error = 'hace falta una versión más nueva de Custom Shaders Patch' }
+  else
+    coche:applySkin(orden.texturas)
+    skin.respuesta = { id = orden.id }
+  end
+  espera = 0
+end
+
 local function leerOrden()
   if not io.fileExists(RUTA_ORDEN) then return nil end
   local texto = io.load(RUTA_ORDEN)
@@ -204,7 +230,7 @@ local function paso(dt)
   io.save(RUTA_ESTADO, JSON.stringify({
     coche = ac.getCarID(0), nombre = ac.getCarName(0), pista = ac.getTrackID(),
     editable = puede, impuesto = impuesto, ajustes = ajustes(), respuesta = respuesta,
-    parada = parada.respuesta, boxes = tiemposDeBoxes()
+    parada = parada.respuesta, skin = skin.respuesta, boxes = tiemposDeBoxes()
   }), true)
 end
 
@@ -215,6 +241,13 @@ function script.update(dt)
     if parada.ultima then parada.respuesta = { id = parada.ultima, error = 'Ha fallado al cambiar la parada.' } end
     parada.pendiente = nil
     parada.espera = 5
+    espera = 0
+  end
+  local bienSkin, falloSkin = pcall(pasoSkin, dt)
+  if not bienSkin then
+    ac.log('Spotter IA, skin: ' .. tostring(falloSkin))
+    if skin.ultima then skin.respuesta = { id = skin.ultima, error = 'ha fallado al cambiar las texturas' } end
+    skin.espera = 5
     espera = 0
   end
   local bien, fallo = pcall(paso, dt)

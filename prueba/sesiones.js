@@ -91,6 +91,14 @@ addEventListener("DOMContentLoaded", () => {
     catch (e) { poner(mensaje, "No he podido guardarlo."); } finally { boton.disabled = false; }
   };
   $("informe").onclick = () => guardar($("informe"), "informeMensaje", {que: "informe"});
+  $("avisoTipo").onchange = e => { $("avisoAdjuntar").checked = e.target.value === "fallo"; };
+  $("avisoEnviar").onclick = async () => {
+    const b = $("avisoEnviar"); b.disabled = true; poner("informeMensaje", "Enviando...");
+    try {
+      const r = await (await enviar("/api/revision", {que: "aviso", tipo: $("avisoTipo").value, texto: $("avisoTexto").value, contacto: $("avisoContacto").value, adjuntar: $("avisoAdjuntar").checked})).json();
+      poner("informeMensaje", r.mensaje || r.error); if (r.mensaje) $("avisoTexto").value = "";
+    } catch (e) { poner("informeMensaje", "No he podido enviarlo."); } finally { b.disabled = false; }
+  };
   $("sesionCsv").onclick = () => guardar($("sesionCsv"), "sesionMensaje", {que: "csv", id: sesionAbierta});
   $("hayNueva").onclick = () => irA("revision"); $("buscarVersion").onclick = () => enviar("/api/revision", {que: "buscar"});
   $("actualizarSola").onchange = e => enviar("/api/ajuste", {actualizar_sola: e.target.checked});

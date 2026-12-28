@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 22)
+﻿SPOTTER CON IA - INSTRUCCIONES (PRUEBA 23)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -67,10 +67,11 @@ Rivales      Clasificación, distancias y tiempos de todos.
 Telemetría   Todo lo que manda SimHub, con buscador.
 Coche        Cómo va el coche, dónde pierdes tiempo y el reglaje.
 Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
+Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
 Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y qué altavoces usa.
 Botones      Qué hace cada botón.
 Mi voz       Hacer que hable con tu voz.
-Revisión     Qué funciona y qué no, versiones nuevas, y guardar un informe si algo falla. Un punto rojo avisa de que ChatGPT no va.
+Revisión     Qué funciona y qué no, versiones nuevas, y contarnos un fallo o una idea. Un punto rojo avisa de que ChatGPT no va.
 Arriba a la derecha está el volumen de la voz, de 0 a 200 %.
 
 MICRÓFONO Y ALTAVOCES (pestaña Ingeniero, abajo, Sonido)
@@ -283,7 +284,39 @@ SI FALLA, SALE EN ROJO:
    "El clonador se ha cerrado solo"     Manda una captura de ese mensaje.
 
 
-10. RALLY
+10. TU EQUIPO Y SUS SKINS (pestaña Equipo, solo Assetto Corsa)
+---------------------------------------------------------------
+Diseñas el equipo una vez y lo creas en el coche que quieras. Lo ves en 3D sobre el coche de verdad antes de guardarlo.
+
+HACERLO
+   1. Elige el coche arriba. Sale primero el que llevas, o el último que has usado.
+   2. Pon nombre, piloto y dorsal. Elige colores, un dibujo y, si quieres, una trama encima.
+      En "Dibujo" y en "Trama" puedes usar una imagen tuya.
+   3. Añade imágenes, logos, textos, dorsales o códigos QR, y arrástralos por el coche. También puedes soltar una imagen encima.
+      Pulsa cada cosa en la lista para cambiar tamaño, giro, color o placa. "Quitar el fondo liso" limpia un logo con fondo blanco.
+   4. "Piezas del coche": qué se pinta con el diseño, qué va de un color (las llantas, por ejemplo) y qué se queda como venía.
+   5. "Crear en el juego". Tarda unos segundos.
+   Para girar el coche, arrástralo. Con la rueda del ratón te acercas. "Deshacer" vuelve atrás.
+
+DÓNDE SALE
+   Si estás en pista con ese coche, se lo pone al momento (con la app Spotter IA y un Custom Shaders Patch reciente).
+   Si no, lo tienes entre las skins de ese coche en Content Manager. Se llama como tu equipo.
+   "Pintar solo cualquier coche con el que salga a pista": en cuanto entras con un coche que aún no la tiene, se la hace.
+      SimHub tiene que estar abierto en la pantalla del spotter, y el coche parado. Puede dar un tirón de un segundo o dos.
+   "Crear en todos mis coches" la hace de golpe en todos. Antes te dice cuántos son y lo que ocupa. Puedes pararlo.
+   "Quitar esta skin de todos los coches" borra solo la nuestra. Las demás no se tocan nunca.
+
+ESTILOS HECHOS
+   Con "Nuevo" puedes empezar en blanco o con uno de los siete de Spotter IA. Llevan el logo y un QR de la web, y se adaptan a cada
+   coche. Puedes guardar varios diseños y cambiar de uno a otro.
+
+TEN EN CUENTA
+   En línea, los demás solo ven tu skin si también la tienen: pásales la carpeta, que está en content\cars\(coche)\skins.
+   Algunos coches usan el mismo trozo de pintura en los dos costados. Ahí no se ponen textos ni imágenes: en uno saldrían del revés.
+   Los coches que su autor ha protegido no se pueden pintar. Te lo dice.
+
+
+11. RALLY
 ---------
 Si el juego es de rally, lo sabe solo y cambia de modo. Arriba pone "Leyendo ..., modo rally". No cuenta vueltas: sigue el tramo de la
 salida a la meta.
@@ -315,20 +348,22 @@ SI SE EQUIVOCA DE MODO, o corres un tramo en Assetto Corsa o BeamNG
    Con el juego en marcha: pestaña Revisión, "Tipo de carrera", "No es eso, cambiar". Lo recuerda para ese juego.
 
 
-11. CADA JUEGO
+12. CADA JUEGO
 -------------
 Assetto Corsa     Si no salen rivales, activa en SimHub la integración con el juego.
 Automobilista 2   Opciones, Sistema, Shared Memory: "Project CARS 2".
 iRacing           El desgaste de gomas solo cambia al parar en boxes. No informa de daños.
 Le Mans Ultimate  Es probable que no informe de daños.
-De rally          Mira el punto 10. Si no llegan datos, abre la configuración de ese juego en SimHub.
+De rally          Mira el punto 11. Si no llegan datos, abre la configuración de ese juego en SimHub.
 
 
-12. SI ALGO NO VA
+13. SI ALGO NO VA
 ----------------
 LO PRIMERO: pestaña Revisión. Lo que sale con una cruz roja dice qué hay que hacer.
-Si no se arregla, pulsa "Guardar informe" y envía el ZIP que deja en tu Escritorio. Vale más que una captura.
-Lleva lo que habéis dicho por radio, tus ajustes y los datos de la sesión con los nombres de los rivales. No lleva claves, voces,
+Si no se arregla, cuéntalo ahí mismo, en "Sugerencias y fallos", y pulsa Enviar. Llega directo a quien hace el programa.
+Vale también para ideas. Si quieres respuesta, deja un correo o tu Discord; si no, es anónimo.
+Deja marcado "Adjuntar el informe técnico" cuando algo falle: vale más que una captura.
+El informe lleva lo que habéis dicho por radio, tus ajustes y los datos de la sesión con los nombres de los rivales. No lleva claves, voces,
 grabaciones ni tu historial.
 
 "Spotter IA" no sale en SimHub       Mira en los ajustes de plugins de SimHub que esté activado y visible en el menú.
@@ -342,10 +377,10 @@ No pone el reglaje                   Assetto Corsa abierto, en boxes y en el men
 No sale "Spotter IA" en Dash Studio  Cierra SimHub, abre INSTALAR.bat otra vez y mira que no dé error al copiar el plugin.
 La pantalla sale vacía               Desactiva el plugin y abre SIN_PLUGIN.bat: va en su propia ventana.
 Trata un tramo como circuito          Revisión, "Tipo de carrera", "No es eso, cambiar". Y dinos qué juego es.
-Cualquier otra cosa                  Guarda el informe en Revisión y di qué juego era.
+Cualquier otra cosa                  Envíalo desde Revisión y di qué juego era.
 
 
-13. QUITARLO
+14. QUITARLO
 ------------
 Cierra SimHub, borra SpotterIA.dll y SpotterIA.Piezas.dll de su carpeta, borra la carpeta SpotterIA de %LOCALAPPDATA% (ahí están también tu perfil y tus voces)
 y, en Assetto Corsa, la carpeta apps\lua\SpotterIA.
