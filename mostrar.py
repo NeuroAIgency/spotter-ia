@@ -1,6 +1,6 @@
 import sys, os, json; from pathlib import Path
 D = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA"; sys.path.insert(0, str(D / "app")); import tablero as t, sobre_juego as s
-for n in ("fondo.webm", "fondo.mp4", "fondo.jpg"): t.guardar_pieza(D, n, (Path("media") / n).read_bytes())
+for n in ("fondo.jpg", "fondo.webm", "fondo.mp4"): t.guardar_pieza(D, n, (Path("media") / n).read_bytes())
 print("Spotter reinicio:", t.poner(D, nombre="Manu Hidrx", dorsal="27", fondo="tunel", estilo="contorno", letra_dorsal="clasica")); c = t.carpeta_de_simhub(D)
 print("Spotter archivos:", sorted(f.name for f in (c / "DashTemplates" / t.NOMBRE).rglob("*") if f.is_file()))
 # En el escritorio, con el mismo motor que usan las pantallas de verdad: como si fuera un overlay que arranca solo.
