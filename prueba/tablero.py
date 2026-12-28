@@ -2,12 +2,13 @@
 
 Diseño propio, 800 x 480. Abajo, en todas las páginas, la radio: qué hace el ingeniero y lo último que ha dicho.
 Cada pieza lleva también un valor de ejemplo: es lo que a_la_vista la vista previa del programa y el editor de SimHub."""
+import hashlib
 import json
-import math
 import re
 import shutil
 import socket
 import uuid
+import zipfile
 from pathlib import Path
 
 import idioma
@@ -18,8 +19,17 @@ ANCHO, ALTO = 800, 480
 FONDO, CAJA, CARRIL, SUAVE, CLARO, ROJO, VERDE, AZUL = "0B0E12", "141920", "28313C", "9AA6B4", "EEF2F6", "FF5A4D", "3ECF6B", "4DA3FF"
 # Las letras son de Google Fonts, de uso libre: las prepara marca/hacer_letras.py y sus licencias están en letras_licencias.txt.
 LETRAS = json.loads(Path(__file__).with_name("letras.json").read_text(encoding="utf-8"))
-ESTILOS = {"sombra": "Sombra", "contorno": "Contorno", "doble": "Doble contorno", "relieve": "Relieve", "limpio": "Limpio"}
-FONDOS = {"franjas": "Franjas", "rafagas": "Ráfagas", "cuadros": "Bandera a cuadros", "flechas": "Flechas", "focos": "Focos", "ondas": "Ondas", "liso": "Liso"}
+ESTILOS = {"real": "3D real", "bloque": "3D macizo", "bisel": "3D pulido", "sombra": "Sombra", "contorno": "Contorno", "doble": "Doble contorno", "relieve": "Relieve", "neon": "Neón", "hueco": "Hueco", "pegatina": "Pegatina", "placa": "Placa", "limpio": "Limpio"}
+TEXTURAS = {"blanco": "Blanco", "uno": "Color 1", "dos": "Color 2", "fundido": "Fundido", "cromo": "Cromo", "oro": "Oro", "cepillado": "Aluminio", "carbono": "Carbono", "fuego": "Fuego", "hielo": "Hielo", "marmol": "Mármol", "camuflaje": "Camuflaje", "cuadros": "Cuadros",
+            "rayas": "Rayas", "panal": "Panal", "trama": "Trama", "pintura": "Salpicaduras", "espacio": "Galaxia", "irisado": "Irisado", "foto": "Tu imagen"}
+MOVIMIENTOS = {"brillo": "Brillo que pasa", "giro": "Se balancea", "latido": "Late", "flota": "Flota", "motor": "Vibra como un motor", "fallo": "Interferencias", "quieto": "Quieto"}
+# Solo con el estilo «3D real»: el número gira en el espacio.
+MOVIMIENTOS_3D = {"vuelta": "Vuelta completa", "peonza": "Peonza", "voltereta": "Voltereta", "orbita": "Cámara en órbita", "cifras": "Cifra a cifra", "ola": "Ola", "caida": "Cae y rebota", "acercar": "Se acerca y se aleja"}
+# Los de luz se dibujan en la pantalla del programa (fondos.js) y llegan aquí hechos vídeo; los ligeros los mueve SimHub con cuatro piezas.
+DE_LUZ = {"aristas": "Aristas", "tunel": "Túnel de luz", "noche": "Pista de noche", "hiper": "Hipervelocidad", "chispas": "Chispas", "carbono": "Fibra de carbono", "bandera": "Bandera al viento", "panal": "Panal", "relieve": "Bloques", "humo": "Humo"}
+PIEZAS_DE_VIDEO = {"fondo.webm": 40_000_000, "fondo.mp4": 40_000_000, "fondo.jpg": 4_000_000, "numero.png": 6_000_000, "textura.jpg": 6_000_000}
+LIGEROS = {"franjas": "Franjas", "rafagas": "Ráfagas", "cuadros": "Bandera a cuadros", "flechas": "Flechas", "focos": "Focos", "ondas": "Ondas", "liso": "Liso"}
+FONDOS = {**DE_LUZ, **LIGEROS}
 PAGINAS = {"carrera": "Carrera", "coche": "Coche", "rivales": "Rivales", "mapa": "Mapa", "ingeniero": "Ingeniero", "rally": "Rally"}
 RUEDAS = (("FrontLeft", "Delantera izq.", 88, 27.4, 86, 410), ("FrontRight", "Delantera der.", 91, 27.6, 84, 425),
           ("RearLeft", "Trasera izq.", 84, 26.9, 90, 320), ("RearRight", "Trasera der.", 86, 27.0, 89, 330))
@@ -325,39 +335,19 @@ def _ondas(h, animado):
 DIBUJA_FONDO = {"franjas": _franjas, "rafagas": _rafagas, "cuadros": _cuadros, "flechas": _flechas, "focos": _focos, "ondas": _ondas, "liso": lambda h, animado: None}
 
 
-def _rotulo(h, texto, letra, centro_y, alto, ancho, estilo, dorsal):
-    """El texto lo más grande que quepa, con su adorno. El adorno son copias debajo: así sale igual en cualquier pantalla."""
-    m, clase = LETRAS[letra], "" if dorsal else "_letras"
-    largo = sum(m["anchos"].get(x, .7) for x in texto) or 1
-    tam = min(alto / m["alto" + clase], ancho / largo)
-    caja = tam * max(1.6, m["linea"] + .2)
-    y = centro_y - caja / 2 + m["centro" + clase] * tam
-    # El adorno necesita separarse de un relleno blanco: si el primer color es muy claro, se usa el segundo, y si no, el fondo.
-    fuerte = next((x for x in (h.puro, h.segundo) if _luz(x) < .6), FONDO)
-    otro = next((x for x in (h.segundo, h.puro) if x != fuerte and _luz(x) < .6), CLARO)
-    anillo = lambda r, color, n: [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), color) for k in range(n)]
-    g = tam * m["alto" + clase]    # el grosor va con lo que se ve, no con el cuerpo de la letra
-    copias = {"sombra": [(g * .04, g * .035, FONDO)], "contorno": anillo(g * .045, fuerte, 22), "doble": anillo(g * .085, otro, 28) + anillo(g * .042, fuerte if otro != fuerte else FONDO, 20),
-              "relieve": [(k * g * .014, k * g * .014, fuerte) for k in range(9, 0, -1)]}.get(estilo, [])
-    for dx, dy, color in [*copias, (0, 0, CLARO)]:
-        h.texto(round(dx, 1), round(y + dy, 1), ANCHO, round(caja, 1), texto, round(tam, 1), color, 1).update(
-            Font=m["familia"], FontWeight="Black" if m["peso"] >= 850 else "Normal", FontStyle="Italic" if m["cursiva"] else "Normal")
-
-
-def espera(h, nombre="", dorsal="", animado=True, letra_dorsal="velocidad", letra_nombre="velocidad", estilo="sombra", fondo="franjas", **_):
-    """La pantalla de espera: el dorsal enorme, el nombre y un fondo con sus colores."""
-    DIBUJA_FONDO[fondo](h, animado)
-    h._poner("GradientItem", 0, 0, ANCHO, ALTO, None, Color=_degradado(FONDO, 80, "0.5,1", "0.5,0"), BackgroundColor="#00FFFFFF")
-    if dorsal:
-        _rotulo(h, dorsal.upper(), letra_dorsal, 162 if nombre else 215, 235 if nombre else 300, 660, estilo, dorsal.isdigit())
-    if nombre:
-        y = 318 if dorsal else 180
-        h.rect(0, y, ANCHO, 92, FONDO, 0)
-        h.rect(0, y, ANCHO, 6, h.puro, 0)
-        h.rect(0, y + 86, ANCHO, 6, h.segundo, 0)
-        _rotulo(h, nombre.upper(), letra_nombre, y + 46, 52, 730, "limpio", False)
-    if not nombre and not dorsal:
-        _rotulo(h, "SPOTTER IA", letra_nombre, 215, 90, 700, estilo, False)
+def espera(h, nombre="", dorsal="", animado=True, fondo="aristas", video="", con_mp4=False, **_):
+    """La pantalla de espera. El dorsal y el nombre los dibuja la pantalla del programa (dorsales.js): con un fondo de luz van dentro del vídeo, y con uno ligero, en una imagen encima.
+    video: el nombre con el que se guarda. con_mp4: en el escritorio SimHub usa el reproductor de Windows, que siempre abre MP4 y WebM solo a veces, pero solo mira el
+    campo del WebM. Ahí va el MP4: a los navegadores les da igual cómo se llame."""
+    if fondo in DE_LUZ:
+        # Debajo, la foto: es lo que se ve mientras carga el vídeo, si el aparato no lo abre o si no lo quiere en movimiento.
+        h._poner("ImageItem", 0, 0, ANCHO, ALTO, None, Image="fondo", AutoSize=False, BackgroundColor="#00FFFFFF")
+        if animado:
+            h._poner("VideoItem", 0, 0, ANCHO, ALTO, None, WebMVideo=f"{video or 'fondo'}.{'mp4' if con_mp4 else 'webm'}", MP4VideoFallback=f"{video or 'fondo'}.mp4", LoopVideo=True, BackgroundColor="#00FFFFFF")
+    else:
+        DIBUJA_FONDO[fondo](h, animado)
+        h._poner("GradientItem", 0, 0, ANCHO, ALTO, None, Color=_degradado(FONDO, 80, "0.5,1", "0.5,0"), BackgroundColor="#00FFFFFF")
+        h._poner("ImageItem", 0, 0, ANCHO, ALTO, None, Image="numero", AutoSize=False, BackgroundColor="#00FFFFFF")
     h.texto(24, 436, 400, 30, "SPOTTER IA" if nombre or dorsal else "", 17, CLARO, 0, None, True)
     nota = f"isnull({S % 'Nota'},0)"
     h.texto(376, 436, 400, 30, idioma.t("Tu nota") + ": 83", 17, CLARO, 2, f"if({nota}>0,'{idioma.t('Tu nota')}: '+format({nota},'0'),'')", True)
@@ -404,29 +394,63 @@ def puesto(datos):
         return False
 
 
-def _poner_letras(simhub, eleccion):
-    """SimHub busca las letras en DashFonts y las lee al arrancar. Devuelve si ha hecho falta poner alguna."""
-    nuevas = False
-    for clave in {eleccion.get("letra_dorsal", "velocidad"), eleccion.get("letra_nombre", "velocidad")}:
-        m = LETRAS[clave]
-        destino = simhub / "DashFonts" / f"SpotterIA_{m['archivo']}"
-        if not destino.is_file():
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(Path(__file__).with_name(m["archivo"]), destino)
-            nuevas = True
-    return nuevas
+def guardar_pieza(datos, nombre, cuerpo):
+    """Lo que dibuja la pantalla del programa y necesita el dashboard: el vídeo del fondo y su foto."""
+    firmas = {"webm": b"\x1a\x45\xdf\xa3", "mp4": b"ftyp", "jpg": b"\xff\xd8\xff", "png": b"\x89PNG"}
+    if nombre not in PIEZAS_DE_VIDEO or not 0 < len(cuerpo) <= PIEZAS_DE_VIDEO[nombre] or firmas[nombre[-4:].strip(".")] not in cuerpo[:12]:
+        raise ValueError("Esa pieza del dashboard no vale.")
+    carpeta = Path(datos) / "tablero"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / nombre).write_bytes(cuerpo)
+    if nombre == "fondo.jpg":   # es lo primero que llega: el MP4 de otra vez no vale para este fondo
+        (carpeta / "fondo.mp4").unlink(missing_ok=True)
+
+
+def _imagenes(carpeta, panel, imagenes):
+    """SimHub guarda las imágenes de un dashboard en un ZIP al lado, y en él apunta cuáles son."""
+    zip_ = carpeta / (NOMBRE + ".djson.ressources")
+    panel["Images"] = [{"Name": n.rpartition(".")[0], "Extension": "." + n.rpartition(".")[2], "Modified": False, "Optimized": True, "Width": ANCHO, "Height": ALTO, "Length": len(b), "MD5": hashlib.md5(b).hexdigest()} for n, b in imagenes.items()]
+    if not imagenes:
+        return zip_.unlink(missing_ok=True)
+    with zipfile.ZipFile(zip_, "w", zipfile.ZIP_DEFLATED) as z:
+        for n, b in imagenes.items():
+            z.writestr(n, b)
 
 
 def poner(datos, **eleccion):
-    """Devuelve si hay que reiniciar SimHub para que coja la letra nueva."""
+    """Escribe el dashboard en la carpeta de SimHub, con las piezas que ya ha mandado la pantalla."""
     simhub = carpeta_de_simhub(datos)
     carpeta = simhub / "DashTemplates" / NOMBRE
+    hechas, videos, imagenes = Path(datos) / "tablero", carpeta / "Videos", {}
+    if eleccion.get("fondo", "aristas") in DE_LUZ:
+        if not (hechas / "fondo.jpg").is_file() or eleccion.get("animado", True) and not (hechas / "fondo.webm").is_file():
+            raise RuntimeError("Falta dibujar el fondo. Vuelve a pulsar el botón.")
+        imagenes["fondo.jpg"] = (hechas / "fondo.jpg").read_bytes()
+        # Con otro nombre cada vez: SimHub y los móviles se quedan con el vídeo viejo si se llama igual.
+        eleccion["con_mp4"] = (hechas / "fondo.mp4").is_file()
+        eleccion["video"] = "fondo_" + hashlib.md5(b"".join((hechas / n).read_bytes() for n in ("fondo.jpg", "fondo.webm") if (hechas / n).is_file())).hexdigest()[:8]
+    elif (hechas / "numero.png").is_file():
+        imagenes["numero.png"] = (hechas / "numero.png").read_bytes()
     panel, ficha = crear(**eleccion)
     try:
-        nuevas = _poner_letras(simhub, eleccion)
+        carpeta.mkdir(parents=True, exist_ok=True)
+        _imagenes(carpeta, panel, imagenes)
+        nuevos = {}
+        if eleccion.get("video") and eleccion.get("animado", True):
+            videos.mkdir(exist_ok=True)
+            for tipo in ("webm", "mp4"):
+                if (hechas / f"fondo.{tipo}").is_file():
+                    nuevos[f"{eleccion['video']}.{tipo}"] = hechas / f"fondo.{tipo}"
+        for n, de in nuevos.items():
+            shutil.copyfile(de, videos / n)
+        for viejo in videos.glob("fondo_*") if videos.is_dir() else ():
+            if viejo.name not in nuevos:
+                try:
+                    viejo.unlink()
+                except OSError:
+                    pass   # SimHub lo tiene abierto: se irá la próxima vez
         _escribir(carpeta / (NOMBRE + ".djson"), panel)
         _escribir(carpeta / (NOMBRE + ".djson.metadata"), ficha)
-        return nuevas
     except PermissionError:
         raise RuntimeError("Windows no me deja escribir en la carpeta de SimHub.") from None
 

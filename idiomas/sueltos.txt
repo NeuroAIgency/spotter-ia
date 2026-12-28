@@ -533,3 +533,176 @@ El nuevo es {0#} segundos más rápido por vuelta, y también es el que mejor no
 El de antes es {0#} segundos más rápido por vuelta, y también es el que mejor notaste.|The old one is {0#} seconds faster per lap, and it's also the one that felt best.|O antigo é {0#} segundos mais rápido por volta, e também é o que você mais gostou.|L'ancien est plus rapide de {0#} seconde par tour, et c'est aussi celui que tu as préféré.|Quello di prima è più veloce di {0#} secondi al giro, ed è anche quello che hai sentito meglio.|Das alte ist {0#} Sekunden pro Runde schneller und hat sich auch am besten angefühlt.
 Aun así, te sentiste mejor con el nuevo.|Even so, you felt better with the new one.|Mesmo assim, você se sentiu melhor com o novo.|Malgré tout, tu t'es mieux senti avec le nouveau.|Comunque ti sei trovato meglio con quello nuovo.|Trotzdem hast du dich mit dem neuen wohler gefühlt.
 Aun así, te sentiste mejor con el de antes.|Even so, you felt better with the old one.|Mesmo assim, você se sentiu melhor com o antigo.|Malgré tout, tu t'es mieux senti avec l'ancien.|Comunque ti sei trovato meglio con quello di prima.|Trotzdem hast du dich mit dem alten wohler gefühlt.
+Ahora sí, te lo cuento.|OK, now I can tell you.|Agora sim, te conto.|Là, je peux te le dire.|Ecco, ora te lo dico.|Jetzt kann ich's dir sagen.
+Ya no hay peligro. Sigo.|All clear. Carrying on.|Sem perigo. Continuo.|Plus de danger. Je continue.|Pericolo passato. Continuo.|Gefahr vorbei. Ich mach weiter.
+Vía libre. Te decía.|Clear. As I was saying.|Caminho livre. Eu dizia.|Voie libre. Je disais donc.|Via libera. Ti dicevo.|Freie Bahn. Also, wie gesagt.
+Caja negra|Black box|Caixa-preta|Boîte noire|Scatola nera|Blackbox
+Guarda siempre en memoria los últimos minutos: velocidad, pedales, rivales y lo que os habéis dicho. Si te dan un golpe o te sales, los guarda en tu PC para que veas qué pasó.|It always keeps the last few minutes in memory: speed, pedals, rivals and what you two said. If you get hit or go off, it saves them on your PC so you can see what happened.|Guarda sempre na memória os últimos minutos: velocidade, pedais, rivais e o que vocês disseram. Se você levar uma batida ou sair da pista, salva no seu PC para você ver o que aconteceu.|Garde toujours en mémoire les dernières minutes : vitesse, pédales, rivaux et ce que vous vous êtes dit. Si on te percute ou si tu sors, elles sont enregistrées sur ton PC pour que tu voies ce qui s'est passé.|Tiene sempre in memoria gli ultimi minuti: velocità, pedali, rivali e quello che vi siete detti. Se ti colpiscono o esci di pista, li salva sul tuo PC così vedi cos'è successo.|Hält immer die letzten Minuten im Speicher: Tempo, Pedale, Gegner und was ihr gesagt habt. Wirst du getroffen oder kommst ab, wird alles auf deinem PC gespeichert, damit du siehst, was passiert ist.
+Guardar ahora|Save now|Salvar agora|Enregistrer maintenant|Salva ora|Jetzt speichern
+Cuánto guarda|How much it keeps|Quanto guarda|Durée gardée|Quanto conserva|Wie viel gespeichert wird
+Últimos {0#} minutos|Last {0#} minutes|Últimos {0#} minutos|{0#} dernières minutes|Ultimi {0#} minuti|Letzte {0#} Minuten
+Guardar sola tras un golpe|Save by itself after a crash|Salvar sozinha após uma batida|Enregistrer seule après un choc|Salva da sola dopo un botto|Nach einem Crash selbst speichern
+Con vídeo, si has elegido grabador en Ingeniero|With video, if you've chosen a recorder in Engineer|Com vídeo, se você escolheu um gravador em Engenheiro|Avec vidéo, si tu as choisi un enregistreur dans Ingénieur|Con video, se hai scelto un registratore in Ingegnere|Mit Video, falls du unter Ingenieur ein Aufnahmeprogramm gewählt hast
+Tengo {0} en memoria|I have {0} in memory|Tenho {0} na memória|J'ai {0} en mémoire|Ho {0} in memoria|{0} im Speicher
+Empieza al salir a pista|Starts when you go out on track|Começa quando você sai para a pista|Commence quand tu prends la piste|Inizia quando scendi in pista|Beginnt, sobald du auf die Strecke fährst
+Ver|View|Ver|Voir|Vedi|Ansehen
+Golpe con daños|Crash with damage|Batida com danos|Choc avec dégâts|Botto con danni|Crash mit Schaden
+Golpe|Crash|Batida|Choc|Botto|Crash
+Salida de pista|Off track|Saída de pista|Sortie de piste|Uscita di pista|Von der Strecke
+Guardada por ti|Saved by you|Salva por você|Enregistrée par toi|Salvata da te|Von dir gespeichert
+con vídeo|with video|com vídeo|avec vidéo|con video|mit Video
+Ver el vídeo|Watch the video|Ver o vídeo|Voir la vidéo|Guarda il video|Video ansehen
+Ver el último vídeo|Watch the latest video|Ver o último vídeo|Voir la dernière vidéo|Guarda l'ultimo video|Letztes Video ansehen
+Abrir la carpeta|Open the folder|Abrir a pasta|Ouvrir le dossier|Apri la cartella|Ordner öffnen
+Momento de la grabación|Point in the recording|Momento da gravação|Moment de l'enregistrement|Momento della registrazione|Zeitpunkt der Aufnahme
+Marcha|Gear|Marcha|Rapport|Marcia|Gang
+Reproducir|Play|Reproduzir|Lire|Riproduci|Abspielen
+Todo|All|Tudo|Tout|Tutto|Alles
+Lo que se oyó|What was said|O que se ouviu|Ce qui s'est dit|Cosa si è sentito|Was zu hören war
+En estos minutos no os dijisteis nada.|Nothing was said in these minutes.|Nestes minutos ninguém disse nada.|Rien n'a été dit pendant ces minutes.|In questi minuti non vi siete detti niente.|In diesen Minuten wurde nichts gesagt.
+Velocidad, km/h|Speed, km/h|Velocidade, km/h|Vitesse, km/h|Velocità, km/h|Tempo, km/h
+Arrastra por la gráfica para moverte.|Drag along the chart to move.|Arraste pelo gráfico para se mover.|Glisse sur le graphique pour te déplacer.|Trascina sul grafico per spostarti.|Zieh über das Diagramm, um dich zu bewegen.
+Abajo, cada punto es algo que se dijo.|Below, each dot is something that was said.|Embaixo, cada ponto é algo que foi dito.|En bas, chaque point est une phrase dite.|In basso, ogni punto è qualcosa che è stato detto.|Unten ist jeder Punkt etwas, das gesagt wurde.
+Guardada.|Saved.|Salva.|Enregistrée.|Salvata.|Gespeichert.
+La tienes en la pestaña Telemetría.|It's in the Telemetry tab.|Está na aba Telemetria.|Elle est dans l'onglet Télémétrie.|La trovi nella scheda Telemetria.|Du findest sie im Reiter Telemetrie.
+Todavía no tengo nada que guardar: sal a pista.|I have nothing to save yet: go out on track.|Ainda não tenho nada para salvar: vá para a pista.|Je n'ai encore rien à enregistrer : va en piste.|Non ho ancora niente da salvare: scendi in pista.|Ich habe noch nichts zu speichern: Fahr auf die Strecke.
+Esa caja ya no está.|That recording is gone.|Essa gravação não existe mais.|Cet enregistrement n'existe plus.|Quella registrazione non c'è più.|Diese Aufnahme gibt es nicht mehr.
+Ese archivo ya no está.|That file is gone.|Esse arquivo não existe mais.|Ce fichier n'existe plus.|Quel file non c'è più.|Diese Datei gibt es nicht mehr.
+Guardar la caja negra|Save the black box|Salvar a caixa-preta|Enregistrer la boîte noire|Salva la scatola nera|Blackbox speichern
+Los últimos minutos de telemetría y radio|The last few minutes of telemetry and radio|Os últimos minutos de telemetria e rádio|Les dernières minutes de télémétrie et de radio|Gli ultimi minuti di telemetria e radio|Die letzten Minuten Telemetrie und Funk
+Ibas a {0#} por hora, en {1}, a fondo.|You were doing {0#} km/h in {1}, flat out.|Você ia a {0#} por hora, em {1}, a fundo.|Tu roulais à {0#} km/h, en {1}, à fond.|Andavi a {0#} all'ora, in {1}, a fondo.|Du fuhrst {0#} km/h im {1}, Vollgas.
+Ibas a {0#} por hora, en {1}, frenando.|You were doing {0#} km/h in {1}, braking.|Você ia a {0#} por hora, em {1}, freando.|Tu roulais à {0#} km/h, en {1}, au freinage.|Andavi a {0#} all'ora, in {1}, in frenata.|Du fuhrst {0#} km/h im {1} und hast gebremst.
+Ibas a {0#} por hora, en {1}, sin gas.|You were doing {0#} km/h in {1}, off the throttle.|Você ia a {0#} por hora, em {1}, sem acelerar.|Tu roulais à {0#} km/h, en {1}, sans gaz.|Andavi a {0#} all'ora, in {1}, senza gas.|Du fuhrst {0#} km/h im {1}, ohne Gas.
+Ibas a {0#} por hora, en {1}, a medio gas.|You were doing {0#} km/h in {1}, part throttle.|Você ia a {0#} por hora, em {1}, com meio acelerador.|Tu roulais à {0#} km/h, en {1}, à mi-gaz.|Andavi a {0#} all'ora, in {1}, a mezzo gas.|Du fuhrst {0#} km/h im {1}, mit Teilgas.
+marcha atrás|reverse|marcha à ré|marche arrière|retromarcia|Rückwärtsgang
+punto muerto|neutral|ponto morto|point mort|folle|Leerlauf
+La velocidad pasó de {0#} a {1#} en {2#} segundos.|Speed went from {0#} to {1#} in {2#} seconds.|A velocidade passou de {0#} para {1#} em {2#} segundos.|La vitesse est passée de {0#} à {1#} en {2#} seconde.|La velocità è passata da {0#} a {1#} in {2#} secondi.|Das Tempo ging in {2#} Sekunden von {0#} auf {1#}.
+Tenías un coche a la izquierda.|There was a car on your left.|Havia um carro à sua esquerda.|Il y avait une voiture à ta gauche.|Avevi un'auto a sinistra.|Links von dir war ein Auto.
+Tenías un coche a la derecha.|There was a car on your right.|Havia um carro à sua direita.|Il y avait une voiture à ta droite.|Avevi un'auto a destra.|Rechts von dir war ein Auto.
+Tenías un coche a la izquierda y otro a la derecha.|There was a car on your left and another on your right.|Havia um carro à sua esquerda e outro à direita.|Il y avait une voiture à ta gauche et une autre à droite.|Avevi un'auto a sinistra e una a destra.|Links und rechts von dir war je ein Auto.
+{0} iba a {1#} segundos por detrás.|{0} was {1#} seconds behind.|{0} vinha {1#} segundos atrás.|{0} était à {1#} seconde derrière.|{0} era {1#} secondi dietro.|{0} war {1#} Sekunden hinter dir.
+{0} iba a {1#} segundos por delante.|{0} was {1#} seconds ahead.|{0} ia {1#} segundos à frente.|{0} était à {1#} seconde devant.|{0} era {1#} secondi davanti.|{0} war {1#} Sekunden vor dir.
+El coche sufrió daños.|The car was damaged.|O carro sofreu danos.|La voiture a été endommagée.|L'auto ha subito danni.|Das Auto wurde beschädigt.
+Espero a ver si aparece el vídeo...|Waiting to see if the video shows up...|Esperando para ver se o vídeo aparece...|J'attends de voir si la vidéo apparaît...|Aspetto di vedere se appare il video...|Ich warte, ob das Video auftaucht ...
+Vídeo guardado: {0}|Video saved: {0}|Vídeo salvo: {0}|Vidéo enregistrée : {0}|Video salvato: {0}|Video gespeichert: {0}
+No veo ningún vídeo nuevo en tu carpeta Vídeos.|I don't see any new video in your Videos folder.|Não vejo nenhum vídeo novo na sua pasta Vídeos.|Je ne vois aucune nouvelle vidéo dans ton dossier Vidéos.|Non vedo nessun nuovo video nella tua cartella Video.|In deinem Ordner Videos ist kein neues Video.
+Mira que tu grabador tenga la repetición activada.|Check that replay is turned on in your recorder.|Veja se o seu gravador está com a repetição ativada.|Vérifie que la relecture est activée dans ton enregistreur.|Controlla che il tuo registratore abbia il replay attivo.|Prüf, ob in deinem Aufnahmeprogramm die Wiederholung eingeschaltet ist.
+Si los guarda en otra carpeta, puede estar allí.|If it saves them in another folder, it may be there.|Se ele salva em outra pasta, pode estar lá.|S'il les enregistre dans un autre dossier, elle y est peut-être.|Se li salva in un'altra cartella, può essere lì.|Falls es woanders speichert, kann es dort sein.
+Skins de otros|Other people's skins|Skins de outros|Skins des autres|Skin di altri|Skins von anderen
+¿Te has bajado una skin? Suelta aquí el archivo y la pone en su coche. Vale ZIP, 7z o RAR.|Downloaded a skin? Drop the file here and it goes on its car. ZIP, 7z or RAR all work.|Baixou uma skin? Solte o arquivo aqui e ela vai para o carro certo. Vale ZIP, 7z ou RAR.|Tu as téléchargé une skin ? Dépose le fichier ici et elle va sur sa voiture. ZIP, 7z ou RAR.|Hai scaricato una skin? Trascina qui il file e la mette sulla sua auto. Vanno bene ZIP, 7z o RAR.|Skin heruntergeladen? Zieh die Datei hierher und sie kommt auf ihr Auto. ZIP, 7z oder RAR.
+Suelta aquí la skin|Drop the skin here|Solte a skin aqui|Dépose la skin ici|Trascina qui la skin|Skin hier ablegen
+o pulsa para buscarla en tu PC|or click to find it on your PC|ou clique para procurá-la no seu PC|ou clique pour la chercher sur ton PC|o clicca per cercarla sul tuo PC|oder klick, um sie auf deinem PC zu suchen
+Buscar skins en OverTake|Find skins on OverTake|Buscar skins no OverTake|Chercher des skins sur OverTake|Cerca skin su OverTake|Skins auf OverTake suchen
+Se abre su web. Bájate la que quieras y vuelve: saldrá aquí abajo.|Their website opens. Download the one you like and come back: it'll show up below.|O site deles abre. Baixe a que quiser e volte: ela aparecerá aqui embaixo.|Leur site s'ouvre. Télécharge celle que tu veux et reviens : elle apparaîtra ci-dessous.|Si apre il loro sito. Scarica quella che vuoi e torna: apparirà qui sotto.|Die Website öffnet sich. Lade dir eine herunter und komm zurück: Sie erscheint hier unten.
+En tu carpeta Descargas|In your Downloads folder|Na sua pasta Downloads|Dans ton dossier Téléchargements|Nella tua cartella Download|In deinem Download-Ordner
+Mirar qué trae|See what's inside|Ver o que tem dentro|Voir ce qu'il contient|Guarda cosa contiene|Ansehen, was drin ist
+Las que he puesto|The ones I've added|As que eu coloquei|Celles que j'ai ajoutées|Quelle che ho messo|Die ich eingefügt habe
+Quitada.|Removed.|Removida.|Retirée.|Tolta.|Entfernt.
+Mirando qué trae...|Checking what's inside...|Vendo o que tem dentro...|Je regarde ce qu'il contient...|Guardo cosa contiene...|Ich schaue, was drin ist ...
+He encontrado una skin.|I found one skin.|Encontrei uma skin.|J'ai trouvé une skin.|Ho trovato una skin.|Ich habe eine Skin gefunden.
+He encontrado {0#} skins.|I found {0#} skins.|Encontrei {0#} skins.|J'ai trouvé {0#} skins.|Ho trovato {0#} skin.|Ich habe {0#} Skins gefunden.
+Sin foto|No picture|Sem foto|Pas de photo|Senza foto|Kein Bild
+Es para el coche {0}, y no lo tienes instalado.|It's for the car {0}, which you don't have installed.|É para o carro {0}, e você não o tem instalado.|Elle est pour la voiture {0}, que tu n'as pas installée.|È per l'auto {0}, che non hai installata.|Sie ist für das Auto {0}, das du nicht installiert hast.
+Sé cuál es su coche.|I know which car it's for.|Sei qual é o carro dela.|Je sais quelle est sa voiture.|So qual è la sua auto.|Ich weiß, für welches Auto sie ist.
+El archivo no dice para qué coche es.|The file doesn't say which car it's for.|O arquivo não diz para qual carro é.|Le fichier ne dit pas pour quelle voiture elle est.|Il file non dice per quale auto è.|Die Datei sagt nicht, für welches Auto sie ist.
+Por sus texturas, parece este: compruébalo.|Going by its textures, it looks like this one: please check.|Pelas texturas, parece este: confira.|D'après ses textures, on dirait celle-ci : vérifie.|Dalle texture sembra questa: controlla.|Den Texturen nach dieses hier: Bitte prüfen.
+Elígelo tú.|You choose it.|Escolha você.|Choisis-la.|Sceglila tu.|Wähl es selbst.
+{0#} texturas|{0#} textures|{0#} texturas|{0#} textures|{0#} texture|{0#} Texturen
+Los que más se parecen|Best matches|Os mais parecidos|Les plus proches|Le più simili|Am ähnlichsten
+Todos tus coches|All your cars|Todos os seus carros|Toutes tes voitures|Tutte le tue auto|Alle deine Autos
+Elige el coche|Choose the car|Escolha o carro|Choisis la voiture|Scegli l'auto|Auto wählen
+Ponerla en el juego|Add it to the game|Colocar no jogo|La mettre dans le jeu|Mettila nel gioco|Ins Spiel einfügen
+Poner las marcadas|Add the ticked ones|Colocar as marcadas|Mettre celles cochées|Metti quelle selezionate|Markierte einfügen
+Marca alguna skin.|Tick a skin.|Marque alguma skin.|Coche une skin.|Seleziona una skin.|Markiere eine Skin.
+Falta elegir el coche de alguna.|One of them still needs a car.|Falta escolher o carro de alguma.|Il manque la voiture pour l'une d'elles.|Manca l'auto per qualcuna.|Bei einer fehlt noch das Auto.
+Copiando...|Copying...|Copiando...|Copie en cours...|Copio...|Wird kopiert ...
+Ya la tenías puesta.|You already had it.|Você já a tinha.|Tu l'avais déjà.|Ce l'avevi già.|Die hattest du schon.
+Puesta. Elígela en Assetto Corsa, en el menú del coche.|Added. Choose it in Assetto Corsa, in the car menu.|Colocada. Escolha no Assetto Corsa, no menu do carro.|Ajoutée. Choisis-la dans Assetto Corsa, dans le menu de la voiture.|Fatto. Sceglila in Assetto Corsa, nel menu dell'auto.|Eingefügt. Wähl sie in Assetto Corsa im Automenü.
+{0#} skins puestas. Elígelas en Assetto Corsa, en el menú del coche.|{0#} skins added. Choose them in Assetto Corsa, in the car menu.|{0#} skins colocadas. Escolha no Assetto Corsa, no menu do carro.|{0#} skins ajoutées. Choisis-les dans Assetto Corsa, dans le menu de la voiture.|{0#} skin aggiunte. Sceglile in Assetto Corsa, nel menu dell'auto.|{0#} Skins eingefügt. Wähl sie in Assetto Corsa im Automenü.
+Ese archivo tiene demasiadas cosas dentro.|That file has too many things inside.|Esse arquivo tem coisas demais dentro.|Ce fichier contient trop de choses.|Quel file contiene troppe cose.|In der Datei ist zu viel drin.
+Ese archivo lleva contraseña. Descomprímelo tú y vuelve a comprimirlo sin ella.|That file has a password. Unzip it yourself and zip it again without one.|Esse arquivo tem senha. Descompacte você e compacte de novo sem ela.|Ce fichier a un mot de passe. Décompresse-le et recompresse-le sans.|Quel file ha una password. Estrailo tu e ricomprimilo senza.|Die Datei hat ein Passwort. Entpack sie selbst und pack sie ohne neu.
+Ese archivo es demasiado grande.|That file is too big.|Esse arquivo é grande demais.|Ce fichier est trop gros.|Quel file è troppo grande.|Die Datei ist zu groß.
+No puedo abrir ese archivo. Descomprímelo tú, comprímelo en ZIP y vuelve a probar.|I can't open that file. Unpack it yourself, zip it and try again.|Não consigo abrir esse arquivo. Descompacte você, compacte em ZIP e tente de novo.|Je ne peux pas ouvrir ce fichier. Décompresse-le, mets-le en ZIP et réessaie.|Non riesco ad aprire quel file. Estrailo tu, comprimilo in ZIP e riprova.|Ich kann die Datei nicht öffnen. Entpack sie selbst, pack sie als ZIP und versuch es noch mal.
+No encuentro Assetto Corsa. Abre INSTALAR.bat y dile dónde está.|I can't find Assetto Corsa. Open INSTALAR.bat and tell it where it is.|Não encontro o Assetto Corsa. Abra o INSTALAR.bat e diga onde está.|Je ne trouve pas Assetto Corsa. Ouvre INSTALAR.bat et indique où il est.|Non trovo Assetto Corsa. Apri INSTALAR.bat e indica dov'è.|Ich finde Assetto Corsa nicht. Öffne INSTALAR.bat und gib an, wo es ist.
+Tiene que ser un archivo ZIP, 7z o RAR.|It has to be a ZIP, 7z or RAR file.|Tem que ser um arquivo ZIP, 7z ou RAR.|Ce doit être un fichier ZIP, 7z ou RAR.|Deve essere un file ZIP, 7z o RAR.|Es muss eine ZIP-, 7z- oder RAR-Datei sein.
+No veo ninguna skin de coche ahí dentro.|I don't see any car skin in there.|Não vejo nenhuma skin de carro aí dentro.|Je ne vois aucune skin de voiture là-dedans.|Non vedo nessuna skin d'auto lì dentro.|Da ist keine Auto-Skin drin.
+Ese archivo está dañado. Bájalo otra vez.|That file is damaged. Download it again.|Esse arquivo está danificado. Baixe de novo.|Ce fichier est abîmé. Télécharge-le à nouveau.|Quel file è danneggiato. Scaricalo di nuovo.|Die Datei ist beschädigt. Lade sie noch mal herunter.
+Vuelve a elegir el archivo.|Choose the file again.|Escolha o arquivo de novo.|Choisis à nouveau le fichier.|Scegli di nuovo il file.|Wähl die Datei noch mal aus.
+Windows no me deja escribir en la carpeta de Assetto Corsa.|Windows won't let me write to the Assetto Corsa folder.|O Windows não me deixa gravar na pasta do Assetto Corsa.|Windows ne me laisse pas écrire dans le dossier d'Assetto Corsa.|Windows non mi lascia scrivere nella cartella di Assetto Corsa.|Windows lässt mich nicht in den Assetto-Corsa-Ordner schreiben.
+Esa skin no la he puesto yo.|I didn't add that skin.|Essa skin não fui eu que coloquei.|Ce n'est pas moi qui ai ajouté cette skin.|Quella skin non l'ho messa io.|Diese Skin habe ich nicht eingefügt.
+primera|first gear|primeira|première|prima|ersten Gang
+segunda|second gear|segunda|deuxième|seconda|zweiten Gang
+tercera|third gear|terceira|troisième|terza|dritten Gang
+cuarta|fourth gear|quarta|quatrième|quarta|vierten Gang
+quinta|fifth gear|quinta|cinquième|quinta|fünften Gang
+sexta|sixth gear|sexta|sixième|sesta|sechsten Gang
+séptima|seventh gear|sétima|septième|settima|siebten Gang
+octava|eighth gear|oitava|huitième|ottava|achten Gang
+la más larga|top gear|a mais longa|le plus long|la più lunga|höchsten Gang
+Ese archivo ya no está en Descargas.|That file is no longer in Downloads.|Esse arquivo não está mais em Downloads.|Ce fichier n'est plus dans Téléchargements.|Quel file non è più in Download.|Die Datei ist nicht mehr im Download-Ordner.
+Aristas|Edges|Arestas|Arêtes|Spigoli|Kanten
+Túnel de luz|Light tunnel|Túnel de luz|Tunnel de lumière|Tunnel di luce|Lichttunnel
+Pista de noche|Night track|Pista à noite|Piste de nuit|Pista di notte|Nachtstrecke
+Hipervelocidad|Hyperspeed|Hipervelocidade|Hypervitesse|Ipervelocità|Hypertempo
+Chispas|Sparks|Faíscas|Étincelles|Scintille|Funken
+Fibra de carbono|Carbon fibre|Fibra de carbono|Fibre de carbone|Fibra di carbonio|Carbonfaser
+Bandera al viento|Flag in the wind|Bandeira ao vento|Drapeau au vent|Bandiera al vento|Wehende Flagge
+Bloques|Blocks|Blocos|Blocs|Blocchi|Blöcke
+Humo|Smoke|Fumaça|Fumée|Fumo|Rauch
+3D macizo|Solid 3D|3D maciço|3D massif|3D solido|3D massiv
+3D pulido|Polished 3D|3D polido|3D poli|3D lucido|3D poliert
+Neón|Neon|Neon|Néon|Neon|Neon
+Hueco|Hollow|Vazado|Évidé|Vuoto|Hohl
+Pegatina|Sticker|Adesivo|Autocollant|Adesivo|Aufkleber
+Color 1|Colour 1|Cor 1|Couleur 1|Colore 1|Farbe 1
+Color 2|Colour 2|Cor 2|Couleur 2|Colore 2|Farbe 2
+Fundido|Blend|Fusão|Fondu|Sfumato|Verlauf
+Cromo|Chrome|Cromo|Chrome|Cromo|Chrom
+Oro|Gold|Ouro|Or|Oro|Gold
+Aluminio|Aluminium|Alumínio|Aluminium|Alluminio|Aluminium
+Fuego|Fire|Fogo|Feu|Fuoco|Feuer
+Hielo|Ice|Gelo|Glace|Ghiaccio|Eis
+Mármol|Marble|Mármore|Marbre|Marmo|Marmor
+Salpicaduras|Splatter|Respingos|Éclaboussures|Schizzi|Spritzer
+Irisado|Iridescent|Iridescente|Irisé|Iridescente|Schillernd
+Brillo que pasa|Passing shine|Brilho que passa|Reflet qui passe|Riflesso che passa|Glanz zieht vorbei
+Se balancea|Sways|Balança|Se balance|Oscilla|Schwingt
+Late|Beats|Pulsa|Bat|Batte|Pulsiert
+Flota|Floats|Flutua|Flotte|Fluttua|Schwebt
+Vibra como un motor|Shakes like an engine|Vibra como um motor|Vibre comme un moteur|Vibra come un motore|Vibriert wie ein Motor
+Interferencias|Glitch|Interferências|Parasites|Interferenze|Störungen
+Quieto|Still|Parado|Immobile|Fermo|Still
+Tubo|Tube|Tubo|Tube|Tubo|Röhre
+Filo|Edge line|Fio|Filet|Filo|Kante
+Ancha|Wide|Larga|Large|Larga|Breit
+Píxel|Pixel|Pixel|Pixel|Pixel|Pixel
+Interferencia|Glitch|Interferência|Parasite|Interferenza|Störung
+Oeste|Western|Faroeste|Western|Western|Western
+Deporte|Sport|Esporte|Sport|Sport|Sport
+Corte|Cut|Corte|Coupe|Taglio|Schnitt
+Tinta|Ink|Tinta|Encre|Inchiostro|Tinte
+Terror|Horror|Terror|Horreur|Horror|Horror
+Tebeo|Cartoon|Gibi|Dessin animé|Cartone|Cartoon
+Estilo del dorsal|Number style|Estilo do número|Style du numéro|Stile del numero|Stil der Startnummer
+Por dentro|Inside|Por dentro|À l'intérieur|All'interno|Füllung
+Movimiento del dorsal|Number motion|Movimento do número|Mouvement du numéro|Movimento del numero|Bewegung der Startnummer
+Más sencillos, para PC justos:|Simpler ones, for modest PCs:|Mais simples, para PCs modestos:|Plus simples, pour PC modestes :|Più semplici, per PC modesti:|Einfachere, für schwächere PCs:
+Dibujando el fondo: {0#} %|Drawing the background: {0#}%|Desenhando o fundo: {0#}%|Dessin du fond : {0#} %|Disegno lo sfondo: {0#}%|Hintergrund wird gezeichnet: {0#} %
+No puedo abrir esa imagen. Prueba con un JPG o un PNG.|I can't open that image. Try a JPG or a PNG.|Não consigo abrir essa imagem. Tente um JPG ou PNG.|Je ne peux pas ouvrir cette image. Essaie un JPG ou un PNG.|Non riesco ad aprire quell'immagine. Prova con un JPG o un PNG.|Ich kann das Bild nicht öffnen. Versuch es mit JPG oder PNG.
+Este PC no puede dibujar estos fondos. Elige uno de los sencillos.|This PC can't draw these backgrounds. Choose one of the simple ones.|Este PC não consegue desenhar esses fundos. Escolha um dos simples.|Ce PC ne peut pas dessiner ces fonds. Choisis-en un simple.|Questo PC non può disegnare questi sfondi. Scegline uno semplice.|Dieser PC kann diese Hintergründe nicht zeichnen. Wähl einen einfachen.
+Este PC no puede hacer el vídeo del fondo.|This PC can't make the background video.|Este PC não consegue fazer o vídeo do fundo.|Ce PC ne peut pas créer la vidéo du fond.|Questo PC non può creare il video dello sfondo.|Dieser PC kann das Hintergrundvideo nicht erstellen.
+Este navegador no puede hacer el vídeo. Abre el programa con Edge o Chrome.|This browser can't make the video. Open the program with Edge or Chrome.|Este navegador não consegue fazer o vídeo. Abra o programa com o Edge ou o Chrome.|Ce navigateur ne peut pas créer la vidéo. Ouvre le programme avec Edge ou Chrome.|Questo browser non può creare il video. Apri il programma con Edge o Chrome.|Dieser Browser kann das Video nicht erstellen. Öffne das Programm mit Edge oder Chrome.
+Falta dibujar el fondo. Vuelve a pulsar el botón.|The background still has to be drawn. Click the button again.|Falta desenhar o fundo. Clique no botão de novo.|Le fond reste à dessiner. Clique à nouveau sur le bouton.|Manca da disegnare lo sfondo. Clicca di nuovo il pulsante.|Der Hintergrund fehlt noch. Klick noch mal auf den Knopf.
+Esa pieza del dashboard no vale.|That dashboard piece isn't valid.|Essa peça do dashboard não é válida.|Cet élément du dashboard n'est pas valide.|Quel pezzo della dashboard non è valido.|Dieses Dashboard-Teil ist ungültig.
+Galaxia|Galaxy|Galáxia|Galaxie|Galassia|Galaxie
+Órbita|Orbit|Órbita|Orbite|Orbita|Orbit
+Metal|Metal|Metal|Métal|Metallo|Metall
+3D real|Real 3D|3D real|3D réel|3D reale|Echtes 3D
+Vuelta completa|Full turn|Volta completa|Tour complet|Giro completo|Volle Drehung
+Peonza|Spinning top|Pião|Toupie|Trottola|Kreisel
+Voltereta|Somersault|Cambalhota|Culbute|Capriola|Salto
+Cámara en órbita|Orbiting camera|Câmara em órbita|Caméra en orbite|Camera in orbita|Kamera im Orbit
+Cifra a cifra|Digit by digit|Algarismo a algarismo|Chiffre par chiffre|Cifra per cifra|Ziffer für Ziffer
+Ola|Wave|Onda|Vague|Onda|Welle
+Cae y rebota|Drops and bounces|Cai e ressalta|Tombe et rebondit|Cade e rimbalza|Fällt und prallt ab
+Se acerca y se aleja|Moves in and out|Aproxima-se e afasta-se|S'approche et s'éloigne|Si avvicina e si allontana|Kommt näher und entfernt sich

@@ -114,6 +114,7 @@ class Comentarista:
         self.ultimo_parte = 0
         self.estado_banco = "frases de serie"
         self._personaje = None
+        self.urgente = False   # si lo que se está diciendo no puede esperar
 
     # --- frases -------------------------------------------------------------
     def cargar_banco(self, personalidad):
@@ -189,6 +190,7 @@ class Comentarista:
                 return None
             elegido = max(self.cola, key=lambda c: (c[0], -c[1]))
             self.cola.remove(elegido)
+            self.urgente = elegido[0] >= 3
             return elegido[2]
 
     def tocar_parte(self, nivel, vuelta):

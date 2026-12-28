@@ -12,7 +12,11 @@ AQUI = Path(__file__).parent
 LETRAS = {"velocidad": ("Velocidad", "Kanit-BlackItalic"), "clasica": ("Clásica", "RacingSansOne-Regular"), "estela": ("Estela", "FasterOne-Regular"), "comic": ("Cómic", "Bangers-Regular"),
           "pincel": ("Pincel", "Knewave-Regular"), "rotulador": ("Rotulador", "PermanentMarker-Regular"), "firma": ("Firma", "RockSalt-Regular"), "gorda": ("Gorda", "BowlbyOne-Regular"),
           "bloque": ("Bloque", "Bungee-Regular"), "plantilla": ("Plantilla", "BlackOpsOne-Regular"), "cuadrada": ("Cuadrada", "RussoOne-Regular"), "estrecha": ("Estrecha", "SquadaOne-Regular"),
-          "lineas": ("Líneas", "Monoton-Regular"), "afilada": ("Afilada", "Shojumaru-Regular"), "pintura": ("Pintura", "RubikWetPaint-Regular"), "futuro": ("Futuro", "Audiowide-Regular")}
+          "lineas": ("Líneas", "Monoton-Regular"), "afilada": ("Afilada", "Shojumaru-Regular"), "pintura": ("Pintura", "RubikWetPaint-Regular"), "futuro": ("Futuro", "Audiowide-Regular"),
+          "neones": ("Tubo", "BungeeShade-Regular"), "filo": ("Filo", "BungeeInline-Regular"), "cartel": ("Cartel", "Anton-Regular"), "digital": ("Digital", "Quantico-BoldItalic"), "ancha": ("Ancha", "Goldman-Bold"),
+          "pixel": ("Píxel", "PressStart2P-Regular"), "fallo": ("Interferencia", "RubikGlitch-Regular"), "metal": ("Metal", "MetalMania-Regular"), "oeste": ("Oeste", "Rye-Regular"), "deporte": ("Deporte", "FugazOne-Regular"),
+          "corte": ("Corte", "SairaStencilOne-Regular"), "tinta": ("Tinta", "Ultra-Regular"), "terror": ("Terror", "Nosifer-Regular"), "suave": ("Suave", "Sansita-BlackItalic"), "dados": ("Bloques", "Slackey-Regular"),
+          "circuito": ("Circuito", "Wallpoet-Regular"), "tebeo": ("Tebeo", "LuckiestGuy-Regular"), "espacio": ("Órbita", "ZenDots-Regular")}
 SIGNOS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÜÑÇÀÈÌÒÙÂÊÎÔÛÄÖÃÕ .-_'&!#/+"
 origen, destino = Path(sys.argv[1]), AQUI.parent / "prueba"
 medidas, licencias = {}, []

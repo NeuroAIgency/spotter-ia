@@ -7,6 +7,7 @@ import re
 import sys
 import threading
 import time
+from pathlib import Path
 
 import ajustes
 
@@ -27,6 +28,33 @@ def instalado():
         if any(os.path.isdir(os.path.join(raiz, c)) for c in carpetas):
             return programa
     return "windows"
+
+
+def carpeta_de_videos():
+    if sys.platform == "win32":
+        import winreg
+
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as clave:
+                return Path(os.path.expandvars(winreg.QueryValueEx(clave, "My Video")[0]))
+        except OSError:
+            pass
+    return Path.home() / "Videos"
+
+
+def video_nuevo(carpeta, desde):
+    """El último vídeo creado después de ese momento. NVIDIA los deja en una carpeta por juego y Windows en Captures: con dos niveles basta."""
+    mejor = None
+    for patron in ("*", "*/*", "*/*/*"):
+        for f in carpeta.glob(patron):
+            if f.suffix.lower() in (".mp4", ".mkv", ".mov"):
+                try:
+                    s = f.stat()
+                except OSError:
+                    continue
+                if s.st_mtime >= desde - 1 and (mejor is None or s.st_mtime > mejor[0]):
+                    mejor = (s.st_mtime, f, s.st_size)
+    return mejor and mejor[1:]
 
 
 def teclas(texto):
@@ -68,8 +96,10 @@ def pulsar(codigos):
 
 
 class Momentos:
-    def __init__(self, archivo, apretar=pulsar):
-        self.archivo, self._apretar = archivo, apretar
+    def __init__(self, archivo, apretar=pulsar, al_guardar=lambda desde, ruta: None, videos=None, paciencia=25):
+        self.archivo, self._apretar, self.al_guardar = archivo, apretar, al_guardar
+        self._videos, self._paciencia = videos or carpeta_de_videos, paciencia
+        self.video, self.aviso = "", ""
         g = ajustes.leer_json(archivo, {}, dict)
         self.ajuste = {**DE_SERIE, **{k: v for k, v in g.items() if k in DE_SERIE}}
         self._adelantos, self._pendiente, self._ultimo, self.guardados, self.error = [], None, -1e9, 0, ""
@@ -116,6 +146,9 @@ class Momentos:
             self._pendiente = None
             self.guardar(ahora)
 
+    def reciente(self, ahora):
+        return self.activo and ahora - self._ultimo < 20
+
     def guardar(self, ahora):
         """No bloquea: lo llama el bucle que vigila la pista."""
         if not self.activo:
@@ -126,15 +159,31 @@ class Momentos:
 
     def _guardar(self):
         try:
+            desde = time.time()
             self._apretar(teclas(self.tecla))
-            self.guardados, self.error = self.guardados + 1, ""
+            self.guardados, self.error, self.aviso = self.guardados + 1, "", "Tecla pulsada. Espero a ver si aparece el vídeo..."
             print(f"Clip: he pulsado {self.tecla} para guardar lo último.")
+            self._esperar(desde)
         except (ValueError, RuntimeError, OSError) as e:
             self.error = str(e)
             print("Clip:", e)
 
+    def _esperar(self, desde):
+        """Mira si el grabador ha dejado de verdad un vídeo, y espera a que termine de escribirlo."""
+        fin, antes = time.monotonic() + self._paciencia, None
+        while time.monotonic() < fin:
+            time.sleep(min(1.5, self._paciencia / 5))
+            visto = video_nuevo(self._videos(), desde)
+            if visto and visto == antes and visto[1] > 0:
+                self.video, self.aviso = str(visto[0]), f"Vídeo guardado: {visto[0].name}"
+                print(f"Clip guardado: {visto[0].name}")
+                return self.al_guardar(desde, visto[0])
+            antes = visto
+        self.aviso = "No veo ningún vídeo nuevo en tu carpeta Vídeos. Mira que tu grabador tenga la repetición activada. Si los guarda en otra carpeta, puede estar allí."
+        print("Clip: no ha aparecido ningún vídeo nuevo.")
+
     def estado(self):
-        return {**self.ajuste, "de_serie": PROGRAMAS.get(self.ajuste["programa"], ""), "todas": CUANDO, "guardados": self.guardados, "error": self.error, "instalado": self.instalado}
+        return {**self.ajuste, "de_serie": PROGRAMAS.get(self.ajuste["programa"], ""), "todas": CUANDO, "guardados": self.guardados, "error": self.error, "instalado": self.instalado, "aviso": self.aviso, "video": bool(self.video)}
 
 
 def lo_pide(texto):

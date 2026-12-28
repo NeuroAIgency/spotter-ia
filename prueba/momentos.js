@@ -11,7 +11,8 @@ function pintarMomentos(m) {
   $("clipAbrir").hidden = m.programa !== "windows"; $("clipMas").hidden = m.programa === "no"; poner("clipPasos", PASOS_CLIP[m.programa] || " ");
   cambio("clipCuando", m.cuando, c => c.replaceChildren(...Object.entries(m.todas).map(([k, n]) => { const l = el("label", null, "marca"), i = document.createElement("input"); i.type = "checkbox"; i.checked = m.cuando.includes(k);
     i.onchange = () => mandarClip({cuando: Object.keys(m.todas).filter(x => x === k ? i.checked : m.cuando.includes(x))}); l.append(i, el("span", n)); return l; })));
-  if (m.error) { poner("clipMensaje", m.error); $("clipMensaje").className = "aviso"; }
+  if (m.error || m.aviso) { poner("clipMensaje", m.error || m.aviso); $("clipMensaje").className = m.error || m.aviso.startsWith("No veo") ? "aviso" : m.aviso.startsWith("Vídeo") ? "ok" : "nota"; }
+  $("clipVer").hidden = !m.video;
 }
 async function mandarClip(datos, bien) {
   const r = await enviar("/api/revision", {que: "clips", ...datos}), x = await r.json().catch(() => ({})); poner("clipMensaje", x.error || bien || " "); $("clipMensaje").className = x.error ? "aviso" : "nota";
@@ -20,5 +21,5 @@ addEventListener("DOMContentLoaded", () => {
   $("clipPrograma").onchange = e => { mandarClip({programa: e.target.value}); e.target.blur(); };
   $("clipTecla").onchange = e => { mandarClip({tecla: e.target.value}); e.target.blur(); }; $("clipTecla").onkeydown = e => e.key === "Enter" && e.target.blur();
   $("clipAbrir").onclick = () => enviar("/api/accion", {que: "enlace", cual: "capturas"});
-  $("clipProbar").onclick = () => mandarClip({probar: true}, "Tecla pulsada. Mira si tu grabador dice que ha guardado un vídeo.");
+  $("clipProbar").onclick = () => mandarClip({probar: true}, "Tecla pulsada. Espero a ver si aparece el vídeo..."); $("clipVer").onclick = () => mandarClip({ver: true});
 });

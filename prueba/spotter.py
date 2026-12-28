@@ -5,6 +5,7 @@ import itertools
 import json
 import os
 import queue
+import random
 import sys
 import tempfile
 import threading
@@ -17,6 +18,7 @@ import numpy as np
 import ajustes
 import audio
 import botones
+import caja
 import ciego
 import comentarios
 import conduccion
@@ -47,7 +49,8 @@ AJUSTES_NIVEL = DATOS / "comentarios.txt"
 AJUSTES_MODOS = DATOS / "modos.json"
 ESCUCHANDO = threading.Event()
 PENSANDO = threading.Event()
-AVISANDO = threading.Event()  # el spotter está hablando: el ingeniero baja la voz
+AVISANDO = threading.Event()  # el spotter está hablando: el ingeniero se calla y sigue después
+PUENTES = ("Ahora sí, te lo cuento.", "Ya no hay peligro. Sigo.", "Vía libre. Te decía.")
 LISTO = threading.Event()  # ya ha cargado todo
 ENTENDIENDO = threading.Event()  # pasando a texto lo que ha dicho el piloto
 # Lo que está sonando ahora mismo, para que la pantalla se mueva con la voz.
@@ -83,6 +86,15 @@ CIEGO = ciego.Ciego(DATOS / "ciego.json", REGLAJE)
 REGLAJE.bloqueado = lambda: ciego.EN_PRUEBA if CIEGO.activa else ""
 PILOTO.a_ciegas = lambda: CIEGO.activa
 CLIPS = momentos.Momentos(DATOS / "clips.json")
+
+
+def pedir_video():
+    """Para la caja negra. Si acaba de guardarse un clip, ese mismo vale."""
+    return CLIPS.reciente(time.monotonic()) or CLIPS.guardar(time.monotonic())
+
+
+CAJA = caja.Caja(DATOS / "caja_negra", pedir_video)
+CLIPS.al_guardar = CAJA.con_video
 LITROS = {"pedidos": None, "hora": 0.0}
 
 INSTRUCCIONES = """Eres el ingeniero de pista de un piloto en un simulador y le hablas por radio.
@@ -321,7 +333,9 @@ class Avisos:
     def seguir_carrera(self, lector):
         ahora = time.monotonic()
         datos = (lector.datos or {}).get("NewData") or {}
-        PERCANCE.mirar(ahora, datos.get("SpeedKmh") or 0)
+        if PERCANCE.mirar(ahora, datos.get("SpeedKmh") or 0):
+            CAJA.suceso("contacto", ahora)
+        CAJA.apuntar(lector, ahora)
         if ahora - self.seguido < 0.25:
             return
         self.seguido = ahora
@@ -331,6 +345,7 @@ class Avisos:
         CLIPS.seguir(ahora)
         sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
         if PERCANCE.activo and not antes:
+            CAJA.suceso(next((s["tipo"] for s in sucesos if s["tipo"] in caja.MOTIVOS), ""), ahora, PERCANCE.impacto)
             COMENTARISTA.quitar(percance.CALLAR)
         if PERCANCE.activo or antes:
             CARRERA.olvidar_puestos(datos.get("Position"))
@@ -403,7 +418,7 @@ def nivel_comentarios():
 
 
 COMENTARISTA = comentarios.Comentarista(
-    DATOS, decir=lambda texto: decir(None, texto), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
+    DATOS, decir=lambda texto: decir(None, texto, urgente=COMENTARISTA.urgente, caduca=not COMENTARISTA.urgente), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
     ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
 
 
@@ -478,19 +493,20 @@ def con_volumen(audio, desde=1.0, hasta=1.0):
     return (onda * 32767).astype(np.int16).reshape(-1, 1)
 
 
-def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None):
-    """Reproduce a trozos, para que el volumen y el corte se noten al momento. voz = (quién, qué dice), para la pantalla."""
+def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None, ceder=None):
+    """Reproduce a trozos, para que el volumen y el corte se noten al momento. voz = (quién, qué dice), para la pantalla.
+    ceder: si se activa a medias, se calla y devuelve por dónde iba, para seguir después."""
     trozo, parte = frecuencia // 20, 1.0
     if voz:
         VOZ[voz[0]] = {"id": next(_voces), "quien": voz[0], "texto": voz[1], "dura": len(onda) / frecuencia, "cuadros": audio.huella(onda, frecuencia)}
     try:
-        _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {})
+        return _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {}, ceder)
     finally:
         if voz:
             VOZ[voz[0]] = None
 
 
-def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando):
+def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando, ceder=None):
     with AUDIO.salida(frecuencia, latencia) as salida:
         # Lo que se escribe ahora se oye cuando haya pasado por el altavoz.
         retraso = getattr(salida, "latency", 0) or 0
@@ -498,16 +514,80 @@ def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando):
         for i in range(0, len(onda), trozo):
             if cortar is not None and cortar.is_set():
                 break
-            # Solo el ingeniero, que es lo que se puede cortar, baja la voz mientras habla el spotter.
+            if ceder is not None and ceder.is_set() and len(onda) - i > 0.7 * frecuencia:
+                salida.write(con_volumen(onda[i:i + trozo], parte, 0.0))
+                return i
+            # Si solo le quedaba la última palabra, la termina bajito.
             nueva = 0.25 if cortar is not None and AVISANDO.is_set() else 1.0
             salida.write(con_volumen(onda[i:i + trozo], parte, nueva))
             parte = nueva
 
 
-def reproducir(ruta, texto=""):
+def leer_onda(ruta):
     with wave.open(str(ruta), "rb") as w:
-        audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
-        emitir(audio, w.getframerate(), cortar=CALLAR, voz=("ingeniero", texto))
+        return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16), w.getframerate()
+
+
+def coche_al_lado():
+    n = (LECTOR.datos or {}).get("NewData") or {} if LECTOR.jugando() and avisos_activos() else {}
+    return not n.get("IsInPitLane") and not n.get("IsInPit") and ((n.get("SpotterCarLeft") or 0) > 0 or (n.get("SpotterCarRight") or 0) > 0)
+
+
+def esperar_calma(urgente=False, tope=20):
+    """Hasta que el spotter calle y no haya nadie al lado. Lo urgente solo espera a que calle. Devuelve los segundos, o None si hay que callarse."""
+    desde = libre = time.monotonic()
+    while not CALLAR.is_set():
+        ahora = time.monotonic()
+        if AVISANDO.is_set() or not urgente and coche_al_lado() and ahora - desde < tope:
+            libre = None
+        elif libre is None:
+            libre = ahora
+        # «Libre» y otro coche al momento: medio segundo tranquilo antes de volver a hablar.
+        if libre is not None and (libre == desde or ahora - libre >= 0.5):
+            return ahora - desde
+        time.sleep(0.05)
+    return None
+
+
+def donde_seguir(onda, frecuencia, hasta):
+    """El principio de la frase que se quedó a medias: se busca el último silencio antes del corte."""
+    paso = frecuencia // 50
+    trozos = np.abs(onda[:hasta - hasta % paso].astype(np.float32)).reshape(-1, paso).mean(axis=1) if hasta >= paso else np.zeros(0)
+    callado = trozos < max(40.0, 0.06 * float(np.abs(onda.astype(np.float32)).mean() * 2))
+    seguidos, ultimo = 0, 0
+    for i, c in enumerate(callado):
+        seguidos = seguidos + 1 if c else 0
+        if seguidos >= 9:      # casi dos décimas: entre palabras no hay tanto
+            ultimo = i + 1
+    return max(ultimo * paso, hasta - 8 * frecuencia, 0)
+
+
+def reproducir(ruta, texto="", boca=None, urgente=False, caduca=False):
+    """El spotter manda: si avisa de algo, el ingeniero se calla y, cuando no hay peligro, sigue por donde iba.
+    caduca: un comentario suyo que ya no viene a cuento si ha tenido que esperar mucho."""
+    onda, frecuencia = leer_onda(ruta)
+    esperado, donde, resto = esperar_calma(urgente), 0, texto
+    while esperado is not None:
+        if caduca and esperado > 10:
+            return
+        if esperado > 2 or donde:
+            puente = Path(ruta).with_name("puente.wav")
+            frase = idioma.t(random.choice(PUENTES))
+            try:
+                sintetizar(boca, frase, puente)
+                if emitir(*leer_onda(puente), cortar=CALLAR, voz=("ingeniero", frase), ceder=AVISANDO) is not None:
+                    esperado = esperar_calma(urgente)
+                    continue
+            except Exception as e:
+                print("Sin la frase de enlace:", e)
+        corte = emitir(onda[donde:], frecuencia, cortar=CALLAR, voz=("ingeniero", resto), ceder=AVISANDO)
+        if corte is None:
+            return
+        donde = donde_seguir(onda, frecuencia, donde + corte)
+        # En pantalla, solo lo que queda por oír: lo que toca según lo que lleva sonado.
+        palabras = texto.split(" ")
+        resto = " ".join(palabras[min(len(palabras) - 1, round(len(palabras) * donde / max(1, len(onda)))):])
+        esperado = esperar_calma(urgente)
 
 
 _tono = threading.Lock()
@@ -635,6 +715,8 @@ def responder(boca, pregunta, crear=False):
         try:
             if CIEGO.activa and CIEGO.p["fase"] == "nota" and ciego.nota_de(pregunta):
                 texto = CIEGO.puntuar(ciego.nota_de(pregunta))
+            elif caja.lo_pide(pregunta):
+                texto = "Guardada. La tienes en la pestaña Telemetría." if CAJA.guardar() else "Todavía no tengo nada que guardar: sal a pista."
             elif momentos.lo_pide(pregunta):
                 texto = "Hecho, le he dado a guardar." if CLIPS.guardar(time.monotonic()) else "Los clips están sin activar. Se eligen en la pestaña Ingeniero, y si no tienes grabador, sirve el de Windows."
             else:
@@ -658,7 +740,7 @@ def responder(boca, pregunta, crear=False):
                 MENSAJE["pregunta"] = ""
 
 
-def decir(boca, texto, recordar=True, vigente=lambda: True):
+def decir(boca, texto, recordar=True, vigente=lambda: True, urgente=False, caduca=False):
     texto = idioma.t(texto)
     with HABLANDO, tempfile.TemporaryDirectory() as carpeta:
         # Si está con el botón pulsado, primero que termine de hablar él.
@@ -672,7 +754,7 @@ def decir(boca, texto, recordar=True, vigente=lambda: True):
         destino = Path(carpeta) / "voz.wav"
         sintetizar(boca, texto, destino)
         if vigente():
-            reproducir(destino, texto)
+            reproducir(destino, texto, boca, urgente, caduca)
 
 
 def pulsar(accion):
@@ -691,6 +773,8 @@ def pulsar(accion):
         CALLAR.set()
     elif accion == "clip":
         CLIPS.guardar(time.monotonic())
+    elif accion == "caja":
+        CAJA.guardar()
     elif accion in ("litros_mas", "litros_menos"):
         # Con una ruleta llegan muchos seguidos: se juntan y se manda uno solo al juego.
         base = LITROS["pedidos"] if LITROS["pedidos"] is not None else PARADA.puesta.get("litros") or 0

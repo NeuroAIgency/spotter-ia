@@ -21,7 +21,7 @@ function pintarReglajes(lista, aqui) {
 function filaDeVersion(v, antes, mejor) {
   const f = el("div", null, "version" + (mejor ? " mejor" : "")), que = el("div"), fin = el("div"), d = v.tiempo && antes ? v.tiempo - antes.tiempo : null, nombre = document.createElement("b"); nombre.textContent = v.nombre === "Base" ? T("Base") : v.nombre;
   que.append(el("div", v.id ? v.texto : "El reglaje con el que empezaste"));
-  if (v.id) que.append(el("div", [fecha(v.hora), T(`${v.vueltas || 0} vueltas`), v.pista && T(`asfalto a ${v.pista} °`)].filter(Boolean).join(" · "), "nota"));
+  if (v.id) que.append(el("div", [fecha(v.hora), T(`${v.vueltas || 0} vueltas`), v.pista && T(`asfalto a ${v.pista} °`).replace(" °", "\u00a0°")].filter(Boolean).join(" · "), "nota"));
   fin.append(el("div", v.escrito || "sin probar"), el("small", d === null ? " " : `${d < 0 ? "▼ −" : "▲ +"}${Math.abs(d).toFixed(2).replace(".", ",")} s`, d < 0 ? "ok" : d > 0 ? "alerta" : "nota"));
   let nota = el("span"); if (v.id) { nota = document.createElement("input"); nota.type = "text"; nota.maxLength = 300; nota.value = v.sensacion; nota.placeholder = T("¿Cómo lo notas?"); nota.setAttribute("aria-label", T("¿Cómo lo notas?")); nota.onchange = () => { enviar("/api/piloto", {que: "sensacion", id: v.id, texto: nota.value}); nota.blur(); }; nota.onkeydown = e => e.key === "Enter" && nota.blur(); }
   f.append(nombre, que, nota, fin); return f;

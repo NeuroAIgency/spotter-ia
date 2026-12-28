@@ -22,6 +22,7 @@ import numpy as np
 
 import actualizar
 import permisos
+import skins
 import sobre_juego
 import ajustes
 import botones
@@ -43,7 +44,7 @@ PAGINA = spotter.BASE / "panel.html"
 PADRE = int(os.environ.get("SPOTTER_PADRE", 0))
 TOKEN = os.environ.get("SPOTTER_TOKEN") or secrets.token_urlsafe(24)
 FICHA = spotter.DATOS / "motor.txt"
-ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE, "capturas": "ms-settings:gaming-gamedvr"}
+ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE, "capturas": "ms-settings:gaming-gamedvr", "skins": skins.WEB}
 
 
 DICHO = re.compile(r"^((?:Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \([\d.,]+ s\))?: )(.*)$", re.S)
@@ -61,6 +62,8 @@ class Registro:
         *completas, self.suelto = (self.suelto + texto).split("\n")
         nuevas = [DICHO.sub(lambda m: m[1] + idioma.t(m[2]), l) for l in completas if l.strip()]
         self.lineas.extend(nuevas)
+        for l in nuevas:
+            spotter.CAJA.linea(l)
         if nuevas:
             self.diario.anotar(nuevas)
         return len(texto)
@@ -445,11 +448,12 @@ def revisar(datos):
             tablero.quitar(spotter.DATOS)
         else:
             eleccion = eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"})
-            reiniciar = tablero.poner(spotter.DATOS, **eleccion)
+            tablero.poner(spotter.DATOS, **eleccion)
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
-            return {"reiniciar": reiniciar}
         return {}
     if datos.get("que") == "clips":
+        if datos.get("ver"):
+            return abrir_archivo(spotter.CLIPS.video)
         spotter.CLIPS.poner(datos)
         if datos.get("probar") and not spotter.CLIPS.guardar(time.monotonic()):
             raise ValueError("Elige antes con qué programa grabas.")
@@ -625,7 +629,7 @@ def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, anima
     limpio = lambda x, n: " ".join(str(x).split())[:n]
     return {"color": propio(color, 0, "#ffb000"), "color2": propio(color2, 1, "#2f6fd0"), "nombre": limpio(e.get("piloto") or spotter.PILOTO.nombre or "" if nombre is None else nombre, 18),
             "dorsal": limpio((e.get("dorsal") or "") if dorsal is None else dorsal, 3), "animado": animado not in (False, "0"),
-            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("fondo", tablero.FONDOS))},
+            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("textura", tablero.TEXTURAS), ("movimiento", {**tablero.MOVIMIENTOS_3D, **tablero.MOVIMIENTOS}), ("fondo", tablero.FONDOS))},
             "paginas": [p for p in tablero.PAGINAS if p in (paginas or tablero.PAGINAS)] or list(tablero.PAGINAS)}
 
 
@@ -675,6 +679,50 @@ def a_ciegas(datos):
         spotter.PILOTO.anotar_reglaje(c.p["detalle"])
     if texto:
         en_marcha(lambda: spotter.decir_y_apuntar(texto))
+
+
+def abrir_archivo(ruta):
+    if not ruta or not Path(ruta).exists():
+        raise ValueError("Ese archivo ya no está.")
+    if sys.platform == "win32":
+        os.startfile(ruta)
+    return {}
+
+
+def skins_de_otros(datos):
+    que = datos.get("que")
+    if que == "estado":
+        return {"puestas": SKINS.puestas(), "bajadas": SKINS.bajadas()}
+    if que == "bajada":
+        return SKINS.abrir_bajada(str(datos["nombre"]))
+    if que == "instalar":
+        return SKINS.instalar(datos["id"], datos["elegidas"])
+    if que == "cerrar":
+        SKINS.cerrar(datos["id"])
+    elif que == "quitar":
+        SKINS.quitar(datos["coche"], datos["skin"])
+    return {}
+
+
+def caja_negra(datos):
+    c, que = spotter.CAJA, datos.get("que")
+    if que == "guardar":
+        if not c.guardar():
+            raise ValueError("Todavía no tengo nada que guardar: sal a pista.")
+    elif que == "ajuste":
+        c.poner(datos)
+    elif que == "borrar":
+        c.borrar(str(datos["id"]))
+    elif que == "video":
+        return abrir_archivo(c.ruta_del_video(datos["id"]))
+    elif que == "carpeta":
+        return abrir_archivo(c.carpeta)
+    elif que == "csv":
+        nombre, texto = c.csv(str(datos["id"]))
+        archivo = informe.escritorio() / f"{nombre}.csv"
+        archivo.write_text(texto, encoding="utf-8-sig")
+        return {"mensaje": f"Guardado en el Escritorio: {archivo.name}"}
+    return {}
 
 
 def recordar(datos):
@@ -760,7 +808,7 @@ def estado(pestana):
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "familias": {m["familia"]: "letra_" + k for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "fondos": tablero.FONDOS}
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ)}
     if pestana == "piloto":
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
@@ -768,6 +816,8 @@ def estado(pestana):
         r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
         r["revision"] = {"filas": revision(), "version": informe.NOMBRE}
+    if pestana == "telemetria":
+        r["caja"] = spotter.CAJA.estado()
     if pestana == "telemetria" and spotter.LECTOR.datos:
         pares = {}
         plano(spotter.LECTOR.datos, "", pares)
@@ -783,11 +833,13 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/tablero.js", "/momentos.js", "/ciego.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
-DEL_EQUIPO = {"/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
+SKINS = skins.Skins(spotter.DATOS, TALLER)
+DEL_EQUIPO = {"/api/skinfoto": lambda q: SKINS.foto(q["id"], q["n"]),
+              "/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
               "/api/imagen": lambda q: TALLER.imagen(q["id"])}
 
 
@@ -844,6 +896,11 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta == "/api/tablero" and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
             return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(",")}))[0]).encode("utf-8"))
+        if ruta == "/api/caja" and self._autorizada(self.headers.get("X-Token")):
+            d = spotter.CAJA.leer(consulta.removeprefix("id="))
+            if d:
+                d["mapa"] = spotter.PILOTO.mapas.leer(d["juego"], d["circuito"], d["juego"] in ajustes.leer_json(spotter.DATOS / "espejos.json", [], list))
+            return self._responder(200 if d else 404, json.dumps(d).encode("utf-8"))
         if ruta == "/api/rivales" and self._autorizada(self.headers.get("X-Token")):
             return self._responder(200, json.dumps(conocidos()).encode("utf-8"))
         if ruta == "/api/circuito" and self._autorizada(self.headers.get("X-Token")):
@@ -867,6 +924,9 @@ class Peticion(BaseHTTPRequestHandler):
             return self._responder(200, idioma_js(), "text/javascript; charset=utf-8")
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
+        if ruta == "/api/tablerofoto" and self._autorizada(self.headers.get("X-Token")):
+            foto = spotter.DATOS / "tablero" / "textura.jpg"
+            return self._responder(200, foto.read_bytes(), "image/jpeg") if foto.is_file() else self._responder(204)
         if ruta.startswith("/letra_") and ruta[1:] in {m["archivo"] for m in tablero.LETRAS.values()} and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "font/ttf")
         if ruta == "/api/simple" and self._autorizada(self.headers.get("X-Token")):
@@ -901,6 +961,25 @@ class Peticion(BaseHTTPRequestHandler):
         except OSError:
             pass  # han cerrado la ventana
 
+    def _recibir_skin(self, largo, nombre):
+        """Va directa al disco: puede pesar cientos de megas."""
+        temporal = spotter.DATOS / f"skin_{secrets.token_hex(6)}.tmp"
+        try:
+            if not 0 < largo <= 1_000_000_000:
+                self.close_connection = True
+                raise ValueError("Ese archivo es demasiado grande.")
+            with open(temporal, "wb") as f:
+                while largo > 0 and (trozo := self.rfile.read(min(largo, 1 << 20))):
+                    f.write(trozo)
+                    largo -= len(trozo)
+            r = SKINS.abrir(temporal, nombre)
+        except (OSError, ValueError) as e:
+            print("Skins:", e)
+            r = {"error": str(e)}
+        finally:
+            temporal.unlink(missing_ok=True)
+        self._responder(200, json.dumps(r).encode("utf-8"))
+
     def do_POST(self):
         largo = int(self.headers.get("Content-Length") or 0)
         if self.path.startswith("/api/pintura?") and self._autorizada(self.headers.get("X-Token")):
@@ -914,6 +993,17 @@ class Peticion(BaseHTTPRequestHandler):
                 print("Equipo:", e)
                 self.close_connection = True
                 return self._responder(200, json.dumps({"error": str(e)}).encode("utf-8"))
+        if self.path.startswith("/api/tableropieza?") and self._autorizada(self.headers.get("X-Token")):
+            try:
+                if largo > 40_000_000:
+                    self.close_connection = True
+                    raise ValueError("Esa pieza del dashboard no vale.")
+                tablero.guardar_pieza(spotter.DATOS, urllib.parse.parse_qs(self.path.partition("?")[2]).get("n", [""])[0], self.rfile.read(largo))
+                return self._responder(200, b"{}")
+            except (OSError, ValueError) as e:
+                return self._responder(200, json.dumps({"error": str(e)}).encode("utf-8"))
+        if self.path.startswith("/api/skin?") and self._autorizada(self.headers.get("X-Token")):
+            return self._recibir_skin(largo, urllib.parse.parse_qs(self.path.partition("?")[2]).get("n", [""])[0])
         try:
             datos = json.loads(self.rfile.read(min(largo, 8_000_000)) or b"{}")
         except ValueError:
@@ -922,7 +1012,7 @@ class Peticion(BaseHTTPRequestHandler):
             self.server.adios = time.monotonic()
             return self._responder(204)
         rutas = {"/api/ajuste": ajustar, "/api/accion": accion, "/api/clon": clonado, "/api/boton": boton,
-                 "/api/piloto": recordar, "/api/ciego": a_ciegas, "/api/revision": revisar, "/api/equipo": hacer_equipo}
+                 "/api/piloto": recordar, "/api/ciego": a_ciegas, "/api/caja": caja_negra, "/api/skins": skins_de_otros, "/api/revision": revisar, "/api/equipo": hacer_equipo}
         if self.path not in rutas or not self._autorizada(self.headers.get("X-Token")):
             return self._responder(403)
         respuesta = None

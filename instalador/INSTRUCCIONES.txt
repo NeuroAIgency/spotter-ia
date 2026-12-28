@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v28122026.29beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.30beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -61,7 +61,7 @@ AVISOS DEL SPOTTER (al instante, sin gastar ChatGPT)
    Coche a la izquierda o a la derecha, a los dos lados, si sigue ahí cada 5 segundos, y libre.
    Bandera amarilla, pista despejada, azul, negra y de reparación. Gasolina para dos vueltas.
    "Vas rápido en boxes" y "Quita el limitador", en los juegos que dan ese dato.
-   Mientras avisa, el ingeniero baja la voz para que lo oigas.
+   El spotter manda: si avisa de algo mientras el ingeniero habla, el ingeniero se calla y sigue cuando ya no hay nadie al lado.
 
 SI TE DAN UN GOLPE O TE SALES (en carrera)
    Primero se ocupa de ti y del coche, y no te canta los puestos uno a uno. Si te quedas parado, te avisa de si viene alguien y de cuándo
@@ -79,7 +79,7 @@ SIN CHATGPT
 Carrera      Tus datos en directo, a quién tienes delante y detrás, el plan de paradas y lo que os decís por radio.
              Sin juego abierto, te dice qué falta para empezar.
 Rivales      Clasificación, distancias y tiempos de todos, y contra quién has corrido otras veces.
-Telemetría   Todo lo que manda SimHub, con buscador.
+Telemetría   La caja negra, y todo lo que manda SimHub, con buscador.
 Coche        Cómo va el coche, dónde pierdes tiempo, el reglaje y cómo ha ido evolucionando.
 Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
 Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
@@ -274,7 +274,13 @@ CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado:
       Otro      Cualquiera con una tecla para guardar la repetición, como OBS
    Tú eliges cuándo: dos adelantamientos seguidos en menos de 30 segundos, cualquier adelantamiento, récord, podio o un golpe.
    También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el clip". Deja 45 segundos entre clips.
-   Pulsa "Probar" con el juego abierto y mira si tu grabador avisa. El programa no puede saber si el vídeo se guardó.
+   Pulsa "Probar" con el juego abierto: te dice si ha aparecido el vídeo en tu carpeta Vídeos. Si tu grabador usa otra, no lo verá.
+
+CAJA NEGRA (pestaña Telemetría)
+   Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.
+   Si te dan un golpe o te sales, los guarda en tu PC con unos segundos de después. También con "Guardar ahora", con un botón o
+   diciendo "guarda la caja negra". Pulsa Ver para repasarlo segundo a segundo, con la radio al lado. Se puede llevar a Excel.
+   El vídeo solo va si has elegido un grabador en Clips. Conserva las 25 últimas automáticas; las que guardas tú no se borran solas.
 
 
 8. WIDGETS Y DASHBOARDS EN DASH STUDIO
@@ -282,10 +288,12 @@ CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado:
 EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    Seis páginas: carrera, coche, rivales, mapa, ingeniero (con botones para tocar) y rally. Abajo, siempre, lo último que te ha dicho.
    Cuando no hay juego, sale tu pantalla de espera: tu dorsal, tu nombre y un fondo con tus colores en movimiento.
-   Hay 16 letras para el dorsal y para el nombre, cinco estilos (sombra, contorno, relieve...) y siete fondos.
+   34 letras, 12 estilos para el dorsal (3D, neón, placa...), 20 texturas por dentro (cromo, carbono, fuego, o una imagen tuya),
+   siete movimientos y diez fondos animados. Todo sale con tus dos colores. Hay siete fondos más sencillos por si tu PC va justo.
+   Con el estilo "3D real" el dorsal es un sólido que gira en el espacio, con ocho movimientos propios (vuelta, voltereta, ola...).
    1. Pon tu nombre, tu dorsal, tus dos colores y las páginas que quieras. Lo ves ahí mismo, con datos de ejemplo.
       Si ya tienes equipo en la pestaña Equipo, coge de ahí el nombre, el dorsal y los colores. El movimiento se puede quitar.
-   2. Pulsa "Ponerlo en SimHub". Si has elegido una letra nueva, o no sale en Dash Studio, cierra SimHub y vuelve a abrirlo.
+   2. Pulsa "Ponerlo en SimHub". Dibuja el fondo como un vídeo, y tarda unos segundos. Si no sale en Dash Studio, reinicia SimHub.
    3. En Dash Studio busca "Spotter IA - Dashboard" y ábrelo en la pantalla que quieras.
       En el móvil o una tableta, con el mismo wifi: abre en su navegador la dirección que sale en la pestaña y búscalo en "Quick run".
    Donde el juego no da un dato, sale un guion. Si cambias de idioma, vuelve a ponerlo para que cambien los letreros.
@@ -399,6 +407,11 @@ TEN EN CUENTA
    En línea, los demás solo ven tu skin si también la tienen: pásales la carpeta, que está en content\cars\(coche)\skins.
    Algunos coches usan el mismo trozo de pintura en los dos costados. Ahí no se ponen textos ni imágenes: en uno saldrían del revés.
    Los coches que su autor ha protegido no se pueden pintar. Te lo dice.
+
+SKINS DE OTROS (abajo, en la pestaña Equipo)
+   Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche. "Buscar skins en OverTake" te abre su web: baja la
+   que quieras y, al volver, sale en la lista. Si el archivo no dice de qué coche es, lo deduce por sus texturas y te pide que lo mires.
+   Solo saca imágenes y fichas de skin, nunca programas, y no pisa ninguna que ya tengas. Después elígela en el menú del coche.
 
 
 11. RALLY

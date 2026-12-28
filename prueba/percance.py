@@ -18,24 +18,25 @@ class Percance:
         self.sesion, self.desde, self.puesto = sesion, None, None
         self._velocidades, self._puestos = collections.deque(maxlen=60), collections.deque(maxlen=160)
         self._lento = self._rodando = None
-        self._trafico, self._rapido, self._hasta, self._impacto = None, -1e9, -1e9, -1e9
+        self._trafico, self._rapido, self._hasta, self.impacto = None, -1e9, -1e9, -1e9
 
     @property
     def activo(self):
         return self.desde is not None
 
     def mirar(self, ahora, v):
-        """En cada lectura, no cuatro veces por segundo: un golpe dura un instante.
+        """En cada lectura, no cuatro veces por segundo: un golpe dura un instante. Devuelve si acaba de haber uno.
         Busca un cambio de velocidad que ni el motor ni los frenos pueden dar: contra algo, o empujado por detrás."""
         self._velocidades.append((ahora, v))
         despues = ahora
         for t, antes in list(reversed(self._velocidades))[1:]:
             if despues - t > 0.16 or ahora - t > 0.27:   # con un hueco en los datos no se puede saber
-                return
+                return False
             despues = t
             if ahora - t >= 0.09 and (antes - v > 55 or v - antes > 20 and antes > 50) and abs(antes - v) < 160:
-                self._impacto = ahora
-                return
+                nuevo, self.impacto = ahora - self.impacto > 1, ahora
+                return nuevo
+        return False
 
     def _viene_alguien(self, lector, n, ritmo):
         """Si el primero que llega por detrás pasa por aquí en unos segundos. Se cuenta por sitio en la pista: con el coche parado, las distancias en segundos engañan."""
@@ -66,7 +67,7 @@ class Percance:
         if v > 80:
             self._rapido = ahora
         roto = any(s["tipo"] == "golpe" for s in sucesos)
-        golpe = roto or ahora - self._impacto < 0.6
+        golpe = roto or ahora - self.impacto < 0.6
         if not self.activo:
             # Muy por debajo de lo normal ahí, cuando hace nada iba lanzado: se ha salido, ha trompeado o está cruzado.
             lento = ahora - self._rapido < 12 and (v < 30 or esperada and v < 0.4 * esperada and esperada > 70)
