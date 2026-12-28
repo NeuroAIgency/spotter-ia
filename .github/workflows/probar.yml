@@ -3,7 +3,7 @@ on: push
 permissions: {contents: read}
 jobs:
   windows:
-    strategy: {fail-fast: false, matrix: {so: [windows-11-arm, windows-latest]}}
+    strategy: {fail-fast: false, matrix: {so: [windows-latest]}}
     runs-on: ${{ matrix.so }}
     timeout-minutes: 45
     steps:
@@ -46,7 +46,7 @@ jobs:
           Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker,msoobe,oobe* -ErrorAction SilentlyContinue | ForEach-Object { "quito $($_.Name)"; $_ | Stop-Process -Force }; Start-Sleep 4
           python fotos.py
           python -c "import pyautogui as p,time; p.FAILSAFE=False; p.click(169,250); time.sleep(8); p.screenshot(r'C:\fotos\simhub.png')"
-          Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'Spotter|Prueba|djson|ERROR|xception' | Select-Object -Last 60
+          Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'Spotter|Prueba|djson|ERROR|xception|formula|expression' | Select-Object -Last 90
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "fotos-${{ matrix.so }}", path: C:\fotos}

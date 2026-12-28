@@ -1,11 +1,31 @@
-import sys, os, json; from pathlib import Path
-D = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA"; sys.path.insert(0, str(D / "app")); import tablero as t, sobre_juego as s
+import sys, os, json, re; from pathlib import Path
+D = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA"; sys.path.insert(0, str(D / "app")); import tablero as t, casillas as k, sobre_juego as s
 for n in ("fondo.jpg", "fondo.webm", "fondo.mp4"): t.guardar_pieza(D, n, (Path("media") / n).read_bytes())
-print("Spotter reinicio:", t.poner(D, nombre="Manu Hidrx", dorsal="27", fondo="tunel", estilo="contorno", letra_dorsal="clasica")); c = t.carpeta_de_simhub(D)
-print("Spotter archivos:", sorted(f.name for f in (c / "DashTemplates" / t.NOMBRE).rglob("*") if f.is_file()))
-# En el escritorio, con el mismo motor que usan las pantallas de verdad: como si fuera un overlay que arranca solo.
-f = c / "DashTemplates" / t.NOMBRE / (t.NOMBRE + ".djson"); d = json.loads(f.read_text(encoding="utf-8")); d["Screens"][0]["InGameScreen"] = True; f.write_text(json.dumps(d), encoding="utf-8")
-s._escribir(c / "OverlayLayouts" / "Prueba.olayout", {"OverlayLayoutParts": [{"DashboardName": f"DashTemplates\\{t.NOMBRE}\\{t.NOMBRE}.djson", "Left": 150.0, "Top": 150.0, "Width": 800.0, "Height": 480.0, "Placed": True, "Transparent": False}], "AutoMode": 1})
+c = t.carpeta_de_simhub(D); print("Spotter pone:", t.poner(D, nombre="Manu Hidrx", dorsal="27", fondo="tunel"))
+# El motor, con un esquema de paradas de mentira: en esta máquina no hay carrera.
+v = D / "app" / "ventana.py"; x = v.read_text(encoding="utf-8"); a = "def resumen_simple():\n"; assert x.count(a) == 1
+v.write_text(x.replace(a, '''def esquema_para_simhub(ahora):
+    return {"EsquemaAqui": 26, "Plan1": "Tu plan|+1,7 s|P5|1|26,75,;75,100,1|75,V15 · 13 L", "Plan2": "Parar antes|0 s|P4|0|26,40,;40,100,1|40,V8 · 13 L", "Plan3": "Apurar|+3,0 s|P6|0|26,85,;85,100,1|85,V17 · 13 L", "Plan4": "Dos paradas|+32,1 s|P9|0|26,45,;45,70,1;70,100,1|45,V9 · 3 L;70,V14 · 10 L", "EsquemaALaVista": 1}
+
+
+''' + a), encoding="utf-8")
+paginas, falta = [], list(k.WIDGETS)
+while falta:
+    p = []
+    for w in list(falta):
+        m = k.WIDGETS[w]
+        for y in range(k.FILAS - m["h"] + 1):
+            for x in range(k.COLUMNAS - m["w"] + 1):
+                z = [w, x, y, m["w"], m["h"]]
+                if len(p) < 24 and w in falta and not any(z[1] < o[1] + o[3] and o[1] < z[1] + z[3] and z[2] < o[2] + o[4] and o[2] < z[2] + z[4] for o in p): p.append(z); falta.remove(w)
+    paginas.append(p)
+def guarda(nombre, pid, propias, **mas):
+    d, f = t.crear(paginas=[pid], propias=propias, dorsal="27", nombre="Hidrx", **mas); q = d["Screens"][1]; q.update(InGameScreen=True, IdleScreen=True); d["Screens"] = [q]; f.update(Title=nombre, ScreenCount=1.0, InGameScreensIndexs=[0], IdleScreensIndexs=[0], MainPreviewIndex=0); d["Metadata"] = f; d["Id"] = "00000000-0000-0000-0000-%012d" % (abs(hash(nombre)) % 10**12)
+    e = c / "DashTemplates" / nombre; e.mkdir(exist_ok=True); s._escribir(e / (nombre + ".djson"), d); s._escribir(e / (nombre + ".djson.metadata"), f)
+for i, p in enumerate(paginas): guarda(f"Prueba W{i}", "m1", k.limpiar([{"id": "m1", "nombre": "x", "piezas": p}]), paradas_solas=False, tema=list(t.TEMAS)[i % 7], cambio=list(t.CAMBIOS)[i % 4])
+guarda("Prueba Paradas", "carrera", []); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
+Path("paginas.txt").write_text("\n".join([f"Prueba W{i}" for i in range(len(paginas))] + ["Prueba Paradas", "Prueba Carrera", "Prueba Resistencia"])); print("Spotter paginas", len(paginas))
+s._escribir(c / "OverlayLayouts" / "Prueba.olayout", {"OverlayLayoutParts": [{"DashboardName": f"DashTemplates\\{n}\\{n}.djson", "Left": x, "Top": 20.0, "Width": 500.0, "Height": 300.0, "Placed": True, "Transparent": False} for n, x in (("Prueba Paradas", 10.0), ("Prueba Resistencia", 515.0))], "AutoMode": 1})
 for f in (c / "PluginsData" / "Common").glob("DashStudioSettings*.json"):
     try: d = json.loads(f.read_text(encoding="utf-8-sig"))
     except ValueError: continue
