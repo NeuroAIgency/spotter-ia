@@ -1,15 +1,26 @@
-# Overlay de verdad, con las condiciones siempre ciertas para poder verlo sin un juego.
-import sys, os, json; from pathlib import Path
-D = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA"; sys.path.insert(0, str(D / "app")); import sobre_juego as s, permisos
-print("pantalla", s.pantalla(), "| elevado", permisos.como_administrador()); s.poner(D, "normal"); c = s.carpeta_de_simhub(D); print("simhub", c, "| puesto", s.puesto(D))
-if len(sys.argv) > 1:
-    for n in (s.IZQUIERDA, s.DERECHA, s.BANDERA):
-        f = c / "DashTemplates" / n / (n + ".djson"); d = json.loads(f.read_text(encoding="utf-8"))
-        for p in d["Screens"][0]["Items"]: p["Bindings"]["Visible"]["Formula"]["Expression"] = "isnull([DataCorePlugin.GameData.NewData.Flag_Yellow],0)>=0" if "Flag" not in p["Name"] or "Yellow" in p["Name"] else "isnull([DataCorePlugin.GameData.NewData.Flag_Blue],0)>0"
-        f.write_text(json.dumps(d), encoding="utf-8")
-    f = c / "OverlayLayouts" / (s.NOMBRE + ".olayout"); d = json.loads(f.read_text(encoding="utf-8")); d["AutoMode"] = 1; f.write_text(json.dumps(d), encoding="utf-8")
-    for f in (c / "PluginsData" / "Common").glob("DashStudioSettings*.json"):
-        try: d = json.loads(f.read_text(encoding="utf-8-sig"))
-        except ValueError: continue
-        print(f.name, list(d)[:45])
-        if "LayoutParameters" in d: d["LayoutParameters"] = d["LayoutParameters"] or {}; d["LayoutParameters"][s.NOMBRE] = {"AutoStart": True, "GameParameters": {}}; f.write_text(json.dumps(d), encoding="utf-8"); print("  autoarranque puesto")
+# Nuestro dashboard en SimHub de verdad. A: tal cual, sin juego. B: con números puestos a mano en vez de los datos del juego, para probar cada fórmula.
+import sys, os, json, re, copy; from pathlib import Path
+D = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA"; sys.path.insert(0, str(D / "app")); import tablero as t
+t.poner(D); c = t.carpeta_de_simhub(D); print("puesto", t.puesto(D)); base, ficha = t.crear()
+V = {"Rpms": "6200", "CarSettings_MaxRPM": "8000", "Gear": "'4'", "SpeedLocal": "187.4", "SpeedLocalUnit": "'KMH'", "Position": "4", "OpponentsCount": "22", "CurrentLap": "7", "TotalLaps": "20", "Fuel": "22.34", "TrackPositionPercent": "0.62",
+     "TCLevel": "3", "ABSLevel": "2", "BrakeBias": "56.5", "WaterTemperature": "92.3", "OilTemperature": "104.1", "RoadTemperature": "31.2", "SpotterCarLeft": "0", "SpotterCarRight": "0"}
+def lit(m):
+    g, n = m.groups()
+    if g == "DataCorePlugin.GameData.NewData":
+        if n.endswith("LapTime"): return "secondstotimespan(108.32)"
+        if n.startswith("Flag_"): return "0"
+        for k, v in (("TyreTemperature", "88.4"), ("TyreWear", "86.2"), ("TyrePressure", "27.43"), ("BrakeTemperature", "410.2")):
+            if n.startswith(k): return v
+        return V[n]
+    if g == "DataCorePlugin.Computed": return {"Fuel_RemainingLaps": "7.63", "Fuel_LitersPerLap": "2.9"}[n]
+    if g == "PersistantTrackerPlugin": return "(0-0.184)"
+    return {"HayQueParar": "1", "VueltaDeParada": "12", "Repostar": "21", "PuestoConGomas": "6", "PuestoSinGomas": "5", "Nota": "83", "Estado": "'hablando'"}.get(n, "'texto de " + n + "'")
+def cambiar(x, f):
+    if isinstance(x, dict): return {k: (f(v) if k == "Expression" else cambiar(v, f)) for k, v in x.items()}
+    return [cambiar(v, f) for v in x] if isinstance(x, list) else x
+poner = lambda s: re.sub(r"\[([A-Za-z.]+)\.(\w+)\]", lit, s)
+for letra, f in (("A", lambda s: s), ("B", poner), ("C", lambda s: poner(s).replace("isnull(0,0)>0", "1>0") if "0,0)>0" in poner(s) else poner(s))):
+    for i, p in enumerate(base["Screens"]):
+        d = copy.deepcopy(base); s = cambiar(p, f); s["IdleScreen"] = s["InGameScreen"] = True; d["Screens"] = [s]; n = f"Prueba {letra}{i}"
+        fi = {**ficha, "Title": n, "ScreenCount": 1.0, "InGameScreensIndexs": [0], "IdleScreensIndexs": [0], "MainPreviewIndex": 0}; d["Metadata"] = fi; d["Id"] = d["Id"][:-2] + f"{'ABC'.index(letra)}{i}"
+        t._escribir(c / "DashTemplates" / n / (n + ".djson"), d); t._escribir(c / "DashTemplates" / n / (n + ".djson.metadata"), fi)

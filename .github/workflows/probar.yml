@@ -31,16 +31,15 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $py = "$env:LOCALAPPDATA\SpotterIA\entorno\Scripts\python.exe"; $s = "${env:ProgramFiles(x86)}\SimHub"
-          python -m pip install -q pyautogui pillow
+          $py = "$env:LOCALAPPDATA\SpotterIA\entorno\Scripts\python.exe"; $s = "${env:ProgramFiles(x86)}\SimHub"; mkdir C:\fotos -Force | Out-Null
+          python -m pip install -q pyautogui pillow playwright
           python primero.py
-          & $py mostrar.py; Start-Sleep 4
           & "$s\SimHubWPF.exe" -exit; Start-Sleep 12; Get-Process SimHubWPF -ErrorAction SilentlyContinue | Stop-Process -Force
-          & $py mostrar.py ver
+          & $py mostrar.py
           Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 60
-          python pestanas.py
-          Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'overlay|Spotter|olayout|djson|ERROR' | Select-Object -Last 40
-          Get-ChildItem "$env:LOCALAPPDATA\SpotterIA" -Filter *.txt | Select-Object -ExpandProperty Name
+          python fotos.py
+          python -c "import pyautogui as p,time; p.FAILSAFE=False; p.click(169,250); time.sleep(8); p.screenshot(r'C:\fotos\simhub.png')"
+          Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'Spotter|Prueba|djson|ERROR|xception' | Select-Object -Last 60
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: fotos, path: C:\fotos}
