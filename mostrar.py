@@ -21,12 +21,6 @@ while falta:
     paginas.append(p)
 def guarda(nombre, pid, propias, **mas):
     d, f = t.crear(paginas=[pid], propias=propias, dorsal="27", nombre="Hidrx", **mas); q = d["Screens"][1]; q.update(InGameScreen=True, IdleScreen=True); d["Screens"] = [q]; f.update(Title=nombre, ScreenCount=1.0, InGameScreensIndexs=[0], IdleScreensIndexs=[0], MainPreviewIndex=0); d["Metadata"] = f; d["Id"] = "00000000-0000-0000-0000-%012d" % (abs(hash(nombre)) % 10**12)
-    n = int(nombre[8:]) if nombre[8:].isdigit() else -1
-    if n == 0: q.pop("ScreenEnabledExpression", None)
-    if n == 2: q["ScreenEnabledExpression"] = {"Expression": "1"}
-    if n == 3: q["ScreenEnabledExpression"] = {"Expression": "if(isnull([SpotterPlugin.PaginaPedida],0)=0,1,0)"}
-    if n == 4: q["ScreenEnabledExpression"] = {"Expression": "return 1;", "Interpreter": 1}
-    if n > 4 or n < 0: q.pop("ScreenEnabledExpression", None)
     e = c / "DashTemplates" / nombre; e.mkdir(exist_ok=True); s._escribir(e / (nombre + ".djson"), d); s._escribir(e / (nombre + ".djson.metadata"), f)
 for i, p in enumerate(paginas): guarda(f"Prueba W{i}", "m1", k.limpiar([{"id": "m1", "nombre": "x", "piezas": p}]), paradas_solas=False, tema=list(t.TEMAS)[i % 7], cambio=list(t.CAMBIOS)[i % 4])
 # Pedir una página: el archivo pagina.txt hace de ingeniero.
@@ -42,7 +36,7 @@ d, f = t.crear(paginas=["mr", "coche", "rivales"], propias=[{"id": "mr", "nombre
 d["Screens"] = d["Screens"][1:]
 for q in d["Screens"]: q.update(InGameScreen=True, IdleScreen=True)
 f.update(Title="Prueba Paginas", ScreenCount=3.0, InGameScreensIndexs=[0, 1, 2], IdleScreensIndexs=[0, 1, 2], MainPreviewIndex=0); d["Metadata"] = f; d["Id"] = "00000000-0000-0000-0000-000000003636"
-e = c / "DashTemplates" / "Prueba Paginas"; e.mkdir(exist_ok=True); t._imagenes(e, d, {x.name: x.read_bytes() for x in Path("media").glob("sim_*.png")}); s._escribir(e / "Prueba Paginas.djson", d); s._escribir(e / "Prueba Paginas.djson.metadata", f)
+e = c / "DashTemplates" / "Prueba Paginas"; e.mkdir(exist_ok=True); t._imagenes(e, d, {x.name: x.read_bytes() for x in Path("media").glob("sim_*.png")}); (e / (t.NOMBRE + ".djson.ressources")).replace(e / "Prueba Paginas.djson.ressources"); s._escribir(e / "Prueba Paginas.djson", d); s._escribir(e / "Prueba Paginas.djson.metadata", f)
 guarda("Prueba Paradas", "carrera", []); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
 Path("paginas.txt").write_text("\n".join([f"Prueba W{i}" for i in range(len(paginas))] + ["Prueba Paradas", "Prueba Carrera", "Prueba Resistencia"])); print("Spotter paginas", len(paginas))
 s._escribir(c / "OverlayLayouts" / "Prueba.olayout", {"OverlayLayoutParts": [{"DashboardName": f"DashTemplates\\{n}\\{n}.djson", "Left": x, "Top": 20.0, "Width": 500.0, "Height": 300.0, "Placed": True, "Transparent": False} for n, x in (("Prueba Paradas", 10.0), ("Prueba Resistencia", 515.0))], "AutoMode": 1})
