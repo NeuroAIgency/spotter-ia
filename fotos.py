@@ -9,6 +9,8 @@ with sync_playwright() as p:
         q = b.new_page(viewport={"width": 800, "height": 480}); q.goto("http://127.0.0.1:8888/Dash#" + urllib.parse.quote(n)); time.sleep(7); q.screenshot(path=rf"C:\fotos\p{i:02d}.png")
         if n == "Prueba Paradas": q.mouse.click(300, 160); time.sleep(1); q.screenshot(path=r"C:\fotos\toque.png")
         q.close()
+    import os; P = Path(os.environ["LOCALAPPDATA"]) / "SpotterIA" / "pagina.txt"; q = b.new_page(viewport={"width": 800, "height": 480}); q.goto("http://127.0.0.1:8888/Dash#" + urllib.parse.quote("Prueba Paginas")); time.sleep(9); q.screenshot(path=r"C:\fotos\pag_0.png")
+    for i, cual in enumerate((3, 0, 2, 0, 1, 0), 1): P.write_text(str(cual)); time.sleep(4); q.screenshot(path=rf"C:\fotos\pag_{i}_pido{cual}.png")
     b.close()
 import urllib.request
 try: print("Spotter motor", [l for l in Path.home().joinpath("AppData/Local/SpotterIA/registro.txt").read_text(encoding="utf-8").split("\n")[-12:]])
