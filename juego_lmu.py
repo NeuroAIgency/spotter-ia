@@ -38,12 +38,16 @@ if __name__ == "__main__":
     import mmap, time, math
     print("Spotter lmu tam", sizeof(SharedMemoryObjectOut), flush=True)
     M = mmap.mmap(-1, sizeof(SharedMemoryObjectOut), tagname="LMU_Data"); d = SharedMemoryObjectOut.from_buffer(M)
+    # SimHub no se cree que el juego esté en marcha sin la memoria del complemento antiguo, aunque los datos los saque de la nueva.
+    VIEJAS = [mmap.mmap(-1, 4_000_000, tagname="$rFactor2SMMP_" + n + "$") for n in ("Telemetry", "Scoring", "Rules", "Extended", "ForceFeedback", "Graphics")]; vez = 0
     def pon(a, s):
         for i, b in enumerate(s.encode()[:len(a) - 1] + b"\0"): a[i] = b
     LARGO, t0 = 5000.0, time.time(); g, s, v = d.generic, d.scoring.scoringInfo, d.telemetry
     d.generic.gameVersion = 13; pon(s.mTrackName, "Circuit de Barcelona"); s.mSession = 10; s.mMaxLaps = 20; s.mEndET = 0; s.mLapDist = LARGO; s.mNumVehicles = 2; s.mGamePhase = 5; s.mInRealtime = 1; pon(s.mPlayerName, "Hidrx"); s.mAmbientTemp = 22; s.mTrackTemp = 30; s.mSessionTimeRemaining = 3000
     v.activeVehicles = 2; v.playerVehicleIdx = 0; v.playerHasVehicle = 1
     while time.time() - t0 < 110:
+        vez += 1
+        for v_ in VIEJAS: v_[0:8] = vez.to_bytes(4, "little") * 2
         t = time.time() - t0; dist = 62.0 * t; vuelta = int(dist // LARGO); s.mCurrentET = t
         for k in (0, 1):
             x, y = v.telemInfo[k], d.scoring.vehScoringInfo[k]; x.mID = y.mID = 7 + k; nombre = ("Hidrx Racing 2025 #27:LM", "Otro Equipo 2025 #8:LM")[k]; pon(x.mVehicleName, nombre); pon(y.mVehicleName, nombre); pon(x.mTrackName, "Circuit de Barcelona"); pon(y.mDriverName, ("Hidrx", "Rival")[k]); pon(y.mVehicleClass, "GT3"); y.mIsPlayer = 1 - k; y.mPlace = 1 + k
