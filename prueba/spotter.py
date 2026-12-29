@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+import acrally
 import ajustes
 import audio
 import banco
@@ -30,6 +31,7 @@ import detalles
 import emociones
 import estrategia
 import fiable
+import garaje
 import idioma
 import inmersion
 import nube
@@ -105,6 +107,9 @@ PILOTO.a_ciegas = lambda: CIEGO.activa
 CLIPS = momentos.Momentos(DATOS / "clips.json")
 FIABLE = fiable.Fiable(DATOS / "juegos.json")
 LECTOR.limpiar = FIABLE.limpiar
+RALLY_AC = acrally.Completar(DATOS / "tramos_rally.json")
+LECTOR.completar = RALLY_AC.completar
+GARAJE = REGLAJE.garaje = garaje.Garaje(DATOS)
 CARRERA.fiable = lambda dato: FIABLE.como(dato) != "tirones"
 CARACTER = caracter.Caracter(DATOS / "caracter.json", PILOTO._sql)
 SALIDA = inmersion.Salida(DATOS / "salidas.json")
@@ -1037,12 +1042,17 @@ def en_assetto(lector):
     return (lector.datos.get("GameName") or "").lower() == "assettocorsa"
 
 
+def se_lee(lector):
+    """Si en este juego se sabe qué reglaje lleva."""
+    return en_assetto(lector) or acrally.es(lector.datos.get("GameName"))
+
+
 def apuntar_en_su_reglaje(lector, clave, vuelta):
     """Qué reglaje llevaba en esa vuelta: el que se lee del juego o, si no se puede, lo último que haya apuntado hoy."""
     if clave != PROBADOS.clave:
         MEDIDO.clear()
         EMPEORAN.clear()
-    lleva = REGLAJE.lleva() if en_assetto(lector) else None
+    lleva = REGLAJE.lleva() if se_lee(lector) else None
     n, ficha = lector.datos["NewData"], ()
     if lleva:
         valores, ficha = lleva
@@ -1104,7 +1114,7 @@ def que_reglaje_fue_mejor(preguntado=True):
     if not PILOTO.actual:
         return "Sal a pista primero, que sepa qué coche llevas y dónde." if preguntado else ""
     clave = PILOTO.actual["clave"][1:4]
-    m, lleva = PROBADOS.mejor(*clave, LECTOR.rally), REGLAJE.lleva() if en_assetto(LECTOR) else None
+    m, lleva = PROBADOS.mejor(*clave, LECTOR.rally), REGLAJE.lleva() if se_lee(LECTOR) else None
     if m:
         puesto, pista = bool(lleva) and probados.huella(lleva[0]) == m["huella"], (LECTOR.datos["NewData"].get("RoadTemperature") or 0) if LECTOR.jugando() else 0
         texto = probados.al_llegar(m, puesto, clave[2], simhub.hablado, piloto.memoria.hace(time.time() - m["hora"]), pista, bool(m["valores"] and lleva and not en_carrera(LECTOR)))
@@ -1511,6 +1521,8 @@ def seguir_reglaje():
         time.sleep(1)
         try:
             puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
+            GARAJE.ver(LECTOR.datos)
+            GARAJE.seguir()
             if LECTOR.jugando():
                 REGLAJE.lleva()   # para saber en pista con cuál ha salido
             texto = REGLAJE.novedades() or CIEGO.seguir()

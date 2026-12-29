@@ -25,6 +25,7 @@ import actualizar
 import permisos
 import skins
 import sobre_juego
+import acrally
 import ajustes
 import banco
 import botones
@@ -339,6 +340,8 @@ def ajustar(datos):
         en_marcha(lambda: spotter.decir_y_apuntar(spotter.parada_de_la_ia(datos["parada"])))
     if isinstance(datos.get("plan"), list):
         elegir_plan(datos["plan"])
+    if "reglaje_rally" in datos:
+        spotter.GARAJE.elegir(str(datos["reglaje_rally"]))
     if "reglaje_automatico" in datos:
         spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
     if "actualizar_sola" in datos:
@@ -402,7 +405,11 @@ def revision():
                  f"Veo {len(lector.rivales)} coches." if len(lector.rivales) > 1 else "Todavía no me llegan. Si hay más coches en pista, activa en SimHub la integración de este juego.")
             fila("Volante", "bien" if lector.giro is not None else "espera",
                  "Me llega el giro: puedo analizar si subvira o sobrevira." if lector.giro is not None else "Este juego no me da el giro del volante. El reglaje se guiará por lo que cuentes.")
-    if spotter.REGLAJE.carpeta is None:
+    if acrally.es((lector.datos or {}).get("GameName")):
+        reglajes = len(spotter.GARAJE.lista())
+        fila("Assetto Corsa Rally", "bien" if spotter.RALLY_AC.visto and reglajes else "espera", "Leo el reloj y la posición del propio juego." if spotter.RALLY_AC.visto else "Sal a un tramo y empiezo a leer el reloj y la posición.")
+        fila("Reglajes de AC Rally", "bien" if reglajes else "espera", f"Tienes {reglajes} de este coche." if reglajes else spotter.GARAJE.falta())
+    elif spotter.REGLAJE.carpeta is None:
         fila("App de Assetto Corsa", "espera", "No está instalada. Solo hace falta para Assetto Corsa: abre INSTALAR.bat y dile dónde está el juego.")
     elif lector.jugando() and (lector.datos.get("GameName") or "").lower() == "assettocorsa":
         viva = spotter.REGLAJE.app() is not None
@@ -506,7 +513,7 @@ def los_probados(clave=None):
     p, actual = spotter.PROBADOS, spotter.PILOTO.actual
     aqui = tuple(actual["clave"][1:4]) if actual and spotter.LECTOR.jugando() and not spotter.LECTOR.banco else None
     clave = clave or aqui
-    lleva = spotter.REGLAJE.lleva() if spotter.LECTOR.jugando() and spotter.en_assetto(spotter.LECTOR) else None
+    lleva = spotter.REGLAJE.lleva() if spotter.LECTOR.jugando() and spotter.se_lee(spotter.LECTOR) else None
     marca, escrito = probados.huella(lleva[0]) if lleva else "", spotter.PILOTO.escrito
     lista = [{**{k: x[k] for k in ("id", "numero", "hora", "mas", "vueltas", "pista", "texto", "de", "vale", "ficha")}, "ritmo": escrito(x["ritmo"]), "mejor_vuelta": escrito(x["mejor_vuelta"]), "puesto": bool(marca) and x["huella"] == marca, "se_puede": bool(x["valores"])}
              for x in (p.de(*clave) if clave else [])]
@@ -1182,7 +1189,7 @@ def estado(pestana):
         r["rally"] = spotter.RALLY.perfil()
         r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
-    r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
+    r["equipo"] = {**TALLER.ficha(), "rally": SKINS.rally.lista()} if pestana == "equipo" else TALLER.estado()
     if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
         r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
@@ -1205,7 +1212,12 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+
+
+def plantilla_de_rally(q):
+    p = SKINS.rally.plantilla(q["c"])
+    return p.read_bytes() if p else None
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
@@ -1213,6 +1225,7 @@ SKINS = skins.Skins(spotter.DATOS, TALLER)
 DEL_EQUIPO = {"/api/skinfoto": lambda q: SKINS.foto(q["id"], q["n"]),
               "/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
               "/api/silueta": lambda q: silueta.leer(TALLER, q["c"], spotter.DATOS / "coches3d"),
+              "/api/plantilla": plantilla_de_rally,
               "/api/imagen": lambda q: TALLER.imagen(q["id"])}
 
 
@@ -1371,6 +1384,17 @@ class Peticion(BaseHTTPRequestHandler):
                 print("Equipo:", e)
                 self.close_connection = True
                 return self._responder(200, json.dumps({"error": str(e)}).encode("utf-8"))
+        if self.path.startswith("/api/pinturarally?") and self._autorizada(self.headers.get("X-Token")):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(self.path.partition("?")[2]).items()}
+            try:
+                if largo > 4096 * 4096 * 4:
+                    raise ValueError("Esa textura es demasiado grande.")
+                hecha = SKINS.rally.guardar(q["c"], q.get("n", ""), int(q["l"]), self.rfile.read(largo), self.headers.get("X-Icono"), q.get("p") == "1")
+                return self._responder(200, json.dumps({"skin": hecha}).encode("utf-8"))
+            except (OSError, ValueError, KeyError) as e:
+                print("Skin de rally:", e)
+                self.close_connection = True
+                return self._responder(200, json.dumps({"error": str(e) if isinstance(e, ValueError) else "Windows no me deja escribir en la carpeta de skins de Assetto Corsa Rally."}).encode("utf-8"))
         if self.path.startswith("/api/tableropieza?") and self._autorizada(self.headers.get("X-Token")):
             try:
                 if largo > 40_000_000:

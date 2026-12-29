@@ -19,7 +19,7 @@ const Equipo = (() => {
   function foto(id) {
     // Devuelve la imagen si ya está; si no, la pide y se vuelve a pintar al llegar.
     if (!id) return null; let f = fotos.get(id); if (f) return f.lista ? f.imagen : null; f = {lista: false}; fotos.set(id, f);
-    f.promesa = traer("/api/imagen?id=" + id).then(b => b && createImageBitmap(new Blob([b]))).then(i => { f.imagen = i; f.lista = !!i; if (i) repintar(); }).catch(() => fotos.delete(id)); return null;
+    f.promesa = traer("/api/imagen?id=" + id).then(b => b && createImageBitmap(new Blob([b]))).then(i => { f.imagen = i; f.lista = !!i; if (i) { repintar(); Plantilla.repintar(); } }).catch(() => fotos.delete(id)); return null;
   }
   const lienzo = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const palabras = t => (t || "").replaceAll("{equipo}", e.nombre || T("TU EQUIPO")).replaceAll("{piloto}", e.piloto || T("PILOTO")).replaceAll("{dorsal}", e.dorsal || "7");
@@ -248,8 +248,7 @@ const Equipo = (() => {
   function pintar(i) {
     if (i.falta && !ocupado) sola(i.falta);
     if (pestana !== "equipo") { if (cargado && !sobra) sobra = setTimeout(() => { pintor.soltar(); cargado = null; coche = null; }, 60000); return; } // lejos de la pestaña, que no ocupe memoria de vídeo
-    clearTimeout(sobra); sobra = 0; info = i; if (!i.coches) return; $("equipoSinJuego").hidden = i.hay_juego; $("equipoTaller").hidden = !i.hay_juego; if (!i.hay_juego) return;
-    if (!e) { abrirTodo(i.equipo); formulario(); }
+    clearTimeout(sobra); sobra = 0; info = i; if (!i.coches) return; if (!e) { abrirTodo(i.equipo); formulario(); } Plantilla.pintar(i.rally); $("equipoSinJuego").hidden = i.hay_juego || !!(i.rally && i.rally.length); $("equipoTaller").hidden = !i.hay_juego; if (!i.hay_juego) return;
     cambio("equipoCoche", [i.coches, i.coche, i.jugando], s => { const uno = i.coches.find(c => c.id === i.coche), op = c => { const o = el("option", c.nombre); o.value = c.id; return o; }, g = (n, l) => { const x = document.createElement("optgroup"); x.label = T(n); x.append(...l.map(op)); return x; }; const antes = s.value; s.replaceChildren(...(uno ? [g(i.jugando ? "El que llevas ahora" : "El último que has usado", [uno])] : []), g("Todos", i.coches.filter(c => c !== uno))); if (antes && i.coches.some(c => c.id === antes)) s.value = antes; });
     if (coche === null && i.coches.length) { const c = i.coches.some(x => x.id === i.coche) ? i.coche : i.coches[0].id; $("equipoCoche").value = c; elegirCoche(c); }
     if (hecha && hecha.en_marcha && i.vestido) { decir(i.vestido === "bien" ? "Creada y puesta. Mira el coche en el juego." : `Creada, pero no he podido ponérsela en marcha (${i.vestido}). Elígela en Content Manager la próxima vez que entres.`, i.vestido === "bien" ? "ok" : "aviso"); hecha = null; }
@@ -264,5 +263,8 @@ const Equipo = (() => {
     document.querySelectorAll("[data-mirar]").forEach(b => b.onclick = () => { if (cargado) { [pintor.giro, pintor.alto] = {lado: [-1.57, .1], otro: [1.57, .1], arriba: [0, 1.4], delante: [0, .2], detras: [3.14, .2]}[b.dataset.mirar]; pintor.lejos = 1; girar(); } });
     raton();
   });
-  return {pintar, get pintor() { return pintor; }, get cargado() { return cargado; }, get datos() { return e; }};
+  // Lo que comparte con las skins de Assetto Corsa Rally (plantilla.js): los mismos dibujos, y se guardan juntas.
+  const deRally = c => (todo.rally || {})[c], guardarRally = (c, d) => { (todo.rally = todo.rally || {})[c] = d; clearTimeout(guardarLuego); guardarLuego = setTimeout(() => guardar().catch(err => decir("No he podido guardar: " + err.message, "alerta")), 600); };
+  const fotosListas = lista => Promise.all(lista.filter(x => x.img).map(x => { foto(x.img); return fotos.get(x.img).promesa; }));
+  return {pintar, dibujo, pedirImagen, deRally, guardarRally, fotosListas, get pintor() { return pintor; }, get cargado() { return cargado; }, get datos() { return e; }};
 })();

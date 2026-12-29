@@ -64,6 +64,7 @@ class Tramo:
         self.final = self.diferencia = self._cierre = None
         self.limpio, self.medible = True, self.largo > 0
         self.recolocado = self._atras = 0
+        self.ajuste = 1.0      # si al llegar resulta que el tramo medía otra cosa: por cuánto hay que multiplicar las posiciones
         self._rodado = 0.0
 
     def apagar(self):
@@ -83,6 +84,8 @@ class Tramo:
         clave = (datos.get("GameName"), coche, nombre)
         if clave != self.clave:
             self._nuevo(clave, nombre, largo)
+        if self.fase == "marcha" and largo > 0 and self.largo > 0 and abs(largo - self.largo) > 1:
+            self.ajuste *= self.largo / largo
         self.largo = largo or self.largo
         pasa = min(0.5, ahora - self._hora) if self._hora is not None else 0.0
         self._hora = ahora

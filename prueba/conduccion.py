@@ -198,7 +198,7 @@ class Conduccion:
         return None
 
     def _cerrar_tramo(self, t):
-        m = self._muestras
+        m = self._muestras if t.ajuste == 1 else [(p[0] * t.ajuste, *p[1:]) for p in self._muestras if p[0] * t.ajuste <= 1]
         if self._sucia:
             self.aviso = f"El último tramo no cuenta: {self._sucia}."
             return None

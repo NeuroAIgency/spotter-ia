@@ -5,7 +5,7 @@ La lista la lee también la pantalla del programa, que es donde se colocan."""
 import re
 
 import idioma
-from tablero import ANCHO, AZUL, CAJA, CARRIL, CLARO, FONDO, J, C, P, ROJO, RUEDAS, S, SUAVE, VERDE, _mueve, _tiempo
+from tablero import ANCHO, AVANCE, AZUL, CAJA, CARRIL, CLARO, FONDO, J, C, P, ROJO, RELOJ, RUEDAS, S, SUAVE, VERDE, _mueve, _tiempo
 
 COLUMNAS, FILAS, HUECO, IZQ, TECHO = 12, 6, 8, 12, 24
 CASILLA_X, CASILLA_Y = (ANCHO - 2 * IZQ + HUECO) / COLUMNAS, (380 + HUECO) / FILAS
@@ -108,7 +108,7 @@ def _(h, x, y, w, alto):
 
 # --- tiempos -------------------------------------------------------------------------------------
 for ident, nombre, ejemplo, de in (("ultima", "Última", "1:48.320", "LastLapTime"), ("mejor", "Mejor", "1:47.600", "BestLapTime"), ("actual", "Actual", "0:41.250", "CurrentLapTime")):
-    dato(ident, "tiempos", nombre, ejemplo, _tiempo(J % de), 4, 1)
+    dato(ident, "tiempos", nombre, ejemplo, RELOJ if ident == "actual" else _tiempo(J % de), 4, 1)
 _delta = lambda d: (f"format({d},'+0.00;-0.00;0.00')", f"if({d}<-0.005,'#FF{VERDE}',if({d}>0.005,'#FF{ROJO}','#FF{CLARO}'))")
 for ident, nombre, ejemplo, de in (("delta", "Con tu mejor vuelta", "-0.18", "SessionBestLiveDeltaSeconds"), ("delta_record", "Con tu récord", "+0.42", "AllTimeBestLiveDeltaSeconds")):
     _f, _t = _delta(f"isnull({P % de},0)")
@@ -352,7 +352,7 @@ def _(h, x, y, w, alto):
 
 @widget("tramo", "carrera", "Tramo recorrido", 8, 1, (3, 1))
 def _(h, x, y, w, alto):
-    avance = f"isnull({J % 'TrackPositionPercent'},0)*100"
+    avance = AVANCE
     h.rect(x, y, w, alto)
     h.texto(x + 10, y + 5, w - 100, 18, idioma.t("Tramo recorrido").upper(), 12, SUAVE)
     h.texto(x + w - 90, y + 3, 80, 22, "62 %", 17, CLARO, 2, f"format({avance},'0')+' %'", True)

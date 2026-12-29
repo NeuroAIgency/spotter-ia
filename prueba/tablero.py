@@ -251,12 +251,18 @@ def ingeniero(h):
         h.boton(12 + 196 * (i % 4), 232 + 88 * (i // 4), 188, 80, texto, accion)
 
 
+# SimHub no traduce el reloj ni la posición de Assetto Corsa Rally: se cogen de sus datos en bruto.
+EN_ACR, CRUDO = "[DataCorePlugin.CurrentGame]='AssettoCorsaRally'", "[DataCorePlugin.GameRawData.%s]"
+AVANCE = f"if({EN_ACR},if(isnull({CRUDO % 'StaticInfo.TrackSplineLength'},0)>0,isnull({CRUDO % 'Graphics.DistanceTraveled'},0)/isnull({CRUDO % 'StaticInfo.TrackSplineLength'},1)*100,0),isnull({J % 'TrackPositionPercent'},0)*100)"
+RELOJ = f"if({EN_ACR},isnull({CRUDO % 'Graphics.CurrentTime'},'-'),{_tiempo(J % 'CurrentLapTime')})"
+
+
 def rally(h):
     _marcha(h, 12, 24, 252, 380)
     h.rect(272, 24, 516, 124)
     h.titulo(286, 32, 488, "Tiempo del tramo")
-    h.texto(286, 52, 488, 92, "3:41.250", 72, h.acento, 0, _tiempo(J % "CurrentLapTime"), True)
-    avance = f"isnull({J % 'TrackPositionPercent'},0)*100"
+    h.texto(286, 52, 488, 92, "3:41.250", 72, h.acento, 0, RELOJ, True)
+    avance = AVANCE
     h.rect(272, 156, 516, 82)
     h.titulo(286, 164, 380, "Lo que llevas de tramo")
     h.texto(660, 162, 114, 30, "62 %", 22, CLARO, 2, f"format({avance},'0')+' %'", True)

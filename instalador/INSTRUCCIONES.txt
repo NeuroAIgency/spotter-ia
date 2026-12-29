@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.38beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.39beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -351,7 +351,7 @@ PASARSE NOTAS Y REGLAJES
    "Compartir estas notas" (Copiloto) y "Compartir mi reglaje" (Coche) te dan un código de ocho letras y números. Quien lo reciba lo
    escribe en "Tengo un código", pulsa Traer, ve lo que hay y decide si lo usa. Lleva tu nombre de piloto.
    Se guarda en internet y solo lo ve quien tenga el código: no hay lista ni buscador. Si prefieres no subir nada, usa el archivo.
-   Los reglajes son solo para Assetto Corsa, con ese mismo coche y en boxes: ves cada cambio y lo pones con Aplicar. Deshacer lo quita.
+   Los reglajes son para Assetto Corsa, con ese mismo coche y en boxes, y para Assetto Corsa Rally: ves cada cambio y lo pones con Aplicar. Deshacer lo quita.
    La gasolina y las gomas no se comparten. Las notas valen para cualquier coche, en ese mismo juego y tramo.
 
 REACCIONES (pestaña Copiloto)
@@ -502,7 +502,7 @@ SI FALLA, SALE EN ROJO:
    "El clonador se ha cerrado solo"     Manda una captura de ese mensaje.
 
 
-10. TU EQUIPO Y SUS SKINS (pestaña Equipo, solo Assetto Corsa)
+10. TU EQUIPO Y SUS SKINS (pestaña Equipo; para Assetto Corsa Rally, mira el punto 11)
 ---------------------------------------------------------------
 Diseñas el equipo una vez y lo creas en el coche que quieras. Lo ves en 3D sobre el coche de verdad antes de guardarlo.
 
@@ -534,7 +534,7 @@ TEN EN CUENTA
    Los coches que su autor ha protegido no se pueden pintar. Te lo dice.
 
 SKINS DE OTROS (abajo, en la pestaña Equipo)
-   Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche. "Buscar skins en OverTake" te abre su web: baja la
+   Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche, sea de Assetto Corsa o de Assetto Corsa Rally. "Buscar skins en OverTake" te abre su web: baja la
    que quieras y, al volver, sale en la lista. Si el archivo no dice de qué coche es, lo deduce por sus texturas y te pide que lo mires.
    Solo saca imágenes y fichas de skin, nunca programas, y no pisa ninguna que ya tengas. Después elígela en el menú del coche.
 
@@ -564,8 +564,22 @@ QUÉ NO HACE
 QUÉ JUEGOS
    EA WRC, Dirt Rally, Dirt Rally 2.0, Dirt 4, WRC Generations, Richard Burns Rally y gRally.
    WRC 7, 8, 9 y 10     Solo mandan velocidad, revoluciones y marcha. No puede medir el tramo, pero puedes hablar con él.
-   Assetto Corsa Rally  Depende de lo que mande tu versión de SimHub. Si no dice por dónde vas, guarda solo los tiempos.
+   Y Assetto Corsa Rally, que va aparte: justo aquí debajo.
    El rallycross, con varias vueltas, lo trata como circuito.
+
+ASSETTO CORSA RALLY
+   EL TRAMO: SimHub no da su reloj ni por dónde vas, así que se leen del propio juego. No hay que activar nada: con SimHub abierto,
+   funcionan los parciales, las notas, los saltos, dónde pierdes y los récords. La primera vez que acabas un tramo aprende dónde está
+   su meta; hasta entonces los kilómetros que quedan pueden bailar un poco. Este juego no da los daños ni el desgaste de las gomas.
+   EL REGLAJE (pestaña Coche): guarda antes uno en el juego, aunque sea el de serie con otro nombre, y elige en "El que llevas" con cuál
+   estás corriendo: el juego no lo dice. Cuéntale qué hace el coche, o pulsa "Créame un reglaje", y te calcula los cambios.
+   Para que lo guarde él, dale a Aplicar y cierra el juego: a los pocos segundos está en tu lista como "Spotter IA". Con el juego abierto
+   no se puede, pero ves cada número y puedes copiarlo a mano. Tus reglajes no los cambia nunca, y guarda una copia del archivo cada vez.
+   Toca muelles, alturas, barras, amortiguadores, presiones, precarga y reparto. Las gomas, los discos y las marchas las eliges tú.
+   LAS SKINS (pestaña Equipo): abajo sale la plantilla del coche, la carrocería desmontada y en plano. Toca una pieza y dale color, o
+   "Reparte mis colores". Encima van dorsales, textos y logos: arrástralos, y con la rueda del ratón te acercas. "Crear en el juego" la
+   deja en Documentos\My Games\acr\Liveries. Las nuevas salen al reiniciar el juego. Admite 25 por coche.
+   Aquí no se ve el coche en 3D ni vale el diseño que pinta solo todos los coches: eso sigue siendo de Assetto Corsa.
 
 SI SE EQUIVOCA DE MODO, o corres un tramo en Assetto Corsa o BeamNG
    Con el juego en marcha: pestaña Revisión, "Tipo de carrera", "No es eso, cambiar". Lo recuerda para ese juego.

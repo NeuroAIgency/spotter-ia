@@ -14,7 +14,7 @@ DATOS = "/api/GetGamedata"
 CLASIFICACION = "/api/GetLeaderboarddata"
 CONSUMO = "/api/GetProperty/DataCorePlugin.Computed.Fuel_LitersPerLap"
 # Dónde guarda cada juego el giro del volante dentro de sus datos en bruto.
-VOLANTE = {"assettocorsa": "Physics.SteerAngle", "iracing": "Telemetry.SteeringWheelAngle", "automobilista2": "mUnfilteredSteering",
+VOLANTE = {"assettocorsa": "Physics.SteerAngle", "assettocorsarally": "Physics.SteerAngle", "iracing": "Telemetry.SteeringWheelAngle", "automobilista2": "mUnfilteredSteering",
            "rrre": "SteerInputRaw", "rfactor2": "CurrentPlayerTelemetry.mUnfilteredSteering", "lmu": "CurrentPlayerTelemetry.mUnfilteredSteering"}
 # Dónde guarda cada juego las sanciones. Si no lo da, no se dice nada: solo se cantan las que el juego confirma.
 DATOS_DE_SANCION = {
@@ -77,6 +77,7 @@ class Lector:
         self.tramo = tramo.Tramo()
         self.banco = None   # con el modo de prueba, de aquí salen los datos en vez de SimHub
         self.cuenta_atras = None   # segundos hasta la salida del tramo, en los juegos que lo dan
+        self.completar = None   # quien pone lo que SimHub no da de algún juego
         self.limpiar = None   # quien tapa los datos imposibles antes de usarlos
 
     def arrancar(self, al_recibir):
@@ -152,6 +153,8 @@ class Lector:
         al_recibir(self)
 
     def recibir(self, datos):
+        if self.completar:
+            self.completar(datos, time.monotonic())
         if self.limpiar:
             self.limpiar(datos, time.monotonic())
         self.datos = datos

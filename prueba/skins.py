@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 import ajustes
 import modelo
+import skins_rally
 
 COMPRIMIDOS = (".zip", ".7z", ".rar")
 VALEN = (".dds", ".png", ".jpg", ".jpeg", ".json", ".ini", ".tga", ".bmp")
@@ -95,8 +96,8 @@ def _con_tar(archivo, destino):
 
 
 class Skins:
-    def __init__(self, datos, taller):
-        self.archivo, self.taller = Path(datos) / "skins_puestas.json", taller
+    def __init__(self, datos, taller, rally=None):
+        self.archivo, self.taller, self.rally = Path(datos) / "skins_puestas.json", taller, rally or skins_rally.SkinsRally()
         self.vistas = {}      # id -> {"carpeta", "nombre", "skins": [...]}
         self.cerrojo = threading.Lock()
         self._texturas = {}   # coche -> nombres de textura que usan sus skins
@@ -104,8 +105,8 @@ class Skins:
     # --- mirar qué trae --------------------------------------------------------------------------------
     def abrir(self, archivo, nombre):
         """Descomprime y dice qué skins hay dentro y para qué coche parece cada una."""
-        if not self.taller.coches_del_juego:
-            raise ValueError("No encuentro Assetto Corsa. Abre INSTALAR.bat y dile dónde está.")
+        if not self.taller.coches_del_juego and not self.rally.lista():
+            raise ValueError("No encuentro Assetto Corsa ni Assetto Corsa Rally. Para el primero, abre INSTALAR.bat y dile dónde está; el segundo, ábrelo una vez.")
         nombre = Path(str(nombre).replace("\\", "/")).name
         if Path(nombre).suffix.lower() not in COMPRIMIDOS:
             raise ValueError("Tiene que ser un archivo ZIP, 7z o RAR.")
@@ -140,6 +141,14 @@ class Skins:
         skins = []
         for carpeta in sorted(hay):
             partes = carpeta.relative_to(dentro).parts
+            suyos = {f.name.lower() for f in carpeta.iterdir() if f.is_file()}
+            if skins_rally.PINTURA in suyos:
+                # De Assetto Corsa Rally: se reconoce por cómo se llama la pintura.
+                quien, seguro = self.rally.de_quien((nombre, *partes)) if self.rally.lista() else ("", False)
+                suya = partes[-1] if partes else nombre
+                skins.append({"carpeta": carpeta, "id": suya, "nombre": suya[:80], "pista": "", "coche": quien, "seguro": seguro, "candidatos": [], "texturas": len(hay[carpeta]), "rally": True,
+                              "pesa": sum(f.stat().st_size for f in carpeta.iterdir() if f.is_file())})
+                continue
             if "extension" in {p.lower() for p in partes}:
                 continue
             pista = next((partes[i - 1] for i in range(len(partes) - 1, 0, -1) if partes[i].lower() == "skins"), "")
@@ -174,15 +183,15 @@ class Skins:
         return [p[2] for p in puntos if p[0] >= 0.3], puntos[0][0] if puntos else 0
 
     def _contar(self, ident):
-        nombres = {c["id"]: c["nombre"] for c in self.taller.lista()}
+        nombres = {c["id"]: c["nombre"] for c in self.taller.lista() + self.rally.lista()}
         v = self.vistas[ident]
         return {"id": ident, "archivo": v["nombre"], "skins": [{"n": i, "nombre": s["nombre"], "coche": s["coche"], "seguro": s["seguro"], "falta": s["pista"] if s["pista"] and not s["seguro"] else "",
-                                                                "candidatos": s["candidatos"], "texturas": s["texturas"], "pesa": s["pesa"], "foto": bool(self._foto(s))} for i, s in enumerate(v["skins"])],
+                                                                "candidatos": s["candidatos"], "texturas": s["texturas"], "pesa": s["pesa"], "foto": bool(self._foto(s)), "rally": bool(s.get("rally"))} for i, s in enumerate(v["skins"])],
                 "coches": [{"id": k, "nombre": n} for k, n in nombres.items()]}
 
     @staticmethod
     def _foto(s):
-        return next((s["carpeta"] / n for n in ("preview.jpg", "preview.jpeg", "preview.png", "livery.png") if (s["carpeta"] / n).is_file()), None)
+        return next((s["carpeta"] / n for n in ("preview.jpg", "preview.jpeg", "preview.png", "livery.png", "icon.png") if (s["carpeta"] / n).is_file()), None)
 
     def foto(self, ident, n):
         try:
@@ -205,6 +214,15 @@ class Skins:
         puestas = []
         for e in elegidas:
             s, coche = v["skins"][int(e["n"])], str(e.get("coche") or "")
+            if bool(s.get("rally")) != coche.startswith(skins_rally.DELANTE):
+                raise ValueError("Esa skin es de Assetto Corsa Rally: elige un coche de ese juego." if s.get("rally") else "Esa skin es de Assetto Corsa: elige un coche de ese juego.")
+            if s.get("rally"):
+                try:
+                    puesta, ya = self.rally.poner(coche, s["id"], s["carpeta"])
+                except OSError as error:
+                    raise ValueError(f"No he podido copiarla: {error.strerror}") from None
+                puestas.append({"coche": coche, "skin": puesta, "nombre": s["nombre"], "ya": ya})
+                continue
             skins = self.taller._carpeta(coche) / "skins"
             skins.mkdir(exist_ok=True)
             igual = self._la_misma(skins, s["carpeta"])
@@ -241,15 +259,21 @@ class Skins:
         return next((s.name for s in skins.iterdir() if s.is_dir() and not s.name.endswith(".poniendo") and medidas(s) == suyas and all((s / n).read_bytes() == (nueva / n).read_bytes() for n in (f.name for f in nueva.iterdir() if f.suffix.lower() in IMAGENES) if (s / n).is_file())), "")
 
     def puestas(self):
-        nombres, raiz = {c["id"]: c["nombre"] for c in self.taller.lista()}, self.taller.coches_del_juego
-        return [{**p, "de": nombres.get(p["coche"], p["coche"])} for p in ajustes.leer_json(self.archivo, [], list) if raiz and (raiz / p["coche"] / "skins" / p["skin"]).is_dir()]
+        nombres = {c["id"]: c["nombre"] for c in self.taller.lista() + self.rally.lista()}
+        return [{**p, "de": nombres.get(p["coche"], p["coche"])} for p in ajustes.leer_json(self.archivo, [], list) if (sitio := self._donde(p["coche"], p["skin"])) and sitio.is_dir()]
+
+    def _donde(self, coche, skin):
+        if coche.startswith(skins_rally.DELANTE):
+            return self.rally.raiz / coche.removeprefix(skins_rally.DELANTE) / skin if self.rally.raiz else None
+        raiz = self.taller.coches_del_juego
+        return raiz / coche / "skins" / skin if raiz else None
 
     def quitar(self, coche, skin):
         """Solo las que ha puesto el programa."""
         lista = ajustes.leer_json(self.archivo, [], list)
         if not any(p["coche"] == coche and p["skin"] == skin for p in lista) or Path(skin).name != skin:
             raise ValueError("Esa skin no la he puesto yo.")
-        shutil.rmtree(self.taller._carpeta(coche) / "skins" / skin)
+        shutil.rmtree(self._donde(coche, skin))
         ajustes.guardar_json(self.archivo, [p for p in lista if (p["coche"], p["skin"]) != (coche, skin)])
 
     # --- lo que se acaba de bajar --------------------------------------------------------------------------------
