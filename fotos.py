@@ -13,3 +13,5 @@ with sync_playwright() as p:
 import urllib.request
 try: print("Spotter motor", [l for l in Path.home().joinpath("AppData/Local/SpotterIA/registro.txt").read_text(encoding="utf-8").split("\n")[-12:]])
 except OSError as e: print(e)
+import json, time
+D = Path.home() / "AppData/Local/SpotterIA"; print("Spotter version", [l for l in (D / "registro.txt").read_text(encoding="utf-8").split("\n") if "Traceback" in l or "Error" in l][-5:])
