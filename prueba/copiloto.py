@@ -76,7 +76,7 @@ def sacar_notas(vuelta, largo, saltos=()):
             tercio = max(1, len(trozo) // 3)
             entra, sale = trozo[:tercio].mean(), trozo[-tercio:].mean()
             metros = (j - i) * largo / puntos
-            notas.append({"m": round(float(s[i] * largo)), "fin": round(float(s[j] * largo)), "lado": int(lado[i]), "grado": grado, "abre": bool(entra > 1.55 * sale and metros > 35), "cierra": bool(sale > 1.45 * entra and metros > 35),
+            notas.append({"m": round(float(s[i] * largo)), "fin": round(float(s[j] * largo)), "lado": int(lado[i]), "grado": grado, "radio": round(float(1 / punta)), "abre": bool(entra > 1.55 * sale and metros > 35), "cierra": bool(sale > 1.45 * entra and metros > 35),
                           "larga": bool(metros > 70 and gira > 55 and grado > 1), "fondo": bool(grado >= 5 and np.interp(s[i:j + 1], c["pos"], c["gas"]).min() > 85)})
         i = j + 1
     for m in saltos:
@@ -94,6 +94,7 @@ class Copiloto:
         self.ajuste = {**copy.deepcopy(DE_SERIE), **self._valido(guardado)}
         self.cerrojo = threading.Lock()
         self.clave, self.ficha, self.frases = None, None, []
+        self.mudo = self.ha_cantado = False   # mudo: en el ejercicio de memoria. ha_cantado: si ha dicho algo en esta pasada
         self.sonidos, self.pedidas, self.cola = {}, queue.PriorityQueue(), queue.Queue(maxsize=4)
         self._orden, self._siguiente, self._intento, self._metros, self._hablando_hasta, self._generacion = 0, 0, None, 0.0, 0.0, 0
         threading.Thread(target=self._fabricar, daemon=True).start()
@@ -187,7 +188,7 @@ class Copiloto:
         if not f:
             return None
         giro = self.giro_de(juego)
-        return {"juego": f["juego"], "nombre": f["nombre"], "largo": f["largo"], "tocada": bool(f.get("tocada")), "giro": giro, "lado_primera": next((n["lado"] for n in f["notas"] if n.get("lado") and not n.get("texto")), None), "notas": [{"m": n["m"], "texto": self.decir(n, giro or 1), "mia": bool(n.get("texto")), "salto": bool(n.get("salto"))} for n in f["notas"]]}
+        return {"juego": f["juego"], "nombre": f["nombre"], "largo": f["largo"], "tocada": bool(f.get("tocada")), "de": f.get("de", ""), "giro": giro, "lado_primera": next((n["lado"] for n in f["notas"] if n.get("lado") and not n.get("texto")), None), "notas": [{"m": n["m"], "texto": self.decir(n, giro or 1), "mia": bool(n.get("texto")), "salto": bool(n.get("salto"))} for n in f["notas"]]}
 
     def editar(self, juego, nombre, datos):
         """Cambiar, quitar o añadir una nota, o volver a las de su pasada."""
@@ -216,6 +217,16 @@ class Copiloto:
         else:
             return
         self._guardar(clave, {**f, "tocada": True, "notas": sorted(notas, key=lambda n: n["m"])})
+
+    def para_compartir(self, juego, nombre, de):
+        f = self._leer((juego or "", nombre or ""))
+        return {"tipo": "notas", "de": de, "juego": f["juego"], "nombre": f["nombre"], "largo": f["largo"], "giro": self.giro_de(f["juego"]), "notas": f["notas"]} if f else None
+
+    def recibir(self, d):
+        """Las notas de otra persona. Se quedan como están, aunque el piloto mejore su tiempo: son las que ha elegido."""
+        if d["giro"] and self.giro_de(d["juego"]) is None:
+            self.poner({"giro": {**self.ajuste["giro"], d["juego"]: d["giro"]}})   # ya viene dicho cuál es la derecha
+        self._guardar((d["juego"], d["nombre"]), {"juego": d["juego"], "nombre": d["nombre"], "largo": d["largo"], "tiempo": 0, "tocada": True, "de": d["de"], "notas": d["notas"]})
 
     # --- de la nota a la frase ------------------------------------------------------------
     def palabra(self, cual):
@@ -321,6 +332,11 @@ class Copiloto:
             self._metros = 0.0 if t.fase == "espera" else self._metros
             self._intento = None
             return
+        if self.mudo:
+            self._intento, self.ha_cantado = None, self.ha_cantado and t.metros > 100
+            return
+        if t.intento != self._intento:
+            self.ha_cantado = False
         if t.intento != self._intento or t.metros < self._metros - 15:
             self._intento = t.intento   # otra salida, o lo han recolocado en la carretera
             self._colocar(t.metros)
@@ -340,6 +356,7 @@ class Copiloto:
                     self.cola.put_nowait((x["texto"], *sonido, ahora + falta))
                 except queue.Full:
                     continue
+                self.ha_cantado = True
                 self._hablando_hasta = max(ahora, self._hablando_hasta) + dura
 
     def hueco(self, velocidad, ahora):

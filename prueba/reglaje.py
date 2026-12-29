@@ -262,6 +262,38 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             return f"{self.propuesta['texto']} {self.aplicar()}"
         return f"{self.propuesta['texto']} Ponlo tú, o dale a aplicar y lo pongo yo."
 
+    # --- de otra persona ------------------------------------------------------------
+    def para_compartir(self, de, mejor):
+        coche = self.coche()
+        if not coche:
+            raise ValueError("Para compartir tu reglaje, entra en Assetto Corsa con ese coche y ábrelo en boxes.")
+        return {"tipo": "reglaje", "de": de, "juego": "AssettoCorsa", "nombre": coche.get("nombre") or coche["coche"], "coche": coche["coche"], "coche_nombre": coche.get("nombre") or "", "pista": coche["pista"], "mejor": mejor, "ajustes": self._valores(coche)}
+
+    def recibir(self, d):
+        """Lo deja como propuesta: el piloto ve cada cambio y decide si lo pone. Lo que no exista en su coche o se salga de lo permitido no se toca."""
+        coche = self.coche()
+        if d["juego"] != "AssettoCorsa":
+            raise ValueError("De momento solo puedo poner reglajes de Assetto Corsa.")
+        if not coche:
+            raise ValueError("Entra en Assetto Corsa con ese coche, ve a boxes y vuelve a darle.")
+        if coche["coche"] != d["coche"]:
+            raise ValueError(f"Ese reglaje es para {d['coche_nombre'] or d['coche']}, y ahora llevas otro coche.")
+        cambios = []
+        for a in self._editables(coche):
+            if a["name"] not in d["ajustes"]:
+                continue
+            valor = min(a["max"], max(a["min"], d["ajustes"][a["name"]]))
+            valor = min(a["max"], a["min"] + round((valor - a["min"]) / a["step"]) * a["step"])
+            if abs(valor - a["value"]) > 1e-6:
+                cambios.append({"name": a["name"], "nombre": nombre_humano(a["name"], a["label"]), "antes": a["value"], "value": valor, "por": "", "area": area(a["name"]), "de": self._ver(a, a["value"]), "a": self._ver(a, valor)})
+        if not cambios:
+            raise ValueError("Ya llevas ese mismo reglaje.")
+        orden = [n for n, _ in AREAS] + ["otros"]
+        cambios.sort(key=lambda c: orden.index(c["area"]))
+        self.usadas = {}
+        self.propuesta = {"aplicable": True, "cambios": cambios, "texto": self.contar(cambios), "detalle": self.detallar(cambios), "coche": coche["coche"], "pista": coche["pista"], "hora": time.time()}
+        return len({c["nombre"] for c in cambios})
+
     @staticmethod
     def _ver(a, valor):
         if a.get("items") and 0 <= valor < len(a["items"]):

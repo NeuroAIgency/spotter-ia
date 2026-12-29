@@ -11,11 +11,11 @@ async function verNotas(clave) {
 async function tocarNota(datos) { const [juego, nombre] = JSON.parse(Copi.elegido), r = await copiPedir({editar: {juego, nombre, ...datos}}); Copi.notas = r.notas || null; if (!Copi.notas) Copi.elegido = ""; pintarNotas(); }
 
 function pintarNotas() {
-  const n = Copi.notas, caja = $("copiNotas"); $("copiSinNotas").hidden = !!n; $("copiConNotas").hidden = !n; if (!n) return caja.replaceChildren();
+  const n = Copi.notas, caja = $("copiNotas"); $("copiSinNotas").hidden = !!n; $("copiConNotas").hidden = !n; if (Copi.compartir) Copi.compartir.disabled = !n; if (!n) return caja.replaceChildren();
   // El juego no dice qué signo es la derecha: lo dice el piloto una vez y vale para todos los tramos de ese juego.
   const primera = n.notas.find(x => !x.salto && !x.mia); $("copiGiro").hidden = !!n.giro || !primera; $("copiGiroCambiar").hidden = !n.giro; if (primera) poner("copiGiroDonde", `La primera curva de este tramo está a ${primera.m} metros de la salida. ¿Hacia dónde va?`);
   const dicho = d => { const esDerecha = n.lado_primera === 1; tocarGiro(n.juego, d === "derecha" === esDerecha ? 1 : -1); }; $("copiDerecha").onclick = () => dicho("derecha"); $("copiIzquierda").onclick = () => dicho("izquierda"); $("copiGiroCambiar").onclick = () => tocarGiro(n.juego, -n.giro);
-  $("copiLista").classList.toggle("apagada", !n.giro);
+  $("copiLista").classList.toggle("apagada", !n.giro); $("copiDe").hidden = !n.de; if (n.de) poner("copiDe", `Estas notas son de ${n.de}.`);
   caja.replaceChildren(...n.notas.map((x, i) => {
     const f = el("div", null, "copiNota"), km = document.createElement("span"), t = document.createElement("input"), oir = el("button", "Oír", "boton"), quitar = document.createElement("button"); km.textContent = coma(x.m / 1000, 2); t.type = "text"; t.maxLength = 80; t.value = x.texto; t.className = x.mia ? "mia" : ""; t.setAttribute("aria-label", `${T("Kilómetro")} ${km.textContent}`);
     t.onchange = () => { if (t.value.trim() !== x.texto) tocarNota({nota: i, texto: t.value}); }; oir.onclick = () => copiPedir({probar: t.value}); quitar.className = "boton fantasma"; quitar.textContent = "×"; quitar.setAttribute("aria-label", `${T("Quitar")}: ${x.texto}`); quitar.onclick = () => tocarNota({nota: i, quitar: true}); f.append(km, t, oir, quitar); return f; }));

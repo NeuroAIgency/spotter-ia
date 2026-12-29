@@ -71,6 +71,7 @@ class Emociones:
         self.previas = collections.deque(maxlen=40)   # dos segundos
         self.saltos = []                              # metros del tramo donde ha volado, para que el copiloto lo cante la próxima vez
         self._dicho, self._vuela, self._cruce, self._pie = {}, None, None, None
+        self.cuenta, self._contado, self._aterrizo, self._golpe = collections.Counter(), {}, -1e9, None
         self._presiones, self._parado, self._rpm_buenas, self._calor, self._rotas = {}, None, -1e9, None, set()
 
     def _toca(self, tipo, ahora):
@@ -116,7 +117,23 @@ class Emociones:
         if lector.rally and nueva:
             r += self._en_el_aire(ahora, v, lector) + self._de_lado(ahora, v, n) + self._golpes(ahora) + self._gas(ahora, v, n)
         r += self._averias(ahora, v, n, lector)
+        for s in r:
+            self._contar(s["tipo"], ahora)
         return [s for s in r if self._toca(s["tipo"], ahora)]
+
+    def _contar(self, tipo, ahora):
+        """Todo lo que ha pasado en el tramo, se comente o no: con eso se pone la nota de control y la de saltos."""
+        if ahora - self._contado.get(tipo, -1e9) < 2:
+            return
+        self._contado[tipo] = ahora
+        if tipo in ("salto", "saltazo"):
+            self.cuenta["saltos"] += 1
+            self._aterrizo = ahora
+        elif tipo in ("toque", "golpe_tramo", "por_poco", "trompo"):
+            self.cuenta[tipo] += 1
+            if ahora - self._aterrizo < 4:
+                self.cuenta["malos"] += 1
+                self._aterrizo = -1e9
 
     # --- el coche en el aire ----------------------------------------------------------
     def _en_el_aire(self, ahora, v, lector):
@@ -199,10 +216,15 @@ class Emociones:
         if not antes or len(self.previas) < 5:
             return []
         cae = max(p[2] for p in antes) - v   # frenando a tope en asfalto se pierden unos 9 km/h en ese rato
-        if cae > 160 or cae < 24:
+        if 24 <= cae <= 160:
+            # Un golpe tarda dos o tres lecturas en acabar: hasta entonces no se sabe cómo ha sido de fuerte.
+            self._golpe = self._golpe or {"desde": ahora, "peor": 0}
+            self._golpe["peor"], self._cruce = max(self._golpe["peor"], cae), None
+        if not self._golpe or ahora - self._golpe["desde"] < 0.15:
             return []
-        self._cruce = None
-        return [{"tipo": "golpe_tramo" if cae > 48 else "toque", "datos": {}}]
+        peor, self._golpe = self._golpe["peor"], None
+        self.previas.clear()   # que no lo cuente otra vez
+        return [{"tipo": "golpe_tramo" if peor > 48 else "toque", "datos": {}}]
 
     def _gas(self, ahora, v, n):
         if (n.get("Throttle") or 0) < 97 or v < 110:

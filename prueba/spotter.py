@@ -33,6 +33,7 @@ import parada
 import percance
 import personalidades
 import piloto
+import rally
 import rapidas
 import reglaje
 import simhub
@@ -80,6 +81,7 @@ ULTIMA = {"frase": ""}
 SILENCIO = threading.Event()
 CONDUCCION = conduccion.Conduccion(DATOS / "tramos")
 PILOTO = piloto.Piloto(DATOS / "piloto.db")
+RALLY = rally.Rally(PILOTO._sql, PILOTO._cambiar)
 ENTRENADOR = threading.Event()
 ULTIMA_CURVA = {"texto": ""}
 REGLAJE = reglaje.Reglaje(DATOS / "reglaje.txt", DATOS / "assettocorsa.txt")
@@ -175,6 +177,8 @@ def apuntar(quien, texto):
 
 def datos_para_la_ia():
     datos = LECTOR.resumen()
+    if LECTOR.rally:
+        datos.update(RALLY.para_la_ia())
     if CARRERA.plan:
         datos["estrategia"] = CARRERA.plan
     vueltas = [simhub.tiempo_vuelta(v["tiempo"]) for v in CARRERA.vueltas[-5:]]
@@ -258,6 +262,7 @@ class Avisos:
     def al_recibir(self, lector):
         try:
             if lector.rally:
+                COPILOTO.mudo = RALLY.sin_copiloto
                 COPILOTO.seguir(lector.tramo, ((lector.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0, time.monotonic())
             self.seguir_conduccion(lector)
             self.seguir_reacciones(lector)
@@ -321,6 +326,10 @@ class Avisos:
                 self.entrenar()
         elif t.fase == "espera" and COPILOTO.ficha is None and COPILOTO.clave and getattr(CONDUCCION.mejor, "crudo", None) is not None:
             COPILOTO.aprender(*COPILOTO.clave, CONDUCCION.mejor, t.largo)   # de una pasada de otro día
+        ejercicio = ""
+        if pasada and getattr(pasada, "crudo", None) is not None and t.largo:
+            cuenta = EMOCIONES.cuenta + collections.Counter({"golpe_tramo": t.recolocado})   # que lo pongan otra vez en la carretera también cuenta
+            ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado)
         if pasada and COPILOTO.clave:
             nuevo = COPILOTO.ficha is None
             if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos) and nuevo and COPILOTO.ajuste["activo"]:
@@ -336,6 +345,8 @@ class Avisos:
                     continue
                 COMENTARISTA.vaciar()
                 COMENTARISTA.encolar(3, frase)
+                if ejercicio:
+                    COMENTARISTA.encolar(3, ejercicio)
                 # Sin una pasada mejor con la que comparar, el repaso serían frases vacías.
                 if pasada and nivel in ("normal", "charlatan") and any(p[1] > 0.15 for p in CONDUCCION.perdidas(pasada)):
                     # La foto se toma ahora: al volver al menú del juego los datos desaparecen.

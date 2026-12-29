@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.32beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.33beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -286,6 +286,19 @@ COPILOTO DE RALLY (pestaña Copiloto)
    del 1 al 6, al revés o con palabras. Cada palabra se puede cambiar por la tuya.
    Cada nota se puede corregir, quitar u oír, y puedes añadir las que quieras diciendo el kilómetro. Lo que cambies no se pisa.
    Hace falta que el juego diga por dónde vas. No sabe lo que tú no has visto: rocas, cortes prohibidos o cambios de asfalto, añádelos tú.
+
+PERFIL DE RALLY (pestaña Piloto) Y ACADEMIA (pestaña Copiloto)
+   El perfil sale solo con tus pasadas: horquillas, curvas lentas, medias y rápidas, frenada, decisión, control y saltos, y qué tal
+   vas en asfalto, tierra y nieve. Te compara contigo, porque los juegos no dan los tiempos de los demás. Las curvas necesitan que
+   repitas un tramo con el mismo coche. La superficie la supone por lo que agarra el coche: corrígela si se equivoca.
+   En la academia hay diez ejercicios con hasta tres estrellas cada uno. Elige uno, haz un tramo entero y en la meta te dice cuántas
+   te llevas y qué hace falta para la siguiente. Si no lo puede medir en ese tramo, lo dice y el ejercicio sigue en marcha.
+
+PASARSE NOTAS Y REGLAJES
+   "Compartir estas notas" (Copiloto) y "Compartir mi reglaje" (Coche) dejan un archivo .spotter en tu escritorio, con tu nombre de
+   piloto. Quien lo reciba le da a "Abrir uno que me han pasado", ve lo que trae y decide si lo usa.
+   Los reglajes son solo para Assetto Corsa, con ese mismo coche y en boxes: ves cada cambio y lo pones con Aplicar. Deshacer lo quita.
+   La gasolina y las gomas no se comparten. Las notas valen para cualquier coche, en ese mismo juego y tramo.
 
 REACCIONES (pestaña Copiloto)
    Si saltas, derrapas, casi trompeas, te das un golpe o vas a fondo, el copiloto reacciona como una persona: se ríe, suspira o se asusta.

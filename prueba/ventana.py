@@ -29,6 +29,7 @@ import ajustes
 import botones
 import casillas
 import clonar
+import compartir
 import comentarios
 import equipo
 import idioma
@@ -439,6 +440,57 @@ def actualizar_ahora():
         threading.Timer(0.7, os._exit, (0,)).start()
 
 
+def del_rally(datos):
+    if "ejercicio" in datos:
+        texto = spotter.RALLY.empezar(str(datos["ejercicio"] or ""))
+        if texto and not spotter.SILENCIO.is_set():
+            en_marcha(lambda: spotter.decir_y_apuntar(texto))
+    s = datos.get("superficie")
+    if isinstance(s, dict):
+        spotter.RALLY.elegir_superficie(str(s.get("juego") or ""), str(s.get("tramo") or ""), s.get("cual"))
+    return {}
+
+
+_RECIBIDO = {"datos": None}
+
+
+def pasarse(datos):
+    """Notas y reglajes en un archivo. Lo que llega se enseña primero y se usa solo si el piloto dice que sí."""
+    de = spotter.PILOTO.nombre or ""
+    if datos.get("guardar") == "notas":
+        d = spotter.COPILOTO.para_compartir(str(datos.get("juego") or ""), str(datos.get("nombre") or ""), de)
+        if not d:
+            raise ValueError("Elige antes un tramo con notas.")
+        return {"dicho": f"Guardado en tu escritorio: {compartir.guardar(d, informe.escritorio()).name}"}
+    if datos.get("guardar") == "reglaje":
+        c = spotter.REGLAJE.coche()
+        a = spotter.PILOTO.actual
+        mejor = spotter.PILOTO.record(*a["clave"][1:4]) if c and a else None
+        return {"dicho": f"Guardado en tu escritorio: {compartir.guardar(spotter.REGLAJE.para_compartir(de, mejor), informe.escritorio()).name}"}
+    if isinstance(datos.get("abrir"), str):
+        _RECIBIDO["datos"] = None
+        d = _RECIBIDO["datos"] = compartir.leer(datos["abrir"].encode("utf-8", "replace"))
+        firma = f"De {d['de']}. " if d["de"] else ""
+        if d["tipo"] == "notas":
+            ya = spotter.COPILOTO.ver(d["juego"], d["nombre"])
+            return {"trae": {"tipo": "notas", "titulo": f"{d['nombre']} · {d['juego']}", "detalle": f"{firma}{len(d['notas'])} notas, {rapidas.coma(d['largo'] / 1000)} kilómetros.", "aviso": "Ya tienes notas de este tramo. Si usas estas, se cambian." if ya else ""}}
+        tiempo = f" Su mejor vuelta con él: {spotter.PILOTO.escrito(d['mejor'])}." if d["mejor"] else ""
+        return {"trae": {"tipo": "reglaje", "titulo": f"{d['coche_nombre'] or d['coche']} · {d['pista']}", "detalle": f"{firma}{len(d['ajustes'])} ajustes.{tiempo}", "aviso": ""}}
+    if datos.get("usar"):
+        d = _RECIBIDO["datos"]
+        if not d:
+            raise ValueError("Abre antes el archivo.")
+        if d["tipo"] == "notas":
+            spotter.COPILOTO.recibir(d)
+            _RECIBIDO["datos"] = None
+            return {"dicho": "Hecho. La próxima vez que entres en ese tramo te las canto.", "notas": [d["juego"], d["nombre"]]}
+        cuantos = spotter.REGLAJE.recibir(d)
+        _RECIBIDO["datos"] = None
+        otra = "" if d["pista"] == spotter.REGLAJE.propuesta["pista"] else " Ojo, lo hizo para otro circuito."
+        return {"dicho": f"Son {cuantos} cambios. Míralos arriba y dale a Aplicar si te convencen.{otra}"}
+    return {}
+
+
 def notas_de(juego, nombre):
     """Las notas de un tramo, con el lado de la primera curva: con lo que diga el piloto de ella se sabe cuál es la derecha en ese juego."""
     r = spotter.COPILOTO.ver(str(juego or ""), str(nombre or ""))
@@ -486,6 +538,10 @@ def revisar(datos):
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
             (spotter.DATOS / "tablero_borrador.json").unlink(missing_ok=True)
         return {}
+    if datos.get("que") == "rally":
+        return del_rally(datos)
+    if datos.get("que") == "compartir":
+        return pasarse(datos)
     if datos.get("que") == "copiloto":
         return del_copiloto(datos)
     if datos.get("que") == "tablero_borrador":   # lo que se está cambiando y aún no está en SimHub
@@ -881,11 +937,12 @@ def estado(pestana):
         r["clips"] = spotter.CLIPS.estado()
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
-        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad()}
+        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia()}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
                         "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
+        r["rally"] = spotter.RALLY.perfil()
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
     if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
@@ -909,7 +966,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
