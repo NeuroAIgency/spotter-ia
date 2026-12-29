@@ -49,7 +49,7 @@ const Dorsales = (() => {
     for (let y = 0, i = 0; y < H2; y++) for (let x = 0; x < W2; x++, i += 4) { const X = x / W2 / Z, Y = y / H2 / Z, m = n(X * fx + 31, Y * fy + 17), p = color(X, Y, n(X * fx + m * 1.4, Y * fy + m), m, y / H2); d.data[i] = p[0]; d.data[i + 1] = p[1]; d.data[i + 2] = p[2]; d.data[i + 3] = 255; } q.putImageData(d, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h);
   }
 
-  const ESTILOS = {real: "3D real", bloque: "3D macizo", bisel: "3D pulido", sombra: "Sombra", contorno: "Contorno", doble: "Doble contorno", relieve: "Relieve", neon: "Neón", hueco: "Hueco", pegatina: "Pegatina", placa: "Placa", limpio: "Limpio"};
+  const ESTILOS = {real: "3D real", bloque: "3D macizo", bisel: "3D pulido", sombra: "Sombra", contorno: "Contorno", doble: "Doble contorno", relieve: "Relieve", neon: "Neón", hueco: "Hueco", luz: "Resplandor", pegatina: "Pegatina", placa: "Placa", limpio: "Limpio"};
   const MOVIMIENTOS = {brillo: "Brillo que pasa", giro: "Se balancea", latido: "Late", flota: "Flota", motor: "Vibra como un motor", fallo: "Interferencias", quieto: "Quieto"};
 
   const medidas = {};
@@ -80,6 +80,7 @@ const Dorsales = (() => {
     if (E === "contorno") p.capas.uno = engordar(s, s.h * .045, fuerte); if (E === "doble") { p.capas.dos = engordar(s, s.h * .085, otro); p.capas.uno = engordar(s, s.h * .042, fuerte === otro ? oscuro : fuerte); }
     if (E === "pegatina") { p.capas.dos = engordar(s, s.h * .078, "#ffffff"); p.capas.uno = engordar(s, s.h * .030, oscuro); }
     if (E === "neon" || E === "hueco") { const r = Math.max(2.5, s.h * .018), a = engordar(s, r, "#fff"), q = a.getContext("2d"); q.globalCompositeOperation = "destination-out"; q.drawImage(s, 0, 0); p.capas.tubo = a; p.capas.color = tintar(a, luz(o.color) > .02 ? o.color : o.color2); }
+    if (E === "luz") { p.halo = Math.max(14, s.h * .16); const m = lienzo(w + p.halo * 6, h + p.halo * 6), q = m.getContext("2d"); q.drawImage(tintar(s, o.textura === "dos" || luz(o.color) < .02 ? o.color2 : o.color), p.halo * 3, p.halo * 3); p.capas.halo = m; }
     // Lo oscuro se perdería contra el fondo: lleva un filo claro.
     if (["carbono", "espacio", "camuflaje", "fuego", "negro", "lava", "circuito", "topografico", "oxido"].includes(o.textura) && ["bloque", "bisel", "sombra", "relieve", "limpio"].includes(E)) p.capas.filo = engordar(s, Math.max(1.2, s.h * .011), "#dfe6ee");
     if (vivos.size >= 8) vivos.delete(vivos.keys().next().value); vivos.set(clave, p); return p;
@@ -102,6 +103,10 @@ const Dorsales = (() => {
     if (p.capas.sombra) { g.save(); if (E === "bisel") { g.filter = "blur(7px)"; g.globalAlpha = .8; } poner(p.capas.sombra, H_ * .04, H_ * .035, 1, ch); g.restore(); } if (p.capas.lado) for (let z = 9; z > 0; z--) poner(p.capas.lado, z * H_ * .014, z * H_ * .014, 1, ch);
     if (E === "pegatina") { g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 16; g.shadowOffsetY = 8; poner(p.capas.dos, 0, 0, 1, ch); g.restore(); poner(p.capas.uno, 0, 0, 1, ch); } else { if (p.capas.dos) poner(p.capas.dos, 0, 0, 1, ch); if (p.capas.uno) poner(p.capas.uno, 0, 0, 1, ch); }
     if (p.capas.filo) poner(p.capas.filo, 0, 0, 1, ch);
+    if (E === "luz") {
+      // La cara encendida y su luz alrededor, como la vería una cámara a oscuras.
+      const c = p.capas.halo; g.save(); g.scale(ch, 1); g.globalCompositeOperation = "lighter"; for (const [b, a] of [[1, .55], [.42, .62], [.14, .55]]) { g.filter = `blur(${p.halo * b}px)`; g.globalAlpha = a; g.drawImage(c, -c.width / 2, -c.height / 2); } g.restore();
+    }
     if (E === "neon") {
       // Un tubo que tiembla un par de veces, como al encenderse.
       const t = o.animado === false ? 1 : 1 - .55 * Math.max(0, sen(23)) * (Math.abs(u - .62) < .035 ? 1 : 0) - .06 * (1 + sen(9)); g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = t; for (const [b, a] of [[26, .55], [12, .75], [5, .9]]) { g.filter = `blur(${b}px)`; g.globalAlpha = a * t; poner(p.capas.color, 0, 0, 1, ch); } g.filter = "none"; g.globalAlpha = t; poner(p.capas.color, 0, 0, 1, ch); g.globalAlpha = .82 * t; g.filter = "blur(1.2px)"; poner(p.capas.tubo, 0, 0, 1, ch); g.restore(); }
@@ -113,6 +118,7 @@ const Dorsales = (() => {
       const roto = V === "fallo" && [[.18, .23], [.47, .49], [.71, .77]].some(([a, b]) => u >= a && u < b);
       if (roto) { const n = Math.floor(u * 90); g.save(); g.globalCompositeOperation = "lighter"; [[-9, "#ff1744"], [9, "#00e5ff"]].forEach(([d, c]) => { g.globalAlpha = .8; poner(tintar(p.s, c), d * (.5 + azar(n)), 0); }); g.restore(); for (let i = 0, y0 = 0; y0 < p.h; i++) { const h = 8 + 34 * azar(n * 7 + i), d = azar(n * 3 + i) > .62 ? (azar(n + i * 5) - .5) * 60 : 0; g.drawImage(cara, 0, y0, p.w, h, -p.w / 2 + d, -p.h / 2 + y0, p.w, h); y0 += h; } } else poner(cara, 0, 0, 1, ch);
     }
+    if (E === "luz") { g.save(); g.globalAlpha = .30; poner(p.s, 0, 0, 1, ch); g.restore(); }
     g.restore();
   }
 
@@ -127,12 +133,22 @@ const Dorsales = (() => {
     if (F === "colores") { g.fillStyle = o.color; g.fillRect(0, y - m, W, 5); g.fillStyle = o.color2; g.fillRect(0, y + m - 5, W, 5); }
     dorsal(g, p, W / 2, y, 700, alto, u);
   }
+  /** Lo de alrededor: el logo, una línea y la letra pequeña. La hora y el juego los pone SimHub, que cambian. */
+  function alrededor(g, o) {
+    const L = o.logo_espera || "no", t = o.texto_espera, t2 = o.texto2_espera; if (L === "no" && !t && !t2 && !o.juego_espera) return;
+    const d = g.createLinearGradient(0, 320, 0, 456); d.addColorStop(0, "rgba(0,0,0,0)"); d.addColorStop(1, "rgba(0,0,0,.84)"); g.fillStyle = d; g.fillRect(0, 320, W, 160); g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+    const alto = 44, cy = t || t2 ? 372 : 418; if (L === "suyo" && o.logo) { const k = Math.min(alto / o.logo.height, 260 / o.logo.width); g.imageSmoothingQuality = "high"; g.drawImage(o.logo, W / 2 - o.logo.width * k / 2, cy - o.logo.height * k / 2, o.logo.width * k, o.logo.height * k); }
+    else if (L !== "no") { const k = alto / MARCA.alto; g.save(); g.translate(W / 2 - MARCA.ancho * k / 2, cy - alto / 2); g.scale(k, k); g.fillStyle = "#ffffff"; g.fill(new Path2D(MARCA.pista)); g.fillStyle = "#ffffff"; g.fill(new Path2D(MARCA.bola)); g.restore(); }
+    const F = '"Segoe UI",system-ui,sans-serif'; if (t) { g.font = `600 17px ${F}`; g.fillStyle = "#ffffff"; g.fillText(t, W / 2, t2 ? 411 : 420, 600); }
+    if (t2) { g.font = `12px ${F}`; g.fillStyle = "#b4b9bf"; const filas = [""]; for (const x of t2.split(" ")) { const n = (filas.at(-1) + " " + x).trim(); if (g.measureText(n).width > 610 && filas.at(-1)) filas.push(x); else filas[filas.length - 1] = n; } filas.slice(0, 3).forEach((x, i) => g.fillText(x, W / 2, (t ? 434 : 424) + i * 15, 620)); }
+    g.restore();
+  }
   /** Todo lo que va encima del fondo. */
   function encima(g, o, u) {
-    const hay = !!o.dorsal, si = !!o.nombre, arriba = o.sitio_nombre === "arriba", p = parte(o, "dorsal"), k = (p.tam || 100) / 100; dorsal(g, p, W / 2, si ? arriba ? 282 : 162 : 215, 640 * Math.max(1, Math.min(1.15, k)), (si ? 226 : 290) * k, u); if (si) nombre(g, o, hay ? arriba ? 84 : 364 : 226, u);
+    alrededor(g, o); const hay = !!o.dorsal, si = !!o.nombre, arriba = o.sitio_nombre === "arriba", p = parte(o, "dorsal"), k = (p.tam || 100) / 100; dorsal(g, p, W / 2, si ? arriba ? 282 : 162 : 215, 640 * Math.max(1, Math.min(1.15, k)), (si ? 226 : 290) * k, u); if (si) nombre(g, o, hay ? arriba ? 84 : o.sitio_nombre === "junto" ? 162 + 113 * k + 30 + 25 * (o.tam_nombre || 100) / 100 : 364 : 226, u);
     if (!hay && !si) dorsal(g, {...p, dorsal: "SPOTTER IA"}, W / 2, 215, 680, 120, u);
   }
-  function velo(g) { const d = g.createLinearGradient(0, 0, 0, H); d.addColorStop(0, "rgba(11,14,18,.05)"); d.addColorStop(.6, "rgba(11,14,18,.16)"); d.addColorStop(1, "rgba(11,14,18,.62)"); g.fillStyle = d; g.fillRect(0, 0, W, H); }
+  function velo(g, fondo) { if (fondo === "estelas") return; const d = g.createLinearGradient(0, 0, 0, H); d.addColorStop(0, "rgba(11,14,18,.05)"); d.addColorStop(.6, "rgba(11,14,18,.16)"); d.addColorStop(1, "rgba(11,14,18,.62)"); g.fillStyle = d; g.fillRect(0, 0, W, H); }
   /** Una muestra pequeña, para elegir. */
   function muestra(c, o) { const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
     if (o.estilo === "real") { const l = lienzo(W, H); dorsal(l.getContext("2d"), {...o, animado: false}, W / 2, H / 2, W * .78, H * .68, 0); g.drawImage(l, 0, (c.height - c.width * H / W) / 2, c.width, c.width * H / W); return; } dorsal(g, {...o, animado: false}, c.width / 2, c.height / 2, c.width * .74, c.height * .62, .0); }

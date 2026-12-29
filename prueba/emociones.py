@@ -6,6 +6,7 @@ import collections
 import math
 
 import ajustes
+import idioma
 import personalidades
 
 G = 9.81
@@ -60,18 +61,28 @@ class Emociones:
         self.cuanto = guardado.get("cuanto") if guardado.get("cuanto") in CUANTO else "normal"
         self.humor = guardado.get("humor") if guardado.get("humor") in HUMORES else "gracioso"
         self.personaje = guardado.get("personaje") if guardado.get("personaje") in personalidades.COPILOTOS else next(iter(personalidades.COPILOTOS))
+        self.texto = " ".join(str(guardado.get("texto") or "").split())[:1500]   # el personaje, si lo ha escrito él
+        self.rasgos = personalidades.limpiar_rasgos(guardado.get("rasgos"))
         self.rumbo, self._juego = Rumbo(), None
         self.reiniciar()
 
     def poner(self, datos):
         self.cuanto = datos["cuanto"] if datos.get("cuanto") in CUANTO else self.cuanto
         self.humor = datos["humor"] if datos.get("humor") in HUMORES else self.humor
-        self.personaje = datos["personaje"] if datos.get("personaje") in personalidades.COPILOTOS else self.personaje
+        if datos.get("personaje") in personalidades.COPILOTOS:
+            self.personaje, self.texto = datos["personaje"], ""
+        if isinstance(datos.get("texto"), str):
+            self.texto = " ".join(datos["texto"].split())[:1500]
+            igual = next((k for k, v in personalidades.COPILOTOS.items() if self.texto in (v, idioma.t(v))), None)
+            if igual:
+                self.personaje, self.texto = igual, ""
+        if isinstance(datos.get("rasgos"), dict):
+            self.rasgos = personalidades.limpiar_rasgos({**self.rasgos, **datos["rasgos"]})
         if self.archivo:
             ajustes.guardar_json(self.archivo, self.estado())
 
     def estado(self):
-        return {"cuanto": self.cuanto, "humor": self.humor, "personaje": self.personaje}
+        return {"cuanto": self.cuanto, "humor": self.humor, "personaje": self.personaje, "texto": self.texto, "rasgos": self.rasgos}
 
     def reiniciar(self):
         self.previas = collections.deque(maxlen=40)   # dos segundos
@@ -80,6 +91,7 @@ class Emociones:
         self.saltos = []                              # metros del tramo donde ha volado, para que el copiloto lo cante la próxima vez
         self._dicho, self._vuela, self._cruce, self._pie = {}, None, None, None
         self.cuenta, self._contado, self._aterrizo, self._golpe = collections.Counter(), {}, -1e9, None
+        self._hirvio = -1e9   # la última vez que el motor iba demasiado caliente
         self._presiones, self._parado, self._rpm_buenas, self._calor, self._rotas = {}, None, -1e9, None, set()
 
     def _toca(self, tipo, ahora):
@@ -279,13 +291,19 @@ class Emociones:
                 self._rotas -= {"calado", "motor_roto"}   # ha vuelto a arrancar
             self._parado, self._rpm_buenas = None, ahora
         elif rpm < 50 and self._rpm_buenas > -1e8:
-            self._parado = self._parado or {"desde": ahora, "v": v, "dicho": False}
+            self._parado = self._parado or {"desde": ahora, "v": v, "dicho": False, "arranca": 0.0, "antes": ahora}
+            if n.get("StarterActive"):
+                self._parado["arranca"] += min(0.5, ahora - self._parado["antes"])
+            self._parado["antes"] = ahora
+            # Roto de verdad: le ha dado al arranque un buen rato y no responde.
+            if self._parado["dicho"] and self._parado["arranca"] > 6:
+                r.append({"tipo": "motor_roto", "datos": {}})
             if not self._parado["dicho"] and ahora - self._parado["desde"] > 1.8:
                 self._parado["dicho"] = True
                 if (n.get("Fuel") or 0) <= 0.05 and (n.get("MaxFuel") or 0) > 0 and lector.consumo:
                     r.append({"tipo": "sin_gasolina", "datos": {}})
-                # Se cala casi parado o tras un golpe; si se apaga lanzado, es que ha reventado.
-                elif self._parado["v"] > 60 and ahora - max(self._dicho.get("golpe_tramo", -1e9), self._dicho.get("trompo", -1e9), self._dicho.get("por_poco", -1e9)) > 6:
+                # Que se apague lanzado no quiere decir que haya reventado: en un trompo con la marcha metida se cala igual. Solo si venía hirviendo.
+                elif self._parado["v"] > 60 and self._parado["desde"] - self._hirvio < 25:
                     r.append({"tipo": "motor_roto", "datos": {}})
                 else:
                     r.append({"tipo": "calado", "datos": {}})
@@ -300,9 +318,11 @@ class Emociones:
         # Demasiado caliente durante un rato, y subiendo respecto a como iba.
         agua = n.get("WaterTemperature") or 0
         agua = (agua - 32) / 1.8 if n.get("TemperatureUnit") == "Fahrenheit" else agua
-        if agua > 118:
+        mas = getattr(lector, "mas", None)
+        if agua > 118 or mas is not None and mas.valores.get("caliente"):
+            self._hirvio = ahora
             self._calor = self._calor or ahora
-            if ahora - self._calor > 5:
+            if ahora - self._calor > 5 and not self._parado:
                 r.append({"tipo": "temperatura", "datos": {}})
         else:
             self._calor = None

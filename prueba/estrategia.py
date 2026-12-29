@@ -1,6 +1,7 @@
 """Sigue la carrera vuelta a vuelta, calcula la estrategia y detecta lo que merece un comentario."""
 import math
 
+import lmu
 import planes
 import simhub
 
@@ -75,7 +76,7 @@ class Carrera:
         distancia, consumo = lector.distancia_restante(), self.consumo(lector)
         if "race" not in (n.get("SessionTypeName") or "").lower() or not distancia or not consumo or not self.fiable("gasolina"):
             return None
-        hay, deposito = n.get("Fuel") or 0, n.get("MaxFuel") or 0
+        hay, deposito = lmu.util(lector, consumo)
         hechas, avance = n.get("CompletedLaps", 0), n.get("TrackPositionPercent") or 0.0
         posicion, vuelta = hechas + avance, hechas + 1
         total = posicion + distancia
@@ -163,7 +164,7 @@ class Carrera:
             if v["boxes"]:
                 break
         lista = planes.opciones(plan, {"posicion": posicion, "total": posicion + distancia, "hechas": hechas, "edad": edad, "base": r[0], "frena": r[1], "goma": min(gomas) if all(gomas) else None,
-                                       "desgaste": self.ritmo_desgaste(), "combustible": n.get("Fuel") or 0, "consumo": consumo, "deposito": n.get("MaxFuel") or 0, "pierde": pierde,
+                                       "desgaste": self.ritmo_desgaste(), "combustible": lmu.util(lector, consumo)[0], "consumo": consumo, "deposito": lmu.util(lector, consumo)[1], "pierde": pierde,
                                        "elegidas": self.eleccion if self.plan and self.plan.get("elegido_por_el_piloto") else None})
         paradas = [v["vuelta"] for v, antes in zip(self.vueltas, [{"boxes": False}] + self.vueltas) if v["boxes"] and not antes["boxes"]]
         return {"planes": lista, "posicion": round(posicion, 2), "total": round(posicion + distancia, 2), "hechas": paradas, "medido": r[2], "frena": round(r[1], 2)} if lista else None

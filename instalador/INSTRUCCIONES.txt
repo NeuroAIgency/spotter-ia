@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.42beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.43beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -218,6 +218,19 @@ PRUEBA A CIEGAS (pestaña Coche; solo Assetto Corsa)
    Al final te enseña los tiempos de los dos, cuál notaste mejor y si coincide. Si la diferencia cabe en lo que varían tus vueltas, te
    dice que no la hay. Tú eliges con cuál te quedas. Puedes cancelarla cuando quieras y te deja el que llevabas.
 
+REGLAJES EN LOS DEMÁS JUEGOS (pestaña Coche)
+   Assetto Corsa Competizione   Guarda antes uno en el juego, aunque sea el de serie con otro nombre, y elige en "El que llevas" cuál es:
+                                el juego no lo dice. El nuevo se guarda como "Spotter IA" y lo cargas tú en su menú, sin cerrar nada.
+                                Los tuyos no los toca. Los límites de cada coche salen de miles de reglajes de verdad.
+   Le Mans Ultimate             Lo lee y lo cambia en el propio coche, con el juego abierto. Entra en el garaje, espera unos segundos y dale
+                                a Aplicar. Comprueba uno por uno que el juego los ha aceptado y, si alguno no, lo deja todo como estaba.
+                                Si te gusta, guárdalo tú en el juego.
+   iRacing, RaceRoom, Automobilista 2, F1, AC Evo y los demás
+                                No dejan escribir el reglaje. Te digo qué tocar y cuánto, lo pones tú y le das a "Ya lo he puesto". Con las
+                                vueltas siguientes veo si ha funcionado y, si no, pruebo otra cosa.
+   Con SimHub 9.13 o más nuevo, mido si el coche subvira o sobrevira en casi todos los juegos. Con uno más viejo, solo en algunos: el resto se
+   guía por lo que me cuentes. En los de rally no se mide, porque se va de lado aposta.
+
 EVOLUCIÓN DEL REGLAJE (pestaña Coche)
    Cada reglaje que pone la IA queda como una versión: V1, V2... Ves tu mejor vuelta con cada una, qué cambió y cuánto has mejorado.
    Si tocas algo tú, en cualquier juego, escríbelo en "Apuntar cambio" y cuenta como otra versión. También puedes anotar cómo lo notas.
@@ -326,6 +339,10 @@ CHAT CON LOS DEMÁS PILOTOS (pestaña Radio)
    Assetto Corsa   En línea. Su chat es de todos, así que nombra al piloto. También te lee, traducido, lo que te escriban a ti.
    En los demás juegos no puede. Los insultos no los manda, ni muchos mensajes seguidos: en iRacing te pueden sancionar por ellos.
 
+VELOCIDAD AL HABLAR (pestaña Ingeniero, Voz)
+   Del 80 al 150 %. Vale para el ingeniero, el spotter, los comisarios y tu equipo, con cualquier voz. De serie va al 110 %.
+   Las notas del copiloto tienen su propia velocidad en la pestaña Copiloto.
+
 VOCES CON ACTORES (pestaña Ingeniero, Voz)
    Andrés, Lucía y Hugo suenan mucho más a persona: se tensan si hay peligro y se emocionan si ganas. No son gente real: las ha creado
    una IA, y hablan los seis idiomas. Son una descarga aparte de 1,3 GB y usan la tarjeta gráfica; funcionan en tu PC, sin Internet.
@@ -342,6 +359,16 @@ COPILOTO DE RALLY (pestaña Copiloto)
    del 1 al 6, al revés o con palabras. Cada palabra se puede cambiar por la tuya.
    Cada nota se puede corregir, quitar u oír, y puedes añadir las que quieras diciendo el kilómetro. Lo que cambies no se pisa.
    Hace falta que el juego diga por dónde vas. No sabe lo que tú no has visto: rocas, cortes prohibidos o cambios de asfalto, añádelos tú.
+
+   HABLAR CON ÉL: de la salida a la meta, el botón de hablar te pone con el copiloto, no con el ingeniero. Contesta corto y entre nota y
+   nota: si llega una a media frase, se calla y la canta. El ingeniero te espera en la asistencia: antes de salir háblale empezando por
+   "ingeniero", y parado en la meta contesta él. Se puede quitar en "De la salida a la meta, solo habla él".
+   QUIÉN ES: ocho personajes, o escribe el tuyo, y cuatro mandos: bromas, exigencia, energía y lo que habla. El ingeniero tiene los suyos.
+   SU VOZ: con las voces con actores descargadas (pestaña Ingeniero) tienes a Marcos y Elena, hechos para copiloto. Cada nota que graban
+   se escucha antes de usarla: si se han liado con el lado o el número, la repiten. La primera vez de un tramo largo tardan unos minutos.
+   A TIEMPO: calcula cuánto tardarás en llegar a cada curva con las velocidades de tu mejor pasada, y adelanta más las de frenar fuerte.
+   Si te das un golpe se calla, y en cuanto vuelves a rodar te canta la siguiente. Una pasada con golpes saca peores notas: la primera
+   limpia las cambia.
 
    DICTAR LAS NOTAS: pulsa "Empezar a dictar" (o di "vamos a dictar las notas"), haz el tramo despacio y, donde empiece cada curva,
    pulsa el botón de hablar y dila: "derecha 3, cierra", "ojo, piedras". La apunta en ese punto y te la repite. "Borra la última" la
@@ -370,7 +397,8 @@ PASARSE NOTAS Y REGLAJES
    "Compartir estas notas" (Copiloto) y "Compartir mi reglaje" (Coche) te dan un código de ocho letras y números. Quien lo reciba lo
    escribe en "Tengo un código", pulsa Traer, ve lo que hay y decide si lo usa. Lleva tu nombre de piloto.
    Se guarda en internet y solo lo ve quien tenga el código: no hay lista ni buscador. Si prefieres no subir nada, usa el archivo.
-   Los reglajes son para Assetto Corsa, con ese mismo coche y en boxes, y para Assetto Corsa Rally: ves cada cambio y lo pones con Aplicar. Deshacer lo quita.
+   Los reglajes se pasan en Assetto Corsa, Assetto Corsa Rally, Assetto Corsa Competizione y Le Mans Ultimate, con ese mismo coche: ves
+   cada cambio y lo pones con Aplicar. Deshacer lo quita.
    La gasolina y las gomas no se comparten. Las notas valen para cualquier coche, en ese mismo juego y tramo.
 
 REACCIONES (pestaña Copiloto)
@@ -389,7 +417,7 @@ EL MEJOR REGLAJE DE CADA CIRCUITO (pestaña Coche)
    Al llegar a un circuito te dice cuál fue mejor. También puedes preguntar "¿qué reglaje fue mejor aquí?" o pedir "ponme el mejor
    reglaje". En la pantalla están todos, con su ritmo y sus valores, y el botón Ponérmelo.
    El ritmo es la media de tus vueltas limpias, descontando la gasolina. El calor del asfalto no se descuenta: si cambia mucho, avisa.
-   En carrera compara, pero se calla y no toca nada. En los demás juegos no puede leer el reglaje: apunta tú cada cambio en "Apuntar
+   En carrera compara, pero se calla y no toca nada. En los juegos que no dejan leer el reglaje, apunta tú cada cambio en "Apuntar
    cambio" y te dirá cuál fue mejor, pero no puede ponerlo él.
 
 EL MAPA Y EL COCHE POR DENTRO (pestaña Carrera)
@@ -413,8 +441,11 @@ CAJA NEGRA (pestaña Telemetría)
 EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    Seis páginas: carrera, coche, rivales, mapa, ingeniero (con botones para tocar) y rally. Abajo, siempre, lo último que te ha dicho.
    Cuando no hay juego, sale tu pantalla de espera: tu dorsal, tu nombre y un fondo con tus colores en movimiento.
-   34 letras, 12 estilos (3D, neón, placa...), 32 texturas por dentro (cromo, carbono, lava, madera, o una imagen tuya), siete
-   movimientos y 17 fondos animados, uno con tu propia imagen. Hay siete fondos más sencillos por si tu PC va justo.
+   35 letras, 13 estilos (3D, neón, resplandor, placa...), 32 texturas por dentro (cromo, carbono, lava, madera, o una imagen tuya), siete
+   movimientos y 18 fondos animados, uno con tu propia imagen. Hay siete fondos más sencillos por si tu PC va justo.
+   DISEÑO HECHO: "Estelas de neón" te lo deja montado de una vez, sin tocar tu dorsal ni tu nombre: líneas de luz que cruzan por
+   detrás, el número encendido y el nombre pegado debajo. Luego cambias los colores y, en el fondo, cuántas líneas hay, lo largas y
+   gordas que son, su velocidad y hacia dónde van. Alrededor puedes poner la hora, el juego, un logo (también el tuyo) y dos textos.
    En "Aspecto" eliges si tocas el dorsal o el nombre: cada uno tiene su estilo, textura, movimiento, tamaño, separación, inclinación
    y colores. El nombre lleva además su franja (con tus colores, oscura, clara, llena o ninguna) y va encima o debajo del dorsal.
    Con el estilo "3D real" es un sólido que gira en el espacio, con ocho movimientos propios (vuelta, voltereta, ola...). Se le cambia
@@ -562,8 +593,21 @@ SIMETRÍA (en "Colores y dibujo")
    números y los textos no se voltean: se leen bien en los dos. Un dibujo tuyo sin letras, como una flecha, puede ir volteado: márcalo en
    sus opciones. En los diseños que ya tenías viene apagada, para no cambiártelos.
 
+MIS FOTOS Y LA LISTA DE LO QUE LLEVA PUESTO
+   "Imagen o logo" abre tus fotos. Las que añadas se quedan guardadas en tu PC para todos los coches, hasta que tú las quites.
+   A la derecha del coche sale la lista de todo lo que lleva: la de arriba tapa a las demás. Pulsa una para cambiarla, arrástrala para
+   ordenarlas, doble clic para ponerle nombre, el ojo para esconderla y el candado para no moverla sin querer. También puedes seguir
+   eligiéndolas en el propio coche.
+
+LE MANS ULTIMATE (pestaña Equipo, abajo)
+   Se pinta sobre la plantilla que trae el juego, igual que en Assetto Corsa Rally: colores por pieza, dorsales, textos, logos y simetría.
+   Cada pieza puede llevar otro acabado: carbono, opción 1 u opción 2. Qué material es cada opción se elige en el juego.
+   Al crearla, entra en el showroom con ese coche y pulsa Reload. El juego solo tiene un hueco para la skin propia: la nueva ocupa el
+   sitio de la anterior, y la que tuvieras antes de usar Spotter IA se guarda en UserData\Liveries\Backups.
+   Para que la vean los demás hay que subirla desde el juego a tu equipo, y eso pide su suscripción RaceControl Pro.
+
 SKINS DE OTROS (abajo, en la pestaña Equipo)
-   Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche, sea de Assetto Corsa o de Assetto Corsa Rally. "Buscar skins en OverTake" te abre su web: baja la
+   Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche, sea de Assetto Corsa, Assetto Corsa Rally o Le Mans Ultimate. "Buscar skins en OverTake" te abre su web: baja la
    que quieras y, al volver, sale en la lista. Si el archivo no dice de qué coche es, lo deduce por sus texturas y te pide que lo mires.
    Solo saca imágenes y fichas de skin, nunca programas, y no pisa ninguna que ya tengas. Después elígela en el menú del coche.
 
@@ -621,7 +665,7 @@ SI SE EQUIVOCA DE MODO, o corres un tramo en Assetto Corsa o BeamNG
 Assetto Corsa     Si no salen rivales, activa en SimHub la integración con el juego.
 Automobilista 2   Opciones, Sistema, Shared Memory: "Project CARS 2".
 iRacing           El desgaste de gomas solo cambia al parar en boxes. No informa de daños.
-Le Mans Ultimate  Es probable que no informe de daños.
+Le Mans Ultimate  Da la energía virtual: si se acaba antes que la gasolina, el plan cuenta con ella. Los daños, por ruedas y zonas golpeadas.
 De rally          Mira el punto 11. Si no llegan datos, abre la configuración de ese juego en SimHub.
 
 

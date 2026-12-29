@@ -18,7 +18,7 @@ import dds
 import modelo
 
 MARCA = "spotter.json"   # dentro de cada skin nuestra: sin él, la carpeta es de otro y no se toca
-IMAGEN, MAXIMO_IMAGENES = 4_000_000, 60
+IMAGEN, MAXIMO_IMAGENES, MAXIMO_FOTOS = 4_000_000, 60, 400
 TAMANOS = (1024, 2048, 4096)
 
 
@@ -118,18 +118,38 @@ class Taller:
             if len(texto) > 1_000_000:
                 raise ValueError("El equipo ocupa demasiado.")
             ajustes.guardar(self.archivo, texto)
-        return self._imagen(datos["imagen"]) if datos.get("imagen") else {}
+        if datos.get("olvidar_foto"):
+            self._apuntar_fotos([f for f in self.fotos() if f["id"] != datos["olvidar_foto"]])
+        if datos.get("fotos") or datos.get("olvidar_foto"):
+            return {"fotos": self.fotos()}
+        return self._imagen(datos["imagen"], " ".join(str(datos.get("nombre") or "").split())[:60]) if datos.get("imagen") else {}
 
-    def _imagen(self, texto):
+    # --- las fotos del piloto: se quedan en este PC hasta que él las quite ---------------------
+    def fotos(self):
+        """La más nueva, primero. La primera vez salen las que ya había usado."""
+        lista = ajustes.leer_json(self.imagenes / "fotos.json", None, list)
+        if lista is None:
+            lista = [{"id": a.stem, "nombre": ""} for a in sorted(self.imagenes.glob("*.png"), key=lambda a: a.stat().st_mtime, reverse=True)]
+            if lista:
+                self._apuntar_fotos(lista)
+        return [{"id": f["id"], "nombre": str(f.get("nombre") or "")} for f in lista if isinstance(f, dict) and re.fullmatch(r"[0-9a-f]{16}", str(f.get("id"))) and (self.imagenes / f"{f['id']}.png").is_file()]
+
+    def _apuntar_fotos(self, lista):
+        self.imagenes.mkdir(exist_ok=True)
+        ajustes.guardar_json(self.imagenes / "fotos.json", lista[:MAXIMO_FOTOS])
+
+    def _imagen(self, texto, nombre=""):
         """Se guarda con la huella de su contenido como nombre: la misma imagen dos veces no ocupa el doble."""
         crudo = base64.b64decode(str(texto).partition(",")[2])
         if len(crudo) > IMAGEN or not crudo.startswith(b"\x89PNG"):
             raise ValueError("Esa imagen no me vale. Prueba con un PNG o un JPG más pequeño.")
         self.imagenes.mkdir(exist_ok=True)
+        antes = self.fotos()
         clave = hashlib.sha1(crudo).hexdigest()[:16]
         (self.imagenes / f"{clave}.png").write_bytes(crudo)
-        # Las que ya no usa el equipo, fuera, pero con margen: puede deshacer.
-        usadas, todas = json.dumps(self.guardado), sorted(self.imagenes.glob("*.png"), key=lambda a: a.stat().st_mtime)
+        self._apuntar_fotos([{"id": clave, "nombre": nombre or next((f["nombre"] for f in antes if f["id"] == clave), "")}] + [f for f in antes if f["id"] != clave])
+        # Las que ya no usa el equipo ni están entre sus fotos, fuera, pero con margen: puede deshacer.
+        usadas, todas = json.dumps([self.guardado, self.fotos()]), sorted(self.imagenes.glob("*.png"), key=lambda a: a.stat().st_mtime)
         for vieja in [a for a in todas if a.stem not in usadas and a.stem != clave][:max(0, len(todas) - MAXIMO_IMAGENES)]:
             vieja.unlink()
         return {"imagen": clave}

@@ -176,6 +176,12 @@ def como_estaba(antes, valor):
 
 
 class Garaje:
+    juego, nombre_juego = "AssettoCorsaRally", "Assetto Corsa Rally"
+    cierra = "Cierra el juego del todo y lo dejo guardado. Con él abierto no se puede."
+    hecho = f"Hecho. Está guardado como {NUESTRO}. Elígelo en el juego antes de salir, corre el tramo y me cuentas."
+    deshecho = f"Ya está como antes, y guardado como {NUESTRO}."
+    poniendo = "Lo estoy guardando."
+
     def __init__(self, datos, ruta=None, en_marcha=abierto):
         self.eleccion, self.copias = Path(datos) / "rally_reglaje.json", Path(datos) / "copias_rally"
         self._ruta, self.en_marcha = ruta, en_marcha

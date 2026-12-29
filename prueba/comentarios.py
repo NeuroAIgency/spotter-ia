@@ -130,6 +130,7 @@ class Comentarista:
         self.humor, self.solo = "gracioso", None   # solo: los sucesos que comenta, si no son todos
         self.animo = None      # animo(tipo): otra frase, según cómo esté el ingeniero
         self.momento = None    # momento(): "curva" o "pelea" si no conviene hablarle ahora
+        self.quien = lambda: "Ingeniero"   # en un tramo de rally, el copiloto
         self.urgente = False   # si lo que se está diciendo no puede esperar
 
     # --- frases -------------------------------------------------------------
@@ -230,7 +231,7 @@ class Comentarista:
             texto = self.siguiente(time.monotonic())
             if not texto:
                 continue
-            print("Ingeniero:", voces.sin_gestos(texto))
+            print(self.quien() + ":", voces.sin_gestos(texto))
             self.apuntar("Tú", texto)
             try:
                 self.decir(texto)

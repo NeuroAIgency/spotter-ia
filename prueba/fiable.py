@@ -23,7 +23,7 @@ DATOS = {
     "danos": ("Daños", (), False, "Sin esto solo sé que ha habido un golpe por cómo frena el coche."),
     "tiempo": ("Temperatura del aire y de la pista", ("AirTemperature", "RoadTemperature"), False, "Sin esto no comparo reglajes de días distintos."),
 }
-DAN_DANOS = ("assettocorsa", "automobilista2", "rrre", "raceroom")
+DAN_DANOS = ("assettocorsa", "automobilista2", "rrre", "raceroom", "lmu", "lemansultimate")
 # Entre qué valores tiene sentido cada campo y cuánto puede cambiar de una lectura a otra rodando. None: no se mira.
 LIMITES = {"Fuel": (0, 500, None), "SpeedKmh": (0, 650, 130), "WaterTemperature": (-60, 400, 45), "OilTemperature": (-60, 500, 45), "Rpms": (0, 30000, None),
            **{"TyreWear" + r: (0, 100.5, 18) for r in RUEDAS}, **{"TyreTemperature" + r: (-60, 600, 70) for r in RUEDAS},

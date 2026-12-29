@@ -105,7 +105,7 @@ class Banco:
         elif cual == "gomas_gastadas":
             self.goma = 24.0
         elif cual == "motor_roto":
-            self.roto = True
+            self.roto, self.temperatura = True, 126.0   # sin hervir antes, un motor que se para es que se ha calado
         elif cual == "boxes":
             self.presion, self.goma, self.gasolina = [27.4, 27.4, 26.8, 26.8], 100.0, max(self.gasolina, 40.0)
         elif cual in ("ultima_vuelta", "meta"):

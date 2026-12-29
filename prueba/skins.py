@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 
 import ajustes
 import modelo
+import skins_lmu
 import skins_rally
 
 COMPRIMIDOS = (".zip", ".7z", ".rar")
@@ -96,8 +97,9 @@ def _con_tar(archivo, destino):
 
 
 class Skins:
-    def __init__(self, datos, taller, rally=None):
+    def __init__(self, datos, taller, rally=None, lmu=None):
         self.archivo, self.taller, self.rally = Path(datos) / "skins_puestas.json", taller, rally or skins_rally.SkinsRally()
+        self.lmu = lmu or skins_lmu.SkinsLmu(datos)
         self.vistas = {}      # id -> {"carpeta", "nombre", "skins": [...]}
         self.cerrojo = threading.Lock()
         self._texturas = {}   # coche -> nombres de textura que usan sus skins
@@ -105,8 +107,8 @@ class Skins:
     # --- mirar qué trae --------------------------------------------------------------------------------
     def abrir(self, archivo, nombre):
         """Descomprime y dice qué skins hay dentro y para qué coche parece cada una."""
-        if not self.taller.coches_del_juego and not self.rally.lista():
-            raise ValueError("No encuentro Assetto Corsa ni Assetto Corsa Rally. Para el primero, abre INSTALAR.bat y dile dónde está; el segundo, ábrelo una vez.")
+        if not self.taller.coches_del_juego and not self.rally.lista() and not self.lmu.lista():
+            raise ValueError("No encuentro Assetto Corsa, Assetto Corsa Rally ni Le Mans Ultimate. Para el primero, abre INSTALAR.bat y dile dónde está; los otros, ábrelos una vez.")
         nombre = Path(str(nombre).replace("\\", "/")).name
         if Path(nombre).suffix.lower() not in COMPRIMIDOS:
             raise ValueError("Tiene que ser un archivo ZIP, 7z o RAR.")
@@ -149,6 +151,11 @@ class Skins:
                 skins.append({"carpeta": carpeta, "id": suya, "nombre": suya[:80], "pista": "", "coche": quien, "seguro": seguro, "candidatos": [], "texturas": len(hay[carpeta]), "rally": True,
                               "pesa": sum(f.stat().st_size for f in carpeta.iterdir() if f.is_file())})
                 continue
+            if any(n.endswith("_region.tga") for n in suyos) or skins_lmu.PINTURA in suyos:
+                # De Le Mans Ultimate: dos TGA. No dice de qué coche es, y al juego le da igual: se ve en el que tengas abierto.
+                skins.append({"carpeta": carpeta, "id": nombre, "nombre": (partes[-1] if partes else nombre)[:80], "pista": "", "coche": skins_lmu.DELANTE, "seguro": True, "candidatos": [], "texturas": len(hay[carpeta]), "lmu": True,
+                              "pesa": sum(f.stat().st_size for f in carpeta.iterdir() if f.is_file())})
+                continue
             if "extension" in {p.lower() for p in partes}:
                 continue
             pista = next((partes[i - 1] for i in range(len(partes) - 1, 0, -1) if partes[i].lower() == "skins"), "")
@@ -184,9 +191,11 @@ class Skins:
 
     def _contar(self, ident):
         nombres = {c["id"]: c["nombre"] for c in self.taller.lista() + self.rally.lista()}
+        if self.lmu.destino:
+            nombres[skins_lmu.DELANTE] = "Le Mans Ultimate"
         v = self.vistas[ident]
         return {"id": ident, "archivo": v["nombre"], "skins": [{"n": i, "nombre": s["nombre"], "coche": s["coche"], "seguro": s["seguro"], "falta": s["pista"] if s["pista"] and not s["seguro"] else "",
-                                                                "candidatos": s["candidatos"], "texturas": s["texturas"], "pesa": s["pesa"], "foto": bool(self._foto(s)), "rally": bool(s.get("rally"))} for i, s in enumerate(v["skins"])],
+                                                                "candidatos": s["candidatos"], "texturas": s["texturas"], "pesa": s["pesa"], "foto": bool(self._foto(s)), "rally": bool(s.get("rally")), "lmu": bool(s.get("lmu"))} for i, s in enumerate(v["skins"])],
                 "coches": [{"id": k, "nombre": n} for k, n in nombres.items()]}
 
     @staticmethod
@@ -214,6 +223,15 @@ class Skins:
         puestas = []
         for e in elegidas:
             s, coche = v["skins"][int(e["n"])], str(e.get("coche") or "")
+            if bool(s.get("lmu")) != coche.startswith(skins_lmu.DELANTE):
+                raise ValueError("Esa skin es de Le Mans Ultimate." if s.get("lmu") else "Esa skin no es de Le Mans Ultimate.")
+            if s.get("lmu"):
+                try:
+                    self.lmu.poner(s["nombre"], s["carpeta"])
+                except OSError as error:
+                    raise ValueError(f"No he podido copiarla: {error.strerror}") from None
+                puestas.append({"coche": coche, "skin": skins_lmu.PINTURA, "nombre": s["nombre"], "ya": False})
+                continue
             if bool(s.get("rally")) != coche.startswith(skins_rally.DELANTE):
                 raise ValueError("Esa skin es de Assetto Corsa Rally: elige un coche de ese juego." if s.get("rally") else "Esa skin es de Assetto Corsa: elige un coche de ese juego.")
             if s.get("rally"):
@@ -244,7 +262,7 @@ class Skins:
                 shutil.rmtree(temporal, ignore_errors=True)
                 raise ValueError("Windows no me deja escribir en la carpeta de Assetto Corsa." if isinstance(error, PermissionError) else f"No he podido copiarla: {error.strerror}") from None
             puestas.append({"coche": coche, "skin": nombre, "nombre": s["nombre"], "ya": False})
-        nuevas = [{**{k: p[k] for k in ("coche", "skin", "nombre")}, "hora": time.time()} for p in puestas if not p["ya"]]
+        nuevas = [{**{k: p[k] for k in ("coche", "skin", "nombre")}, "hora": time.time()} for p in puestas if not p["ya"] and not p["coche"].startswith(skins_lmu.DELANTE)]   # la de Le Mans se cambia, no se quita
         ajustes.guardar_json(self.archivo, (nuevas + ajustes.leer_json(self.archivo, [], list))[:300])
         for p in nuevas:
             self._texturas.pop(p["coche"], None)

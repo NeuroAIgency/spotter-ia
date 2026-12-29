@@ -255,12 +255,12 @@ class Actores:
         with wave.open(io.BytesIO(crudo)) as w:
             return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768, w.getframerate()
 
-    def hablar(self, nombre, texto, ritmo=1.0):
-        """(audio, frecuencia), o None si ahora mismo no puede: entonces habla la voz de respaldo."""
+    def hablar(self, nombre, texto, ritmo=1.0, estilo=""):
+        """estilo: «notas» cantando un tramo, «charla» si solo habla. (audio, frecuencia), o None si ahora mismo no puede: entonces habla la voz de respaldo."""
         if not self.listo() or time.monotonic() - self._roto < DESCANSO:
             return None
         try:
-            audio, frecuencia = self._pedir(nombre, animo(texto, ritmo), texto)
+            audio, frecuencia = self._pedir(nombre, "notas" if estilo == "notas" and "notas" in ACTORES[nombre]["animos"] else animo(texto, 1.0 if estilo == "charla" else ritmo), texto)
         except (OSError, RuntimeError, ValueError, EOFError, wave.Error) as e:
             print("Actores: uso la voz de siempre.", repr(e)[:200])
             self._roto = time.monotonic()

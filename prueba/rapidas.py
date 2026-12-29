@@ -1,6 +1,8 @@
 """Respuestas inmediatas a los botones, sin pasar por la IA."""
 import re
 
+import lmu
+
 SIN_DATOS = "Todavía no me llegan datos del juego."
 
 
@@ -16,6 +18,9 @@ def gasolina(lector, carrera):
     if not consumo:
         return texto + ". Aún no sé cuánto gastas por vuelta."
     texto += f", para {coma(hay / consumo)} vueltas."
+    mas = getattr(lector, "mas", None)
+    if mas is not None and mas.queda is not None and lmu.es(lector.datos.get("GameName")):
+        texto += f" De energía, el {round(mas.queda)} por ciento" + (f", para {coma(mas.queda / mas.por_vuelta)} vueltas." if mas.por_vuelta else ".")
     plan = carrera.plan
     if plan and "combustible_que_falta_para_acabar" in plan:
         texto += f" Faltan {coma(plan['combustible_que_falta_para_acabar'])} para acabar."

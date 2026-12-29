@@ -19,7 +19,7 @@ const Equipo = (() => {
   function foto(id) {
     // Devuelve la imagen si ya está; si no, la pide y se vuelve a pintar al llegar.
     if (!id) return null; let f = fotos.get(id); if (f) return f.lista ? f.imagen : null; f = {lista: false}; fotos.set(id, f);
-    f.promesa = traer("/api/imagen?id=" + id).then(b => b && createImageBitmap(new Blob([b]))).then(i => { f.imagen = i; f.lista = !!i; if (i) { repintar(); Plantilla.repintar(); } }).catch(() => fotos.delete(id)); return null;
+    f.promesa = traer("/api/imagen?id=" + id).then(b => b && createImageBitmap(new Blob([b]))).then(i => { f.imagen = i; f.lista = !!i; if (i) { repintar(); Plantilla.repintar(); if (pestana === "equipo" && e) { capas(); Plantilla.capas(); } } }).catch(() => fotos.delete(id)); return null;
   }
   const lienzo = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   const palabras = t => (t || "").replaceAll("{equipo}", e.nombre || T("TU EQUIPO")).replaceAll("{piloto}", e.piloto || T("PILOTO")).replaceAll("{dorsal}", e.dorsal || "7");
@@ -56,8 +56,8 @@ const Equipo = (() => {
   function donde(x, c) { return {...x, ...((e.coches[c] || {sitios: {}}).sitios[x.id] || {})}; }
   function pegatinas(p, c, marca) {
     const [a, b] = p.caja, larga = batalla(p), salida = [];
-    e.elementos.forEach(x => {
-      const s = donde(x, c), ident = JSON.stringify([x, x.tipo === "dorsal" ? e.dorsal : ["texto", "qr"].includes(x.tipo) ? palabras(x.texto) : 0, marca === x.id]), im = p.imagen(ident, () => marca === x.id ? conMarca(dibujo(x)) : dibujo(x)); if (!im) return;
+    e.elementos.filter(x => !x.oculto).forEach(x => {
+      const s = donde(x, c), ident = JSON.stringify([{...x, nombre: 0, fijo: 0}, x.tipo === "dorsal" ? e.dorsal : ["texto", "qr"].includes(x.tipo) ? palabras(x.texto) : 0, marca === x.id]), im = p.imagen(ident, () => marca === x.id ? conMarca(dibujo(x)) : dibujo(x)); if (!im) return;
       // Con ancla, el sitio y el tamaño salen de la puerta, el capó o el techo de este coche; al arrastrarlo se queda donde lo dejes.
       const zona = s.ancla && p.zonas()[s.ancla]; if (s.ancla && !zona) return; const cabe = zona && zona.z1 - zona.z0; let ancho = s.ancho * larga; if (zona) ancho = s.ancla === "puerta" ? Math.min(s.ancho * larga, cabe * (s.maximo || .96)) : Math.min(s.ancho * larga, cabe * .86 * im.forma, (b[0] - a[0]) * .62);
       // Con simetría, lo de un costado va en los dos, y lo que no está en el centro del capó o del techo se repite al otro lado. Nunca del revés, salvo que sea un dibujo y se pida.
@@ -176,14 +176,14 @@ const Equipo = (() => {
   const entrada = (tipo, valor, al, mas = {}) => { const i = el("input"); i.type = tipo; Object.assign(i, mas); if (tipo === "checkbox") { i.checked = !!valor; i.onchange = () => al(i.checked); } else { i.value = valor ?? ""; i.oninput = () => al(["range", "number"].includes(tipo) ? +i.value : i.value); } return i; };
   const tira = (valor, min, max, al) => entrada("range", valor, al, {min, max, step: (max - min) / 200}), elige = (opciones, valor, al) => { const s = el("select"); opciones.forEach(([v, t]) => { const o = el("option", t); o.value = v; s.append(o); }); s.value = valor; s.onchange = () => al(s.value); return s; };
   const marca = (texto, valor, al) => { const l = el("label", null, "marca"); l.append(entrada("checkbox", valor, al), T(texto)); return l; }, boton = (t, al, clase = "boton") => { const b = el("button", t, clase); b.type = "button"; b.onclick = al; return b; };
-  async function importar(archivo) {
+  async function importar(archivo, callado) {
     if (!archivo) return null; const url = URL.createObjectURL(archivo);
     try {
       const i = new Image(); i.src = url; await i.decode(); const w = i.naturalWidth || 512, h = i.naturalHeight || 512, k = Math.min(1, 1024 / Math.max(w, h)); let c = lienzo(w * k, h * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); let d = c.toDataURL("image/png");
-      if (d.length > 5e6) { const n = lienzo(c.width / 2, c.height / 2); n.getContext("2d").drawImage(c, 0, 0, n.width, n.height); d = n.toDataURL("image/png"); } return (await api("/api/equipo", {imagen: d})).imagen;
-    } catch (err) { decir("No he podido abrir esa imagen: " + (err.message || "formato desconocido"), "alerta"); return null; } finally { URL.revokeObjectURL(url); }
+      if (d.length > 5e6) { const n = lienzo(c.width / 2, c.height / 2); n.getContext("2d").drawImage(c, 0, 0, n.width, n.height); d = n.toDataURL("image/png"); } return (await api("/api/equipo", {imagen: d, nombre: archivo.name.replace(/\.[^.]+$/, "")})).imagen;
+    } catch (err) { if (callado) return null; decir("No he podido abrir esa imagen: " + (err.message || "formato desconocido"), "alerta"); return null; } finally { URL.revokeObjectURL(url); }
   }
-  const pedirImagen = al => { const i = entrada("file", "", () => 0); i.accept = "image/*"; i.onchange = async () => { const id = await importar(i.files[0]); if (id) al(id); }; i.click(); };
+  const pedirImagen = al => MisFotos.abrir(al);
   function anadir(x) { const id = Math.random().toString(36).slice(2, 8); cambia(() => { e.elementos.push({id, lado: "costado", x: 0, y: .45, z: .75, ancho: .2, giro: 0, letra: "Condensada", color: "#ffffff", placa: "no", colorPlaca: "#000000", ...x}); elegido = id; }, {lista: true}); }
 
   function formulario() {
@@ -202,11 +202,16 @@ const Equipo = (() => {
   function mover(x, datos) { // vale para este coche y, mientras no lo cambies en otro, también para los demás
     Object.assign(x, datos); if (coche) delCoche(coche).sitios[x.id] = {...(delCoche(coche).sitios[x.id] || {}), ...datos};
   }
+  // A la derecha, todas las capas; a la izquierda, los ajustes de la que esté elegida.
+  function capas() {
+    const conTodo = {lista: true}; Capas.pintar($("equipoCapas"), e.elementos, {elegido, titulo, dibujo, sitio: x => T(SITIO[donde(x, coche).lado]), elegir: (x, seguir) => { elegido = elegido === x.id && !seguir ? null : x.id; lista(); repintar(); }, cambiar: (x, c) => cambia(() => Object.assign(x, c), conTodo), colocar: (x, a) => cambia(() => Capas.recolocar(e.elementos, x, a), conTodo),
+      duplicar: x => cambia(() => { const s = donde(x, coche), n = {...x, ...s, id: Math.random().toString(36).slice(2, 8), z: Math.min(1, s.z + .08)}; e.elementos.splice(e.elementos.indexOf(x) + 1, 0, n); elegido = n.id; }, conTodo), quitar: x => cambia(() => { e.elementos = e.elementos.filter(y => y !== x); elegido = null; }, conTodo)});
+  }
   function lista() {
-    $("equipoElementos").replaceChildren(...e.elementos.map((x, i) => {
-      const abierto = x.id === elegido, s = donde(x, coche), d = el("div", null, "elemento" + (abierto ? " abierto" : "")), cab2 = boton("", () => { elegido = abierto ? null : x.id; lista(); repintar(); }, "cabeza"); cab2.setAttribute("aria-expanded", abierto); cab2.append(el("b", titulo(x)), el("span", SITIO[s.lado], "nota")); d.append(cab2); if (!abierto) return d;
+    capas(); $("equipoElementos").replaceChildren(...e.elementos.map((x, i) => {
+      const abierto = x.id === elegido, s = donde(x, coche); if (!abierto) return null; const d = el("div", null, "elemento abierto"), cab2 = el("div", null, "cabeza"); cab2.append(el("b", x.nombre || titulo(x)), el("span", SITIO[s.lado], "nota")); d.append(cab2);
       const pon = (k, op) => v => cambia(() => { x[k] = v; }, op), caja = el("div", null, "dentro");
-      if (x.tipo === "texto") { const t = entrada("text", x.texto, v => { cambia(() => { x.texto = v; }); poner_(cab2.firstChild, titulo(x)); }, {maxLength: 60}); caja.append(fila("Texto", t), el("p", "{equipo}, {piloto} y {dorsal} se cambian solos por los tuyos.", "nota")); }
+      if (x.tipo === "texto") { const t = entrada("text", x.texto, v => { cambia(() => { x.texto = v; }); poner_(cab2.firstChild, x.nombre || titulo(x)); capas(); }, {maxLength: 60}); caja.append(fila("Texto", t), el("p", "{equipo}, {piloto} y {dorsal} se cambian solos por los tuyos.", "nota")); }
       if (x.tipo === "imagen") { caja.append(...(e.simetria ? [marca("Darle la vuelta en el otro lado (si no lleva letras)", x.voltea, pon("voltea"))] : []), marca("Quitar el fondo liso", x.sinFondo, pon("sinFondo")), marca("De un solo color", !!x.tinte, v => cambia(() => { x.tinte = v ? "#ffffff" : null; }, {lista: true}))); if (x.tinte) caja.append(fila("Color", entrada("color", x.tinte, pon("tinte", {rapido: true})))); }
       else if (x.tipo === "qr") { const t = entrada("text", x.texto, pon("texto"), {maxLength: 120, placeholder: "https://..."}); caja.append(fila("Dirección", t), el("p", "Cuanto más corta, más grandes los cuadros y mejor se lee.", "nota"), fila("Color", entrada("color", x.color, pon("color", {rapido: true}))), fila("Fondo", entrada("color", x.colorPlaca, pon("colorPlaca", {rapido: true})))); }
       else if (x.tipo === "marca") caja.append(fila("Forma", elige([["completo", "Símbolo y nombre"], ["simbolo", "Solo el símbolo"], ["letras", "Solo el nombre"]], x.forma, pon("forma"))), fila("Color", entrada("color", x.color, pon("color", {rapido: true}))), fila("Segundo color", entrada("color", x.color2, pon("color2", {rapido: true}))), marca("Con borde", !!x.borde, v => cambia(() => { x.borde = v ? "#000000" : null; })));
@@ -214,7 +219,7 @@ const Equipo = (() => {
         if (x.placa !== "no") caja.append(fila("Color de la placa", entrada("color", x.colorPlaca, pon("colorPlaca", {rapido: true})))); caja.append(marca("Con borde", !!x.borde, v => cambia(() => { x.borde = v ? "#000000" : null; }, {lista: true}))); if (x.borde) caja.append(fila("Color del borde", entrada("color", x.borde, pon("borde", {rapido: true})))); }
       const m = k => v => cambia(() => mover(x, {[k]: v}), {rapido: true}); const sueltaAncho = v => cambia(() => mover(x, {ancho: v, maximo: 9}), {rapido: true}); caja.append(fila("Tamaño", tira(s.ancho, .04, 1.4, s.ancla ? sueltaAncho : m("ancho"))), fila("Giro", tira(s.giro, -180, 180, m("giro"))), fila("Sitio", elige(Object.entries(SITIO).map(([k, v]) => [k, T(v)[0].toUpperCase() + T(v).slice(1)]), s.lado, v => cambia(() => mover(x, {lado: v, ancla: null}), {lista: true}))));
       const b = el("div", null, "fila"); b.append(boton("Duplicar", () => cambia(() => { const n = {...x, ...s, id: Math.random().toString(36).slice(2, 8), z: Math.min(1, s.z + .08)}; e.elementos.splice(i + 1, 0, n); elegido = n.id; }, {lista: true})), boton("Subir encima", () => cambia(() => { e.elementos.splice(i, 1); e.elementos.push(x); }, {lista: true})), boton("Quitar", () => cambia(() => { e.elementos.splice(i, 1); elegido = null; }, {lista: true}))); caja.append(b); d.append(caja); return d;
-    })); $("equipoSinElementos").hidden = e.elementos.length > 0;
+    }).filter(Boolean)); $("equipoSinElementos").hidden = !!elegido; poner("equipoSinElementos", e.elementos.length ? "Toca una en el coche o en la lista de la derecha para cambiarla." : "Añade algo y arrástralo por el coche.");
   }
   function piezas() {
     const caja = $("equipoPiezas"); if (!pintor || !pintor.vao || !cargado) return caja.replaceChildren(el("p", "Elige un coche para ver sus piezas.", "nota"));
@@ -229,7 +234,7 @@ const Equipo = (() => {
   function alcance(ev) { const r = $("equipoLienzo").getBoundingClientRect(); return pintor.tocar((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2); }
   function debajo(t) {
     if (!t) return null; const pt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const g = pegatinas(pintor, cargado, elegido).reverse().find(g => { const q = t.p.map((v, k) => v - g.centro[k]); return pt(t.n, g.eje) > .3 && Math.abs(pt(q, g.derecha)) < g.ancho / 2 && Math.abs(pt(q, g.arriba)) < g.alto / 2 && Math.abs(pt(q, g.eje)) < g.hondo; }); return g ? e.elementos.find(x => x.id === g.id) : null;
+    const g = pegatinas(pintor, cargado, elegido).reverse().find(g => { const q = t.p.map((v, k) => v - g.centro[k]); return pt(t.n, g.eje) > .3 && Math.abs(pt(q, g.derecha)) < g.ancho / 2 && Math.abs(pt(q, g.arriba)) < g.alto / 2 && Math.abs(pt(q, g.eje)) < g.hondo; }); return g ? e.elementos.find(x => x.id === g.id && !x.fijo) || null : null;
   }
   function llevar(x, t) {
     const [a, b] = pintor.caja, n = t.p.map((v, k) => Math.round((v - a[k]) / (b[k] - a[k]) * 1e4) / 1e4), k = t.n.map(Math.abs), s = donde(x, coche); let lado = k[0] > k[1] * .8 && k[0] > k[2] ? (t.p[0] > 0 ? "derecha" : "izquierda") : k[1] > k[2] ? "arriba" : t.n[2] > 0 ? "detras" : "delante";
@@ -262,7 +267,7 @@ const Equipo = (() => {
     $("equipoCoche").onchange = ev => { elegirCoche(ev.target.value); lista(); }; $("equipoCrear").onclick = pulsarCrear; $("equipoSimetria").onchange = ev => cambia(() => { e.simetria = ev.target.checked; }, {lista: true}); $("equipoSola").onchange = ev => cambia(() => { todo.automatica = ev.target.checked; });
     $("equipoDiseno").onchange = ev => usar(ev.target.value); $("equipoNuevo").onclick = muestras; $("equipoBorrar").onclick = () => { const id = todo.actual, otro = Object.keys(todo.disenos).find(k => k !== id); if (!otro) return; const b = $("equipoBorrar"); if (b.dataset.seguro !== id) { b.dataset.seguro = id; b.textContent = T("¿Seguro?"); setTimeout(() => { b.dataset.seguro = ""; b.textContent = T("Borrar"); }, 3000); return; } b.dataset.seguro = ""; b.textContent = T("Borrar"); clearTimeout(guardarLuego); guardarLuego = 0; usar(otro); delete todo.disenos[id]; formulario(); guardar(); };
     $("equipoQr").onclick = () => anadir({tipo: "qr", texto: WEB, color: "#0b0d10", colorPlaca: "#ffffff", ancho: .16}); $("equipoMarca").onclick = () => anadir({tipo: "marca", forma: "completo", color: "#ffffff", color2: "#ffb000", ancho: .4}); $("equipoTodos").onclick = todos; $("equipoQuitar").onclick = quitar; $("equipoCalidad").onchange = ev => cambia(() => { e.calidad = +ev.target.value; });
-    $("equipoImagen").onclick = () => pedirImagen(id => anadir({tipo: "imagen", img: id})); $("equipoTexto").onclick = () => anadir({tipo: "texto", texto: "Texto"}); $("equipoNumero").onclick = () => anadir({tipo: "dorsal", placa: "redonda", color: "#14171c", colorPlaca: "#ffffff"});
+    $("equipoImagen").onclick = () => pedirImagen((id, nombre) => anadir({tipo: "imagen", img: id, ...(nombre ? {nombre: nombre.slice(0, 30)} : {})})); $("equipoTexto").onclick = () => anadir({tipo: "texto", texto: "Texto"}); $("equipoNumero").onclick = () => anadir({tipo: "dorsal", placa: "redonda", color: "#14171c", colorPlaca: "#ffffff"});
     $("equipoDeshacer").onclick = () => { const h = historia.pop(); if (!h) return; e = todo.disenos[todo.actual] = JSON.parse(h); ultimaFoto = 0; $("equipoDeshacer").disabled = !historia.length; if (!e.elementos.some(x => x.id === elegido)) elegido = null; formulario(); if (cargado) pintor.elegir(elegidas(pintor, coche), leerDe(coche)).then(() => repintar()); guardar(); };
     document.querySelectorAll("[data-mirar]").forEach(b => b.onclick = () => { if (cargado) { [pintor.giro, pintor.alto] = {lado: [-1.57, .1], otro: [1.57, .1], arriba: [0, 1.4], delante: [0, .2], detras: [3.14, .2]}[b.dataset.mirar]; pintor.lejos = 1; girar(); } });
     raton();
@@ -270,5 +275,5 @@ const Equipo = (() => {
   // Lo que comparte con las skins de Assetto Corsa Rally (plantilla.js): los mismos dibujos, y se guardan juntas.
   const deRally = c => (todo.rally || {})[c], guardarRally = (c, d) => { (todo.rally = todo.rally || {})[c] = d; clearTimeout(guardarLuego); guardarLuego = setTimeout(() => guardar().catch(err => decir("No he podido guardar: " + err.message, "alerta")), 600); };
   const fotosListas = lista => Promise.all(lista.filter(x => x.img).map(x => { foto(x.img); return fotos.get(x.img).promesa; }));
-  return {pintar, dibujo, pedirImagen, deRally, guardarRally, fotosListas, get pintor() { return pintor; }, get cargado() { return cargado; }, get datos() { return e; }};
+  return {pintar, dibujo, pedirImagen, importar, deRally, guardarRally, fotosListas, get pintor() { return pintor; }, get cargado() { return cargado; }, get datos() { return e; }};
 })();

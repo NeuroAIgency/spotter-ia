@@ -17,6 +17,21 @@ vec3 fondo(vec2 p, float u) {
   if (moja > .5) c *= .42 * exp((p.y - suelo) * 2.4) * (.55 + .9 * ruido(p * vec2(4., 170.)));
   return c + A * .05 * exp(-6. * abs(p.y - suelo)) + mezcla(p) * .03;
 }`],
+  estelas: ["Estelas", 10, `
+vec3 fondo(vec2 p, float u) {
+  // Trazos con la cabeza encendida y una cola larga, unos hacia cada lado. El color no es suyo: es del sitio por el que pasan.
+  float media = .5 * R.x / R.y, luz = 0.;
+  for (float i = 0.; i < 88.; i++) {
+    if (i >= 44. * M.x) break;
+    float y = fract(i * .61803 + .17 + .012 * azar(i + 3.)) - .5, cola = (.50 + .85 * azar(i + 11.)) * M.y, sentido = M.w == 0. ? (mod(floor(i * .5 + azar(i + 5.) * 1.4), 2.) < 1. ? 1. : -1.) : M.w;
+    // Un número entero de pasadas por vuelta: así el corte del bucle no se ve.
+    float recorre = 2. * media + cola + .12, d = fract(u * (3. + floor(azar(i + 23.) * 1.99)) + azar(i + 31.)) * recorre - media - p.x * sentido; if (d < -.07 || d > cola) continue;
+    float k = 1. - max(d, 0.) / cola, gordo = (.0034 + .0042 * azar(i + 41.) * azar(i + 43.)) * M.z, r = gordo * (.45 + .55 * k), dy = abs(p.y - y), lejos = length(vec2(dy, min(d, 0.)));
+    float f = (k * k * .55 + .45 * k) * (.70 + .30 * azar(i + 53.)); f *= smoothstep(r * 1.7, r * .5, lejos) + .50 * exp(-lejos * lejos / (gordo * gordo * 8.)) * k + .20 * exp(-lejos / (gordo * 4.)) * k * smoothstep(-.07, -.03, d); luz = 1. - (1. - luz) * (1. - min(f, 1.));
+  }
+  // El primer color en los lados y el segundo en el centro. Y sin quemar: se deshace lo que hacen después la viñeta y el revelado.
+  vec3 c = mix(pow(A, vec3(.74)), pow(B, vec3(.74)), 1. - abs(p.x) / media) * (luz * .985 + .022); return -log(1. - min(pow(c, vec3(1.136)), .985)) / 1.55 / (1. - .30 * dot(p * vec2(.75, 1.), p * vec2(.75, 1.)));
+}`],
   noche: ["Pista de noche", 6, `
 vec3 fondo(vec2 p, float u) {
   // Estelas de faros y pilotos sobre asfalto mojado, vistas a ras de suelo.
@@ -199,7 +214,7 @@ vec3 fondo(vec2 p, float u) {
 }`],
   foto: ["Tu imagen", 8, ""]};
 
-const FONDO_COMUN = `precision highp float; uniform vec2 R; uniform float U, K; uniform vec3 A, B;
+const FONDO_COMUN = `precision highp float; uniform vec2 R; uniform float U, K; uniform vec3 A, B; uniform vec4 M;
 float azar(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
 float azar2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar2(i), azar2(i + vec2(1., 0.)), f.x), mix(azar2(i + vec2(0., 1.)), azar2(i + vec2(1., 1.)), f.x), f.y); }
@@ -227,10 +242,10 @@ class FondoVivo {
   programa(cual) {
     if (this.hechos[cual]) return this.hechos[cual]; const g = this.g, p = g.createProgram(), pieza = (tipo, t) => { const s = g.createShader(tipo); g.shaderSource(s, t); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(cual + ": " + g.getShaderInfoLog(s)); g.attachShader(p, s); };
     pieza(g.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }"); pieza(g.FRAGMENT_SHADER, FONDO_COMUN + FONDOS_LUZ[cual][2] + FONDO_FINAL); g.bindAttribLocation(p, 0, "a"); g.linkProgram(p);
-    return this.hechos[cual] = {p, R: g.getUniformLocation(p, "R"), U: g.getUniformLocation(p, "U"), A: g.getUniformLocation(p, "A"), B: g.getUniformLocation(p, "B"), K: g.getUniformLocation(p, "K")};
+    return this.hechos[cual] = {p, R: g.getUniformLocation(p, "R"), U: g.getUniformLocation(p, "U"), A: g.getUniformLocation(p, "A"), B: g.getUniformLocation(p, "B"), K: g.getUniformLocation(p, "K"), M: g.getUniformLocation(p, "M")};
   }
-  dibujar(cual, u, a, b, brillo = 1) {
+  dibujar(cual, u, a, b, brillo = 1, mas = [1, 1, 1, 0]) {
     const g = this.g; if (!g) return; const x = this.programa(cual), rgb = c => { const v = [1, 3, 5].map(i => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 1.35)), m = Math.max(...v, .04); return v.map(y => y * Math.min(1.6, Math.max(1, .62 / m))); };
-    g.viewport(0, 0, this.lienzo.width, this.lienzo.height); g.useProgram(x.p); g.uniform2f(x.R, this.lienzo.width, this.lienzo.height); g.uniform1f(x.U, u); g.uniform1f(x.K, brillo); g.uniform3fv(x.A, rgb(a)); g.uniform3fv(x.B, rgb(b)); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.viewport(0, 0, this.lienzo.width, this.lienzo.height); g.useProgram(x.p); g.uniform2f(x.R, this.lienzo.width, this.lienzo.height); g.uniform1f(x.U, u); g.uniform1f(x.K, brillo); g.uniform4fv(x.M, mas); g.uniform3fv(x.A, rgb(a)); g.uniform3fv(x.B, rgb(b)); g.drawArrays(g.TRIANGLES, 0, 3);
   }
 }

@@ -24,6 +24,7 @@ import numpy as np
 import actualizar
 import permisos
 import skins
+import skins_lmu
 import sobre_juego
 import acrally
 import actores
@@ -221,7 +222,7 @@ class CrearVoz:
                 clonar.crear(spotter.CARPETA_VOCES, nombre, self.audio)
                 spotter.guardar_voz(nombre, spotter.leer_voz()[1])
                 self.mensaje = "Escucha: esta es tu voz."
-                spotter.decir(None, clonar.PRUEBA, recordar=False)
+                spotter.decir(None, clonar.PRUEBA, recordar=False, quien="ingeniero")
                 spotter.AVISOS.preparar()
             finally:
                 self.paso = "grabar"
@@ -256,7 +257,7 @@ def con_el_sonido(mensaje, tarea):
 
 
 def probar_salida():
-    spotter.decir(None, "Prueba de radio. ¿Me oyes bien?", recordar=False)
+    spotter.decir(None, "Prueba de radio. ¿Me oyes bien?", recordar=False, quien="ingeniero")
     return "Si no lo has oído, elige otra salida."
 
 
@@ -279,7 +280,7 @@ def poner_voz(nombre, radio):
     spotter.guardar_voz(nombre, bool(radio))
 
     def muestra():
-        spotter.decir(None, "Hola, así es como sueno. Te escucho.")
+        spotter.decir(None, "Hola, así es como sueno. Te escucho.", quien="ingeniero")
         spotter.AVISOS.preparar()
 
     en_marcha(muestra)
@@ -296,8 +297,8 @@ def cambiar_idioma(nuevo):
 
     def poner():
         spotter.COMENTARISTA.vaciar()
-        spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
-        spotter.decir(None, "Hola, a partir de ahora te hablo en este idioma.")
+        spotter.COMENTARISTA.cargar_banco(spotter.quien_es_el_ingeniero())
+        spotter.decir(None, "Hola, a partir de ahora te hablo en este idioma.", quien="ingeniero")
         spotter.AVISOS.preparar()
 
     en_marcha(poner)
@@ -331,6 +332,8 @@ def ajustar(datos):
         cambiar_idioma(datos["idioma"])
     if "volumen" in datos:
         spotter.poner_volumen(datos["volumen"])
+    if "rapidez" in datos and spotter.poner_rapidez(datos["rapidez"]):
+        en_marcha(spotter.AVISOS.preparar)
     for sentido in ("entrada", "salida"):
         if "audio_" + sentido in datos:
             spotter.AUDIO.elegir(sentido, str(datos["audio_" + sentido]))
@@ -343,7 +346,7 @@ def ajustar(datos):
     if isinstance(datos.get("plan"), list):
         elegir_plan(datos["plan"])
     if "reglaje_rally" in datos:
-        spotter.GARAJE.elegir(str(datos["reglaje_rally"]))
+        spotter.REGLAJE.garaje.elegir(str(datos["reglaje_rally"]))
     if "reglaje_automatico" in datos:
         spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
     if "actualizar_sola" in datos:
@@ -358,7 +361,10 @@ def ajustar(datos):
         ajustes.guardar(spotter.AJUSTES_NIVEL, datos["nivel"])
     if "personalidad" in datos:
         ajustes.guardar(spotter.PERSONALIDAD, str(datos["personalidad"])[:1500])
-        spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
+    if isinstance(datos.get("rasgos"), dict):
+        ajustes.guardar_json(spotter.DATOS / "rasgos.json", personalidades.limpiar_rasgos({**spotter.rasgos_del_ingeniero(), **datos["rasgos"]}))
+    if "personalidad" in datos or isinstance(datos.get("rasgos"), dict):
+        spotter.COMENTARISTA.cargar_banco(spotter.quien_es_el_ingeniero())
 
 
 def accion(datos):
@@ -486,7 +492,7 @@ def de_la_radio(datos):
             en_marcha(spotter.AVISOS.preparar)
     oir = datos.get("oir")
     if oir == "ingeniero":
-        en_marcha(lambda: spotter.decir(None, "Aquí tu ingeniero. Te recibo alto y claro.", False))
+        en_marcha(lambda: spotter.decir(None, "Aquí tu ingeniero. Te recibo alto y claro.", False, quien="ingeniero"))
     elif oir == "copiloto":
         texto = spotter.COPILOTO.ejemplo()
         en_marcha(lambda: spotter.cantar(*spotter.COPILOTO.voz(texto), texto))
@@ -628,11 +634,11 @@ def del_copiloto(datos):
     if isinstance(datos.get("reacciones"), dict):
         antes = spotter.EMOCIONES.estado()
         spotter.EMOCIONES.poner(datos["reacciones"])
-        if any(antes[k] != spotter.EMOCIONES.estado()[k] for k in ("humor", "personaje")):
+        if any(antes[k] != spotter.EMOCIONES.estado()[k] for k in ("humor", "personaje", "texto", "rasgos")):
             spotter.cargar_copiloto()
         if spotter.COMENTARISTA.humor != spotter.EMOCIONES.humor:
             spotter.COMENTARISTA.humor = spotter.EMOCIONES.humor
-            spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
+            spotter.COMENTARISTA.cargar_banco(spotter.quien_es_el_ingeniero())
     if datos.get("calidad") in voces.PASOS:
         ajustes.guardar(spotter.DATOS / "calidad_voz.txt", voces.calidad(datos["calidad"]))
     if "probar" in datos:
@@ -641,6 +647,12 @@ def del_copiloto(datos):
     if datos.get("probar_reaccion"):
         tipo = random.choice([t for t in spotter.emociones.FRASES if t != "pinchazo"])
         en_marcha(lambda: spotter.oir_reaccion(tipo))
+    if datos.get("presentarse"):
+        def presentarse():
+            texto = spotter.preguntar_al_copiloto("Preséntate al piloto en una o dos frases, con tu carácter, y dile que estás listo.")
+            print("Copiloto:", voces.sin_gestos(texto))
+            spotter.decir(None, texto, False, quien="copiloto")
+        en_marcha(presentarse)
     if datos.get("cuenta"):
         en_marcha(spotter.cuenta_atras)
     if isinstance(datos.get("dictar"), bool):
@@ -1177,12 +1189,12 @@ def estado(pestana):
                     "lista": [{"id": a, "nombre": n, "nota": d, "grupo": botones.GRUPO.get(a, "Otros"), **spotter.BOTONES.ficha(a)}
                               for a, (n, d) in botones.ACCIONES.items()]}, "registro": list(REGISTRO.lineas)[-60:],
         "ajustes": {"voz": voz, "radio": efecto, "voces": voces.lista(spotter.CARPETA_VOCES),
-                    "avisos": spotter.avisos_activos(), "volumen": spotter.VOLUMEN["valor"], "silencio": spotter.SILENCIO.is_set(), "nivel": spotter.nivel_comentarios(), "personalidad": texto,
-                    "presets": personalidades.PRESETS, "frases": spotter.COMENTARISTA.estado_banco},
+                    "avisos": spotter.avisos_activos(), "volumen": spotter.VOLUMEN["valor"], "rapidez": spotter.RAPIDEZ["valor"], "silencio": spotter.SILENCIO.is_set(), "nivel": spotter.nivel_comentarios(), "personalidad": texto,
+                    "presets": personalidades.PRESETS, "rasgos": spotter.rasgos_del_ingeniero(), "nombres_rasgos": {k: v[0] for k, v in personalidades.RASGOS.items()}, "frases": spotter.COMENTARISTA.estado_banco},
         "clon": CLON.estado(),
         "sonido": {**spotter.AUDIO.estado(), **SONIDO},
         "actualizacion": {**ACTUALIZADOR.resumen(), "plugin": PLUGIN["viejo"], "error": PLUGIN["error"]}, "nube": spotter.NUBE.estado, "animaciones": ajustes.leer(spotter.DATOS / "animaciones.txt", "si") != "no",
-        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), "rally": spotter.LECTOR.rally, "aqui": aqui(), **spotter.REGLAJE.estado()},
+        "coche": {"analisis": spotter.CONDUCCION.resumen(), "progreso": spotter.CONDUCCION.progreso(), "entrenador": spotter.ENTRENADOR.is_set(), "aqui": aqui(), **spotter.REGLAJE.estado(), "en_rally": spotter.LECTOR.rally, "jugando": spotter.LECTOR.jugando() and not spotter.LECTOR.banco},
     }
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
@@ -1200,19 +1212,19 @@ def estado(pestana):
         r["caracter"] = spotter.CARACTER.a
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
-        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS), "epoca": spotter.RADIO.a["epoca"], "epocas": sonido.EPOCAS}
+        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": personalidades.COPILOTOS, "epoca": spotter.RADIO.a["epoca"], "epocas": sonido.EPOCAS}
     if pestana == "ingeniero":
         r["actores"] = actores.ACTUAL.en(spotter.CARPETA_VOCES).estado()
     if pestana == "mesa":
         r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1], "chat": spotter.CHAT.estado(spotter.LECTOR)}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "materiales": tablero.MATERIALES, "franjas": tablero.FRANJAS, "sitios": tablero.SITIOS, "de_pagina": tablero.DE_PAGINA, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "materiales": tablero.MATERIALES, "franjas": tablero.FRANJAS, "sitios": tablero.SITIOS, "sentidos": tablero.SENTIDOS, "logos": tablero.LOGOS, "de_pagina": tablero.DE_PAGINA, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["rally"] = spotter.RALLY.perfil()
         r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
-    r["equipo"] = {**TALLER.ficha(), "rally": SKINS.rally.lista()} if pestana == "equipo" else TALLER.estado()
+    r["equipo"] = {**TALLER.ficha(), "rally": SKINS.rally.lista() + SKINS.lmu.lista()} if pestana == "equipo" else TALLER.estado()
     if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
         r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
@@ -1235,10 +1247,12 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):
+    if q["c"].startswith(skins_lmu.DELANTE):
+        return SKINS.lmu.plantilla(q["c"])
     p = SKINS.rally.plantilla(q["c"])
     return p.read_bytes() if p else None
 
@@ -1339,7 +1353,7 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
         if ruta == "/api/tablerofoto" and self._autorizada(self.headers.get("X-Token")):
-            cual = consulta.removeprefix("n=") if re.fullmatch(r"n=foto_[a-z0-9]{1,12}\.jpg", consulta) else "textura.jpg"
+            cual = consulta.removeprefix("n=") if re.fullmatch(r"n=foto_[a-z0-9]{1,12}\.jpg", consulta) else "logo.png" if consulta == "n=logo.png" else "textura.jpg"
             foto = spotter.DATOS / "tablero" / cual
             return self._responder(200, foto.read_bytes(), "image/jpeg") if foto.is_file() else self._responder(204)
         if ruta.startswith("/letra_") and ruta[1:] in {m["archivo"] for m in tablero.LETRAS.values()} and self._propia():
@@ -1413,12 +1427,15 @@ class Peticion(BaseHTTPRequestHandler):
             try:
                 if largo > 4096 * 4096 * 4:
                     raise ValueError("Esa textura es demasiado grande.")
+                if q["c"].startswith(skins_lmu.DELANTE):
+                    hecha = SKINS.lmu.guardar(q["c"], q.get("n", ""), int(q["l"]), self.rfile.read(largo), q.get("p") == "1")
+                    return self._responder(200, json.dumps({"skin": hecha}).encode("utf-8"))
                 hecha = SKINS.rally.guardar(q["c"], q.get("n", ""), int(q["l"]), self.rfile.read(largo), self.headers.get("X-Icono"), q.get("p") == "1")
                 return self._responder(200, json.dumps({"skin": hecha}).encode("utf-8"))
             except (OSError, ValueError, KeyError) as e:
-                print("Skin de rally:", e)
+                print("Skin sobre plantilla:", e)
                 self.close_connection = True
-                return self._responder(200, json.dumps({"error": str(e) if isinstance(e, ValueError) else "Windows no me deja escribir en la carpeta de skins de Assetto Corsa Rally."}).encode("utf-8"))
+                return self._responder(200, json.dumps({"error": str(e) if isinstance(e, ValueError) else "Windows no me deja escribir en la carpeta de skins del juego."}).encode("utf-8"))
         if self.path.startswith("/api/tableropieza?") and self._autorizada(self.headers.get("X-Token")):
             try:
                 if largo > 40_000_000:

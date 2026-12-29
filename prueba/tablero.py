@@ -19,25 +19,27 @@ ANCHO, ALTO = 800, 480
 FONDO, CAJA, CARRIL, SUAVE, CLARO, ROJO, VERDE, AZUL = "0B0E12", "141920", "28313C", "9AA6B4", "EEF2F6", "FF5A4D", "3ECF6B", "4DA3FF"
 # Las letras son de Google Fonts, de uso libre: las prepara marca/hacer_letras.py y sus licencias están en letras_licencias.txt.
 LETRAS = json.loads(Path(__file__).with_name("letras.json").read_text(encoding="utf-8"))
-ESTILOS = {"real": "3D real", "bloque": "3D macizo", "bisel": "3D pulido", "sombra": "Sombra", "contorno": "Contorno", "doble": "Doble contorno", "relieve": "Relieve", "neon": "Neón", "hueco": "Hueco", "pegatina": "Pegatina", "placa": "Placa", "limpio": "Limpio"}
+ESTILOS = {"real": "3D real", "bloque": "3D macizo", "bisel": "3D pulido", "sombra": "Sombra", "contorno": "Contorno", "doble": "Doble contorno", "relieve": "Relieve", "neon": "Neón", "hueco": "Hueco", "luz": "Resplandor", "pegatina": "Pegatina", "placa": "Placa", "limpio": "Limpio"}
 TEXTURAS = {"blanco": "Blanco", "uno": "Color 1", "dos": "Color 2", "fundido": "Fundido", "cromo": "Cromo", "oro": "Oro", "cepillado": "Aluminio", "carbono": "Carbono", "fuego": "Fuego", "hielo": "Hielo", "marmol": "Mármol", "camuflaje": "Camuflaje", "cuadros": "Cuadros",
             "rayas": "Rayas", "panal": "Panal", "trama": "Trama", "pintura": "Salpicaduras", "espacio": "Galaxia", "irisado": "Irisado", "cobre": "Cobre", "titanio": "Titanio quemado", "negro": "Negro mate", "oxido": "Óxido", "madera": "Madera", "escamas": "Escamas", "sol": "Rayos", "circuito": "Circuito impreso", "tartan": "Tartán", "topografico": "Curvas de nivel",
             "lava": "Lava", "diamante": "Diamante", "foto": "Tu imagen"}
 MATERIALES = {"auto": "El de la textura", "mate": "Mate", "satinado": "Satinado", "metal": "Metal", "espejo": "Espejo"}
 FRANJAS = {"colores": "Con tus colores", "oscura": "Oscura", "clara": "Clara", "llena": "Llena de color", "ninguna": "Sin franja"}
-SITIOS = {"abajo": "Debajo del dorsal", "arriba": "Encima del dorsal"}
+SITIOS = {"abajo": "Debajo del dorsal", "arriba": "Encima del dorsal", "junto": "Pegado al dorsal"}
 # Lo que se ajusta con un deslizador: valor de serie, mínimo y máximo. Lo mismo para el dorsal que, acabado en «_nombre», para el nombre.
 DE_PARTE = {"tam": (100, 50, 130), "separa": (0, -5, 40), "tex_tam": (100, 40, 300), "grosor": (100, 20, 300), "canto": (100, 0, 250), "inclina": (0, -30, 30)}
-DE_FONDO = {"fondo_vel": (100, 50, 200), "fondo_brillo": (100, 30, 160)}
+DE_FONDO = {"fondo_vel": (100, 50, 200), "fondo_brillo": (100, 30, 160), "fondo_cuantas": (100, 25, 200), "fondo_cola": (100, 40, 200), "fondo_grosor": (100, 50, 300)}
+SENTIDOS = {"ambos": "A los dos lados", "izquierda": "Hacia la izquierda", "derecha": "Hacia la derecha"}
+LOGOS = {"no": "Sin logo", "marca": "Spotter IA", "suyo": "Tu logo"}
 # Cada página puede tener lo suyo. Vacío es lo general. «oscuro» y «cajas» van en tanto por ciento.
 DE_PAGINA = {"fondo": "", "foto": "", "tema": "", "color": "", "color2": "", "color_texto": "", "oscuro": 45, "cajas": 85}
 MOVIMIENTOS = {"brillo": "Brillo que pasa", "giro": "Se balancea", "latido": "Late", "flota": "Flota", "motor": "Vibra como un motor", "fallo": "Interferencias", "quieto": "Quieto"}
 # Solo con el estilo «3D real»: el número gira en el espacio.
 MOVIMIENTOS_3D = {"vuelta": "Vuelta completa", "peonza": "Peonza", "voltereta": "Voltereta", "orbita": "Cámara en órbita", "cifras": "Cifra a cifra", "ola": "Ola", "caida": "Cae y rebota", "acercar": "Se acerca y se aleja"}
 # Los de luz se dibujan en la pantalla del programa (fondos.js) y llegan aquí hechos vídeo; los ligeros los mueve SimHub con cuatro piezas.
-DE_LUZ = {"aristas": "Aristas", "tunel": "Túnel de luz", "noche": "Pista de noche", "hiper": "Hipervelocidad", "chispas": "Chispas", "carbono": "Fibra de carbono", "bandera": "Bandera al viento", "panal": "Panal", "relieve": "Bloques", "humo": "Humo",
+DE_LUZ = {"aristas": "Aristas", "estelas": "Estelas", "tunel": "Túnel de luz", "noche": "Pista de noche", "hiper": "Hipervelocidad", "chispas": "Chispas", "carbono": "Fibra de carbono", "bandera": "Bandera al viento", "panal": "Panal", "relieve": "Bloques", "humo": "Humo",
           "aurora": "Aurora", "lluvia": "Lluvia en el visor", "seda": "Seda", "laser": "Láseres", "ocaso": "Ocaso retro", "llamas": "Llamas", "foto": "Tu imagen"}
-PIEZAS_DE_VIDEO = {"fondo.webm": 40_000_000, "fondo.mp4": 40_000_000, "fondo.jpg": 4_000_000, "numero.png": 6_000_000, "textura.jpg": 6_000_000}
+PIEZAS_DE_VIDEO = {"fondo.webm": 40_000_000, "fondo.mp4": 40_000_000, "fondo.jpg": 4_000_000, "numero.png": 6_000_000, "textura.jpg": 6_000_000, "logo.png": 3_000_000}
 LIGEROS = {"franjas": "Franjas", "rafagas": "Ráfagas", "cuadros": "Bandera a cuadros", "flechas": "Flechas", "focos": "Focos", "ondas": "Ondas", "liso": "Liso"}
 FONDOS = {**DE_LUZ, **LIGEROS}
 # Fondo, cajas, carriles, letra pequeña y franja de la radio. El primero es el de siempre; los demás se cambian por él al acabar de dibujar.
@@ -78,7 +80,8 @@ def ajustes_de_espera(d):
         r.update({k + s: d[k + s] if es_color(d.get(k + s)) else "" for k in ("color_a", "color_b", "color_lado")})
     r.update({k: _entre(d.get(k), *v) for k, v in DE_FONDO.items()})
     r.update({k: d[k] if es_color(d.get(k)) else "" for k in ("fondo_a", "fondo_b")})
-    return {**r, "franja": uno("franja", FRANJAS, "colores"), "sitio_nombre": uno("sitio_nombre", SITIOS, "abajo")}
+    return {**r, "franja": uno("franja", FRANJAS, "colores"), "sitio_nombre": uno("sitio_nombre", SITIOS, "abajo"), "fondo_sentido": uno("fondo_sentido", SENTIDOS, "ambos"), "logo_espera": uno("logo_espera", LOGOS, "no"),
+            **{k: d.get(k) in (True, 1, "1") for k in ("reloj_espera", "juego_espera")}, **{k: " ".join(str(d.get(k) or "").split())[:n] for k, n in (("texto_espera", 48), ("texto2_espera", 220))}}
 
 
 def ajustes_por_pagina(x, paginas):
@@ -403,7 +406,12 @@ def _ondas(h, animado):
 DIBUJA_FONDO = {"franjas": _franjas, "rafagas": _rafagas, "cuadros": _cuadros, "flechas": _flechas, "focos": _focos, "ondas": _ondas, "liso": lambda h, animado: None}
 
 
-def espera(h, nombre="", dorsal="", animado=True, fondo="aristas", video="", con_mp4=False, **_):
+# El juego que hay puesto en SimHub, en corto: para la etiqueta de la pantalla de espera.
+SIGLAS = {"AssettoCorsa": "AC", "AssettoCorsaCompetizione": "ACC", "AssettoCorsaRally": "ACR", "AssettoCorsaEVO": "EVO", "IRacing": "iR", "LMU": "LMU", "RFactor2": "rF2", "Automobilista2": "AMS2", "RRRE": "RRE",
+          "EAWRC23": "WRC", "CodemastersDirtRally2": "DR2", "RBR": "RBR", "BeamNgDrive": "BNG"}
+
+
+def espera(h, nombre="", dorsal="", animado=True, fondo="aristas", video="", con_mp4=False, reloj_espera=False, juego_espera=False, logo_espera="no", texto_espera="", texto2_espera="", **_):
     """La pantalla de espera. El dorsal y el nombre los dibuja la pantalla del programa (dorsales.js): con un fondo de luz van dentro del vídeo, y con uno ligero, en una imagen encima.
     video: el nombre con el que se guarda. con_mp4: en el escritorio SimHub usa el reproductor de Windows, que siempre abre MP4 y WebM solo a veces, pero solo mira el
     campo del WebM. Ahí va el MP4: a los navegadores les da igual cómo se llame."""
@@ -416,6 +424,16 @@ def espera(h, nombre="", dorsal="", animado=True, fondo="aristas", video="", con
         DIBUJA_FONDO[fondo](h, animado)
         h._poner("GradientItem", 0, 0, ANCHO, ALTO, None, Color=_degradado(FONDO, 80, "0.5,1", "0.5,0"), BackgroundColor="#00FFFFFF")
         h._poner("ImageItem", 0, 0, ANCHO, ALTO, None, Image="numero", AutoSize=False, BackgroundColor="#00FFFFFF")
+    if reloj_espera:
+        h.texto(650, 12, 126, 30, "21:45", 22, CLARO, 2, "format([DataCorePlugin.CurrentDateTime],'HH:mm')", True)
+    if juego_espera:
+        juego = "'SIM'"
+        for k, v in SIGLAS.items():
+            juego = f"if([DataCorePlugin.CurrentGame]='{k}','{v}',{juego})"
+        h.rect(24, 418, 62, 40, ROJO, 8)
+        h.texto(24, 418, 62, 40, "AC", 20, "FFFFFF", 1, juego, True)
+    if juego_espera or logo_espera != "no" or texto_espera or texto2_espera:
+        return   # abajo ya hay de sobra
     h.texto(24, 436, 400, 30, "SPOTTER IA" if nombre or dorsal else "", 17, CLARO, 0, None, True)
     nota = f"isnull({S % 'Nota'},0)"
     h.texto(376, 436, 400, 30, idioma.t("Tu nota") + ": 83", 17, CLARO, 2, f"if({nota}>0,'{idioma.t('Tu nota')}: '+format({nota},'0'),'')", True)

@@ -23,7 +23,7 @@ PASO = 4                 # metros entre puntos al buscar las curvas
 RADIOS = (16, 30, 50, 80, 125, 210, 420)   # hasta cuántos metros de radio es cada una: horquilla, 1, 2, 3, 4, 5 y 6
 JUNTAS = 45              # dos curvas más cerca que esto se cantan de un tirón
 MAX_NOTAS = 400
-DE_SERIE = {"activo": True, "voz": "", "velocidad": 1.15, "tono": 1.0, "radio": True, "antelacion": 2.5, "orden": "lado", "numeros": "lenta1", "distancias": True, "detalles": True, "rapidas": True, "salida": True, "fallos": False, "competicion": False, "palabras": {}, "giro": {}}
+DE_SERIE = {"activo": True, "voz": "", "velocidad": 1.15, "tono": 1.0, "radio": True, "antelacion": 2.5, "orden": "lado", "numeros": "lenta1", "distancias": True, "detalles": True, "rapidas": True, "salida": True, "fallos": False, "competicion": False, "solo_el": True, "palabras": {}, "giro": {}}
 # Lo que se dice, en cada idioma. En las palabras de cada grado, la primera es la horquilla y la última la de a fondo.
 PALABRAS = {
     "es": {"derecha": "derecha", "izquierda": "izquierda", "horquilla": "horquilla", "abre": "abre", "cierra": "cierra", "larga": "larga", "a": "a", "salto": "salto", "fondo": "a fondo", "cuidado": "ojo", "grados": ("cerradísima", "muy cerrada", "cerrada", "media", "abierta", "rápida")},
@@ -34,7 +34,35 @@ PALABRAS = {
     "de": {"derecha": "rechts", "izquierda": "links", "horquilla": "Kehre", "abre": "öffnet", "cierra": "macht zu", "larga": "lang", "a": "in", "salto": "Sprung", "fondo": "voll", "cuidado": "Achtung", "grados": ("sehr eng", "eng", "langsam", "mittel", "offen", "schnell")},
 }
 PERDON = {"es": "no, perdón", "en": "no, sorry", "pt": "não, desculpa", "fr": "non, pardon", "it": "no, scusa", "de": "nein, Moment"}
+A_QUIEN = re.compile(r"^\W*(?:oye|eh|a ver|hey|ei|dis|senti|hör mal)?\W*(?:(ingenier[oa]|engineer|engenheir[oa]|ingénieur|ingegnere|ingenieur|equipo|team)|(copi(?:loto)?|co-?driver|copilote|navigatore|beifahrer))\b", re.I)
+CADA = 50                # metros entre velocidades en el ritmo de su pasada
+ACELERA, FRENA = 4.0, 8.0   # metros por segundo al cuadrado: lo que gana y pierde un coche de rally, tirando a poco
 EDITABLES = ("derecha", "izquierda", "horquilla", "abre", "cierra", "larga", "a", "salto", "fondo", "cuidado")
+
+
+def para_quien(texto):
+    """Si empieza llamando a uno: «ingeniero, ...» o «copi, ...»."""
+    m = A_QUIEN.match(texto or "")
+    return "" if not m else "ingeniero" if m[1] else "copiloto"
+
+
+def trocear(texto, tope=90):
+    """En frases que quepan entre nota y nota."""
+    r = []
+    for frase in re.split(r"(?<=[.!?…])\s+", " ".join(str(texto).split())):
+        partes = re.split(r"(?<=[,;:])\s+", frase) if len(frase) > tope else [frase]
+        for p in partes:
+            if r and len(frase) > tope and len(r[-1]) + len(p) < tope and r[-1][-1] in ",;:":
+                r[-1] += " " + p
+            elif p:
+                r.append(p)
+    return r
+
+
+def ritmo_de(vuelta, largo):
+    """A cuánto iba, cada cincuenta metros: con eso se sabe cuánto tardará en llegar a cada curva."""
+    m = np.arange(0, largo + CADA, CADA) / largo
+    return [int(x) for x in np.interp(m, vuelta.crudo["pos"], vuelta.crudo["v"]).round()]
 
 
 def _suave(x, n):
@@ -104,6 +132,10 @@ class Copiloto:
         self._de_prueba = False
         self.dictando, self._ultima, self._fallan = False, None, 0   # dictando: el piloto va diciendo las notas
         self.simbolos = simbolos.limpiar(ajustes.leer_json(self.carpeta / "simbolos.json", {}, dict))
+        self.toca = threading.Event()   # hay una nota esperando: quien esté hablando, que acabe
+        self.revisar = None             # revisar(onda, frecuencia, texto): si una nota se oye como es. Solo hace falta con las voces de actores
+        self.con_actor = lambda: False
+        self._cortado, self._reanuda, self._quieto, self._tope, self._ancla = False, False, None, 0.0, 0.0
         self._orden, self._siguiente, self._intento, self._metros, self._hablando_hasta, self._generacion = 0, 0, None, 0.0, 0.0, 0
         threading.Thread(target=self._fabricar, daemon=True).start()
         threading.Thread(target=self._cantar, daemon=True).start()
@@ -111,7 +143,7 @@ class Copiloto:
     # --- ajustes ------------------------------------------------------------------------
     @staticmethod
     def _valido(d):
-        r = {k: bool(d[k]) for k in ("activo", "radio", "distancias", "detalles", "rapidas", "salida", "fallos", "competicion") if k in d}
+        r = {k: bool(d[k]) for k in ("activo", "radio", "distancias", "detalles", "rapidas", "salida", "fallos", "competicion", "solo_el") if k in d}
         for k, a, b in (("velocidad", 0.8, 1.5), ("tono", 0.8, 1.25), ("antelacion", 1.0, 7.0)):
             if isinstance(d.get(k), (int, float)) and not isinstance(d[k], bool):
                 r[k] = round(min(b, max(a, float(d[k]))), 2)
@@ -162,22 +194,28 @@ class Copiloto:
         f = ajustes.leer_json(self._archivo(clave), {}, dict)
         return f if isinstance(f.get("notas"), list) and f.get("largo") else None
 
-    def aprender(self, juego, nombre, vuelta, largo, saltos=()):
-        """Tras cada pasada buena. Si ya había notas y las ha tocado, no se le cambian: solo se añaden los saltos nuevos."""
+    def aprender(self, juego, nombre, vuelta, largo, saltos=(), sucia=False):
+        """Tras cada pasada buena. Si ya había notas y las ha tocado, no se le cambian: solo se añaden los saltos nuevos.
+        sucia: con golpes o trompos salen curvas que no existen. Vale si no hay otra, y la primera limpia la cambia, aunque sea más lenta."""
         if getattr(vuelta, "crudo", None) is None or not largo:
             return False
         clave, notas = (juego or "", nombre or ""), sacar_notas(vuelta, largo, saltos)
         if not notas:
             return False
         antes = self._leer(clave)
-        if antes and (antes.get("tocada") or vuelta.tiempo >= antes.get("tiempo", 1e9)):
+        ritmo = ritmo_de(vuelta, largo)
+        mejor = antes and (not sucia if antes.get("sucia") else not sucia and vuelta.tiempo < antes.get("tiempo", 1e9))
+        if antes and (antes.get("tocada") or not mejor):
             nuevos = [m for m in saltos if not any(n.get("salto") and abs(n["m"] - m) < 40 for n in antes["notas"])]
-            if not nuevos:
+            if not nuevos and (sucia or antes.get("ritmo")):
                 return False
             notas = sorted(antes["notas"] + [{"m": round(m), "fin": round(m), "salto": True} for m in nuevos], key=lambda n: n["m"])
-            ficha = {**antes, "notas": notas}
+            ficha = {**antes, "notas": notas, "ritmo": antes.get("ritmo") or ritmo}
+            if not nuevos:
+                self._guardar(clave, ficha)
+                return False
         else:
-            ficha = {"juego": clave[0], "nombre": clave[1], "largo": round(largo), "tiempo": vuelta.tiempo, "tocada": False, "notas": notas}
+            ficha = {"juego": clave[0], "nombre": clave[1], "largo": round(largo), "tiempo": vuelta.tiempo, "tocada": False, "sucia": bool(sucia), "ritmo": ritmo, "notas": notas}
         self._guardar(clave, ficha)
         return True
 
@@ -338,11 +376,28 @@ class Copiloto:
                 frases[-1]["nota"] = None
                 frases[-1]["texto"] += f" {self.palabra('a')} {texto[0].lower() + texto[1:]}"
             else:
-                frases.append({"m": n["m"], "texto": texto, "nota": n})
+                frases.append({"m": n["m"], "texto": texto, "nota": n, "antes": self._frenada(n)})
             if self.ajuste["distancias"] and sigue is not None and sigue >= JUNTAS:
                 metros = round(sigue / 10) * 10 if sigue < 100 else round(sigue / 50) * 50
                 frases[-1]["texto"] += f". {metros}."
         return self._equivocar(frases, giro)
+
+    def _normal(self, m):
+        """La velocidad de su pasada en ese metro, en metros por segundo. None si no se sabe."""
+        r = (self.ficha or {}).get("ritmo")
+        if not isinstance(r, list) or len(r) < 2:
+            return None
+        i, resto = divmod(max(0.0, m) / CADA, 1)
+        i = min(int(i), len(r) - 2)
+        return max(5.0, (r[i] * (1 - resto) + r[i + 1] * resto) / 3.6)
+
+    def _frenada(self, n):
+        """Lo que hay que adelantar la nota de una curva lenta tras un sitio rápido: hay que oírla antes de frenar, no al girar."""
+        if not n.get("lado") or self._normal(n["m"]) is None:
+            return 0.0
+        llega = max(self._normal(n["m"] - d) for d in range(0, 201, 25))
+        curva = min(self._normal(m) for m in range(n["m"], max(n["fin"], n["m"]) + 20, 10))
+        return round(min(2.0, max(0.0, (llega - curva) / 7 - 1.2)), 2)
 
     def _equivocar(self, frases, giro):
         """Un copiloto de carne y hueso se lía alguna vez. Se corrige en la misma frase, y solo donde sobra carretera para oírlo entero."""
@@ -383,15 +438,42 @@ class Copiloto:
             if clave in self.sonidos:
                 continue
             try:
-                self.sonidos[clave] = self.voz(texto)
+                self.sonidos[clave] = self._nota(clave[0], texto)
             except Exception as e:
                 print("Sin la voz de una nota:", repr(e)[:200])
 
-    def voz(self, texto):
+    def _nota(self, firma, texto):
+        """Con una voz de actor se comprueba que haya dicho lo que era: una nota mal cantada es peor que ninguna. Y se guarda, que hacerla cuesta."""
+        if not self.con_actor():
+            return self.voz(texto)
+        import wave
+        guardada = self.carpeta / "voces" / (hashlib.sha1(repr((firma, texto)).encode("utf-8")).hexdigest()[:20] + ".wav")
+        try:
+            with wave.open(str(guardada), "rb") as w:
+                return np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16), w.getframerate()
+        except (OSError, EOFError, wave.Error):
+            pass
+        for _ in range(3):
+            onda, frecuencia = self.voz(texto)
+            if not self.revisar or self.revisar(onda, frecuencia, texto):
+                break
+        else:
+            return self.voz(texto, respaldo=True)
+        guardada.parent.mkdir(parents=True, exist_ok=True)
+        viejas = sorted(guardada.parent.glob("*.wav"), key=lambda a: a.stat().st_mtime)
+        for a in viejas[:max(0, len(viejas) - 1500)]:
+            a.unlink(missing_ok=True)
+        with wave.open(str(guardada), "wb") as w:
+            w.setparams((1, 2, frecuencia, 0, "NONE", ""))
+            w.writeframes(onda.astype(np.int16).tobytes())
+        return onda, frecuencia
+
+    def voz(self, texto, **cambios):
+        """cambios: lo que va distinto de sus ajustes, como la velocidad cuando charla en vez de cantar."""
         import wave
         with tempfile.TemporaryDirectory() as carpeta:
             destino = Path(carpeta) / "nota.wav"
-            self.hacer_voz(texto, dict(self.ajuste), destino)
+            self.hacer_voz(texto, {**self.ajuste, **cambios}, destino)
             with wave.open(str(destino), "rb") as w:
                 onda, frecuencia = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16), w.getframerate()
         # Sin el silencio de los extremos: en una nota, medio segundo es media curva.
@@ -405,6 +487,51 @@ class Copiloto:
     # --- en marcha -------------------------------------------------------------------------
     def _colocar(self, metros):
         self._siguiente = next((i for i, x in enumerate(self.frases) if x["m"] > metros + 5), len(self.frases))
+
+    def _tardara(self, hasta, v):
+        """Segundos hasta ese metro, acelerando y frenando como en su pasada. Con la velocidad de ahora sin más, al salir de una horquilla o de una
+        cuneta parecería que la curva siguiente está lejísimos, y la nota llegaría tarde."""
+        m, t = self._metros, 0.0
+        aqui = self._normal(m)
+        ritmo = min(1.2, max(0.8, v / aqui)) if aqui and v > 0.5 * aqui else 1.0
+        fijo = max(v, 17.0)     # sin su ritmo: lo que lleva, o 60 por hora si va parado
+        while m < hasta and t < 30:
+            paso = min(10.0, hasta - m)
+            meta = self._normal(m + paso) * ritmo if aqui else fijo
+            v = min(meta, (v * v + 2 * ACELERA * paso) ** 0.5) if meta > v else max(meta, max(0.0, v * v - 2 * FRENA * paso) ** 0.5)
+            t += paso / max(3.0, v)
+            m += paso
+        return t
+
+    def _parada(self, metros, velocidad):
+        """Un golpe, un trompo o una cuneta: se calla mientras maniobra y, en cuanto vuelve a rodar hacia delante, sigue por la curva que toque.
+        Devuelve si está callado por eso."""
+        if metros < self._tope - 15:
+            self._cortado = True
+        if velocidad < 10 and metros > 30:
+            self._quieto = self._quieto if self._quieto is not None else self._ahora
+            self._cortado = self._cortado or self._ahora - self._quieto > 0.8
+        else:
+            self._quieto = None
+        if not self._cortado:
+            self._tope = max(self._tope, metros)
+            return False
+        if self._reanuda is False:   # acaba de pasar: lo que estuviera en cola ya no vale
+            while not self.cola.empty():
+                try:
+                    self.cola.get_nowait()
+                except queue.Empty:
+                    break
+            self.toca.clear()
+            self._hablando_hasta, self._reanuda, self._ancla = 0.0, True, metros
+        if velocidad < 12 or metros < self._ancla:   # aún maniobra, o va marcha atrás
+            self._ancla = metros
+            return True
+        if metros < self._ancla + 5:
+            return True
+        self._cortado, self._tope = False, metros
+        self._colocar(metros)
+        return False
 
     def seguir(self, t, velocidad, ahora):
         """En cada lectura del tramo."""
@@ -422,19 +549,24 @@ class Copiloto:
             self._intento, self.ha_cantado = None, self.ha_cantado and t.metros > 100
             return
         if t.intento != self._intento:
-            self.ha_cantado = False
-        if t.intento != self._intento or t.metros < self._metros - 15:
-            self._intento = t.intento   # otra salida, o lo han recolocado en la carretera
+            self.ha_cantado, self._intento = False, t.intento
+            self._cortado, self._reanuda, self._quieto, self._tope = False, False, None, t.metros
             self._colocar(t.metros)
-        self._metros = t.metros
-        v = max(4.0, velocidad / 3.6)
+        self._metros, self._ahora = t.metros, ahora
+        if self._parada(t.metros, velocidad):
+            return
+        v = max(0.0, velocidad / 3.6)
         while self._siguiente < len(self.frases):
             x = self.frases[self._siguiente]
             sonido = self.sonidos.get((self._firma(), x["texto"]))
             dura = len(sonido[0]) / sonido[1] if sonido else 1.5
-            falta = (x["m"] - t.metros) / v
-            if falta > self.ajuste["antelacion"] + dura:
+            falta = self._tardara(x["m"], v) - 0.1   # el dato llega con una décima de retraso
+            # Tras un golpe, la primera se dice ya: ha perdido el hilo.
+            ya = self._reanuda and falta < 15
+            if falta > self.ajuste["antelacion"] + x.get("antes", 0) + dura and not ya:
+                self._reanuda = self._reanuda and falta < 15
                 return
+            self._reanuda = False
             self._siguiente += 1
             # Una nota que ya no llega a tiempo estorba más que ayuda.
             if sonido and falta > 0.25 * dura and self._hablando_hasta - ahora < max(0.6, falta):
@@ -442,16 +574,27 @@ class Copiloto:
                     self.cola.put_nowait((x["texto"], *sonido, ahora + falta))
                 except queue.Full:
                     continue
+                self.toca.set()
                 self.ha_cantado = True
                 self._hablando_hasta = max(ahora, self._hablando_hasta) + dura
 
     def hueco(self, velocidad, ahora):
         """Los segundos libres que quedan hasta que tenga que volver a hablar."""
-        if ahora < self._hablando_hasta:
+        if ahora < self._hablando_hasta or self.toca.is_set():
             return 0.0
-        if self._siguiente >= len(self.frases):
+        if self._siguiente >= len(self.frases) or not self.cantando:
             return 99.0
-        return max(0.0, (self.frases[self._siguiente]["m"] - self._metros) / max(4.0, velocidad / 3.6) - self.ajuste["antelacion"] - 1.5)
+        x = self.frases[self._siguiente]
+        sonido = self.sonidos.get((self._firma(), x["texto"]))
+        return max(0.0, self._tardara(x["m"], max(0.0, velocidad / 3.6)) - self.ajuste["antelacion"] - x.get("antes", 0) - (len(sonido[0]) / sonido[1] if sonido else 1.5))
+
+    def lo_que_viene(self):
+        """Para que pueda hablar del tramo sabiendo lo que tiene en las notas."""
+        giro = self.giro_de(self.clave[0]) if self.clave else None
+        if not self.ficha or giro is None:
+            return {}
+        quedan = [n for n in self.ficha["notas"] if n["m"] > self._metros][:6] if self._intento is not None else self.ficha["notas"][:6]
+        return {"notas_del_tramo": len(self.ficha["notas"]), "proximas_notas": [{"metros": round(n["m"] - (self._metros if self._intento is not None else 0)), "nota": self.decir(n, giro)} for n in quedan]}
 
     @property
     def cantando(self):
@@ -461,6 +604,8 @@ class Copiloto:
         while True:
             texto, onda, frecuencia, caduca = self.cola.get()
             if time.monotonic() > caduca:
+                if self.cola.empty():
+                    self.toca.clear()
                 continue
             try:
                 self.sonar(onda, frecuencia, texto)

@@ -7,6 +7,7 @@ import threading
 import time
 import traceback
 
+import lmu
 import tramo
 
 PUERTO = 8888
@@ -15,12 +16,12 @@ CLASIFICACION = "/api/GetLeaderboarddata"
 CONSUMO = "/api/GetProperty/DataCorePlugin.Computed.Fuel_LitersPerLap"
 # Dónde guarda cada juego el giro del volante dentro de sus datos en bruto.
 VOLANTE = {"assettocorsa": "Physics.SteerAngle", "assettocorsarally": "Physics.SteerAngle", "iracing": "Telemetry.SteeringWheelAngle", "automobilista2": "mUnfilteredSteering",
-           "rrre": "SteerInputRaw", "rfactor2": "CurrentPlayerTelemetry.mUnfilteredSteering", "lmu": "CurrentPlayerTelemetry.mUnfilteredSteering"}
+           "rrre": "SteerInputRaw", "rfactor2": "CurrentPlayerTelemetry.mUnfilteredSteering", "lmu": ("PlayerNativeTelemetry.mUnfilteredSteering", "CurrentPlayerTelemetry.mUnfilteredSteering")}   # varios: el primero que conteste
 # Dónde guarda cada juego las sanciones. Si no lo da, no se dice nada: solo se cantan las que el juego confirma.
 DATOS_DE_SANCION = {
     "rrre": {"drive": "Penalties.DriveThrough", "stop": "Penalties.StopAndGo", "tiempo": "Penalties.TimeDeduction", "frenar": "Penalties.SlowDown", "avisos": "CutTrackWarnings"},
     "raceroom": {"drive": "Penalties.DriveThrough", "stop": "Penalties.StopAndGo", "tiempo": "Penalties.TimeDeduction", "frenar": "Penalties.SlowDown", "avisos": "CutTrackWarnings"},
-    "lmu": {"pendientes": "CurrentPlayer.mNumPenalties"}, "rfactor2": {"pendientes": "CurrentPlayer.mNumPenalties"}, "assettocorsa": {"segundos": "Graphics.PenaltyTime"},
+    "lmu": {"pendientes": ("PlayerNativeScoring.mNumPenalties", "CurrentPlayer.mNumPenalties")}, "rfactor2": {"pendientes": "CurrentPlayer.mNumPenalties"}, "assettocorsa": {"segundos": "Graphics.PenaltyTime"},
 }
 RUEDAS = {"FrontLeft": "delantera_izquierda", "FrontRight": "delantera_derecha",
           "RearLeft": "trasera_izquierda", "RearRight": "trasera_derecha"}
@@ -65,6 +66,8 @@ class Lector:
         self.consumo = None
         self.giro = None
         self.sanciones, self._sanciones_en = {}, 0.0
+        self.mas = lmu.Mas()   # lo que solo da Le Mans Ultimate
+        self._sitio = {}       # de los datos que cambian de sitio según la versión de SimHub, dónde estaba
         self.posicion = 0.0  # tal como la da el juego, sin alinear con el contador
         self._cruce, self._contadas = None, None
         self._otros_en = 0.0
@@ -96,17 +99,14 @@ class Lector:
                 empieza = time.monotonic()
                 conexion.request("GET", DATOS)
                 self.recibir(json.loads(conexion.getresponse().read()))
-                volante = VOLANTE.get((self.datos.get("GameName") or "").lower()) if self.jugando() else None
+                # SimHub 9.13 y siguientes lo dan igual en todos los juegos. Con uno más viejo, se busca en los datos de cada uno.
+                comun = (self.datos.get("NewData") or {}).get("SteeringInput") if self.jugando() else None
+                volante = None if comun is not None else VOLANTE.get((self.datos.get("GameName") or "").lower()) if self.jugando() else None
                 if volante:
-                    conexion.request("GET", "/api/GetProperty/DataCorePlugin.GameRawData." + volante)
-                    cuerpo = conexion.getresponse().read()
-                    try:
-                        giro = json.loads(cuerpo)
-                    except ValueError:
-                        giro = None
+                    giro = self._en_bruto(conexion, volante)
                     self.giro = giro if isinstance(giro, (int, float)) else None
                 else:
-                    self.giro = None
+                    self.giro = comun if isinstance(comun, (int, float)) and not isinstance(comun, bool) else None
                 atras = ruta.CUENTA_ATRAS.get((self.datos.get("GameName") or "").lower()) if self.jugando() and self.rally and self.tramo.fase == "espera" else None
                 self.cuenta_atras = None
                 if atras:
@@ -121,12 +121,13 @@ class Lector:
                 if de and time.monotonic() - self._sanciones_en >= 1:
                     self._sanciones_en, self.sanciones = time.monotonic(), {}
                     for nombre, donde in de.items():
-                        conexion.request("GET", "/api/GetProperty/DataCorePlugin.GameRawData." + donde)
-                        cuerpo = conexion.getresponse().read()
-                        try:
-                            self.sanciones[nombre] = json.loads(cuerpo)
-                        except ValueError:
-                            pass   # ese juego, o esa versión, no lo da
+                        valor = self._en_bruto(conexion, donde)
+                        if valor is not None:   # ese juego, o esa versión, no lo da
+                            self.sanciones[nombre] = valor
+                toca = self.mas.siguiente(self.datos.get("GameName")) if self.jugando() else None
+                if toca:
+                    self.mas.recibir(toca[0], self._en_bruto(conexion, toca[1]))
+                    self.mas.seguir(self.datos)
                 if self.jugando() and time.monotonic() - self._otros_en >= 0.5:
                     self.actualizar_rivales()
                 al_recibir(self)
@@ -220,6 +221,22 @@ class Lector:
         finally:
             conexion.close()
 
+    def _en_bruto(self, conexion, donde):
+        """Un dato de los que da el juego sin que SimHub lo toque. donde: su sitio, o varios si depende de la versión de SimHub."""
+        sitios = (donde,) if isinstance(donde, str) else (self._sitio[donde],) if donde in self._sitio else donde
+        for sitio in sitios:
+            conexion.request("GET", "/api/GetProperty/DataCorePlugin.GameRawData." + sitio)
+            cuerpo = conexion.getresponse().read()
+            try:
+                valor = json.loads(cuerpo)
+            except ValueError:
+                continue
+            if valor is not None:
+                if len(sitios) > 1:
+                    self._sitio[donde] = sitio
+                return valor
+        return None
+
     def actualizar_rivales(self):
         """La clasificación y el consumo pesan más y cambian despacio: se piden aparte."""
         self._otros_en = time.monotonic()
@@ -286,6 +303,7 @@ class Lector:
             "temperatura_aire": round(n.get("AirTemperature") or 0) or None,
             "temperatura_pista": round(n.get("RoadTemperature") or 0) or None,
             "combustible": self._combustible(n, distancia),
+            "energia_virtual": self.mas.resumen() if lmu.es(g.get("GameName")) else None,
             "neumaticos": self._neumaticos(g, n),
             "danos": self._danos(g, n),
         }
@@ -346,6 +364,8 @@ class Lector:
         elif juego == "rrre":
             # RaceRoom da 1 = intacto y -1 = no disponible.
             zonas = {z: (1 - v) * 100 for z, v in zip(("aerodinamica", "motor", "transmision"), d) if v >= 0}
+        elif lmu.es(juego):
+            return self.mas.danos()
         else:
             return "este juego no informa de los daños"
         tocadas = {z: round(v) for z, v in zonas.items() if v >= 1}

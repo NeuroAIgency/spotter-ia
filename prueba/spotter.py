@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 import acrally
+import actores
 import ajustes
 import audio
 import banco
@@ -33,9 +34,12 @@ import emociones
 import estrategia
 import fiable
 import garaje
+import garajes
+import lmu
 import idioma
 import inmersion
 import nube
+import numeros as numeros_
 import momentos
 import parada
 import percance
@@ -58,6 +62,7 @@ CARPETA_VOCES = DATOS / "voces"
 AJUSTES_VOZ = DATOS / "voz.json"
 AJUSTES_AVISOS = DATOS / "avisos.json"
 AJUSTES_VOLUMEN = DATOS / "volumen.txt"
+AJUSTES_RAPIDEZ = DATOS / "rapidez_voz.txt"
 AUDIO = audio.Audio(DATOS / "audio.json")
 FRECUENCIA = 16000
 PERSONALIDAD = DATOS / "personalidad.txt"
@@ -89,6 +94,7 @@ CALLAR = threading.Event()  # corta lo que esté diciendo
 ORDENES = queue.Queue()
 MAXIMO_HABLANDO = 30
 VOLUMEN = {"valor": max(0, min(200, ajustes.leer_json(AJUSTES_VOLUMEN, 100, int)))}
+RAPIDEZ = {"valor": max(80, min(150, ajustes.leer_json(AJUSTES_RAPIDEZ, 110, int)))}   # lo deprisa que hablan todos; las notas del copiloto llevan la suya
 ULTIMA = {"frase": ""}
 SILENCIO = threading.Event()
 CONDUCCION = conduccion.Conduccion(DATOS / "tramos")
@@ -111,7 +117,8 @@ FIABLE = fiable.Fiable(DATOS / "juegos.json")
 LECTOR.limpiar = FIABLE.limpiar
 RALLY_AC = acrally.Completar(DATOS / "tramos_rally.json")
 LECTOR.completar = RALLY_AC.completar
-GARAJE = REGLAJE.garaje = garaje.Garaje(DATOS)
+GARAJE = garaje.Garaje(DATOS)
+REGLAJE.garajes = [GARAJE, garajes.Acc(DATOS), garajes.Lmu()]
 CARRERA.fiable = lambda dato: FIABLE.como(dato) != "tirones"
 CARACTER = caracter.Caracter(DATOS / "caracter.json", PILOTO._sql)
 SALIDA = inmersion.Salida(DATOS / "salidas.json")
@@ -173,6 +180,25 @@ el programa.
 """
 
 
+INSTRUCCIONES_COPILOTO = """Eres el copiloto de rally del piloto: vas sentado a su derecha, dentro del coche, y le hablas por el intercomunicador, en {lengua}.
+Habla como una persona de verdad ahí dentro, con tu carácter: reacciona, opina, anímale o bájale los humos. No recites datos.
+{medida} Sin símbolos ni markdown. Las notas las cantas tú: las tienes en "proximas_notas". Si pregunta por lo que viene, míralas ahí y no inventes ninguna.
+Es un tramo cronometrado: se corre solo contra el reloj. No hay vueltas, rivales en pista, boxes ni paradas. Los sitios se dicen por kilómetros desde la salida.
+Los datos de abajo son reales. Si algo no aparece, no lo sabes: dilo con naturalidad. No sabes si es tierra, asfalto o nieve si no te lo dice él.
+Los cambios del coche los hace el ingeniero en la asistencia: si te pide uno, dile que se lo pasas. No ejecutes comandos ni leas archivos.
+
+Tu personaje (afecta a cómo hablas, nunca a los datos ni a las notas):
+{personalidad}
+
+Lo último que os habéis dicho (Piloto es él, Copiloto eres tú; Tú es el ingeniero, que está en la asistencia):
+{historial}
+
+Datos actuales (JSON):
+{datos}
+
+{pregunta}
+"""
+
 EN_RALLY = """ESTÁIS EN RALLY. Es un tramo cronometrado: se sale de un sitio, se acaba en otro y se corre solo contra el reloj. No hay vueltas,
 rivales en pista, boxes, paradas ni estrategia: no hables de eso. Los sitios se dicen por kilómetros desde la salida. Las notas las canta el
 copiloto del juego y tú no las tienes: no digas cómo es la curva que viene. Mientras corre, una sola frase muy corta. No sabes si es tierra,
@@ -189,6 +215,19 @@ def leer_personalidad():
     return idioma.t(texto or personalidades.POR_DEFECTO)
 
 
+def rasgos_del_ingeniero():
+    return personalidades.limpiar_rasgos(ajustes.leer_json(DATOS / "rasgos.json", {}, dict))
+
+
+def quien_es_el_ingeniero():
+    return leer_personalidad() + personalidades.rasgos(rasgos_del_ingeniero())
+
+
+def leer_copiloto():
+    """Quién es el copiloto: su texto, si lo ha escrito el piloto, o el del personaje elegido. Y cuánto tiene de cada cosa."""
+    return idioma.t(EMOCIONES.texto or personalidades.COPILOTOS[EMOCIONES.personaje]) + personalidades.rasgos(EMOCIONES.rasgos)
+
+
 def lengua():
     return idioma.LENGUAS[idioma.codigo()][1]
 
@@ -198,7 +237,9 @@ def en_su_idioma():
                                                "Usa las palabras que usaría un ingeniero de pista de allí.\n")
 
 
-def apuntar(quien, texto):
+def apuntar(quien, texto, fijo=False):
+    if quien == "Tú" and not fijo and con_copiloto():
+        quien = "Copiloto"
     HISTORIAL.append(f"{quien}: {voces.sin_gestos(idioma.t(texto))}")
 
 
@@ -232,8 +273,19 @@ def pedir_a_codex(pedido, esfuerzo="low", **opciones):
     return NUBE.pedir(pedido, esfuerzo, **opciones)
 
 
-def preguntar_a_codex(pregunta, esfuerzo="low", **opciones):
-    return pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), lengua=lengua(), datos=datos_para_la_ia(),
+def preguntar_al_copiloto(pregunta, **opciones):
+    corre, datos = LECTOR.tramo.fase == "marcha", LECTOR.resumen()
+    datos.update(RALLY.para_la_ia())
+    datos.update(tramo=LECTOR.tramo.pantalla(), como_va=LECTOR.tramo.frase(), **COPILOTO.lo_que_viene())
+    medida = "VAIS CORRIENDO: una sola frase, de diez palabras como mucho." if corre else "De una a tres frases cortas."
+    return pedir_a_codex(INSTRUCCIONES_COPILOTO.format(personalidad=leer_copiloto() + personalidades.EPOCAS.get(RADIO.a["epoca"], ""), lengua=lengua(), medida=medida, datos=json.dumps(datos, ensure_ascii=False),
+                                                       historial="\n".join(HISTORIAL) or "(nada todavía)", pregunta=pregunta + en_su_idioma()), "low", **opciones)
+
+
+def preguntar_a_codex(pregunta, esfuerzo="low", quien=None, **opciones):
+    if quien is None and con_copiloto():
+        return preguntar_al_copiloto(pregunta, **opciones)
+    return pedir_a_codex(INSTRUCCIONES.format(personalidad=quien_es_el_ingeniero(), lengua=lengua(), datos=datos_para_la_ia(),
                                               historial="\n".join(HISTORIAL) or "(nada todavía)",
                                               pregunta=(EN_RALLY if LECTOR.rally else "") + pregunta + en_su_idioma()), esfuerzo, **opciones)
 
@@ -243,6 +295,7 @@ def cargar_modelos():
 
     print("Cargando voz y reconocimiento (la primera vez tarda, descarga unos 500 MB)...")
     oido = WhisperModel("small", device="cpu", compute_type="int8")
+    OIDO["modelo"] = oido
     voces.preparar(CARPETA_VOCES, leer_voz()[0])
     return oido, None
 
@@ -263,7 +316,7 @@ def guardar_voz(voz, radio):
 
 def sintetizar(boca, texto, destino):
     voz, radio = leer_voz()
-    voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino, *CARACTER.voz())
+    voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino, *CARACTER.voz(), rapidez=RAPIDEZ["valor"] / 100)
 
 
 DE_CADA_UNO = {"spotter": ("Hombre 4", "Hombre 2"), "comisario": ("Hombre 8", "Hombre 6"), "equipo": ("Hombre 5", "Mujer 3")}
@@ -278,7 +331,7 @@ def voz_de(papel):
 
 
 def sintetizar_como(papel, texto, destino, radio=True):
-    voces.sintetizar(CARPETA_VOCES, voz_de(papel), radio, texto, destino)
+    voces.sintetizar(CARPETA_VOCES, voz_de(papel), radio, texto, destino, rapidez=RAPIDEZ["valor"] / 100)
 
 
 def avisos_activos():
@@ -484,7 +537,7 @@ class Avisos:
             ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado, EMOCIONES.angulos, RUTA.salida.get("cien"))
         if pasada and COPILOTO.clave:
             nuevo = COPILOTO.ficha is None
-            if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos) and nuevo and COPILOTO.ajuste["activo"]:
+            if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos, bool(t.recolocado or EMOCIONES.cuenta["golpe_tramo"] or EMOCIONES.cuenta["trompo"])) and nuevo and COPILOTO.ajuste["activo"]:
                 en_segundo_plano(avisar_de_las_notas, t.intento)
         nivel = nivel_comentarios()
         for suceso in t.sucesos:
@@ -607,7 +660,7 @@ class Avisos:
             print("No he podido preparar los avisos del spotter:", repr(e))
         threading.Thread(target=self.hablar, daemon=True).start()
         threading.Thread(target=COMENTARISTA.bucle, daemon=True).start()
-        COMENTARISTA.cargar_banco(leer_personalidad())
+        COMENTARISTA.cargar_banco(quien_es_el_ingeniero())
         cargar_copiloto()
         LECTOR.arrancar(self.al_recibir)
 
@@ -615,34 +668,97 @@ class Avisos:
 AVISOS = Avisos()
 
 
+def con_copiloto(pregunta=""):
+    """En rally, de la salida a la meta solo habla el copiloto: es quien va en el coche. El ingeniero está en la asistencia."""
+    if not LECTOR.rally:
+        return False
+    a_quien, t = copiloto.para_quien(pregunta), LECTOR.tramo
+    if not COPILOTO.ajuste["solo_el"] or not LECTOR.jugando():
+        return a_quien == "copiloto"
+    if t.fase == "marcha":
+        return True
+    if a_quien:
+        return a_quien == "copiloto"
+    # Recién cruzada la meta sigue en el coche; cuando se para, ya están en la asistencia.
+    return t.fase == "espera" or (LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 15
+
+
 def voz_del_copiloto():
     """La que haya elegido o, si no, una distinta de la del ingeniero: tienen que sonar a dos personas."""
     suya = COPILOTO.ajuste["voz"]
-    return suya if suya in voces.lista(CARPETA_VOCES) else "Hombre 7" if leer_voz()[0] != "Hombre 7" else "Hombre 3"
+    if suya in voces.lista(CARPETA_VOCES):
+        return suya
+    if "Marcos, copiloto" in voces.lista(CARPETA_VOCES) and leer_voz()[0] != "Marcos, copiloto":
+        return "Marcos, copiloto"   # con las voces de actores descargadas, la suya
+    return "Hombre 7" if leer_voz()[0] != "Hombre 7" else "Hombre 3"
+
+
+CANTA = threading.RLock()   # el copiloto solo tiene una boca
 
 
 def hacer_voz_del_copiloto(texto, ajuste, destino):
-    voces.sintetizar(CARPETA_VOCES, voz_del_copiloto(), ajuste["radio"], texto, destino, ajuste["velocidad"], ajuste["tono"])
+    voz = voz_del_copiloto()
+    if ajuste.get("respaldo") and voz in actores.ACTORES:
+        voz = actores.ACTORES[voz]["respaldo"]
+    voces.sintetizar(CARPETA_VOCES, voz, ajuste["radio"], texto, destino, ajuste["velocidad"], ajuste["tono"], "charla" if ajuste.get("charla") else "notas")
 
 
 def cantar(onda, frecuencia, texto):
     """Las notas van por delante de todo: mientras canta, el ingeniero se calla."""
-    print("Copiloto:", texto)
-    AVISANDO.set()
-    try:
-        emitir(onda, frecuencia, "low", voz=("spotter", texto), papel="copiloto")
-    finally:
-        if COPILOTO.cola.empty():
-            AVISANDO.clear()
+    with CANTA:
+        print("Copiloto:", texto)
+        AVISANDO.set()
+        COPILOTO.toca.clear()
+        try:
+            emitir(onda, frecuencia, "low", voz=("spotter", texto), papel="copiloto")
+        finally:
+            if COPILOTO.cola.empty():
+                AVISANDO.clear()
+
+
+def charlar(texto, vigente=lambda: True, caduca=False):
+    """El copiloto habla, no canta: frase a frase, en los huecos que dejan las notas. Si llega una nota a media frase, se calla y la canta."""
+    limite = time.monotonic() + (8 if caduca else 25)
+    for frase in copiloto.trocear(texto) if COPILOTO.cantando else [texto]:
+        onda, frecuencia = COPILOTO.voz(frase, charla=True, velocidad=min(1.05, COPILOTO.ajuste["velocidad"]) * RAPIDEZ["valor"] / 100)
+        dura = len(onda) / frecuencia
+        while COPILOTO.cantando and (AVISANDO.is_set() or COPILOTO.hueco(((LECTOR.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0, time.monotonic()) < dura + 0.2):
+            if CALLAR.is_set() or time.monotonic() > limite:
+                return
+            time.sleep(0.05)
+        if CALLAR.is_set() or not vigente():
+            return
+        with CANTA:
+            emitir(onda, frecuencia, "low", cortar=CALLAR, voz=("ingeniero", frase), ceder=COPILOTO.toca, papel="copiloto")
+
+
+OIDO = {"modelo": None}
+
+
+def nota_bien_dicha(onda, frecuencia, texto):
+    """Oye la nota que acaba de grabar una voz con actores y mira que el lado y los números sean los que tocan."""
+    if OIDO["modelo"] is None:
+        return True
+    p = copiloto.PALABRAS[idioma.codigo()]
+    x = np.interp(np.arange(0, len(onda), frecuencia / 16000), np.arange(len(onda)), onda / 32768).astype(np.float32)
+    trozos, _ = OIDO["modelo"].transcribe(x, language=idioma.codigo(), initial_prompt=f"{p['derecha']} {p['izquierda']} {p['horquilla']} {p['abre']} {p['cierra']}")
+    llano = lambda t: re.sub(r"[^\w ]", " ", numeros_.en_palabras(t, idioma.codigo()).lower()).split()
+    igual = {"for": "four", "fore": "four", "to": "two", "too": "two", "write": "right"} if idioma.codigo() == "en" else {}   # suenan lo mismo
+    lados = {w for k in ("derecha", "izquierda", "horquilla") for w in p[k].lower().split()}
+    # En francés, «cent» y «sans» o «deux» y «de» se oyen igual: ahí solo se mira el lado.
+    claves = lados if idioma.codigo() == "fr" else lados | {w for n in range(1, 1000) for w in llano(str(n))} - {"y", "e", "et", "und"}
+    pide = [w for w in llano(texto) if w in claves]
+    return [w for w in (igual.get(w, w) for w in llano(" ".join(t.text for t in trozos))) if w in claves] == pide
 
 
 COPILOTO = copiloto.Copiloto(DATOS / "copiloto", hacer_voz_del_copiloto, cantar)
 COPILOTO.emisora = RADIO.emisora
+COPILOTO.revisar, COPILOTO.con_actor = nota_bien_dicha, lambda: voz_del_copiloto() in actores.ACTORES
 
 
 def reaccionar(tipo, datos, lector):
     """Con copiloto, salta él, entre nota y nota; sin copiloto, el ingeniero."""
-    if not (lector.rally and COPILOTO.cantando):
+    if not (lector.rally and COPILOTO.cantando) and not con_copiloto():
         texto = COMENTARISTA.frase(tipo, datos)
         return COMENTARISTA.encolar(comentarios.SUCESOS[tipo][0], texto, tipo=tipo)
 
@@ -651,13 +767,13 @@ def reaccionar(tipo, datos, lector):
     def soltarla():
         texto_, hasta = idioma.t(texto), time.monotonic() + (15 if tipo in emociones.AVERIAS else 4)
         try:
-            onda, frecuencia = COPILOTO.voz(texto_)
+            onda, frecuencia = COPILOTO.voz(texto_, charla=True)
         except Exception as e:
             return print("Sin la reacción:", repr(e)[:200])
         dura = len(onda) / frecuencia
         while time.monotonic() < hasta:
             v = ((LECTOR.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0
-            if COPILOTO.hueco(v, time.monotonic()) > dura + 0.3 and not AVISANDO.is_set():
+            if COPILOTO.hueco(v, time.monotonic()) > dura + 0.3 and not AVISANDO.is_set() and not HABLANDO.locked():
                 apuntar("Copiloto", texto_)
                 return cantar(onda, frecuencia, voces.sin_gestos(texto_))
             time.sleep(0.1)
@@ -669,7 +785,7 @@ def cargar_copiloto():
     """Solo gasta una consulta si de verdad corre rally: sin eso, le bastan las frases de serie."""
     FRASES_DEL_COPILOTO.humor = EMOCIONES.humor
     if RALLY.perfil()["pasadas"]:
-        FRASES_DEL_COPILOTO.cargar_banco(personalidades.COPILOTOS[EMOCIONES.personaje] + personalidades.EPOCAS.get(RADIO.a["epoca"], ""))
+        FRASES_DEL_COPILOTO.cargar_banco(leer_copiloto() + personalidades.EPOCAS.get(RADIO.a["epoca"], ""))
 
 
 # --- la salida del tramo -------------------------------------------------------------------
@@ -800,6 +916,7 @@ COMENTARISTA = comentarios.Comentarista(
     DATOS, decir=lambda texto: decir(None, texto, urgente=COMENTARISTA.urgente, caduca=not COMENTARISTA.urgente), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
     ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
 COMENTARISTA.humor = EMOCIONES.humor
+COMENTARISTA.quien = lambda: "Copiloto" if con_copiloto() else "Ingeniero"
 COMENTARISTA.animo = CARACTER.otra_frase
 COMENTARISTA.momento = lambda: CARACTER.mal_momento(LECTOR, CONDUCCION.curvas, CONDUCCION.mejor, CONDUCCION._pos)
 # El copiloto reacciona con sus propias frases: no es el ingeniero sentado al lado.
@@ -831,7 +948,7 @@ def informe_de_carrera(resumen, datos, sesion):
             pedido = ("La carrera acaba de terminar. Haz el informe por radio en cuatro o cinco frases: cómo ha ido, lo mejor, lo que más tiempo o puestos "
                       "ha costado y una sola cosa concreta en la que trabajar. No repitas todos los números.\nLa carrera: " + json.dumps(resumen, ensure_ascii=False))
             texto = pedir_a_codex(INSTRUCCIONES.replace("De una a tres frases cortas", "En frases cortas").format(
-                personalidad=leer_personalidad(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL), pregunta=pedido + en_su_idioma()), limite=90)
+                personalidad=quien_es_el_ingeniero(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL), pregunta=pedido + en_su_idioma()), limite=90)
         except RuntimeError as e:
             print(e)
     if sesion:
@@ -851,7 +968,7 @@ def repaso_de_tramo(frase, datos, intento, sesion):
     pedido = (f"Acaba de terminar el tramo y ya le has dicho esto, no lo repitas: «{frase}» En dos o tres frases, cómo ha ido, en qué kilómetro se le va más y una sola "
               "cosa concreta para la próxima. El récord de los datos ya incluye esta pasada.")
     try:
-        texto = pedir_a_codex(INSTRUCCIONES.format(personalidad=leer_personalidad(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL) or "(nada todavía)",
+        texto = pedir_a_codex(INSTRUCCIONES.format(personalidad=quien_es_el_ingeniero(), lengua=lengua(), datos=datos, historial="\n".join(HISTORIAL) or "(nada todavía)",
                                                    pregunta=EN_RALLY + pedido + en_su_idioma()), limite=60)
     except RuntimeError as e:
         print(e)
@@ -1010,6 +1127,13 @@ def poner_volumen(valor):
     tono_de_volumen()
 
 
+def poner_rapidez(valor):
+    """Devuelve si ha cambiado: entonces hay que volver a grabar las frases del spotter."""
+    antes, RAPIDEZ["valor"] = RAPIDEZ["valor"], max(80, min(150, int(valor)))
+    ajustes.guardar(AJUSTES_RAPIDEZ, str(RAPIDEZ["valor"]))
+    return RAPIDEZ["valor"] != antes
+
+
 def parada_de_la_ia(pedida):
     """Traduce lo que ha escrito la IA y descarta lo que no sea válido."""
     n = (LECTOR.datos or {}).get("NewData") or {}
@@ -1046,7 +1170,7 @@ def en_assetto(lector):
 
 def se_lee(lector):
     """Si en este juego se sabe qué reglaje lleva."""
-    return en_assetto(lector) or acrally.es(lector.datos.get("GameName"))
+    return en_assetto(lector) or REGLAJE.en_garaje
 
 
 def apuntar_en_su_reglaje(lector, clave, vuelta):
@@ -1076,7 +1200,7 @@ def apuntar_en_su_reglaje(lector, clave, vuelta):
 
 def contar_reglaje(r, carrera):
     """Lo que ha salido de comparar los dos últimos, y qué se hace ahora. En carrera se calla: queda en pantalla."""
-    r["siguiente"] = "" if carrera or LECTOR.rally or not en_assetto(LECTOR) else siguiente_paso(r)
+    r["siguiente"] = "" if carrera or LECTOR.rally or not (en_assetto(LECTOR) or lmu.es(LECTOR.datos.get("GameName"))) else siguiente_paso(r)
     if carrera or SILENCIO.is_set() or nivel_comentarios() == "mudo":
         return
     decir_y_apuntar(" ".join(x for x in (probados.frase(r), r["siguiente"]) if x))
@@ -1235,7 +1359,7 @@ def preparar(tareas):
 
 
 def decir_y_apuntar(texto):
-    print("Ingeniero:", voces.sin_gestos(texto))
+    print("Copiloto:" if con_copiloto() else "Ingeniero:", voces.sin_gestos(texto))
     apuntar("Tú", texto)
     decir(None, texto)
 
@@ -1304,10 +1428,19 @@ def lo_que_se_sabe(pregunta, fallo):
     return fallo.dicho + ((" Pregúntame cómo voy en el tramo, que eso lo sé sin ella." if LECTOR.rally else " Pregúntame por gasolina, gomas, rivales o el plan, que eso lo sé sin ella.") if LECTOR.jugando() and not repetido else "")
 
 
-def pensar(pregunta, crear, vigente):
+def pensar(pregunta, crear, vigente, el_copiloto=False):
     """Lo que contesta la IA, con el reglaje, los recuerdos y la parada ya atendidos. La IA entiende al piloto; los cambios los calcula el taller."""
+    if el_copiloto and (not crear or LECTOR.tramo.fase == "marcha"):
+        # Charla: ni reglajes ni paradas. Corriendo, además, tiene que contestar ya.
+        texto = preguntar_al_copiloto(f"El piloto te dice: {pregunta}\n" + MEMORIA, vigente=vigente)
+        texto, _, recuerdos, _ = reglaje.separar(texto)
+        if not vigente():
+            raise nube.Cancelado()
+        for recuerdo in recuerdos[:3]:
+            PILOTO.recordar(recuerdo)
+        return texto
     pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA + (caracter.DISCUTIR if CARACTER.a["discutir"] else "")) + inmersion.PARA_LA_IA + CHAT.para_la_ia(LECTOR)
-    contestado, mensaje = chat.separar(preguntar_a_codex(pedido, vigente=vigente))
+    contestado, mensaje = chat.separar(preguntar_a_codex(pedido, vigente=vigente, quien="ingeniero"))
     if mensaje:
         if not vigente():
             raise nube.Cancelado()
@@ -1330,6 +1463,7 @@ def pensar(pregunta, crear, vigente):
 def responder(boca, pregunta, crear=False):
     inicio, turno = time.time(), nuevo_turno()
     vigente = lambda: TURNO["n"] == turno
+    el_copiloto = con_copiloto(pregunta)
     PENSANDO.set()
     ULTIMA_PREGUNTA[0] = time.monotonic()
     try:
@@ -1346,16 +1480,16 @@ def responder(boca, pregunta, crear=False):
             elif momentos.lo_pide(pregunta):
                 texto = "Hecho, le he dado a guardar." if CLIPS.guardar(time.monotonic()) else "Los clips están sin activar. Se eligen en la pestaña Ingeniero, y si no tienes grabador, sirve el de Windows."
             else:
-                texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente)
+                texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente, el_copiloto)
         except nube.Fallo as e:
             print(e)
             texto = lo_que_se_sabe(pregunta, e)
         if not vigente():
             raise nube.Cancelado()
         apuntar("Piloto", pregunta)
-        apuntar("Tú", texto)
-        print(f"Ingeniero ({time.time() - inicio:.1f} s): {voces.sin_gestos(texto)}")
-        decir(boca, texto, vigente=vigente)
+        apuntar("Copiloto" if el_copiloto else "Tú", texto, True)
+        print(f"{'Copiloto' if el_copiloto else 'Ingeniero'} ({time.time() - inicio:.1f} s): {voces.sin_gestos(texto)}")
+        decir(boca, texto, vigente=vigente, quien="copiloto" if el_copiloto else "ingeniero")
         return texto
     except nube.Cancelado:
         print("Dejo la anterior: me has preguntado otra cosa.")
@@ -1366,8 +1500,19 @@ def responder(boca, pregunta, crear=False):
                 MENSAJE["pregunta"] = ""
 
 
-def decir(boca, texto, recordar=True, vigente=lambda: True, urgente=False, caduca=False):
+def decir(boca, texto, recordar=True, vigente=lambda: True, urgente=False, caduca=False, quien=None):
+    """quien: «ingeniero» o «copiloto». Sin decirlo, el que toque: en un tramo, el copiloto."""
     texto = idioma.t(texto)
+    if quien == "copiloto" or quien is None and con_copiloto():
+        with HABLANDO:
+            while HABLAR.is_set():
+                time.sleep(0.05)
+            if not vigente():
+                return
+            CALLAR.clear()
+            if recordar:
+                ULTIMA["frase"] = texto
+            return charlar(texto, vigente, caduca)
     with HABLANDO, tempfile.TemporaryDirectory() as carpeta:
         # Si está con el botón pulsado, primero que termine de hablar él.
         while HABLAR.is_set():
@@ -1552,8 +1697,9 @@ def seguir_reglaje():
         time.sleep(1)
         try:
             puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
-            GARAJE.ver(LECTOR.datos)
-            GARAJE.seguir()
+            for g in REGLAJE.garajes:
+                g.ver(LECTOR.datos)
+                g.seguir()
             if LECTOR.jugando():
                 REGLAJE.lleva()   # para saber en pista con cuál ha salido
             for m in CHAT.novedades(LECTOR):

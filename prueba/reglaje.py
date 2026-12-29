@@ -10,7 +10,6 @@ import taller
 from taller import eje_del_aleron
 
 NOMBRE = "Spotter IA"
-CIERRA = "Cierra el juego del todo y lo dejo guardado. Con él abierto no se puede."
 MARCA = "SINTOMAS:"
 RECUERDO = "RECUERDA:"
 PARADA = "PARADA:"
@@ -30,6 +29,7 @@ AREAS = (("alerones", ("WING",)), ("muelles y alturas", ("SPRING_RATE", "ROD_LEN
          ("caídas y convergencias", ("CAMBER", "TOE_OUT")), ("presiones", ("PRESSURE",)), ("diferencial", ("DIFF",)),
          ("frenos", ("FRONT_BIAS", "BRAKE", "HANDBRAKE")), ("cambio de marchas", ("FINAL", "GEAR", "INTERNAL_GEAR")), ("barras estabilizadoras", ("ARB",)))
 MAXIMO, TOPE = 16, 6   # por si acaso: el taller ya se queda muy por debajo
+SIN_VERLO = ("", "")   # un cambio que ha puesto el piloto a mano, en un juego que no deja leer el reglaje
 PIDE_COMPLETO = re.compile(r"\b(cr[eé]a\w*|haz\w*|hacer\w*|prep[aá]ra\w*|m[oó]nta\w*|(dame|quiero|necesito)\b.{0,15}\b(un|otro))\b.{0,40}\b(reglajes?|set[\s-]?ups?)\b"
                            r"|\b(reglaje|set[\s-]?up)\b.{0,25}\b(completo|entero|complejo|nuevo|desde cero|a fondo)\b"
                            r"|\b(create|make|build|give|cri[ae]|crie|fa[çz]a?|cr[ée]e\w*|fais|crea\w*|fammi|erstell\w*|mach|bau)\b.{0,30}\b(set[\s-]?up|r[ée]glages?|assetto)\b", re.I)
@@ -89,7 +89,7 @@ class Reglaje:
         self._visto = None      # el último reglaje que se ha podido leer: ((coche, pista), lo que devuelve lleva())
         self.orden = None       # lo que se ha mandado al juego y aún no ha contestado
         self.ultimo = None      # lo último aplicado, para deshacer
-        self.garaje = None      # los reglajes de Assetto Corsa Rally, que van por otro camino (garaje.py)
+        self.garajes = []       # los juegos que no van por la app de Assetto Corsa (garaje.py y garajes.py)
         self.bloqueado = lambda: ""   # con una prueba a ciegas en marcha, por qué no se puede tocar nada
 
     # --- quién aplica ---------------------------------------------------------
@@ -115,11 +115,20 @@ class Reglaje:
         return ruta if ruta.is_dir() else None
 
     @property
-    def en_rally(self):
+    def garaje(self):
+        """El del juego de ahora o, sin ninguno en marcha, el que tenga algo a medias."""
+        return next((g for g in self.garajes if g.activo), None) or next((g for g in self.garajes if g.pendiente), None) or next(iter(self.garajes), None)
+
+    @garaje.setter
+    def garaje(self, uno):
+        self.garajes = [uno] if uno else []
+
+    @property
+    def en_garaje(self):
         return bool(self.garaje and self.garaje.activo)
 
     def falta(self):
-        return self.garaje.falta() if self.en_rally else "Entra en Assetto Corsa con ese coche, ve a boxes y vuelve a darle."
+        return self.garaje.falta() if self.en_garaje else "Entra en Assetto Corsa con ese coche, ve a boxes y vuelve a darle."
 
     def app(self):
         """Lo que cuenta la app del juego, o None si no está en marcha."""
@@ -137,7 +146,7 @@ class Reglaje:
 
     def coche(self):
         """Igual, pero solo si se puede leer el reglaje."""
-        if self.en_rally:
+        if self.en_garaje:
             return self.garaje.coche()
         datos = self.app()
         return datos if datos and datos.get("ajustes") else None
@@ -223,7 +232,7 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         if self.bloqueado():
             return self.bloqueado()
         coche = self.coche()
-        mismo = bool(coche and self.ultimo and self.ultimo["donde"] == (coche["coche"], coche["pista"]))
+        mismo = bool(self.ultimo and self.ultimo["donde"] == ((coche["coche"], coche["pista"]) if coche else SIN_VERLO))
         plan = taller.calcular(self._editables(coche) if coche else None, medido, gomas, sintomas, completo,
                                self._base(coche) if coche else None, self.ultimo.get("usadas") if mismo else None, rally)
         if not plan["cambios"]:
@@ -296,16 +305,17 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
     def para_compartir(self, de, mejor):
         coche = self.coche()
         if not coche:
-            raise ValueError(self.garaje.falta() if self.en_rally else "Para compartir tu reglaje, entra en Assetto Corsa con ese coche y ábrelo en boxes.")
-        return {"tipo": "reglaje", "de": de, "juego": "AssettoCorsaRally" if coche.get("rally") else "AssettoCorsa", "nombre": coche.get("nombre") or coche["coche"], "coche": coche["coche"], "coche_nombre": coche.get("nombre") or "", "pista": coche["pista"], "mejor": mejor, "ajustes": self._valores(coche)}
+            raise ValueError(self.garaje.falta() if self.en_garaje else "Para compartir tu reglaje, entra en Assetto Corsa con ese coche y ábrelo en boxes.")
+        return {"tipo": "reglaje", "de": de, "juego": self.garaje.juego if coche.get("rally") else "AssettoCorsa", "nombre": coche.get("nombre") or coche["coche"], "coche": coche["coche"], "coche_nombre": coche.get("nombre") or "", "pista": coche["pista"], "mejor": mejor, "ajustes": self._valores(coche)}
 
     def recibir(self, d):
         """Lo deja como propuesta: el piloto ve cada cambio y decide si lo pone. Lo que no exista en su coche o se salga de lo permitido no se toca."""
         coche = self.coche()
-        if d["juego"] not in ("AssettoCorsa", "AssettoCorsaRally"):
-            raise ValueError("De momento solo puedo poner reglajes de Assetto Corsa y de Assetto Corsa Rally.")
-        if (d["juego"] == "AssettoCorsaRally") != self.en_rally:
-            raise ValueError("Ese reglaje es de Assetto Corsa Rally. Abre ese juego y vuelve a darle." if not self.en_rally else "Ese reglaje es de Assetto Corsa, y ahora estás en Assetto Corsa Rally.")
+        nombres = {"AssettoCorsa": "Assetto Corsa", **{g.juego: g.nombre_juego for g in self.garajes}}
+        if d["juego"] not in nombres:
+            raise ValueError("Los reglajes de ese juego no los sé poner.")
+        if d["juego"] != (self.garaje.juego if self.en_garaje else "AssettoCorsa"):
+            raise ValueError(f"Ese reglaje es de {nombres[d['juego']]}. Abre ese juego y vuelve a darle.")
         if not coche:
             raise ValueError(self.falta())
         if coche["coche"] != d["coche"]:
@@ -383,6 +393,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
 
     @staticmethod
     def _ver(a, valor):
+        if a.get("ver"):
+            return a["ver"](valor)
         if a.get("items") and 0 <= valor < len(a["items"]):
             return a["items"][int(valor)]
         return numero(round(valor * a["mult"], 3)) + ("" if not a["units"] else a["units"] if a["units"] in ("%", "°") else " " + a["units"])
@@ -393,7 +405,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
 
     @staticmethod
     def detallar(cambios):
-        return "; ".join({c["nombre"]: f"{c['nombre']}, de {c['de']} a {c['a']}" for c in cambios}.values())
+        cuanto = lambda c: c["a"] if c["a"].endswith((" más", " menos")) else f"de {c['de']} a {c['a']}"   # «2 clics más» ya lo dice todo
+        return "; ".join({c["nombre"]: f"{c['nombre']}, {cuanto(c)}" for c in cambios}.values())
 
     @classmethod
     def contar(cls, cambios):
@@ -410,10 +423,11 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             return self.bloqueado()
         if not p:
             return "No tengo ningún cambio pendiente."
-        if not p["aplicable"]:
-            return "En este juego no puedo tocar el reglaje. Tienes que ponerlo tú."
+        if not p["aplicable"]:   # lo ha puesto él, y lo dice: desde aquí se sigue afinando
+            self.ultimo, self.propuesta = {"hechos": [], "donde": SIN_VERLO, "detalle": p["detalle"], "usadas": self.usadas}, None
+            return "Apuntado. Da tres vueltas y me cuentas cómo va ahora."
         if not coche:
-            return self.garaje.falta() if self.en_rally else "No veo el juego. Tiene que estar abierto y con la app Spotter IA."
+            return self.garaje.falta() if self.en_garaje else "No veo el juego. Tiene que estar abierto y con la app Spotter IA."
         if (coche["coche"], coche["pista"]) != (p["coche"], p["pista"]):
             self.propuesta = None
             return "Ese cambio era para otro coche o circuito. Pídeme uno nuevo."
@@ -423,7 +437,7 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         self._mandar(coche, p["cambios"], "aplicar")
         self.orden.update(detalle=p["detalle"], base=base, usadas=self.usadas)
         if coche.get("rally"):
-            return "Lo estoy guardando." if coche["editable"] else CIERRA
+            return self.garaje.poniendo if coche["editable"] else self.garaje.cierra
         return "Lo estoy poniendo." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, que lo pongo yo."
 
     def deshacer(self):
@@ -438,7 +452,7 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             self.orden = None
             return "Cancelado, no toco nada."
         coche = self.coche()
-        if not self.ultimo:
+        if not self.ultimo or self.ultimo["donde"] == SIN_VERLO:
             return "No hay ningún cambio mío que deshacer."
         if not coche or (coche["coche"], coche["pista"]) != self.ultimo["donde"]:
             return "Ese cambio era de otro coche o circuito."
@@ -446,7 +460,7 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         self._mandar(coche, [{"name": h["name"], "value": h["antes"]} for h in self.ultimo["hechos"]], "deshacer")
         self.orden["base"] = base
         if coche.get("rally"):
-            return "Lo dejo como estaba." if coche["editable"] else CIERRA
+            return "Lo dejo como estaba." if coche["editable"] else self.garaje.cierra
         return "Lo dejo como estaba." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, y lo dejo como estaba."
 
     def novedades(self):
@@ -472,16 +486,16 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             self._recordar_base(coche, orden["base"])
         if motivo == "deshacer":
             self.ultimo = None
-            return f"Ya está como antes, y guardado como {NOMBRE}."
+            return self.garaje.deshecho if rally else f"Ya está como antes, y guardado como {NOMBRE}."
         self.ultimo = {"hechos": r["hechos"], "donde": (coche["coche"], coche["pista"]), "detalle": detalle, "usadas": orden.get("usadas") or {}}
         self.propuesta = None
         if rally:
-            return f"Hecho. Está guardado como {NOMBRE}. Elígelo en el juego antes de salir, corre el tramo y me cuentas."
+            return self.garaje.hecho
         return f"Hecho. Está puesto y guardado como {NOMBRE}. Sal, da tres vueltas y me cuentas."
 
     def estado(self):
         coche = self.coche()
         return {"automatico": self.automatico, "instalada": self.carpeta is not None, "conectado": bool(coche),
                 "editable": bool(coche and coche["editable"]), "impuesto": bool(coche and coche.get("impuesto")),
-                "propuesta": self.propuesta, "esperando": self.orden is not None, "deshacer": self.ultimo is not None,
+                "propuesta": self.propuesta, "esperando": self.orden is not None, "deshacer": self.ultimo is not None and self.ultimo["donde"] != SIN_VERLO,
                 "coche": coche.get("nombre") if coche else None, "rally": self.garaje.estado() if self.garaje else None, "pista": coche.get("pista") if coche else None}

@@ -192,14 +192,14 @@ def estirar(audio, frecuencia, ritmo):
     return fuera[:total] / np.maximum(peso[:total], 1e-3)
 
 
-def _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo=1.0):
+def _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo=1.0, estilo=""):
     if motor == "super":
         tts = _super(carpeta)
         # El tono se cambia después acelerando la grabación: aquí se compensa.
         return _con_gestos(tts, _estilo(tts, modelo), texto, min(1.9, max(0.7, 1.05 * ritmo / (tono * lentitud)))), tts.sample_rate
     texto = sin_gestos(texto)
     if motor == "actor":
-        return actores.ACTUAL.hablar(modelo, texto, ritmo)
+        return actores.ACTUAL.hablar(modelo, texto, ritmo, estilo)
     if motor == "mia":
         import clonar
 
@@ -267,22 +267,23 @@ def acabar(audio, frecuencia, radio):
     return nivelar(efecto_radio(audio, frecuencia)) + np.random.default_rng().normal(0, 0.0025, len(audio))
 
 
-def sintetizar(carpeta, nombre, radio, texto, destino, ritmo=1.0, mas_tono=1.0):
+def sintetizar(carpeta, nombre, radio, texto, destino, ritmo=1.0, mas_tono=1.0, estilo="", rapidez=1.0):
+    """ritmo: el del momento, que en los actores también dice con qué ánimo va. rapidez: la que ha elegido el piloto, que no cambia el ánimo."""
     motor, modelo, tono, lentitud, temblor = _buscar(carpeta, nombre)
     tono *= mas_tono
-    hecho = None
+    hecho, ella = None, min(rapidez, max(1.0, 1.25 / ritmo))   # más deprisa, el motor se come palabras: lo que falte, estirando
     if motor == "actor":
         with _de_actores:
-            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo, estilo)
         if hecho is None:
             motor, modelo, tono, lentitud, temblor = VOCES[actores.ACTORES[modelo]["respaldo"]]
             tono *= mas_tono
     if hecho is None:
         with _turno:
-            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo * ella)
     audio, frecuencia = hecho
-    if motor != "super":
-        audio = estirar(audio, frecuencia, ritmo / mas_tono)   # las demás no saben ir más deprisa
+    # Las demás voces no saben ir más deprisa.
+    audio = estirar(audio, frecuencia, rapidez / ella if motor == "super" else ritmo * rapidez / mas_tono)
     if tono != 1.0 or temblor:
         audio = cambiar_tono(audio, frecuencia, tono, temblor)
     guardar(acabar(audio, frecuencia, radio), frecuencia, destino)

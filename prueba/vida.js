@@ -83,7 +83,7 @@ function apilar(caja, lineas, clase) {
   lineas.slice(igual).forEach(l => { const d = clase(l); caja.append(d); if (!primera) animar(d, [{opacity: 0, transform: "translateX(-10px)"}, {opacity: 1, transform: "none"}], 260); });
   if (lineas.length > igual) caja.scrollTo({top: caja.scrollHeight, behavior: primera || Bola.quieta() ? "auto" : "smooth"});
 }
-const DICHO = /^(Tú|Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \(([\d.,]+) s\))?: ([\s\S]*)$/;
+const DICHO = /^(Tú|Ingeniero|Copiloto|Spotter|Informe de la carrera|Informe del tramo)(?: \(([\d.,]+) s\))?: ([\s\S]*)$/;
 function lineaDeRadio(l) {
   const m = DICHO.exec(l); if (!m) return el("div", l, "sistema");
   const d = el("div", null, "dicho"), quien = m[1].startsWith("Informe") ? "Ingeniero" : m[1], texto = el("span", m[3]); d.dataset.q = quien;

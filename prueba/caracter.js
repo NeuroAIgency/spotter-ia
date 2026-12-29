@@ -3,6 +3,13 @@ const caracterPedir = datos => enviar("/api/revision", {que: "caracter", ...dato
 const CARACTER = {animo: "carAnimo", rectas: "carRectas", calmar: "carCalmar", discutir: "carDiscutir", inmersion: "carInmersion"};
 function pintarCaracter(c) { for (const [k, id] of Object.entries(CARACTER)) { const x = $(id); if (x !== document.activeElement) x.checked = c[k]; } }
 
+/** Cuatro deslizadores de «nada» a «mucho», para el ingeniero o para el copiloto. */
+const CUANTO_TIENE = ["Nada", "Poco", "Lo suyo", "Bastante", "Mucho"];
+function pintarRasgos(id, nombres, valores, al) {
+  cambio(id, [IDIOMA], c => c.replaceChildren(...Object.entries(nombres).map(([k, n]) => { const l = el("label", null, "campo"), d = el("span", null, "deslizar"), i = document.createElement("input"), b = el("b", ""); i.type = "range"; i.min = 0; i.max = 4; i.dataset.k = k; b.style.minWidth = "76px"; d.append(i, b); l.append(el("span", n), d); return l; })));
+  for (const i of $(id).querySelectorAll("input")) { if (i !== document.activeElement) i.value = valores[i.dataset.k]; const b = i.nextSibling, dice = () => { b.textContent = T(CUANTO_TIENE[+i.value]); }; dice(); i.oninput = dice; i.onchange = () => { i.blur(); al({[i.dataset.k]: +i.value}); }; }
+}
+
 const SIENTE = {tension: "Tensión", alegria: "Alegría", frustracion: "Fastidio", preocupacion: "Preocupación"};
 function pintarRelacion(r) {
   $("relacion").hidden = !r.relacion.vueltas; if (!r.relacion.vueltas) return;
