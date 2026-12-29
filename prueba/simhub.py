@@ -15,6 +15,12 @@ CONSUMO = "/api/GetProperty/DataCorePlugin.Computed.Fuel_LitersPerLap"
 # Dónde guarda cada juego el giro del volante dentro de sus datos en bruto.
 VOLANTE = {"assettocorsa": "Physics.SteerAngle", "iracing": "Telemetry.SteeringWheelAngle", "automobilista2": "mUnfilteredSteering",
            "rrre": "SteerInputRaw", "rfactor2": "CurrentPlayerTelemetry.mUnfilteredSteering", "lmu": "CurrentPlayerTelemetry.mUnfilteredSteering"}
+# Dónde guarda cada juego las sanciones. Si no lo da, no se dice nada: solo se cantan las que el juego confirma.
+DATOS_DE_SANCION = {
+    "rrre": {"drive": "Penalties.DriveThrough", "stop": "Penalties.StopAndGo", "tiempo": "Penalties.TimeDeduction", "frenar": "Penalties.SlowDown", "avisos": "CutTrackWarnings"},
+    "raceroom": {"drive": "Penalties.DriveThrough", "stop": "Penalties.StopAndGo", "tiempo": "Penalties.TimeDeduction", "frenar": "Penalties.SlowDown", "avisos": "CutTrackWarnings"},
+    "lmu": {"pendientes": "CurrentPlayer.mNumPenalties"}, "rfactor2": {"pendientes": "CurrentPlayer.mNumPenalties"}, "assettocorsa": {"segundos": "Graphics.PenaltyTime"},
+}
 RUEDAS = {"FrontLeft": "delantera_izquierda", "FrontRight": "delantera_derecha",
           "RearLeft": "trasera_izquierda", "RearRight": "trasera_derecha"}
 
@@ -57,6 +63,7 @@ class Lector:
         self.rivales = []
         self.consumo = None
         self.giro = None
+        self.sanciones, self._sanciones_en = {}, 0.0
         self.posicion = 0.0  # tal como la da el juego, sin alinear con el contador
         self._cruce, self._contadas = None, None
         self._otros_en = 0.0
@@ -91,6 +98,16 @@ class Lector:
                     self.giro = giro if isinstance(giro, (int, float)) else None
                 else:
                     self.giro = None
+                de = DATOS_DE_SANCION.get((self.datos.get("GameName") or "").lower()) if self.jugando() else None
+                if de and time.monotonic() - self._sanciones_en >= 1:
+                    self._sanciones_en, self.sanciones = time.monotonic(), {}
+                    for nombre, donde in de.items():
+                        conexion.request("GET", "/api/GetProperty/DataCorePlugin.GameRawData." + donde)
+                        cuerpo = conexion.getresponse().read()
+                        try:
+                            self.sanciones[nombre] = json.loads(cuerpo)
+                        except ValueError:
+                            pass   # ese juego, o esa versión, no lo da
                 if self.jugando() and time.monotonic() - self._otros_en >= 0.5:
                     self.actualizar_rivales()
                 al_recibir(self)

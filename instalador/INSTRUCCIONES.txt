@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.33beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.34beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -85,6 +85,7 @@ Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe d
 Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
 Dashboard    Una pantalla nuestra para el volante, una tableta o el móvil. Eliges colores, páginas y widgets, y se pone en SimHub.
 Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y qué altavoces usa.
+Radio        La voz, el volumen y el lado de cada uno, cómo suena la emisora, los comisarios y los pequeños detalles.
 Copiloto     En rally, las notas de cada tramo y cómo las canta. También las reacciones, para rally y circuito.
 Botones      Qué hace cada botón.
 Mi voz       Hacer que hable con tu voz.
@@ -276,6 +277,17 @@ CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado:
    Tú eliges cuándo: dos adelantamientos seguidos en menos de 30 segundos, cualquier adelantamiento, récord, podio o un golpe.
    También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el clip". Deja 45 segundos entre clips.
    Pulsa "Probar" con el juego abierto: te dice si ha aparecido el vídeo en tu carpeta Vídeos. Si tu grabador usa otra, no lo verá.
+
+LA RADIO (pestaña Radio)
+   Ingeniero, spotter, copiloto, comisarios y el resto del equipo son personas distintas: cada uno con su voz, su volumen, el lado por el
+   que se le oye y, si quieres, sus propios altavoces o cascos. El spotter ya no usa la voz del ingeniero; si la prefieres, elígela ahí.
+   La emisora suena distinta según el coche: digital, de monoplaza, antigua o intercomunicador de rally. También puedes fijar una.
+   De vez en cuando hay interferencias cortas. Nunca tapan los avisos del spotter ni las notas del copiloto, y se pueden quitar.
+   Para que el ingeniero suene por radio tienes que marcar "Sonido de radio" en la pestaña Ingeniero.
+   COMISARIOS: te comunican sanciones, banderas negras y vueltas anuladas, y después el ingeniero te dice lo suyo. Solo hablan de lo
+   que el juego confirma. Las sanciones se buscan en Assetto Corsa, RaceRoom y Le Mans Ultimate; en los demás, solo las banderas.
+   DETALLES: te saluda al salir a pista, te felicita el cumpleaños si pones la fecha, se acuerda de dónde ganaste, de tu primera carrera
+   con un coche y de los circuitos a los que hace meses que no vas. Si ganas, haces podio o remontas mucho, lo celebra todo el equipo.
 
 COPILOTO DE RALLY (pestaña Copiloto)
    Los juegos no dan las notas de sus tramos, así que salen de tu propia pasada.

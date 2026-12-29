@@ -1,10 +1,12 @@
 """Leer y guardar ajustes sin que un archivo a medias (un apagón, el disco lleno) impida arrancar."""
 import json
 import os
+import threading
 from pathlib import Path
 
 
 _avisados = set()
+_guardando = threading.Lock()
 
 
 def _avisar(archivo, motivo):
@@ -51,9 +53,11 @@ def de_texto(texto, defecto, tipo):
 def guardar(archivo, texto):
     """Escribe aparte y cambia de golpe: o queda el valor viejo o el nuevo, nunca medio."""
     archivo = Path(archivo)
-    temporal = archivo.with_name(archivo.name + ".tmp")
-    temporal.write_text(texto, encoding="utf-8")
-    os.replace(temporal, archivo)
+    # Dos cambios a la vez, como dos mandos movidos seguidos, no deben pelearse por el mismo archivo a medias.
+    with _guardando:
+        temporal = archivo.with_name(archivo.name + ".tmp")
+        temporal.write_text(texto, encoding="utf-8")
+        os.replace(temporal, archivo)
 
 
 def guardar_json(archivo, valor):

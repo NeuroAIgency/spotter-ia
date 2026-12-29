@@ -6,6 +6,7 @@ import collections
 import math
 
 import ajustes
+import personalidades
 
 G = 9.81
 CUANTO = {"nada": 0.0, "poco": 2.5, "normal": 1.0, "mucho": 0.5}   # por cuánto se multiplica la espera entre dos comentarios del mismo tipo
@@ -55,17 +56,19 @@ class Emociones:
         guardado = ajustes.leer_json(archivo, {}, dict) if archivo else {}
         self.cuanto = guardado.get("cuanto") if guardado.get("cuanto") in CUANTO else "normal"
         self.humor = guardado.get("humor") if guardado.get("humor") in HUMORES else "gracioso"
+        self.personaje = guardado.get("personaje") if guardado.get("personaje") in personalidades.COPILOTOS else next(iter(personalidades.COPILOTOS))
         self.rumbo, self._juego = Rumbo(), None
         self.reiniciar()
 
     def poner(self, datos):
         self.cuanto = datos["cuanto"] if datos.get("cuanto") in CUANTO else self.cuanto
         self.humor = datos["humor"] if datos.get("humor") in HUMORES else self.humor
+        self.personaje = datos["personaje"] if datos.get("personaje") in personalidades.COPILOTOS else self.personaje
         if self.archivo:
             ajustes.guardar_json(self.archivo, self.estado())
 
     def estado(self):
-        return {"cuanto": self.cuanto, "humor": self.humor}
+        return {"cuanto": self.cuanto, "humor": self.humor, "personaje": self.personaje}
 
     def reiniciar(self):
         self.previas = collections.deque(maxlen=40)   # dos segundos

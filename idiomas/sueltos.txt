@@ -1048,3 +1048,121 @@ Son {0#} cambios. Míralos arriba y dale a Aplicar si te convencen.|{0#} changes
 Ojo, lo hizo para otro circuito.|Careful, it was made for another track.|Atenção, foi feita para outro circuito.|Attention, il a été fait pour un autre circuit.|Occhio, è stato fatto per un altro circuito.|Achtung, es wurde für eine andere Strecke gemacht.
 Ese reglaje es para {0}, y ahora llevas otro coche.|That setup is for {0}, and you're in a different car.|Essa afinação é para {0}, e agora tens outro carro.|Ce réglage est pour {0}, et tu as une autre voiture.|Questo assetto è per {0}, e ora hai un'altra macchina.|Dieses Setup ist für {0}, und du fährst gerade ein anderes Auto.
 Te falta una para {0}.|One more to reach {0}.|Falta-te uma para {0}.|Il t'en manque une pour {0}.|Te ne manca una per {0}.|Noch einer bis {0}.
+Quién habla por la radio|Who talks on the radio|Quem fala pelo rádio|Qui parle à la radio|Chi parla alla radio|Wer am Funk spricht
+Cada uno con su voz, su volumen y su sitio. Si pones al spotter a un lado y al ingeniero al otro, sabrás quién es sin escuchar qué dice.|Each with their own voice, volume and place. Put the spotter on one side and the engineer on the other and you'll know who it is without listening to the words.|Cada um com a sua voz, o seu volume e o seu lugar. Se puseres o spotter de um lado e o engenheiro do outro, sabes quem é sem ouvir o que diz.|Chacun avec sa voix, son volume et sa place. Mets le spotter d'un côté et l'ingénieur de l'autre : tu sauras qui parle sans écouter les mots.|Ognuno con la sua voce, il suo volume e il suo posto. Se metti lo spotter da un lato e l'ingegnere dall'altro, saprai chi è senza ascoltare cosa dice.|Jeder mit eigener Stimme, Lautstärke und Position. Setz den Spotter auf die eine und den Ingenieur auf die andere Seite, dann weißt du sofort, wer spricht.
+Todo en mono, igual por los dos lados|Everything in mono, same on both sides|Tudo em mono, igual dos dois lados|Tout en mono, pareil des deux côtés|Tutto in mono, uguale da entrambi i lati|Alles mono, auf beiden Seiten gleich
+Cómo suena la emisora|How the radio sounds|Como soa o rádio|Le son de la radio|Come suona la radio|Wie der Funk klingt
+Para el ingeniero hace falta tener marcado «Sonido de radio», en la pestaña Ingeniero.|For the engineer you need "Radio sound" ticked in the Engineer tab.|Para o engenheiro é preciso ter marcado «Som de rádio», no separador Engenheiro.|Pour l'ingénieur, il faut cocher « Son de radio » dans l'onglet Ingénieur.|Per l'ingegnere serve aver spuntato «Suono da radio» nella scheda Ingegnere.|Für den Ingenieur muss „Funkklang“ im Tab Ingenieur aktiviert sein.
+Efectos|Effects|Efeitos|Effets|Effetti|Effekte
+Nunca|Never|Nunca|Jamais|Mai|Nie
+De vez en cuando|Now and then|De vez em quando|De temps en temps|Ogni tanto|Ab und zu
+Bastantes|Quite a few|Bastantes|Assez souvent|Parecchie|Öfter
+Clic al abrir y cerrar|Click on open and close|Clique ao abrir e fechar|Clic à l'ouverture et à la fermeture|Clic all'apertura e alla chiusura|Klick beim Öffnen und Schließen
+Las interferencias nunca tocan los avisos del spotter ni las notas del copiloto.|Interference never touches the spotter's calls or the co-driver's notes.|As interferências nunca tocam nos avisos do spotter nem nas notas do navegador.|Les interférences ne touchent jamais les alertes du spotter ni les notes du copilote.|Le interferenze non toccano mai gli avvisi dello spotter né le note del navigatore.|Störungen treffen nie die Ansagen des Spotters oder den Aufschrieb des Beifahrers.
+Comisarios|Race control|Comissários|Commissaires|Commissari|Rennleitung
+Te comunican las sanciones, las banderas negras y las vueltas anuladas, y después el ingeniero te dice lo suyo. Solo cuentan lo que el juego confirma. Las sanciones las busco en Assetto Corsa, RaceRoom y Le Mans Ultimate; en los demás, solo las banderas.|They announce penalties, black flags and deleted laps, and then your engineer has a say. They only report what the game confirms. I look for penalties in Assetto Corsa, RaceRoom and Le Mans Ultimate; in the others, only flags.|Comunicam-te as penalizações, as bandeiras pretas e as voltas anuladas, e depois o engenheiro diz de sua justiça. Só contam o que o jogo confirma. Procuro as penalizações no Assetto Corsa, RaceRoom e Le Mans Ultimate; nos outros, só as bandeiras.|Ils annoncent les pénalités, les drapeaux noirs et les tours annulés, puis l'ingénieur réagit. Ils ne disent que ce que le jeu confirme. Je cherche les pénalités dans Assetto Corsa, RaceRoom et Le Mans Ultimate ; dans les autres, seulement les drapeaux.|Ti comunicano penalità, bandiere nere e giri annullati, e poi l'ingegnere dice la sua. Dicono solo ciò che il gioco conferma. Le penalità le cerco in Assetto Corsa, RaceRoom e Le Mans Ultimate; negli altri, solo le bandiere.|Sie melden Strafen, schwarze Flaggen und gestrichene Runden, danach sagt der Ingenieur seine Meinung. Nur was das Spiel bestätigt. Strafen suche ich in Assetto Corsa, RaceRoom und Le Mans Ultimate, in den anderen nur Flaggen.
+Que hablen los comisarios|Let race control talk|Que falem os comissários|Laisser parler les commissaires|Fai parlare i commissari|Rennleitung sprechen lassen
+Carácter|Character|Carácter|Caractère|Carattere|Charakter
+Oír una sanción|Hear a penalty|Ouvir uma penalização|Écouter une pénalité|Senti una penalità|Eine Strafe anhören
+Pequeños detalles|Little touches|Pequenos detalhes|Petits détails|Piccoli dettagli|Kleine Details
+Saludar, despedirse y acordarse de victorias, primeras carreras y circuitos olvidados|Say hello and goodbye, and remember wins, first races and forgotten tracks|Cumprimentar, despedir-se e lembrar-se de vitórias, primeiras corridas e circuitos esquecidos|Saluer, dire au revoir et se souvenir des victoires, premières courses et circuits oubliés|Salutare, congedarsi e ricordare vittorie, prime gare e circuiti dimenticati|Begrüßen, verabschieden und an Siege, erste Rennen und vergessene Strecken erinnern
+Que el equipo celebre las victorias, los podios y las remontadas|The team celebrates wins, podiums and comebacks|Que a equipa celebre vitórias, pódios e recuperações|L'équipe fête les victoires, podiums et remontées|La squadra festeggia vittorie, podi e rimonte|Das Team feiert Siege, Podien und Aufholjagden
+Tu cumpleaños|Your birthday|O teu aniversário|Ton anniversaire|Il tuo compleanno|Dein Geburtstag
+Oír una victoria|Hear a win|Ouvir uma vitória|Écouter une victoire|Senti una vittoria|Einen Sieg anhören
+Carácter del copiloto|Co-driver's character|Carácter do navegador|Caractère du copilote|Carattere del navigatore|Charakter des Beifahrers
+Spotter|Spotter|Spotter|Spotter|Spotter|Spotter
+El resto del equipo|The rest of the team|O resto da equipa|Le reste de l'équipe|Il resto della squadra|Der Rest des Teams
+Digital, de GT y prototipos|Digital, GT and prototypes|Digital, de GT e protótipos|Numérique, GT et prototypes|Digitale, da GT e prototipi|Digital, GT und Prototypen
+De monoplaza, apretada y nerviosa|Single-seater, tight and edgy|De monolugar, apertado e nervoso|Monoplace, serrée et nerveuse|Da monoposto, stretta e nervosa|Formelwagen, gepresst und nervös
+Antigua, de los 80 y 90|Vintage, 80s and 90s|Antigo, dos anos 80 e 90|Ancienne, années 80 et 90|Antica, anni 80 e 90|Alt, aus den 80ern und 90ern
+Intercomunicador de rally|Rally intercom|Intercomunicador de rally|Intercom de rallye|Interfono da rally|Rallye-Gegensprechanlage
+Serio, de reglamento|Serious, by the book|Sério, de regulamento|Sérieux, à cheval sur le règlement|Serio, da regolamento|Ernst, nach Vorschrift
+Seco y con pocas palabras|Curt, few words|Seco e de poucas palavras|Sec, peu bavard|Secco e di poche parole|Knapp und wortkarg
+Cercano|Friendly|Próximo|Amical|Cordiale|Freundlich
+Veterano tranquilo|Calm veteran|Veterano tranquilo|Vétéran tranquille|Veterano tranquillo|Ruhiger Veteran
+Nervioso|Nervous|Nervoso|Nerveux|Nervoso|Nervös
+Eufórico|Ecstatic|Eufórico|Euphorique|Euforico|Euphorisch
+Formal|Professional|Formal|Professionnel|Formale|Förmlich
+¿Has oído, figura? Nos han sancionado. Cúmplela cuanto antes.|Did you hear that, champ? We got a penalty. Serve it as soon as you can.|Ouviste, craque? Fomos penalizados. Cumpre-a o quanto antes.|T'as entendu, champion ? On a une pénalité. Purge-la au plus vite.|Hai sentito, campione? Ci hanno penalizzato. Scontala appena puoi.|Hast du gehört? Wir haben eine Strafe. Sitz sie so schnell wie möglich ab.
+Ya has oído a los comisarios. Nos ha caído una. Cabeza fría.|You heard race control. We've been handed one. Keep a cool head.|Já ouviste os comissários. Apanhámos uma. Cabeça fria.|Tu as entendu les commissaires. On en a pris une. Garde la tête froide.|Hai sentito i commissari. Ce n'è toccata una. Testa fredda.|Du hast die Rennleitung gehört. Uns hat's erwischt. Ruhig bleiben.
+¿Lo has oído? Pues eso. A cumplirla y a seguir.|Did you hear? There you go. Serve it and carry on.|Ouviste? É isso. Cumprir e seguir.|Tu as entendu ? Voilà. On la purge et on continue.|Hai sentito? Ecco. Si sconta e si va avanti.|Gehört? Also gut. Absitzen und weiter.
+¡Sí, señor! ¡Victoria!|Yes! Victory!|Sim, senhor! Vitória!|Oui ! Victoire !|Sì! Vittoria!|Jawohl! Sieg!
+¡Vamos, vamos, vamos!|Come on, come on, come on!|Vamos, vamos, vamos!|Allez, allez, allez !|Dai, dai, dai!|Ja, ja, ja!
+¡Qué carrera, qué carrera!|What a race, what a race!|Que corrida, que corrida!|Quelle course, quelle course !|Che gara, che gara!|Was für ein Rennen!
+¡Hemos ganado!|We won!|Ganhámos!|On a gagné !|Abbiamo vinto!|Wir haben gewonnen!
+¡Podio! ¡Bien hecho!|Podium! Well done!|Pódio! Bem feito!|Podium ! Bien joué !|Podio! Ben fatto!|Podium! Gut gemacht!
+¡Bravo, bravo!|Bravo, bravo!|Bravo, bravo!|Bravo, bravo !|Bravo, bravo!|Bravo, bravo!
+¡Al cajón!|Onto the box!|Ao pódio!|Sur la boîte !|Sul podio!|Aufs Treppchen!
+¡Menuda remontada!|What a comeback!|Que recuperação!|Quelle remontée !|Che rimonta!|Was für eine Aufholjagd!
+¡Qué barbaridad!|Unbelievable!|Que loucura!|C'est fou !|Pazzesco!|Wahnsinn!
+¡Increíble!|Incredible!|Incrível!|Incroyable !|Incredibile!|Unglaublich!
+Dirección de carrera. Coche {0}.|Race control. Car {0}.|Direção de corrida. Carro {0}.|Direction de course. Voiture {0}.|Direzione gara. Vettura {0}.|Rennleitung. Auto {0}.
+Aquí dirección de carrera, para el coche {0}.|This is race control, for car {0}.|Daqui direção de corrida, para o carro {0}.|Ici la direction de course, pour la voiture {0}.|Qui direzione gara, per la vettura {0}.|Hier Rennleitung, für Auto {0}.
+Coche {0}.|Car {0}.|Carro {0}.|Voiture {0}.|Vettura {0}.|Auto {0}.
+Hola, coche {0}, aquí los comisarios.|Hello car {0}, race control here.|Olá, carro {0}, daqui os comissários.|Bonjour, voiture {0}, ici les commissaires.|Ciao, vettura {0}, qui i commissari.|Hallo Auto {0}, hier die Rennleitung.
+Coche {0}, somos los comisarios.|Car {0}, this is race control.|Carro {0}, somos os comissários.|Voiture {0}, ici les commissaires.|Vettura {0}, siamo i commissari.|Auto {0}, hier spricht die Rennleitung.
+Fin de la comunicación.|End of message.|Fim da comunicação.|Fin de communication.|Fine della comunicazione.|Ende der Durchsage.
+Lo sentimos. Ánimo.|Sorry about that. Keep going.|Lamentamos. Força.|Désolés. Courage.|Ci dispiace. Forza.|Tut uns leid. Kopf hoch.
+Sin rencores.|No hard feelings.|Sem rancores.|Sans rancune.|Senza rancore.|Nichts für ungut.
+Drive-through. Pasa por boxes sin parar.|Drive-through. Go through the pits without stopping.|Drive-through. Passa pelas boxes sem parar.|Drive-through. Passe par les stands sans t'arrêter.|Drive-through. Passa dai box senza fermarti.|Durchfahrtsstrafe. Fahr ohne Halt durch die Box.
+Stop and go. Entra y detente en tu plaza.|Stop and go. Come in and stop at your box.|Stop and go. Entra e para na tua box.|Stop and go. Rentre et arrête-toi à ton stand.|Stop and go. Rientra e fermati al tuo box.|Stop-and-go. Komm rein und halte an deinem Platz.
+Sanción de tiempo.|Time penalty.|Penalização de tempo.|Pénalité de temps.|Penalità di tempo.|Zeitstrafe.
+Tienes que ceder tiempo. Levanta el pie.|You must give time back. Lift off.|Tens de ceder tempo. Levanta o pé.|Tu dois rendre du temps. Lève le pied.|Devi cedere tempo. Alza il piede.|Du musst Zeit zurückgeben. Geh vom Gas.
+Tienes una sanción por cumplir.|You have a penalty to serve.|Tens uma penalização por cumprir.|Tu as une pénalité à purger.|Hai una penalità da scontare.|Du hast eine Strafe abzusitzen.
+Bandera negra. Vuelve a boxes.|Black flag. Return to the pits.|Bandeira preta. Volta às boxes.|Drapeau noir. Rentre aux stands.|Bandiera nera. Torna ai box.|Schwarze Flagge. Zurück an die Box.
+Bandera negra con círculo naranja. Entra a reparar.|Black flag with orange disc. Come in for repairs.|Bandeira preta com círculo laranja. Entra para reparar.|Drapeau noir à disque orange. Rentre réparer.|Bandiera nera con cerchio arancione. Rientra a riparare.|Schwarze Flagge mit orangem Kreis. Zur Reparatur reinkommen.
+Aviso por límites de pista.|Warning for track limits.|Aviso por limites de pista.|Avertissement pour limites de piste.|Avviso per i limiti di pista.|Verwarnung wegen Streckenbegrenzung.
+Vuelta anulada.|Lap deleted.|Volta anulada.|Tour annulé.|Giro annullato.|Runde gestrichen.
+Aquí dirección de carrera.|This is race control.|Daqui direção de corrida.|Ici la direction de course.|Qui direzione gara.|Hier Rennleitung.
+Aquí tu ingeniero. Te recibo alto y claro.|This is your engineer. I read you loud and clear.|Daqui o teu engenheiro. Ouço-te alto e bom som.|Ici ton ingénieur. Je te reçois fort et clair.|Qui il tuo ingegnere. Ti ricevo forte e chiaro.|Hier dein Ingenieur. Ich höre dich laut und deutlich.
+Buenos días, {0}.|Good morning, {0}.|Bom dia, {0}.|Bonjour, {0}.|Buongiorno, {0}.|Guten Morgen, {0}.
+Buenas tardes, {0}.|Good afternoon, {0}.|Boa tarde, {0}.|Bonjour, {0}.|Buon pomeriggio, {0}.|Guten Tag, {0}.
+Buenas noches, {0}.|Good evening, {0}.|Boa noite, {0}.|Bonsoir, {0}.|Buonasera, {0}.|Guten Abend, {0}.
+Buenos días.|Good morning.|Bom dia.|Bonjour.|Buongiorno.|Guten Morgen.
+Buenas tardes.|Good afternoon.|Boa tarde.|Bonjour.|Buon pomeriggio.|Guten Tag.
+Buenas noches.|Good evening.|Boa noite.|Bonsoir.|Buonasera.|Guten Abend.
+¡Y feliz cumpleaños! El regalo te lo haces tú en pista.|And happy birthday! Your present is out on track.|E feliz aniversário! A prenda dás-ta tu em pista.|Et joyeux anniversaire ! Le cadeau, tu te le fais en piste.|E buon compleanno! Il regalo te lo fai tu in pista.|Und alles Gute zum Geburtstag! Das Geschenk holst du dir auf der Strecke.
+Prueba de radio, ¿me recibes bien?|Radio check, do you copy?|Teste de rádio, ouves-me bem?|Test radio, tu me reçois bien ?|Prova radio, mi ricevi bene?|Funktest, hörst du mich gut?
+Radio abierta. Cuando quieras.|Radio's open. Whenever you're ready.|Rádio aberto. Quando quiseres.|Radio ouverte. Quand tu veux.|Radio aperta. Quando vuoi.|Funk ist offen. Wann immer du willst.
+Todo listo por aquí. Vamos a ello.|All set here. Let's go.|Tudo pronto por aqui. Vamos a isso.|Tout est prêt ici. On y va.|Qui è tutto pronto. Andiamo.|Hier ist alles bereit. Los geht's.
+Disfrútalo, que hoy invitas tú. Hasta la próxima.|Enjoy it, drinks are on you tonight. See you next time.|Aproveita, que hoje pagas tu. Até à próxima.|Profite, ce soir c'est ta tournée. À la prochaine.|Goditela, stasera offri tu. Alla prossima.|Genieß es, heute zahlst du die Runde. Bis zum nächsten Mal.
+Esta la enmarcamos. Descansa, que te lo has ganado.|We're framing this one. Rest, you've earned it.|Esta vamos emoldurar. Descansa, que mereces.|Celle-là, on l'encadre. Repose-toi, tu l'as mérité.|Questa la incorniciamo. Riposa, te lo sei meritato.|Den rahmen wir ein. Ruh dich aus, das hast du dir verdient.
+Gran trabajo. Nos vemos en la próxima.|Great work. See you at the next one.|Grande trabalho. Vemo-nos na próxima.|Beau travail. On se voit à la prochaine.|Gran lavoro. Ci vediamo alla prossima.|Starke Arbeit. Bis zum nächsten Mal.
+Con esto me voy a dormir contento. Hasta luego.|I'll sleep well after that. See you.|Com isto vou dormir contente. Até logo.|Avec ça, je vais bien dormir. À plus.|Con questo vado a dormire contento. A presto.|Damit schlafe ich gut. Bis dann.
+Hemos ido a más. Así da gusto. Hasta la próxima.|We got better and better. That's how I like it. See you next time.|Fomos a mais. Assim dá gosto. Até à próxima.|On est montés en puissance. Ça fait plaisir. À la prochaine.|Siamo cresciuti. Così è un piacere. Alla prossima.|Wir wurden immer besser. So macht das Spaß. Bis zum nächsten Mal.
+Hoy no era el día. Mañana será otro. Descansa.|Today wasn't the day. Tomorrow's another one. Get some rest.|Hoje não era o dia. Amanhã será outro. Descansa.|Ce n'était pas le jour. Demain en sera un autre. Repose-toi.|Oggi non era giornata. Domani è un altro giorno. Riposa.|Heute war nicht der Tag. Morgen ist ein neuer. Ruh dich aus.
+Borrón y cuenta nueva. Nos vemos en la próxima.|Clean slate. See you at the next one.|Página virada. Vemo-nos na próxima.|On tourne la page. À la prochaine.|Si volta pagina. Ci vediamo alla prossima.|Schwamm drüber. Bis zum nächsten Mal.
+Recojo esto y nos vemos en la próxima.|I'll pack up here. See you at the next one.|Arrumo isto e vemo-nos na próxima.|Je range tout ça, à la prochaine.|Metto via tutto, ci vediamo alla prossima.|Ich packe hier zusammen. Bis zum nächsten Mal.
+Centro|Centre|Centro|Centre|Centro|Mitte
+Se elige en su pestaña|Set in its own tab|Escolhe-se no seu separador|À choisir dans son onglet|Si sceglie nella sua scheda|Im eigenen Tab wählbar
+Varias, a la vez|Several at once|Várias, ao mesmo tempo|Plusieurs à la fois|Varie, insieme|Mehrere gleichzeitig
+Automática|Automatic|Automática|Automatique|Automatica|Automatisch
+La del ingeniero|The engineer's|A do engenheiro|Celle de l'ingénieur|Quella dell'ingegnere|Die des Ingenieurs
+La de siempre|The usual one|A de sempre|Celle habituelle|La solita|Die übliche
+Automática, según el coche|Automatic, by car|Automático, conforme o carro|Automatique, selon la voiture|Automatica, in base all'auto|Automatisch, je nach Auto
+{0#} % izquierda|{0#}% left|{0#} % esquerda|{0#} % gauche|{0#} % sinistra|{0#} % links
+{0#} % derecha|{0#}% right|{0#} % direita|{0#} % droite|{0#} % destra|{0#} % rechts
+¡Cuánto tiempo!|Long time no see!|Há quanto tempo!|Ça faisait longtemps !|Quanto tempo!|Lange nicht gesehen!
+Hace {0} que no salíamos.|It's been {0} since we last went out.|Há {0} que não saíamos.|Ça fait {0} qu'on n'est pas sortis.|Non uscivamo da {0}.|Wir waren {0} nicht mehr draußen.
+Hacía {0} que no veníamos a {1}.|It's been {0} since we last came to {1}.|Há {0} que não vínhamos a {1}.|Ça faisait {0} qu'on n'était pas venus à {1}.|Non venivamo a {1} da {0}.|Wir waren {0} nicht mehr in {1}.
+Las primeras vueltas, para acordarte.|Use the first laps to get it back.|As primeiras voltas, para te lembrares.|Les premiers tours pour te souvenir.|I primi giri per ricordartelo.|Die ersten Runden zum Erinnern.
+{0#} meses|{0#} months|{0#} meses|{0#} mois|{0#} mesi|{0#} Monate
+un año|a year|um ano|un an|un anno|ein Jahr
+{0#} años|{0#} years|{0#} anos|{0#} ans|{0#} anni|{0#} Jahre
+Primera carrera con el {0}.|First race in the {0}.|Primeira corrida com o {0}.|Première course avec la {0}.|Prima gara con la {0}.|Erstes Rennen mit dem {0}.
+Conócelo antes de apretarle.|Get to know it before you push.|Conhece-o antes de apertar.|Apprends à la connaître avant d'attaquer.|Conoscila prima di spingere.|Lern es kennen, bevor du pushst.
+Aquí ganamos en {0}.|We won here in {0}.|Aqui ganhámos em {0}.|On a gagné ici en {0}.|Qui abbiamo vinto a {0}.|Hier haben wir im {0} gewonnen.
+Ya sabes cómo se hace.|You know how it's done.|Já sabes como se faz.|Tu sais comment on fait.|Sai già come si fa.|Du weißt, wie es geht.
+Ese tiempo llevaba ahí desde {0}.|That time had stood since {0}.|Esse tempo estava lá desde {0}.|Ce temps tenait depuis {0}.|Quel tempo resisteva da {0}.|Diese Zeit stand seit {0}.
+enero|January|janeiro|janvier|gennaio|Januar
+febrero|February|fevereiro|février|febbraio|Februar
+marzo|March|março|mars|marzo|März
+abril|April|abril|avril|aprile|April
+mayo|May|maio|mai|maggio|Mai
+junio|June|junho|juin|giugno|Juni
+julio|July|julho|juillet|luglio|Juli
+agosto|August|agosto|août|agosto|August
+septiembre|September|setembro|septembre|settembre|September
+octubre|October|outubro|octobre|ottobre|Oktober
+noviembre|November|novembro|novembre|novembre|November
+diciembre|December|dezembro|décembre|dicembre|Dezember

@@ -94,6 +94,7 @@ class Copiloto:
         self.ajuste = {**copy.deepcopy(DE_SERIE), **self._valido(guardado)}
         self.cerrojo = threading.Lock()
         self.clave, self.ficha, self.frases = None, None, []
+        self.emisora = lambda: ""   # si cambia el sonido de la radio, hay que grabar otra vez
         self.mudo = self.ha_cantado = False   # mudo: en el ejercicio de memoria. ha_cantado: si ha dicho algo en esta pasada
         self.sonidos, self.pedidas, self.cola = {}, queue.PriorityQueue(), queue.Queue(maxsize=4)
         self._orden, self._siguiente, self._intento, self._metros, self._hablando_hasta, self._generacion = 0, 0, None, 0.0, 0.0, 0
@@ -290,7 +291,7 @@ class Copiloto:
 
     def _firma(self):
         a = self.ajuste
-        return (a["voz"], a["velocidad"], a["tono"], a["radio"], idioma.codigo())
+        return (a["voz"], a["velocidad"], a["tono"], a["radio"], idioma.codigo(), self.emisora())
 
     def _fabricar(self):
         while True:

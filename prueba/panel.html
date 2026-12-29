@@ -84,6 +84,8 @@
   .deslizar{display:flex;align-items:center;gap:10px}.deslizar input{flex:1;min-width:0}.deslizar b{min-width:42px;font:600 17px var(--num)}.paginaFila{display:flex;align-items:center;gap:2px}.paginaFila .marca{flex:1;margin:0;min-height:36px;min-width:0}.paginaFila .boton{padding:4px 10px}
   .rallyDos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 28px;align-items:start}.rallyDos h3{margin-top:0}@media(max-width:760px){.rallyDos{grid-template-columns:1fr}}.tramoSuelo{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:5px 0}.tramoSuelo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rallyTramos{max-height:220px;overflow:auto;padding-right:6px}
   #academiaLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:12px}.ejercicio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--alto);border:1px solid transparent;border-radius:10px;padding:12px 14px}.ejercicio.activo{border-color:var(--ambar)}.estrellas{color:var(--ambar);letter-spacing:2px;white-space:nowrap}.etiqueta{color:var(--ambar);font-size:12px;font-weight:600}.recibido{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}
+  .canal{display:grid;grid-template-columns:130px minmax(150px,1.2fr) minmax(150px,1fr) minmax(170px,1fr) minmax(140px,1fr) auto;gap:14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--alto)}.canal>b{align-self:center;font-weight:600}.canalCampo{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:13px;min-width:0}.canalCampo>span{color:var(--suave)}.canalCampo>b{font:600 13px var(--num);color:var(--texto)}.canalCampo select,.canalCampo input{grid-column:1/-1;min-width:0;width:100%}.canalCampo select{padding:7px 9px}.canalCampo input{height:34px;margin:0}.canalCampo>b{grid-row:1;grid-column:2}#mesaMensaje:empty{display:none}
+  @media(max-width:1000px){.canal{grid-template-columns:1fr 1fr}.canal>b{grid-column:1/-1}}@media(max-width:520px){.canal{grid-template-columns:1fr}}
   .copiNota{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0}.copiNota>span:first-child{font:600 16px var(--num);color:var(--suave)}.copiNota input{padding:7px 10px}.copiNota .boton{padding:6px 12px}.copiNota input.mia{border-color:var(--ambar)}.copiNota.nueva{grid-template-columns:62px minmax(0,1fr) auto;margin-top:8px}#copiNotas{max-height:460px;overflow:auto;padding-right:6px}#copiLista.apagada #copiNotas{opacity:.55}#copiGiro{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}#copiMensaje:empty{display:none}#copiTonoValor{min-width:86px}
   .muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}.muestras.chicas{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.muestras button{background:var(--alto);border:2px solid transparent;border-radius:9px;padding:4px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}.muestras button:hover{border-color:var(--linea)}.muestras button.activo{border-color:var(--ambar);color:var(--texto)}.muestras canvas{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:3px}
   #letraDorsal,#letraNombre{max-height:236px;overflow:auto;padding-right:4px}#tableroMovimientos .boton{padding:6px 12px}
@@ -221,6 +223,7 @@
   <button role="tab" data-t="equipo">Equipo</button>
   <button role="tab" data-t="tablero">Dashboard</button>
   <button role="tab" data-t="ingeniero">Ingeniero</button>
+  <button role="tab" data-t="mesa">Radio</button>
   <button role="tab" data-t="copiloto">Copiloto</button>
   <button role="tab" data-t="botones">Botones</button>
   <button role="tab" data-t="voz">Mi voz</button>
@@ -457,6 +460,22 @@
     </div>
   </section>
 
+  <section id="mesa">
+    <div class="rejilla">
+      <div class="caja c12"><h2>Quién habla por la radio</h2><p style="max-width:85ch">Cada uno con su voz, su volumen y su sitio. Si pones al spotter a un lado y al ingeniero al otro, sabrás quién es sin escuchar qué dice.</p><p id="mesaMensaje" class="aviso" role="status"></p><div id="mesaFilas"></div>
+        <label class="marca"><input type="checkbox" id="mesaMono">Todo en mono, igual por los dos lados</label></div>
+      <div class="caja c5"><h2>Cómo suena la emisora</h2><p class="nota" id="mesaSinRadio">Para el ingeniero hace falta tener marcado «Sonido de radio», en la pestaña Ingeniero.</p>
+        <label class="campo"><span>Tipo</span><select id="mesaEmisora"></select></label>
+        <label class="campo"><span>Efectos</span><span class="deslizar"><input type="range" id="mesaEfectos" min="0" max="100" step="5"><b id="mesaEfectosValor"></b></span></label>
+        <label class="campo"><span>Interferencias</span><select id="mesaInterferencias"><option value="nunca">Nunca</option><option value="pocas">De vez en cuando</option><option value="bastantes">Bastantes</option></select></label>
+        <label class="marca"><input type="checkbox" id="mesaClic">Clic al abrir y cerrar</label><p class="nota" style="margin-top:8px">Las interferencias nunca tocan los avisos del spotter ni las notas del copiloto.</p></div>
+      <div class="caja c7"><h2>Comisarios</h2><p>Te comunican las sanciones, las banderas negras y las vueltas anuladas, y después el ingeniero te dice lo suyo. Solo cuentan lo que el juego confirma. Las sanciones las busco en Assetto Corsa, RaceRoom y Le Mans Ultimate; en los demás, solo las banderas.</p>
+        <label class="marca"><input type="checkbox" id="mesaComisario">Que hablen los comisarios</label><label class="campo"><span>Carácter</span><select id="mesaCaracter"></select></label><button class="boton" id="mesaSancion" style="margin-top:10px">Oír una sanción</button>
+        <h3>Pequeños detalles</h3><label class="marca" style="margin-top:0"><input type="checkbox" id="mesaDetalles">Saludar, despedirse y acordarse de victorias, primeras carreras y circuitos olvidados</label><label class="marca"><input type="checkbox" id="mesaCelebrar">Que el equipo celebre las victorias, los podios y las remontadas</label>
+        <div class="campo"><span>Tu cumpleaños</span><span class="fila" style="margin:0;flex-wrap:nowrap"><select id="mesaDia" aria-label="Día" style="width:auto"></select><select id="mesaMes" aria-label="Mes" style="width:auto"></select></span></div><button class="boton" id="mesaFiesta" style="margin-top:10px">Oír una victoria</button></div>
+    </div>
+  </section>
+
   <section id="copiloto">
     <div class="rejilla">
       <div class="caja c7" style="align-self:start"><h2>Copiloto de rally</h2><p style="max-width:75ch">Los juegos no dan las notas de sus tramos, así que las saco de tu propia pasada. Haz un tramo una vez hasta la meta y, desde la siguiente, te lo canto. En tu juego, quita la voz del copiloto para no oír dos.</p>
@@ -480,6 +499,7 @@
           <details style="margin-top:12px"><summary>Cambiar las palabras</summary><div id="copiPalabras"></div></details></div>
         <div class="caja" style="margin-top:12px"><h2>Reacciones</h2><p>Se asusta, se ríe o suspira con los saltos, derrapes, golpes y averías. En rally habla el copiloto; en circuito, el ingeniero, y solo con las averías.</p>
           <label class="campo"><span>Cuántas</span><select id="reaCuanto"><option value="nada">Ninguna</option><option value="poco">Pocas</option><option value="normal">Normal</option><option value="mucho">Muchas</option></select></label>
+          <label class="campo"><span>Carácter del copiloto</span><select id="reaPersonaje"></select></label>
           <label class="campo"><span>Humor</span><select id="reaHumor"><option value="normal">Sin bromas</option><option value="gracioso">Con gracia</option><option value="negro">Humor negro</option></select></label>
           <button class="boton" id="reaOir" style="margin-top:10px">Oír una</button>
           <label class="marca" style="margin-top:14px"><input type="checkbox" id="vozCalidad">Voces más naturales (tardan el doble en contestar)</label></div></div>
@@ -553,7 +573,7 @@
 <script src="/video.js"></script>
 <script src="/numero3d.js"></script>
 <script src="/dorsales.js"></script>
-<script src="/tablero.js"></script><script src="/editor.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script>
+<script src="/tablero.js"></script><script src="/editor.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script>
 <script src="/momentos.js"></script>
 <script src="/caja.js"></script>
 <script src="/skins.js"></script>
@@ -848,6 +868,7 @@ function pintar(e) {
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
   apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
   if (e.tablero) pintarTablero(e.tablero);
+  if (e.mesa) pintarMesa(e.mesa);
   if (e.copiloto) { pintarCopiloto(e.copiloto); pintarAcademia(e.copiloto.academia); } if (e.rally) pintarPerfilRally(e.rally);
   if (e.caja) pintarCaja(e.caja);
   if (e.clips) pintarMomentos(e.clips);

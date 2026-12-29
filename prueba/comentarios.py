@@ -44,6 +44,8 @@ SUCESOS = {
         "Las gomas están al {porcentaje} por ciento. Mímalas.",)),
     "golpe": (3, "El coche acaba de recibir un golpe con daños", (), (
         "¡Ay, ese golpe! ¿Estás bien? El coche está tocado, dime si va raro.", "Hemos pillado daños. Respira y mira si va recto.")),
+    "sancion": (3, "Los comisarios le acaban de sancionar y él también lo ha oído por la radio. Dile si lo ha oído, reacciona y que la cumpla", (), (
+        "¿Has oído, figura? Nos han sancionado. Cúmplela cuanto antes.", "Ya has oído a los comisarios. Nos ha caído una. Cabeza fría.", "¿Lo has oído? Pues eso. A cumplirla y a seguir.")),
     "contacto": (3, "Le acaban de dar un golpe o ha chocado. Primero pregunta por él y dale calma; ni una palabra de puestos", (), (
         "¡Vaya golpe! ¿Estás bien? Tranquilo, mira si el coche va recto.", "¡Menudo topetazo! Calma, sujeta el coche y sigue.")),
     "salida_de_pista": (3, "Se ha salido de pista o ha trompeado. Dale calma y que vuelva con cuidado; ni una palabra de puestos", (), (
@@ -90,10 +92,10 @@ def validar_banco(banco):
     return bueno
 
 
-def pedido_de_banco(personalidad, humor="gracioso"):
+def pedido_de_banco(personalidad, humor="gracioso", solo=None):
     lista = "\n".join(f'- "{t}": {d}. Huecos: {", ".join("{%s}" % h for h in p) or "ninguno"}'
-                      for t, (_, d, p, _) in SUCESOS.items())
-    return f"""Eres el ingeniero de pista de un piloto en un simulador. Este es tu personaje:
+                      for t, (_, d, p, _) in SUCESOS.items() if not solo or t in solo)
+    return f"""Eres {'el copiloto de rally' if solo else 'el ingeniero de pista'} de un piloto en un simulador. Este es tu personaje:
 {personalidad}
 
 Escribe lo que dirías por radio, en {idioma.LENGUAS[idioma.codigo()][1]}, ante cada suceso. Cinco frases distintas por suceso, cortas
@@ -121,13 +123,13 @@ class Comentarista:
         self.ultimo_parte = 0
         self.estado_banco = "frases de serie"
         self._personaje = None
-        self.humor = "gracioso"
+        self.humor, self.solo = "gracioso", None   # solo: los sucesos que comenta, si no son todos
         self.urgente = False   # si lo que se está diciendo no puede esperar
 
     # --- frases -------------------------------------------------------------
     def cargar_banco(self, personalidad):
         """Usa el banco guardado de ese personaje o pide uno nuevo en segundo plano."""
-        huella = hashlib.sha1((personalidad + "|reacciones|" + self.humor + ("" if idioma.codigo() == "es" else idioma.codigo())).encode("utf-8")).hexdigest()[:12]
+        huella = hashlib.sha1((personalidad + "|reacciones2|" + self.humor + ("" if idioma.codigo() == "es" else idioma.codigo())).encode("utf-8")).hexdigest()[:12]
         self._personaje = huella
         ruta = self.carpeta / f"frases_{huella}.json"
         if ruta.exists():
@@ -140,7 +142,7 @@ class Comentarista:
 
         def tarea():
             try:
-                texto = self.pedir(pedido_de_banco(personalidad, self.humor))
+                texto = self.pedir(pedido_de_banco(personalidad, self.humor, self.solo))
                 banco = validar_banco(json.loads(texto[texto.index("{"):texto.rindex("}") + 1]))
                 if not banco:
                     raise ValueError("respuesta sin frases")

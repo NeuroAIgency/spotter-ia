@@ -74,8 +74,8 @@ class Audio:
         self._releer()
         return True
 
-    def _abrir(self, crear, sentido, opciones):
-        nombre = self.elegidos[sentido]
+    def _abrir(self, crear, sentido, opciones, aparato=""):
+        nombre = aparato if aparato in self.listas[sentido] else self.elegidos[sentido]
         if nombre != DEFECTO and nombre not in self.listas[sentido]:
             self._buscar_enchufados()
         numero = self.listas[sentido].get(nombre)
@@ -104,9 +104,9 @@ class Audio:
         return flujo
 
     @contextlib.contextmanager
-    def _flujo(self, crear, sentido, opciones):
+    def _flujo(self, crear, sentido, opciones, aparato=""):
         with self.cerrojo:
-            flujo = self._abrir(crear, sentido, opciones)
+            flujo = self._abrir(crear, sentido, opciones, aparato)
             self.abiertos += 1
         try:
             yield flujo
@@ -116,9 +116,9 @@ class Audio:
             with self.cerrojo:
                 self.abiertos -= 1
 
-    def salida(self, frecuencia, latencia="high"):
+    def salida(self, frecuencia, latencia="high", canales=1, aparato=""):
         return self._flujo(sd.OutputStream, "salida",
-                           {"samplerate": frecuencia, "channels": 1, "dtype": "int16", "latency": latencia})
+                           {"samplerate": frecuencia, "channels": canales, "dtype": "int16", "latency": latencia}, aparato)
 
     def entrada(self, frecuencia, al_recibir):
         return self._flujo(sd.InputStream, "entrada",

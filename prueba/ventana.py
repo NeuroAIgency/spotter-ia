@@ -440,6 +440,30 @@ def actualizar_ahora():
         threading.Timer(0.7, os._exit, (0,)).start()
 
 
+def de_la_radio(datos):
+    r = spotter.RADIO
+    if isinstance(datos.get("ajuste"), dict):
+        antes = (r.a["voz"]["spotter"], r.emisora())
+        r.poner(datos["ajuste"])
+        if r.emisora() != antes[1]:
+            spotter.COPILOTO.poner({})   # sus notas ya están grabadas con el sonido de antes
+        if (r.a["voz"]["spotter"], r.emisora()) != antes:
+            en_marcha(spotter.AVISOS.preparar)
+    oir = datos.get("oir")
+    if oir == "ingeniero":
+        en_marcha(lambda: spotter.decir(None, "Aquí tu ingeniero. Te recibo alto y claro.", False))
+    elif oir == "copiloto":
+        texto = spotter.COPILOTO.ejemplo()
+        en_marcha(lambda: spotter.cantar(*spotter.COPILOTO.voz(texto), texto))
+    elif oir == "spotter":
+        en_marcha(lambda: spotter.decir_como("spotter", "Coche a la izquierda."))
+    if oir == "comisario" or datos.get("sancion"):
+        en_marcha(lambda: spotter.comunicar("drive", bool(datos.get("sancion"))))
+    if oir == "equipo" or datos.get("fiesta"):
+        en_marcha(lambda: spotter.celebrar("victoria"))
+    return {}
+
+
 def del_rally(datos):
     if "ejercicio" in datos:
         texto = spotter.RALLY.empezar(str(datos["ejercicio"] or ""))
@@ -502,7 +526,10 @@ def del_copiloto(datos):
     if isinstance(datos.get("ajuste"), dict):
         c.poner(datos["ajuste"])
     if isinstance(datos.get("reacciones"), dict):
+        antes = spotter.EMOCIONES.estado()
         spotter.EMOCIONES.poner(datos["reacciones"])
+        if any(antes[k] != spotter.EMOCIONES.estado()[k] for k in ("humor", "personaje")):
+            spotter.cargar_copiloto()
         if spotter.COMENTARISTA.humor != spotter.EMOCIONES.humor:
             spotter.COMENTARISTA.humor = spotter.EMOCIONES.humor
             spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
@@ -538,6 +565,8 @@ def revisar(datos):
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
             (spotter.DATOS / "tablero_borrador.json").unlink(missing_ok=True)
         return {}
+    if datos.get("que") == "radio":
+        return de_la_radio(datos)
     if datos.get("que") == "rally":
         return del_rally(datos)
     if datos.get("que") == "compartir":
@@ -937,7 +966,9 @@ def estado(pestana):
         r["clips"] = spotter.CLIPS.estado()
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
-        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia()}
+        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS)}
+    if pestana == "mesa":
+        r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1]}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
                         "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
@@ -966,7 +997,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/mesa.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)

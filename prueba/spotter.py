@@ -24,6 +24,7 @@ import ciego
 import comentarios
 import conduccion
 import copiloto
+import detalles
 import emociones
 import estrategia
 import idioma
@@ -33,6 +34,7 @@ import parada
 import percance
 import personalidades
 import piloto
+import radio as sonido_de_radio
 import rally
 import rapidas
 import reglaje
@@ -98,6 +100,9 @@ def pedir_video():
     return CLIPS.reciente(time.monotonic()) or CLIPS.guardar(time.monotonic())
 
 
+RADIO = sonido_de_radio.Radio(DATOS / "radio.json")
+voces.emisora = RADIO.filtrar
+COMISARIO, RECUERDOS = detalles.Comisario(), detalles.Recuerdos(PILOTO._sql)
 voces.calidad(ajustes.leer(DATOS / "calidad_voz.txt", "normal"))
 EMOCIONES = emociones.Emociones(DATOS / "reacciones.json")
 CAJA = caja.Caja(DATOS / "caja_negra", pedir_video)
@@ -231,6 +236,21 @@ def sintetizar(boca, texto, destino):
     voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino)
 
 
+DE_CADA_UNO = {"spotter": ("Hombre 4", "Hombre 2"), "comisario": ("Hombre 8", "Hombre 6"), "equipo": ("Hombre 5", "Mujer 3")}
+
+
+def voz_de(papel):
+    """La elegida o, si no, una que no sea la del ingeniero: tienen que sonar a personas distintas."""
+    suya, ingeniero = RADIO.a["voz"][papel], leer_voz()[0]
+    if suya == "ingeniero":
+        return ingeniero
+    return suya if suya in voces.lista(CARPETA_VOCES) else next(v for v in DE_CADA_UNO[papel] if v != ingeniero)
+
+
+def sintetizar_como(papel, texto, destino, radio=True):
+    voces.sintetizar(CARPETA_VOCES, voz_de(papel), radio, texto, destino)
+
+
 def avisos_activos():
     return bool(ajustes.leer_json(AJUSTES_AVISOS, True))
 
@@ -246,6 +266,7 @@ class Avisos:
         self.en_boxes = True
         self.vueltas_sin_hablar = 0
         self.parada_boxes, self.parada_clave = False, None
+        self.saludado, self.sitio, self.por_despedir, self.fuera_desde = False, None, None, None
         self.hay = threading.Event()
 
     def preparar(self):
@@ -253,7 +274,7 @@ class Avisos:
         with tempfile.TemporaryDirectory() as carpeta:
             for frase in simhub.FRASES:
                 ruta = Path(carpeta) / "aviso.wav"
-                sintetizar(None, idioma.t(frase), ruta)
+                sintetizar_como("spotter", idioma.t(frase), ruta, leer_voz()[1])
                 with wave.open(str(ruta), "rb") as w:
                     audio = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
                     frases[frase] = (audio, w.getframerate())
@@ -266,13 +287,41 @@ class Avisos:
                 COPILOTO.seguir(lector.tramo, ((lector.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0, time.monotonic())
             self.seguir_conduccion(lector)
             self.seguir_reacciones(lector)
+            self.seguir_detalles(lector, time.monotonic())
             self.seguir_carrera(lector)
         except Exception as e:
             print("Estrategia:", repr(e))
         frase = self.avisador.decidir(lector, time.monotonic())
+        if frase in (simhub.NEGRA, simhub.REPARAR) and RADIO.a["comisario"]:
+            frase = None   # esas las canta el comisario
         if frase and avisos_activos():
             self.pendiente = frase
             self.hay.set()
+
+    def seguir_detalles(self, lector, ahora):
+        g, n = lector.datos or {}, (lector.datos or {}).get("NewData") or {}
+        if not lector.jugando():
+            self.fuera_desde = self.fuera_desde or ahora
+            if self.por_despedir and ahora - self.fuera_desde > 5:
+                texto, self.por_despedir = detalles.despedida(self.por_despedir), None
+                if texto and RADIO.a["detalles"] and not SILENCIO.is_set() and nivel_comentarios() != "mudo":
+                    COMENTARISTA.encolar(3, texto)
+            return
+        self.fuera_desde = None
+        RADIO.seguir(" ".join(str(n.get(k) or "") for k in ("CarModel", "CarClass")), lector.rally)
+        if g.get("GameReplay") or g.get("GamePaused") or g.get("GameInMenu") or not RADIO.a["detalles"] or SILENCIO.is_set() or nivel_comentarios() == "mudo":
+            return
+        sesion = (PILOTO.actual or {}).get("id")
+        if not self.saludado:
+            self.saludado = True
+            COMENTARISTA.encolar(3, detalles.saludo(time.time(), (PILOTO.nombre or "").split(" ")[0], RADIO.a["cumple"], RECUERDOS.ultima_vez(sesion)))
+        circuito = " ".join(x for x in (n.get("TrackName"), n.get("TrackConfig")) if x)
+        sitio = (g.get("GameName"), n.get("CarModel"), circuito, en_carrera(lector))
+        if not lector.rally and circuito and sitio != self.sitio:
+            self.sitio = sitio
+            texto = RECUERDOS.al_llegar(*sitio, time.time(), sesion) if (n.get("CompletedLaps") or 0) == 0 else ""
+            if texto:
+                COMENTARISTA.encolar(2, texto)
 
     def seguir_reacciones(self, lector):
         for s in EMOCIONES.mirar(lector, time.monotonic()):
@@ -290,8 +339,9 @@ class Avisos:
         if any(tipo == "record" for tipo, _ in novedades):
             CLIPS.suceso("record", time.monotonic())
         if novedades and not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan"):
-            for _, texto in novedades:
-                COMENTARISTA.encolar(2, texto)
+            for tipo, texto in novedades:
+                viejo = RECUERDOS.fecha_del_record(*PILOTO.actual["clave"][1:4], PILOTO.actual["id"]) if tipo == "record" and RADIO.a["detalles"] else None
+                COMENTARISTA.encolar(2, " ".join(x for x in (texto, detalles.record_antiguo(viejo, time.time())) if x))
         if lector.rally:
             self.en_boxes, self.vueltas_sin_hablar = True, 0
             return self.seguir_tramo(lector.tramo, vuelta)
@@ -389,6 +439,10 @@ class Avisos:
         if any(s["tipo"] == "meta" for s in sucesos):
             # Se toma la foto ahora: al salir al menú del juego los datos desaparecen.
             resumen = CARRERA.resumen(lector.datos["NewData"].get("Position"))
+            self.por_despedir = resumen
+            fiesta = detalles.que_celebrar(resumen.get("puesto_final"), resumen.get("puesto_de_salida"), len(lector.rivales))
+            if fiesta and RADIO.a["celebrar"] and not SILENCIO.is_set() and nivel_comentarios() != "mudo":
+                en_segundo_plano(celebrar, fiesta)
             en_segundo_plano(informe_de_carrera, resumen, datos_para_la_ia(), (PILOTO.actual or {}).get("id"))
         if lector.jugando() and en_carrera(lector):
             n = lector.datos["NewData"]
@@ -399,6 +453,9 @@ class Avisos:
             elif not boxes and clave != self.parada_clave:
                 ORDENES.put("parada_plan")
             self.parada_boxes, self.parada_clave = boxes, clave
+        que = COMISARIO.mirar(lector, lector.sanciones, ahora)
+        if que and RADIO.a["comisario"] and not SILENCIO.is_set():
+            en_segundo_plano(comunicar, que)
         nivel = nivel_comentarios()
         unidad = "galones" if "Gal" in str((lector.datos.get("NewData") or {}).get("FuelUnit", "")) else "litros"
         if SILENCIO.is_set():
@@ -422,7 +479,7 @@ class Avisos:
             print("Spotter:", frase)
             AVISANDO.set()
             try:
-                emitir(onda, frecuencia, "low", voz=("spotter", idioma.t(frase)))
+                emitir(onda, frecuencia, "low", voz=("spotter", idioma.t(frase)), papel="spotter")
             except Exception as e:
                 print("No puedo reproducir el aviso:", e)
             finally:
@@ -436,6 +493,7 @@ class Avisos:
         threading.Thread(target=self.hablar, daemon=True).start()
         threading.Thread(target=COMENTARISTA.bucle, daemon=True).start()
         COMENTARISTA.cargar_banco(leer_personalidad())
+        cargar_copiloto()
         LECTOR.arrancar(self.al_recibir)
 
 
@@ -457,20 +515,23 @@ def cantar(onda, frecuencia, texto):
     print("Copiloto:", texto)
     AVISANDO.set()
     try:
-        emitir(onda, frecuencia, "low", voz=("spotter", texto))
+        emitir(onda, frecuencia, "low", voz=("spotter", texto), papel="copiloto")
     finally:
         if COPILOTO.cola.empty():
             AVISANDO.clear()
 
 
 COPILOTO = copiloto.Copiloto(DATOS / "copiloto", hacer_voz_del_copiloto, cantar)
+COPILOTO.emisora = RADIO.emisora
 
 
 def reaccionar(tipo, datos, lector):
     """Con copiloto, salta él, entre nota y nota; sin copiloto, el ingeniero."""
-    texto = COMENTARISTA.frase(tipo, datos)
     if not (lector.rally and COPILOTO.cantando):
+        texto = COMENTARISTA.frase(tipo, datos)
         return COMENTARISTA.encolar(comentarios.SUCESOS[tipo][0], texto, tipo=tipo)
+
+    texto = FRASES_DEL_COPILOTO.frase(tipo, datos)
 
     def soltarla():
         texto_, hasta = idioma.t(texto), time.monotonic() + (15 if tipo in emociones.AVERIAS else 4)
@@ -489,9 +550,61 @@ def reaccionar(tipo, datos, lector):
     threading.Thread(target=soltarla, daemon=True).start()
 
 
+def cargar_copiloto():
+    """Solo gasta una consulta si de verdad corre rally: sin eso, le bastan las frases de serie."""
+    FRASES_DEL_COPILOTO.humor = EMOCIONES.humor
+    if RALLY.perfil()["pasadas"]:
+        FRASES_DEL_COPILOTO.cargar_banco(personalidades.COPILOTOS[EMOCIONES.personaje])
+
+
 def oir_reaccion(tipo):
-    texto = idioma.t(COMENTARISTA.frase(tipo, {}))
+    texto = idioma.t(FRASES_DEL_COPILOTO.frase(tipo, {}))
     cantar(*COPILOTO.voz(texto), voces.sin_gestos(texto))
+
+
+def dorsal_actual():
+    yo = next((o for o in LECTOR.rivales if o.get("IsPlayer")), {})
+    return str(yo.get("CarNumber") or "").strip("# ")[:4]
+
+
+def decir_como(papel, texto, onda=None, frecuencia=0):
+    """Otra persona por la radio. Espera a que el ingeniero acabe la frase, y el spotter le corta a él también."""
+    texto = idioma.t(texto)
+    with HABLANDO, tempfile.TemporaryDirectory() as carpeta:
+        if onda is None:
+            sintetizar_como(papel, texto, Path(carpeta) / "otro.wav")
+            onda, frecuencia = leer_onda(Path(carpeta) / "otro.wav")
+        while HABLAR.is_set():
+            time.sleep(0.05)
+        esperar_calma(True)
+        print({"comisario": "Comisarios:", "equipo": "Equipo:"}.get(papel, papel), texto)
+        emitir(onda, frecuencia, cortar=HABLAR, voz=("ingeniero", texto), papel=papel)
+
+
+def comunicar(que, seguir=True):
+    decir_como("comisario", detalles.comunicado(que, dorsal_actual(), RADIO.a["caracter"]))
+    if seguir and que in detalles.GRAVES and nivel_comentarios() != "mudo":
+        COMENTARISTA.anotar([{"tipo": "sancion", "datos": {}}], nivel_comentarios())
+
+
+def celebrar(cual):
+    """Varias voces a la vez, cada una por su lado, y unas palmas detrás."""
+    gente = [v for v, d in voces.VOCES.items() if d[0] == "super" and v != leer_voz()[0] and v not in ("Ardilla", "Anciano", "Anciana")]
+    quienes, frases_ = random.sample(gente, len(detalles.FIESTA[cual])), [idioma.t(f) for f in detalles.FIESTA[cual]]
+    with tempfile.TemporaryDirectory() as carpeta:
+        ondas = []
+        for quien, frase in zip(quienes, frases_):
+            voces.sintetizar(CARPETA_VOCES, quien, True, frase, Path(carpeta) / "grito.wav", 1.05, random.uniform(1.0, 1.08))
+            ondas.append(leer_onda(Path(carpeta) / "grito.wav"))
+    f, azar = ondas[0][1], np.random.default_rng()
+    donde = [int(f * x) for x in np.cumsum([0.0] + [random.uniform(0.35, 0.8) for _ in ondas[1:]])]
+    mezcla = np.zeros(max(d + len(o) for d, (o, _) in zip(donde, ondas)) + f // 2, dtype=np.float32)
+    for k, (d, (o, _)) in enumerate(zip(donde, ondas)):
+        mezcla[d:d + len(o)] += o.astype(np.float32) / 32768 * (0.9 if k == 0 else 0.6)
+    for d in azar.uniform(0.3, len(mezcla) / f - 0.2, int(len(mezcla) / f * 14)):   # palmas sueltas, no aplausos de lata
+        i, n = int(d * f), int(0.02 * f)
+        mezcla[i:i + n] += (azar.normal(0, azar.uniform(0.02, 0.07), n) * np.exp(-np.arange(n) / (0.004 * f)))[:len(mezcla[i:i + n])].astype(np.float32)
+    decir_como("equipo", " ".join(detalles.FIESTA[cual]), (np.tanh(mezcla * 1.1) * 30000).astype(np.int16), f)
 
 
 def avisar_de_las_notas(intento):
@@ -515,6 +628,10 @@ COMENTARISTA = comentarios.Comentarista(
     DATOS, decir=lambda texto: decir(None, texto, urgente=COMENTARISTA.urgente, caduca=not COMENTARISTA.urgente), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
     ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
 COMENTARISTA.humor = EMOCIONES.humor
+# El copiloto reacciona con sus propias frases: no es el ingeniero sentado al lado.
+FRASES_DEL_COPILOTO = comentarios.Comentarista(DATOS, decir=None, pedir=COMENTARISTA.pedir, ocupado=lambda: False, apuntar=None)
+FRASES_DEL_COPILOTO.humor, FRASES_DEL_COPILOTO.solo = EMOCIONES.humor, tuple(emociones.FRASES)
+
 
 
 def dar_parte():
@@ -577,8 +694,8 @@ def turno_libre():
     return not PENSANDO.is_set() and not HABLAR.is_set()
 
 
-def con_volumen(audio, desde=1.0, hasta=1.0):
-    ganancia = VOLUMEN["valor"] / 100
+def con_volumen(audio, desde=1.0, hasta=1.0, papel=""):
+    ganancia = VOLUMEN["valor"] / 100 * RADIO.ganancia(papel)
     onda = audio.astype(np.float32) / 32768 * ganancia
     if desde != 1 or hasta != 1:
         onda *= np.linspace(desde, hasta, len(onda), dtype=np.float32)
@@ -588,21 +705,26 @@ def con_volumen(audio, desde=1.0, hasta=1.0):
     return (onda * 32767).astype(np.int16).reshape(-1, 1)
 
 
-def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None, ceder=None):
+def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None, ceder=None, papel=""):
     """Reproduce a trozos, para que el volumen y el corte se noten al momento. voz = (quién, qué dice), para la pantalla.
     ceder: si se activa a medias, se calla y devuelve por dónde iba, para seguir después."""
-    trozo, parte = frecuencia // 20, 1.0
+    trozo, parte, papel = frecuencia // 20, 1.0, papel or (voz[0] if voz else "")
+    con_radio = papel in ("comisario", "equipo") or papel == "ingeniero" and leer_voz()[1]
+    onda = RADIO.interferencia(onda, frecuencia, papel, con_radio)
     if voz:
         VOZ[voz[0]] = {"id": next(_voces), "quien": voz[0], "texto": voces.sin_gestos(voz[1]), "dura": len(onda) / frecuencia, "cuadros": audio.huella(onda, frecuencia)}
     try:
-        return _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {}, ceder)
+        return _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {}, ceder, papel, con_radio)
     finally:
         if voz:
             VOZ[voz[0]] = None
 
 
-def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando, ceder=None):
-    with AUDIO.salida(frecuencia, latencia) as salida:
+def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando, ceder=None, papel="", con_radio=False):
+    listo = lambda x, a=1.0, b=1.0: RADIO.repartir(con_volumen(x, a, b, papel), papel)
+    with AUDIO.salida(frecuencia, latencia, RADIO.canales(papel), RADIO.a["aparato"].get(papel, "")) as salida:
+        if con_radio and len(clic := RADIO.clic(frecuencia)):
+            salida.write(listo(clic))
         # Lo que se escribe ahora se oye cuando haya pasado por el altavoz.
         retraso = getattr(salida, "latency", 0) or 0
         sonando["desde"] = time.monotonic() + (retraso if isinstance(retraso, float) else 0)
@@ -610,12 +732,14 @@ def _emitir(onda, frecuencia, latencia, cortar, trozo, parte, sonando, ceder=Non
             if cortar is not None and cortar.is_set():
                 break
             if ceder is not None and ceder.is_set() and len(onda) - i > 0.7 * frecuencia:
-                salida.write(con_volumen(onda[i:i + trozo], parte, 0.0))
+                salida.write(listo(onda[i:i + trozo], parte, 0.0))
                 return i
             # Si solo le quedaba la última palabra, la termina bajito.
             nueva = 0.25 if cortar is not None and AVISANDO.is_set() else 1.0
-            salida.write(con_volumen(onda[i:i + trozo], parte, nueva))
+            salida.write(listo(onda[i:i + trozo], parte, nueva))
             parte = nueva
+        if con_radio and len(clic := RADIO.clic(frecuencia, True)):
+            salida.write(listo(clic))
 
 
 def leer_onda(ruta):

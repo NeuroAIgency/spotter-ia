@@ -239,9 +239,15 @@ def guardar(audio, frecuencia, destino):
         w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
+emisora = None   # la pone radio.py: devuelve la voz filtrada y su ruido de fondo
+
+
 def acabar(audio, frecuencia, radio):
     if not radio:
         return nivelar(audio)
+    if emisora:
+        voz, ruido = emisora(audio, frecuencia)
+        return nivelar(voz) + ruido
     # Se nivela después de filtrar: así la radio cambia el timbre y no el volumen.
     return nivelar(efecto_radio(audio, frecuencia)) + np.random.default_rng().normal(0, 0.0025, len(audio))
 
