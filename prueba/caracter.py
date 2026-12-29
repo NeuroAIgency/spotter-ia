@@ -14,7 +14,7 @@ DURA = {"alegria": 80, "frustracion": 110, "preocupacion": 100, "tension": 12}  
 # Lo que le hace cada cosa que pasa: alegría, frustración, preocupación.
 LE_AFECTA = {"adelantamiento": (.35, -.25, -.1), "puesto_perdido": (-.2, .35, .05), "mejor_vuelta": (.35, -.2, 0), "record": (.6, -.4, 0), "golpe": (-.3, .15, .65), "contacto": (-.3, .1, .6), "salida_de_pista": (-.2, .15, .4),
              "percance_puestos": (-.1, .3, -.2), "percance_bien": (.2, -.1, -.4), "sancion": (-.3, .6, .1), "gomas_gastadas": (0, 0, .35), "plan_combustible": (0, 0, .2), "plan_gomas": (0, 0, .2), "salida": (.1, -.5, 0),
-             "trompo": (-.2, .3, .35), "golpe_tramo": (-.3, .2, .7), "toque": (0, .1, .2), "por_poco": (0, 0, .3), "saltazo": (.25, 0, .1), "derrape": (.3, 0, 0), "motor_roto": (-.6, .6, .4), "pinchazo": (-.3, .4, .5), "temperatura": (0, 0, .5), "nervios": (0, 0, .35), "calmado": (.3, -.2, -.4)}
+             "trompo": (-.2, .3, .35), "golpe_tramo": (-.3, .2, .7), "toque": (0, .1, .2), "por_poco": (0, 0, .3), "caida_dura": (0, .1, .35), "caida_mala": (0, .1, .35), "racha": (.4, -.3, -.2), "riesgo_pinchazo": (0, 0, .4), "agresivo": (0, 0, .3), "saltazo": (.25, 0, .1), "derrape": (.3, 0, 0), "motor_roto": (-.6, .6, .4), "pinchazo": (-.3, .4, .5), "temperatura": (0, 0, .5), "nervios": (0, 0, .35), "calmado": (.3, -.2, -.4)}
 ERRORES = ("salida_de_pista", "contacto", "golpe", "trompo", "golpe_tramo")
 ANIMOS = {"tranquilo": "Tranquilo", "tension": "En tensión", "alegria": "Contento", "frustracion": "Fastidiado", "preocupacion": "Preocupado"}
 PARA_LA_IA = {"tension": "estás en tensión: frases más cortas y directas, sin bromas largas", "alegria": "estás contento y se te nota, sin pasarte", "frustracion": "estás fastidiado con cómo va, pero con él, no contra él: nunca le eches la culpa",
@@ -181,7 +181,7 @@ class Caracter:
         x.muestra(n, lector.giro, ahora)
         cuanto = x.vuelta() if vuelta_nueva else None
         porque = "errores" if len([t for t in x.errores if ahora - t < 180]) >= 2 else "manos" if cuanto and cuanto > 1.5 else ""
-        if porque and self.a["calmar"] and ahora - x.dicho > 300 and (not x.errores or ahora - x.errores[-1] > 8):
+        if porque and self.a["calmar"] and not lector.rally and ahora - x.dicho > 300 and (not x.errores or ahora - x.errores[-1] > 8):
             x.dicho, x.alterado, x.errores = ahora, 0, []
             r.append({"tipo": "nervios", "datos": {}})
         elif vuelta_nueva and x.alterado is not None:

@@ -360,6 +360,21 @@ def _(h, x, y, w, alto):
     h.barra(x + 10, y + 28 + (alto - 36 - grueso) / 2, w - 20, grueso, 62, avance, h.acento)
 
 
+@widget("nota_rally", "carrera", "Próxima nota de rally", 6, 3, (3, 2))
+def _(h, x, y, w, alto):
+    import simbolos
+    h.rect(x, y, w, alto)
+    lado = min(alto - 16, w * .42)
+    # Sueltas, sin capa: SimHub no mueve con su capa las imágenes que lleva dentro.
+    for k in simbolos.TIPOS:
+        for m in ("", "i") if k == "horquilla" or re.fullmatch(r"c[1-6]", k) else ("",):
+            h._poner("ImageItem", round(x + 8, 1), round(y + (alto - lado) / 2, 1), lado, lado, {"Visible": f"isnull({S % 'RallySimbolo'},'')='{k}{m}'"}, Image=f"sim_{k}{m}", AutoSize=False, BackgroundColor="#00FFFFFF", Visible=k + m == "c3")
+    dx, an = x + lado + 16, w - lado - 26
+    h.texto(dx, y + 6, an, alto * .54, idioma.t("Derecha 3"), round(max(12, min(alto * .20, an / 7.5)), 1), CLARO, 0, f"isnull({S % 'RallyNota'},'')", True, True)
+    h.texto(dx, y + alto * .56, an, alto * .22, "120 m", _letra("120 m", an, alto * .24, 40), h.acento, 0, f"if(isnull({S % 'RallyMetros'},0)>0,format({S % 'RallyMetros'},'0')+' m','')", True)
+    h.texto(dx, y + alto * .78, an, alto * .18, idioma.t("Izquierda 5, abre"), max(11, min(20, alto * .11)), SUAVE, 0, f"isnull({S % 'RallySiguiente'},'')")
+
+
 PLANTILLAS = {
     "vacia": ("En blanco", []),
     "sprint": ("Carrera corta", [["luces", 0, 0, 12, 1], ["puesto", 0, 1, 3, 2], ["vuelta", 0, 3, 3, 2], ["marcha_velocidad", 3, 1, 6, 4], ["delante", 9, 1, 3, 2], ["detras", 9, 3, 3, 2], ["delta_barra", 0, 5, 12, 1]]),
@@ -372,7 +387,7 @@ PLANTILLAS = {
     "rivales": ("Rivales", [["clasificacion", 0, 0, 6, 6], ["cerca", 6, 0, 6, 6]]),
     "mapa": ("Mapa", [["mapa", 0, 0, 8, 6], ["delante", 8, 0, 4, 2], ["detras", 8, 2, 4, 2], ["puesto", 8, 4, 2, 2], ["vuelta", 10, 4, 2, 2]]),
     "ingeniero": ("Ingeniero", [["plan", 0, 0, 8, 2], ["parada_vuelta", 8, 0, 2, 2], ["parada_litros", 10, 0, 2, 2], ["donde_pierdes", 0, 2, 6, 2], ["entrenador", 6, 2, 6, 2], ["b_HablarUnToque", 0, 4, 3, 1], ["b_Estrategia", 3, 4, 3, 1], ["b_Gasolina", 6, 4, 3, 1], ["b_Neumaticos", 9, 4, 3, 1], ["b_EnQuePuestoSalgo", 0, 5, 3, 1], ["b_PonParadaDelPlan", 3, 5, 3, 1], ["b_DondePierdoTiempo", 6, 5, 3, 1], ["b_Callar", 9, 5, 3, 1]]),
-    "rally": ("Rally", [["marcha_velocidad", 0, 0, 4, 6], ["actual", 4, 0, 8, 2], ["tramo", 4, 2, 8, 1], ["frenos", 4, 3, 4, 3], ["goma_temperatura", 8, 3, 4, 3]]),
+    "rally": ("Rally", [["marcha_velocidad", 0, 0, 4, 6], ["actual", 4, 0, 8, 2], ["tramo", 4, 2, 8, 1], ["nota_rally", 4, 3, 8, 3]]),
 }
 
 

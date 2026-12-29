@@ -450,7 +450,8 @@ def cambia_solo(datos):
 def guardar_pieza(datos, nombre, cuerpo):
     """Lo que dibuja la pantalla del programa y necesita el dashboard: el vídeo del fondo y su foto."""
     firmas = {"webm": b"\x1a\x45\xdf\xa3", "mp4": b"ftyp", "jpg": b"\xff\xd8\xff", "png": b"\x89PNG"}
-    if nombre not in PIEZAS_DE_VIDEO or not 0 < len(cuerpo) <= PIEZAS_DE_VIDEO[nombre] or firmas[nombre[-4:].strip(".")] not in cuerpo[:12]:
+    tope = 60_000 if re.fullmatch(r"sim_[a-z0-9]{2,12}\.png", nombre) else PIEZAS_DE_VIDEO.get(nombre, 0)
+    if not 0 < len(cuerpo) <= tope or firmas[nombre[-4:].strip(".")] not in cuerpo[:12]:
         raise ValueError("Esa pieza del dashboard no vale.")
     carpeta = Path(datos) / "tablero"
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -484,6 +485,8 @@ def poner(datos, **eleccion):
         eleccion["video"] = "fondo_" + hashlib.md5(b"".join((hechas / n).read_bytes() for n in ("fondo.jpg", "fondo.webm") if (hechas / n).is_file())).hexdigest()[:8]
     elif (hechas / "numero.png").is_file():
         imagenes["numero.png"] = (hechas / "numero.png").read_bytes()
+    if any(z[0] == "nota_rally" for p in eleccion.get("propias") or () for z in p["piezas"]):
+        imagenes.update({x.name: x.read_bytes() for x in hechas.glob("sim_*.png")})
     panel, ficha = crear(**eleccion)
     try:
         carpeta.mkdir(parents=True, exist_ok=True)

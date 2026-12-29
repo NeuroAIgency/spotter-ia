@@ -1,5 +1,6 @@
 import http.client
 import percance
+import ruta
 import json
 import math
 import threading
@@ -74,6 +75,7 @@ class Lector:
         self._raro = ""
         self.modos = {}  # {juego: "rally" o "circuito"}: lo que ha corregido el piloto
         self.tramo = tramo.Tramo()
+        self.cuenta_atras = None   # segundos hasta la salida del tramo, en los juegos que lo dan
         self.limpiar = None   # quien tapa los datos imposibles antes de usarlos
 
     def arrancar(self, al_recibir):
@@ -99,6 +101,16 @@ class Lector:
                     self.giro = giro if isinstance(giro, (int, float)) else None
                 else:
                     self.giro = None
+                atras = ruta.CUENTA_ATRAS.get((self.datos.get("GameName") or "").lower()) if self.jugando() and self.rally and self.tramo.fase == "espera" else None
+                self.cuenta_atras = None
+                if atras:
+                    conexion.request("GET", "/api/GetProperty/DataCorePlugin.GameRawData." + atras)
+                    cuerpo = conexion.getresponse().read()
+                    try:
+                        queda = json.loads(cuerpo)
+                        self.cuenta_atras = float(queda) if isinstance(queda, (int, float)) and not isinstance(queda, bool) else None
+                    except ValueError:
+                        pass
                 de = DATOS_DE_SANCION.get((self.datos.get("GameName") or "").lower()) if self.jugando() else None
                 if de and time.monotonic() - self._sanciones_en >= 1:
                     self._sanciones_en, self.sanciones = time.monotonic(), {}

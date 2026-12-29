@@ -18,7 +18,7 @@ function pintarNotas() {
   $("copiLista").classList.toggle("apagada", !n.giro); $("copiDe").hidden = !n.de; if (n.de) poner("copiDe", `Estas notas son de ${n.de}.`);
   caja.replaceChildren(...n.notas.map((x, i) => {
     const f = el("div", null, "copiNota"), km = document.createElement("span"), t = document.createElement("input"), oir = el("button", "Oír", "boton"), quitar = document.createElement("button"); km.textContent = coma(x.m / 1000, 2); t.type = "text"; t.maxLength = 80; t.value = x.texto; t.className = x.mia ? "mia" : ""; t.setAttribute("aria-label", `${T("Kilómetro")} ${km.textContent}`);
-    t.onchange = () => { if (t.value.trim() !== x.texto) tocarNota({nota: i, texto: t.value}); }; oir.onclick = () => copiPedir({probar: t.value}); quitar.className = "boton fantasma"; quitar.textContent = "×"; quitar.setAttribute("aria-label", `${T("Quitar")}: ${x.texto}`); quitar.onclick = () => tocarNota({nota: i, quitar: true}); f.append(km, t, oir, quitar); return f; }));
+    t.onchange = () => { if (t.value.trim() !== x.texto) tocarNota({nota: i, texto: t.value}); }; oir.onclick = () => copiPedir({probar: t.value}); quitar.className = "boton fantasma"; quitar.textContent = "×"; quitar.setAttribute("aria-label", `${T("Quitar")}: ${x.texto}`); quitar.onclick = () => tocarNota({nota: i, quitar: true}); f.append(km, x.simbolo ? lienzoSimbolo(x.simbolo, x.izquierda, 28) : document.createElement("span"), t, oir, quitar); return f; }));
 }
 const coma = (x, n) => IDIOMA === "en" ? x.toFixed(n) : x.toFixed(n).replace(".", ",");
 async function tocarGiro(juego, signo) { await copiPedir({ajuste: {giro: {...ultimo.copiloto.giro, [juego]: signo}}}); verNotas(Copi.elegido); }
@@ -35,6 +35,10 @@ function pintarCopiloto(c) {
   cambio("copiTramo", [c.tramos, Copi.elegido, IDIOMA], s => { s.replaceChildren(...c.tramos.map((t, i) => { const o = document.createElement("option"); o.value = claves[i]; o.textContent = `${t.nombre} · ${t.juego}`; return o; })); s.value = Copi.elegido; }); $("copiTramo").onchange = e => verNotas(e.target.value);
   cambio("reaPersonaje", [c.personajes, IDIOMA], s => s.replaceChildren(...c.personajes.map(p => { const o = document.createElement("option"); o.value = p; o.textContent = T(p); return o; }))); $("reaPersonaje").value = c.reacciones.personaje; $("reaPersonaje").onchange = e => copiPedir({reacciones: {personaje: e.target.value}});
   for (const [id, k] of [["reaCuanto", "cuanto"], ["reaHumor", "humor"]]) { const x = $(id); if (x !== document.activeElement) x.value = c.reacciones[k]; x.onchange = () => copiPedir({reacciones: {[k]: x.value}}); }
+  simbolosNuevos(c.simbolos, c.de_serie); pintarSimbolos();
+  for (const [id, k] of [["copiSalida", "salida"], ["copiFallos", "fallos"], ["copiCompeticion", "competicion"]]) { const x = $(id); if (x !== document.activeElement) x.checked = c[k]; x.onchange = () => copiAjuste({[k]: x.checked}); } $("copiFallos").disabled = c.competicion;
+  cambio("copiEpoca", [c.epocas, IDIOMA], s => s.replaceChildren(...Object.entries(c.epocas).map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = T(t); return o; }))); if ($("copiEpoca") !== document.activeElement) $("copiEpoca").value = c.epoca; $("copiEpoca").onchange = e => mesaPedir({ajuste: {epoca: e.target.value}});
+  poner_($("copiDictar"), c.dictando ? "Terminar" : "Empezar a dictar"); $("copiDictar").classList.toggle("principal", c.dictando); $("copiDictando").hidden = !c.dictando;
   $("vozCalidad").checked = c.calidad === "alta"; $("vozCalidad").onchange = e => copiPedir({calidad: e.target.checked ? "alta" : "normal"});
 }
 

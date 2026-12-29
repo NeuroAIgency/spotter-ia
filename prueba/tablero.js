@@ -13,6 +13,7 @@ function piezaDeTablero(p) {
     e.style.cssText += `display:flex;overflow:hidden;font:${{Bold: 700}[p.FontWeight] || 400} ${p.FontSize}px/1.25 "Segoe UI",system-ui,sans-serif;color:${color(p.TextColor)};align-items:${p.VerticalAlignment ? "center" : "flex-start"};justify-content:${["flex-start", "center", "flex-end"][p.HorizontalAlignment]};text-align:${["left", "center", "right"][p.HorizontalAlignment]}`;
   } else if (tipo === "RectangleItem") e.style.cssText += `background:${color(p.BackgroundColor)};border-radius:${p.BorderStyle?.RadiusTopLeft || 0}px`;
   else if (tipo === "GradientItem") { const g = p.Color.LinearGradientBrush, q = g["LinearGradientBrush.GradientStops"].GradientStop.map(s => color(s["@Color"])); e.style.background = `linear-gradient(${g["@StartPoint"] === "0.5,1" ? "to top" : "to bottom"},${q.join(",")})`; }
+  else if (tipo === "ImageItem" && p.Image.startsWith("sim_")) { const m = p.Image.match(/^sim_(horquilla|c\d)(i?)$/); e.append(lienzoSimbolo(m ? m[1] : p.Image.slice(4), !!(m && m[2]), p.Width)); }
   else if (tipo === "VideoItem" || tipo === "ImageItem" && !Tablero.conVideo) {
     // Aquí el fondo, el dorsal y el nombre se dibujan en directo: es lo mismo que luego va en el vídeo o en la imagen.
     const l = document.createElement("canvas"); l.width = 800; l.height = 480; l.style.cssText = "display:block;width:100%;height:100%"; e.append(l); const f = s => pintarEspera(l, s); if (tipo === "VideoItem") { e.mueve = [["fondo", f]]; Tablero.moviles.push(e); } f(0); }
@@ -103,6 +104,7 @@ async function pedirTablero() {
 
 const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", "estilo", "textura", "movimiento", "fondo", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas"];
 function pintarTablero(t) {
+  if (t.simbolos) simbolosNuevos(...t.simbolos);
   if (!Tablero.elegido) Tablero.elegido = Object.fromEntries(DE_TABLERO.map(k => [k, structuredClone((t.borrador || t)[k])]));
   const e = Tablero.elegido, distinto = DE_TABLERO.some(k => JSON.stringify(e[k]) !== JSON.stringify(t[k])), tocar = (k, v) => { e[k] = v; pintarTablero(ultimo.tablero); };
   cambio("tableroColores", [e.color, e.color2], c => c.replaceChildren(...PAREJAS.map(([a, b]) => { const x = document.createElement("button"), si = a === e.color && b === e.color2; x.className = "tinte" + (si ? " activo" : ""); x.style.background = `linear-gradient(115deg,${a} 50%,${b} 50%)`; x.setAttribute("aria-label", `${a} ${b}`); x.setAttribute("aria-pressed", si); x.onclick = () => { e.color2 = b; tocar("color", a); }; return x; })));
@@ -124,7 +126,7 @@ addEventListener("DOMContentLoaded", () => {
   const mandar = async (boton, datos, bien) => { boton.disabled = true; try { const r = await enviar("/api/revision", {que: "tablero", ...datos}), x = await r.json().catch(() => ({})); poner("tableroMensaje", x.error || bien); $("tableroMensaje").className = x.error ? "aviso" : "ok"; } finally { boton.disabled = false; } };
   $("tableroPoner").onclick = async e => {
     const b = e.target; b.disabled = true; $("tableroMensaje").className = "nota";
-    try { await mandarFondo(p => poner("tableroMensaje", `Dibujando el fondo: ${Math.round(p * 100)} %`)); } catch (x) { poner("tableroMensaje", x.message); $("tableroMensaje").className = "aviso"; b.disabled = false; return; }
+    try { if (Tablero.elegido.propias.some(p => p.piezas.some(z => z[0] === "nota_rally"))) await mandarSimbolos(); await mandarFondo(p => poner("tableroMensaje", `Dibujando el fondo: ${Math.round(p * 100)} %`)); } catch (x) { poner("tableroMensaje", x.message); $("tableroMensaje").className = "aviso"; b.disabled = false; return; }
     await mandar(b, Tablero.elegido, "Puesto. Si no lo ves en Dash Studio, cierra SimHub y vuelve a abrirlo.");
   };
   $("tableroQuitar").onclick = e => mandar(e.target, {quitar: true}, "Quitado de SimHub.");

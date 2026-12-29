@@ -36,8 +36,10 @@ import idioma
 import informe
 import inmersion
 import personalidades
+import radio as sonido
 import rapidas
 from rivales import clave_de
+import simbolos
 import simhub
 import spotter
 import tablero
@@ -464,6 +466,8 @@ def de_la_radio(datos):
     if isinstance(datos.get("ajuste"), dict):
         antes = (r.a["voz"]["spotter"], r.emisora())
         r.poner(datos["ajuste"])
+        if "epoca" in datos["ajuste"]:
+            spotter.cargar_copiloto()
         if r.emisora() != antes[1]:
             spotter.COPILOTO.poner({})   # sus notas ya están grabadas con el sonido de antes
         if (r.a["voz"]["spotter"], r.emisora()) != antes:
@@ -561,6 +565,12 @@ def del_copiloto(datos):
     if datos.get("probar_reaccion"):
         tipo = random.choice([t for t in spotter.emociones.FRASES if t != "pinchazo"])
         en_marcha(lambda: spotter.oir_reaccion(tipo))
+    if datos.get("cuenta"):
+        en_marcha(spotter.cuenta_atras)
+    if isinstance(datos.get("dictar"), bool):
+        en_marcha(lambda: spotter.poner_dictado(datos["dictar"]))
+    if isinstance(datos.get("simbolos"), dict):
+        c.poner_simbolos(datos["simbolos"])
     if isinstance(datos.get("editar"), dict):
         e = datos["editar"]
         c.editar(str(e.get("juego") or ""), str(e.get("nombre") or ""), e)
@@ -728,6 +738,7 @@ def resumen_simple():
     datos["ReglajePropuesto"] = (spotter.REGLAJE.propuesta or {}).get("detalle", "")
     datos.update(datos_de_carrera(plan))
     datos.update(esquema_para_simhub(time.monotonic()))
+    datos["RallyNota"], datos["RallyMetros"], datos["RallySimbolo"], datos["RallySiguiente"] = spotter.COPILOTO.proxima()
     datos["PaginaPedida"] = inmersion.pagina_pedida()
     datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
@@ -994,12 +1005,12 @@ def estado(pestana):
         r["caracter"] = spotter.CARACTER.a
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
-        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS)}
+        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS), "epoca": spotter.RADIO.a["epoca"], "epocas": sonido.EPOCAS}
     if pestana == "mesa":
         r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1]}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["rally"] = spotter.RALLY.perfil()
         r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
@@ -1027,7 +1038,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)

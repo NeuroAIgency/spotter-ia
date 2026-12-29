@@ -11,11 +11,14 @@ PAPELES = {"ingeniero": "Ingeniero", "spotter": "Spotter", "copiloto": "Copiloto
 LIMPIOS = ("spotter", "copiloto")          # a estos no se les mete ruido
 # Corte por abajo y por arriba en hercios, cuánto satura, cuánto ruido de fondo y qué clic hace al pulsar.
 EMISORAS = {"moderna": ("Digital, de GT y prototipos", 250, 4200, 1.2, 0.0025, "digital"), "formula": ("De monoplaza, apretada y nerviosa", 420, 3400, 3.2, 0.004, "digital"),
-            "clasica": ("Antigua, de los 80 y 90", 500, 2700, 4.5, 0.011, "soplido"), "interfono": ("Intercomunicador de rally", 200, 5200, 1.8, 0.0045, "nada")}
+            "clasica": ("Antigua, de los 80 y 90", 500, 2700, 4.5, 0.011, "soplido"), "interfono": ("Intercomunicador de rally", 200, 5200, 1.8, 0.0045, "nada"),
+            "rally80": ("Rally de los 80", 480, 2500, 5.0, 0.013, "nada"), "rally90": ("Rally de los 90", 380, 3200, 3.6, 0.009, "nada"), "rally00": ("Rally de los 2000", 280, 4200, 2.4, 0.006, "nada")}
+EPOCAS = {"actual": "La de ahora", "80": "Años 80", "90": "Años 90", "2000": "Años 2000"}
+DE_EPOCA = {"80": "rally80", "90": "rally90", "2000": "rally00"}
 CUANTAS = {"nunca": 0.0, "pocas": 0.07, "bastantes": 0.22}   # en cuántas frases
 MONOPLAZAS = re.compile(r"formula|\bf[1-4]\b|\bf\d{4}|indy|super ?formula|\bsf\d{2}|\brss.?f|lotus.?(49|72|98)|\bfw\d{2}|tatuus|dallara.?(ir|f3)|open.?wheel", re.I)
 CARACTERES = {"serio": "Serio, de reglamento", "seco": "Seco y con pocas palabras", "cercano": "Cercano"}
-DE_SERIE = {"volumen": dict.fromkeys(PAPELES, 100), "lado": {**dict.fromkeys(PAPELES, 0)}, "voz": {k: "" for k in PAPELES if k not in ("ingeniero", "copiloto")}, "aparato": dict.fromkeys(PAPELES, ""), "efectos": 60, "emisora": "auto",
+DE_SERIE = {"volumen": dict.fromkeys(PAPELES, 100), "lado": {**dict.fromkeys(PAPELES, 0)}, "voz": {k: "" for k in PAPELES if k not in ("ingeniero", "copiloto")}, "aparato": dict.fromkeys(PAPELES, ""), "efectos": 60, "emisora": "auto", "epoca": "actual",
             "interferencias": "pocas", "clic": True, "mono": False, "comisario": True, "caracter": "serio", "detalles": True, "celebrar": True, "cumple": ""}
 
 
@@ -38,7 +41,7 @@ class Radio:
                     self.a[k][papel] = x[:120]
         if isinstance(d.get("efectos"), (int, float)) and not isinstance(d["efectos"], bool):
             self.a["efectos"] = int(min(100, max(0, d["efectos"])))
-        for k, posibles in (("emisora", ("auto", *EMISORAS)), ("interferencias", CUANTAS), ("caracter", CARACTERES)):
+        for k, posibles in (("emisora", ("auto", *EMISORAS)), ("epoca", EPOCAS), ("interferencias", CUANTAS), ("caracter", CARACTERES)):
             if d.get(k) in posibles:
                 self.a[k] = d[k]
         for k in ("clic", "mono", "comisario", "detalles", "celebrar"):
@@ -52,7 +55,7 @@ class Radio:
         ajustes.guardar_json(self.archivo, self.a)
 
     def estado(self):
-        return {**self.a, "papeles": PAPELES, "emisoras": {k: v[0] for k, v in EMISORAS.items()}, "caracteres": CARACTERES, "suena": self.emisora()}
+        return {**self.a, "papeles": PAPELES, "emisoras": {k: v[0] for k, v in EMISORAS.items()}, "caracteres": CARACTERES, "epocas": EPOCAS, "suena": self.emisora()}
 
     def seguir(self, coche, rally):
         self.coche, self.rally = coche or self.coche, rally
@@ -61,7 +64,7 @@ class Radio:
         """La elegida o, en automático, la que pega con lo que se está corriendo."""
         if self.a["emisora"] != "auto":
             return self.a["emisora"]
-        return "interfono" if self.rally else "formula" if MONOPLAZAS.search(self.coche) else "moderna"
+        return DE_EPOCA.get(self.a["epoca"], "interfono") if self.rally else "formula" if MONOPLAZAS.search(self.coche) else "moderna"
 
     # --- lo que le hace la emisora a la voz -----------------------------------------------
     def filtrar(self, audio, frecuencia):

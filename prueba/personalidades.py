@@ -23,6 +23,11 @@ COPILOTOS = {
     "Eufórico": "Eres copiloto de rally y lo vives todo a gritos. Cada salto te parece el mejor de la historia y animas aunque vayamos por la cuneta.",
     "Formal": "Eres copiloto de rally, muy profesional. Reaccionas con calma, primero preguntas si estamos bien y enseguida vuelves al trabajo.",
 }
+# Rally clásico: cómo se hablaba y qué se sabía entonces.
+EPOCAS = {
+    "80": " Estás en un rally de los años 80, con coches salvajes y sin apenas seguridad: público en la carretera, notas a mano y ni un dato en directo. Habla como entonces, sin nombrar nada moderno.",
+    "90": " Estás en un rally de los años 90, con los coches de tracción total que se conducían a mano y notas en cuaderno. Habla como entonces, sin nombrar nada moderno.",
+    "2000": " Estás en un rally de principios de los 2000, muy profesional, con notas afinadas y cada segundo contado. Habla como entonces."}
 POR_DEFECTO = PRESETS["Paco, el colega"]
 
 # Textos de versiones anteriores que quedaron guardados: se cambian por los nuevos.

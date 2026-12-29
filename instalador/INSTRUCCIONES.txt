@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.35beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.36beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -324,10 +324,26 @@ COPILOTO DE RALLY (pestaña Copiloto)
    Cada nota se puede corregir, quitar u oír, y puedes añadir las que quieras diciendo el kilómetro. Lo que cambies no se pisa.
    Hace falta que el juego diga por dónde vas. No sabe lo que tú no has visto: rocas, cortes prohibidos o cambios de asfalto, añádelos tú.
 
+   DICTAR LAS NOTAS: pulsa "Empezar a dictar" (o di "vamos a dictar las notas"), haz el tramo despacio y, donde empiece cada curva,
+   pulsa el botón de hablar y dila: "derecha 3, cierra", "ojo, piedras". La apunta en ese punto y te la repite. "Borra la última" la
+   quita y "termina las notas" acaba. Sirve también para un tramo que nunca has hecho. Las curvas se guardan como curvas si ya le
+   has dicho cuál es la derecha en ese juego; si no, se quedan con tus palabras.
+   LA SALIDA: en la línea repasa contigo lo que hay que hacer y canta la cuenta atrás. En Richard Burns Rally y gRally va con el
+   semáforo del juego. Los demás no la dan: pulsa "Cuenta atrás", ponle un botón del volante o di "hazme la cuenta atrás".
+   En la meta te dice cómo fue el arranque, si fue el mejor con ese coche o si tardaste en moverte.
+   EN MARCHA avisa si enlazas 5, 10, 15 o 25 curvas igual o mejor que en tu mejor pasada, si vas demasiado al límite para un tramo
+   largo y si los golpes que llevas pueden acabar en pinchazo. Tras un salto distingue si has caído limpio, muy fuerte o torcido.
+   FALLOS: si lo activas, se equivoca una o dos veces por tramo y se corrige en la misma frase, con tiempo de sobra.
+   MODO COMPETICIÓN: ni fallos ni comentarios. Solo notas, averías y los dos avisos de ruedas y ritmo.
+   ÉPOCA: años 80, 90 o 2000. Cambia el sonido del intercomunicador y su forma de hablar. En los 80 y 90 no hay tiempos a mitad de tramo.
+   SÍMBOLOS: cada tipo de curva y de peligro tiene el suyo, y puedes dibujarlos de nuevo. Salen en la lista y en el dashboard, con el
+   widget "Próxima nota de rally". Si cambias uno, vuelve a poner el dashboard.
+
 PERFIL DE RALLY (pestaña Piloto) Y ACADEMIA (pestaña Copiloto)
    El perfil sale solo con tus pasadas: horquillas, curvas lentas, medias y rápidas, frenada, decisión, control y saltos, y qué tal
-   vas en asfalto, tierra y nieve. Te compara contigo, porque los juegos no dan los tiempos de los demás. Las curvas necesitan que
+   vas en asfalto, tierra, barro, nieve y hielo. Te compara contigo, porque los juegos no dan los tiempos de los demás. Las curvas necesitan que
    repitas un tramo con el mismo coche. La superficie la supone por lo que agarra el coche: corrígela si se equivoca.
+   "Cruzarlo o no" compara la misma curva hecha recta y de lado, y te dice cuál te sale más rápida. Necesita unas cuantas pasadas.
    En la academia hay diez ejercicios con hasta tres estrellas cada uno. Elige uno, haz un tramo entero y en la meta te dice cuántas
    te llevas y qué hace falta para la siguiente. Si no lo puede medir en ese tramo, lo dice y el ejercicio sigue en marcha.
 
@@ -366,7 +382,7 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
       En el móvil o una tableta, con el mismo wifi: abre en su navegador la dirección que sale en la pestaña y búscalo en "Quick run".
    TUS PROPIAS PÁGINAS
    Pulsa "Página nueva" y elige con qué empiezas, o "Cambiar esta a mi gusto" en una de las de siempre: se hace una copia.
-   Hay 108 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
+   Hay 109 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
    Arrástralo para moverlo, tira de su esquina para cambiar el tamaño y quítalo con la equis. También con el teclado: flechas,
    mayúsculas con flechas y Supr. Caben ocho páginas tuyas con 24 widgets cada una. En "Páginas y su orden" eliges cuáles salen.
    Lo que cambias se guarda como borrador; en SimHub no se ve hasta que pulsas "Guardar los cambios".

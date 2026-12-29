@@ -71,7 +71,7 @@ SUCESOS = {
         "Último kilómetro. Tráelo entero.", "Queda un kilómetro. Sin regalar nada.")),
 }
 # Las reacciones: qué ha pasado lo dice emociones.py.
-SUCESOS.update({t: (3 if t in emociones.AVERIAS + ("golpe_tramo", "trompo") else 2, emociones.QUE_PASA[t], ("rueda",) if t == "pinchazo" else (), f[0]) for t, f in emociones.FRASES.items()})
+SUCESOS.update({t: (3 if t in emociones.AVERIAS + ("golpe_tramo", "trompo", "riesgo_pinchazo") else 2, emociones.QUE_PASA[t], emociones.HUECOS.get(t, ()), f[0]) for t, f in emociones.FRASES.items()})
 HUMOR = {"normal": "natural, como una persona que va sentada al lado", "gracioso": "con gracia y algo de guasa", "negro": "con humor negro sobre vosotros dos y el coche, sin insultar a nadie"}
 NIVELES = {"mudo": (99, 0), "callado": (3, 0), "normal": (1, 6), "charlatan": (1, 3)}  # prioridad mínima, parte cada N vueltas
 

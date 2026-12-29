@@ -41,6 +41,7 @@ import radio as sonido_de_radio
 import rally
 import rapidas
 import reglaje
+import ruta
 import simhub
 import tablero
 import tramo
@@ -90,6 +91,8 @@ PILOTO = piloto.Piloto(DATOS / "piloto.db")
 RALLY = rally.Rally(PILOTO._sql, PILOTO._cambiar)
 ENTRENADOR = threading.Event()
 ULTIMA_CURVA = {"texto": ""}
+RUTA, CUENTA = ruta.Ruta(), ruta.Cuenta()
+PULSADO = {"metros": 0.0}   # por dónde iba en el tramo al pulsar el botón de hablar: ahí va la nota que dicte
 REGLAJE = reglaje.Reglaje(DATOS / "reglaje.txt", DATOS / "assettocorsa.txt")
 PARADA = parada.Parada(REGLAJE, PILOTO, DATOS / "parada.txt")
 PERCANCE = percance.Percance()
@@ -367,8 +370,23 @@ class Avisos:
     def seguir_reacciones(self, lector):
         for s in EMOCIONES.mirar(lector, time.monotonic()):
             CARACTER.pasa(s["tipo"], time.monotonic())
-            if not SILENCIO.is_set() and nivel_comentarios() != "mudo":
+            if not SILENCIO.is_set() and nivel_comentarios() != "mudo" and (not COPILOTO.ajuste["competicion"] or not lector.rally or s["tipo"] in emociones.EN_COMPETICION):
                 reaccionar(s["tipo"], s["datos"], lector)
+        if lector.rally:
+            self.seguir_ruta(lector, time.monotonic())
+
+    def seguir_ruta(self, lector, ahora):
+        """La salida, las curvas enlazadas, ir demasiado al límite y lo que sufren las ruedas."""
+        t, n = lector.tramo, lector.datos["NewData"]
+        curvas = [(x["m"], x["fin"]) for x in COPILOTO.ficha["notas"] if x.get("lado")] if COPILOTO.ficha else []
+        for s in RUTA.seguir(t, n, curvas, EMOCIONES.angulo, EMOCIONES.nuevos, ahora):
+            CARACTER.pasa(s["tipo"], ahora)
+            if SILENCIO.is_set() or nivel_comentarios() == "mudo" or COPILOTO.dictando or EMOCIONES.cuanto == "nada" or COPILOTO.ajuste["competicion"] and s["tipo"] not in emociones.EN_COMPETICION:
+                continue
+            reaccionar(s["tipo"], s["datos"], lector)
+        toca = CUENTA.mirar(lector.cuenta_atras) if t.fase == "espera" else None
+        if toca is not None and COPILOTO.ajuste["salida"] and COPILOTO.ajuste["activo"] and not SILENCIO.is_set():
+            en_segundo_plano(cantar_numero, toca)
 
     def seguir_conduccion(self, lector):
         vuelta = CONDUCCION.muestra(lector, time.monotonic())
@@ -420,9 +438,12 @@ class Avisos:
         elif t.fase == "espera" and COPILOTO.ficha is None and COPILOTO.clave and getattr(CONDUCCION.mejor, "crudo", None) is not None:
             COPILOTO.aprender(*COPILOTO.clave, CONDUCCION.mejor, t.largo)   # de una pasada de otro día
         ejercicio = ""
+        if "llegada" in t.sucesos:
+            en_segundo_plano(preparar_salida, t.intento)
+        arranque = RUTA.de_la_salida(RALLY.arranque(*t.clave[:2])) if "meta" in t.sucesos and t.clave else ""
         if pasada and getattr(pasada, "crudo", None) is not None and t.largo:
             cuenta = EMOCIONES.cuenta + collections.Counter({"golpe_tramo": t.recolocado})   # que lo pongan otra vez en la carretera también cuenta
-            ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado)
+            ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado, EMOCIONES.angulos, RUTA.salida.get("cien"))
         if pasada and COPILOTO.clave:
             nuevo = COPILOTO.ficha is None
             if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos) and nuevo and COPILOTO.ajuste["activo"]:
@@ -440,12 +461,14 @@ class Avisos:
                 COMENTARISTA.encolar(3, frase)
                 if ejercicio:
                     COMENTARISTA.encolar(3, ejercicio)
+                if arranque and nivel in ("normal", "charlatan"):
+                    COMENTARISTA.encolar(3, arranque)
                 # Sin una pasada mejor con la que comparar, el repaso serían frases vacías.
                 if pasada and nivel in ("normal", "charlatan") and any(p[1] > 0.15 for p in CONDUCCION.perdidas(pasada)):
                     # La foto se toma ahora: al volver al menú del juego los datos desaparecen.
                     en_segundo_plano(repaso_de_tramo, frase, datos_para_la_ia(), t.intento, actual.get("id"))
-            elif SILENCIO.is_set() or t.largo < 3000:
-                continue
+            elif SILENCIO.is_set() or t.largo < 3000 or RADIO.a["epoca"] in ("80", "90") or COPILOTO.dictando:
+                continue   # entonces, el tiempo se sabía en la meta
             elif suceso == "ultimo_km":
                 COMENTARISTA.anotar([{"tipo": "tramo_ultimo_km", "datos": {}}], nivel)
             elif isinstance(suceso, tuple) and (suceso[1] == 0.5 or nivel == "charlatan"):
@@ -606,11 +629,68 @@ def cargar_copiloto():
     """Solo gasta una consulta si de verdad corre rally: sin eso, le bastan las frases de serie."""
     FRASES_DEL_COPILOTO.humor = EMOCIONES.humor
     if RALLY.perfil()["pasadas"]:
-        FRASES_DEL_COPILOTO.cargar_banco(personalidades.COPILOTOS[EMOCIONES.personaje])
+        FRASES_DEL_COPILOTO.cargar_banco(personalidades.COPILOTOS[EMOCIONES.personaje] + personalidades.EPOCAS.get(RADIO.a["epoca"], ""))
+
+
+# --- la salida del tramo -------------------------------------------------------------------
+NUMEROS = {}   # las palabras de la cuenta atrás, ya grabadas: tienen que sonar en su segundo
+
+
+def numeros():
+    """Se graban con la voz que tenga puesta el copiloto. Si se cambia, otra vez."""
+    firma = COPILOTO._firma()
+    if NUMEROS.get("firma") != firma:
+        NUMEROS.clear()
+        NUMEROS.update({k: COPILOTO.voz(idioma.t(v)) for k, v in ruta.PALABRAS.items()}, firma=firma)
+    return NUMEROS
+
+
+def cantar_numero(cual):
+    """La cuenta atrás que da el juego: una palabra, sin esperar a nadie."""
+    if NUMEROS.get("firma") == COPILOTO._firma() and cual in NUMEROS:
+        cantar(*NUMEROS[cual], idioma.t(ruta.PALABRAS[cual]))
+
+
+def preparar_salida(intento):
+    """En la línea de salida: deja grabada la cuenta atrás y repasa lo que hay que hacer."""
+    if not COPILOTO.ajuste["salida"] or not COPILOTO.ajuste["activo"]:
+        return
+    numeros()
+    time.sleep(7)   # antes se presenta el tramo
+    if LECTOR.rally and LECTOR.tramo.fase == "espera" and LECTOR.tramo.intento == intento and not SILENCIO.is_set() and nivel_comentarios() != "mudo" and (LECTOR.cuenta_atras or 99) > 12:
+        texto = idioma.t(random.choice(ruta.PROCEDIMIENTO))
+        cantar(*COPILOTO.voz(texto), texto)
+
+
+def cuenta_atras():
+    """A mano, cuando la pide el piloto: diez segundos con el ambiente de una salida de verdad."""
+    onda, frecuencia = ruta.montar_salida(numeros())
+    decir_como("copiloto", ruta.LA_CUENTA, onda, frecuencia)
+
+
+def dictar(texto):
+    """Lo que ha dicho mientras reconoce el tramo. Se lo repite, para que sepa qué ha quedado."""
+    orden = ruta.orden_de_notas(texto)
+    if orden == "parar":
+        return poner_dictado(False)
+    if orden == "borrar":
+        dicho = "Borrada." if COPILOTO.borrar_ultima() else "No tengo ninguna que borrar."
+    elif LECTOR.tramo.fase != "marcha" or not LECTOR.tramo.medible:
+        dicho = "Para apuntar notas tienes que estar corriendo el tramo, y el juego tiene que decir por dónde vas."
+    else:
+        dicho = COPILOTO.dictar(LECTOR.tramo, PULSADO["metros"], texto) or "Esa no la he entendido. Repítemela."
+    dicho = idioma.t(dicho)
+    cantar(*COPILOTO.voz(dicho), dicho)
+
+
+def poner_dictado(si):
+    COPILOTO.dictando = bool(si)
+    dicho = idioma.t("Vale, tú dictas. Pulsa el botón de hablar justo donde empiece la curva, y dime la nota." if si else "Notas guardadas. La próxima vez te las canto.")
+    cantar(*COPILOTO.voz(dicho), dicho)
 
 
 def oir_reaccion(tipo):
-    texto = idioma.t(FRASES_DEL_COPILOTO.frase(tipo, {}))
+    texto = idioma.t(FRASES_DEL_COPILOTO.frase(tipo, dict.fromkeys(emociones.HUECOS.get(tipo, ()), "8")))
     cantar(*COPILOTO.voz(texto), voces.sin_gestos(texto))
 
 
@@ -629,7 +709,7 @@ def decir_como(papel, texto, onda=None, frecuencia=0):
         while HABLAR.is_set():
             time.sleep(0.05)
         esperar_calma(True)
-        print({"comisario": "Comisarios:", "equipo": "Equipo:"}.get(papel, papel), texto)
+        print({"comisario": "Comisarios:", "equipo": "Equipo:", "copiloto": "Copiloto:"}.get(papel, papel), texto)
         emitir(onda, frecuencia, cortar=HABLAR, voz=("ingeniero", texto), papel=papel)
 
 
@@ -976,6 +1056,13 @@ def nuevo_turno():
 
 def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
+    if COPILOTO.dictando and LECTOR.rally:
+        MENSAJE["pregunta"] = ""
+        return dictar(pregunta)
+    if idioma.codigo() == "es" and (LECTOR.rally or not LECTOR.jugando()) and ruta.quiere(pregunta):
+        apuntar("Piloto", pregunta)
+        MENSAJE["pregunta"] = ""
+        return cuenta_atras() if ruta.quiere(pregunta) == "cuenta" else poner_dictado(True)
     if HABLA_DE_PARADAS.search(pregunta):
         mostrar_paradas(30)
     tareas = inmersion.entender(pregunta, [p for p in paginas_del_tablero()]) if idioma.codigo() == "es" else None
@@ -1105,6 +1192,7 @@ def mostrar_paradas(segundos=20):
 def pulsar(accion):
     """Llega desde el volante, el teclado o los controles de SimHub. No debe tardar."""
     if accion == "hablar":
+        PULSADO["metros"] = LECTOR.tramo.metros
         CALLAR.set()
         HABLAR.set()
     elif accion == "volumen_mas":
@@ -1207,6 +1295,10 @@ def ejecutar(accion):
         REGLAJE.poner_modo(not REGLAJE.automatico)
         decir(None, "Vale, los cambios del coche los pongo yo." if REGLAJE.automatico
               else "Vale, yo te digo los cambios y los pones tú.", recordar=False)
+    elif accion == "cuenta":
+        cuenta_atras()
+    elif accion == "dictar":
+        poner_dictado(not COPILOTO.dictando)
     elif accion == "parte":
         en_segundo_plano(responder, None, "¿Cómo voy en el tramo?" if LECTOR.rally else "¿Cómo va la carrera y qué harías?")
     else:

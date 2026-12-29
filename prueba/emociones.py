@@ -12,7 +12,10 @@ G = 9.81
 CUANTO = {"nada": 0.0, "poco": 2.5, "normal": 1.0, "mucho": 0.5}   # por cuánto se multiplica la espera entre dos comentarios del mismo tipo
 HUMORES = ("normal", "gracioso", "negro")
 # Segundos entre dos del mismo tipo. Lo que se rompe se dice siempre, una vez.
-ESPERA = {"salto": 25, "saltazo": 12, "derrape": 45, "por_poco": 12, "trompo": 10, "toque": 12, "golpe_tramo": 8, "a_fondo": 60}
+ESPERA = {"salto": 25, "saltazo": 12, "derrape": 45, "por_poco": 12, "trompo": 10, "toque": 12, "golpe_tramo": 8, "a_fondo": 60, "caida_dura": 15, "caida_mala": 10, "racha": 5, "riesgo_pinchazo": 60, "agresivo": 60}
+EN_COMPETICION = ("motor_roto", "calado", "pinchazo", "temperatura", "sin_gasolina", "riesgo_pinchazo", "agresivo")
+CAIDA_DURA = 7.5   # metros por segundo que el suelo le quita de golpe al caer: como dejarlo caer desde casi tres metros
+HUECOS = {"pinchazo": ("rueda",), "racha": ("curvas",), "agresivo": ("quedan",)}
 AVERIAS = ("motor_roto", "calado", "pinchazo", "temperatura", "sin_gasolina")
 RUEDAS = {"FrontLeft": "delantera izquierda", "FrontRight": "delantera derecha", "RearLeft": "trasera izquierda", "RearRight": "trasera derecha"}
 
@@ -72,6 +75,8 @@ class Emociones:
 
     def reiniciar(self):
         self.previas = collections.deque(maxlen=40)   # dos segundos
+        self.angulo, self.angulos, self.nuevos = None, [], []   # cuánto va cruzado ahora, por metros del tramo, y lo que acaba de pasar, se comente o no
+        self._cae = None
         self.saltos = []                              # metros del tramo donde ha volado, para que el copiloto lo cante la próxima vez
         self._dicho, self._vuela, self._cruce, self._pie = {}, None, None, None
         self.cuenta, self._contado, self._aterrizo, self._golpe = collections.Counter(), {}, -1e9, None
@@ -91,6 +96,7 @@ class Emociones:
 
     def mirar(self, lector, ahora):
         """En cada lectura. Devuelve los sucesos nuevos, con el mismo formato que los de la carrera."""
+        self.nuevos, self.angulo = [], None
         g = lector.datos or {}
         n = g.get("NewData") or {}
         clave = (g.get("GameName"), g.get("SessionId"), lector.tramo.intento if lector.rally else None)
@@ -118,10 +124,16 @@ class Emociones:
             self.previas.append((ahora, sitio, v, reloj))
         r = []
         if lector.rally and nueva:
-            r += self._en_el_aire(ahora, v, lector) + self._de_lado(ahora, v, n) + self._golpes(ahora) + self._gas(ahora, v, n)
+            self._en_el_aire(ahora, v, lector)
+            r += self._de_lado(ahora, v, n) + self._golpes(ahora) + self._gas(ahora, v, n)
+            r += self._al_caer(ahora, r)
+            if self.angulo is not None:
+                self.angulos.append((lector.tramo.metros, self.angulo))
         r += self._averias(ahora, v, n, lector)
-        for s in r:
-            self._contar(s["tipo"], ahora)
+        self.nuevos = [s["tipo"] for s in r]
+        for tipo in self.nuevos:
+            if tipo not in ("salto", "saltazo", "caida_dura", "caida_mala"):   # el salto se cuenta al tocar el suelo
+                self._contar(tipo, ahora)
         return [s for s in r if self._toca(s["tipo"], ahora)]
 
     def _contar(self, tipo, ahora):
@@ -148,15 +160,38 @@ class Emociones:
             cae = self._curva(ultimas)
         if cae is not None and -13.5 < cae < -7.5:
             self._vuela = self._vuela or (ultimas[0][0] + ahora, lector.tramo.metros)
-            return []
+            return
         if not self._vuela:
-            return []
+            return
         (desde, metros), self._vuela = self._vuela, None
         dura = ahora - desde - 0.1
         if dura < 0.45 or dura > 4:
-            return []
+            return
         self.saltos.append(round(metros))
-        return [{"tipo": "saltazo" if dura >= 0.95 else "salto", "datos": {}}]
+        tipo = "saltazo" if dura >= 0.95 else "salto"
+        self._contar(tipo, ahora)
+        # Lo que baja justo antes de tocar: de las últimas alturas en el aire.
+        alturas = [(t, s[1]) for _, s, _, t in self.previas if s and ya - t <= 0.45]
+        baja = max(((a[1] - b[1]) / (b[0] - a[0]) for a, b in zip(alturas, alturas[1:]) if b[0] > a[0]), default=0.0)
+        self._cae = {"desde": ahora, "tipo": tipo, "baja": baja, "mal": False}
+
+    def _al_caer(self, ahora, sucesos):
+        """Un segundo después de tocar el suelo se sabe cómo ha caído: limpio, muy fuerte o sin control."""
+        c = self._cae
+        if not c:
+            return []
+        if any(s["tipo"] in ("trompo", "por_poco", "toque", "golpe_tramo") for s in sucesos) or self.angulo is not None and abs(self.angulo) > 25 or self._cruce:
+            c["mal"] = True
+        if ahora - c["desde"] < 0.9:
+            return []
+        self._cae = None
+        if c["mal"]:
+            return [{"tipo": "caida_mala", "datos": {}}]
+        # Después sigue la carretera, que puede ir cuesta abajo: lo que duele es lo que se frena de golpe.
+        ya = self.previas[-1][3]
+        despues = [(t, s[1]) for _, s, _, t in self.previas if s and ya - t <= 0.5]
+        sigue = (despues[0][1] - despues[-1][1]) / (despues[-1][0] - despues[0][0]) if len(despues) > 1 and despues[-1][0] > despues[0][0] else 0.0
+        return [{"tipo": "caida_dura" if c["baja"] - sigue > CAIDA_DURA else c["tipo"], "datos": {}}]
 
     @staticmethod
     def _curva(puntos):
@@ -194,7 +229,7 @@ class Emociones:
         lado = self.rumbo.cruzado(hacia, giro)
         if lado is None:
             return []
-        lado = abs(lado)
+        self.angulo = lado = abs(lado)
         if self._cruce is None:
             if lado > 30 and v > 40:
                 self._cruce = {"desde": ahora, "peor": lado, "lento": v}
@@ -278,6 +313,11 @@ class Emociones:
 FRASES = {
     "salto": (("¡Arriba! Bien caído.", "¡Hop! Con los cuatro abajo, sigue."), ("¡Yuju! Otra vez, otra vez.", "[risa] Eso no venía en el billete."), ("Mi estómago se ha quedado ahí atrás.",)),
     "saltazo": (("¡Madre mía, qué vuelo! ¿Todo bien?", "¡Uf! Ese ha sido largo. Endereza."), ("¡Señores pasajeros, abróchense los cinturones!", "[risa] He visto mi casa desde ahí arriba."), ("He visto la luz, y a mi abuela haciéndome señas.",)),
+    "caida_dura": (("¡Uf! Ahí hemos caído fuerte. Mira si va recto.", "¡Ay! Esa ha dolido. Más despacio en la próxima."), ("[aire] Creo que he perdido un empaste.", "[risa] Los amortiguadores mandan recuerdos."), ("Mi columna acaba de presentar la dimisión.",)),
+    "caida_mala": (("¡Sujétalo! Caímos torcidos. Ruedas rectas antes de tocar suelo.", "Mal caído. Endereza antes de saltar."), ("[aire] ¡Eso no es aterrizar, eso es caerse!", "El plan era caer con las cuatro."), ("He rezado en tres idiomas ahí arriba.",)),
+    "racha": (("¡{curvas} curvas seguidas clavadas! Sigue así.", "Llevas {curvas} curvas perfectas. Qué ritmo."), ("¡{curvas} seguidas! ¿Quién eres tú y qué has hecho con mi piloto?", "[risa] {curvas} curvas bordadas. Casi puedo soltar el asidero."), ("{curvas} curvas perfectas. Ya puedo morirme tranquilo. Pero hoy no.",)),
+    "riesgo_pinchazo": (("Llevamos unos cuantos golpes. Esas ruedas han sufrido: evita piedras y bordillos.", "Cuidado con las ruedas, que van tocadas de tanto golpe."), ("Las ruedas y yo te pedimos un poco de cariño.",), ("Si pinchamos, a mí no me mires. Bueno, sí, que tendré que cambiarla yo.",)),
+    "agresivo": (("Quedan {quedan} y vas muy al límite. Guarda algo de coche.", "Afloja un punto: quedan {quedan} y así no llegan las gomas."), ("Quedan {quedan}. A este paso llegamos sin gomas y sin copiloto.",), ("Quedan {quedan}. Yo quería llegar vivo, por variar.",)),
     "derrape": (("¡Eso es, bien cruzado!", "Bonito. Y ahora, recto."), ("[risa] ¡Qué arte, por favor!", "Yo miro por la ventanilla y veo la carretera. Todo normal."), ("Si tenemos que matarnos, que sea así de bonito.",)),
     "por_poco": (("[aire] Uf, menos mal. Ha faltado poco.", "¡La has salvado! No sé cómo, pero la has salvado."), ("[suspiro] Menos mal. Ya estaba soltando el cuaderno.", "[risa] Eso lo tenías controlado, ¿verdad?"), ("Ya tenía elegida la foto para la esquela.", "[aire] He notado cómo se me caía el pelo.")),
     "trompo": (("Tranquilo, que no pasa nada. Dale la vuelta y seguimos.", "Trompo. Respira, primera y otra vez a lo nuestro."), ("[risa] Bonito paisaje, por los dos lados.", "Si querías volver a casa, haberlo dicho."), ("Pues ya que miramos para atrás, me despido del podio.",)),
@@ -290,7 +330,7 @@ FRASES = {
     "temperatura": (("El motor se está calentando mucho. Levanta un poco si puedes.", "Ojo con la temperatura del agua. Dale aire."), ("Esto echa más humo que una barbacoa. Afloja.",), ("O aflojas, o lo que hacemos es una cremación.",)),
     "sin_gasolina": (("Nos hemos quedado sin gasolina.", "Depósito vacío. Hasta aquí hemos llegado."), ("[suspiro] Gasolina. Se nos ha olvidado la gasolina.",), ("Muertos de sed a mitad de camino. Poético.",)),
 }
-QUE_PASA = {"salto": "Rally: el coche ha saltado y ha caído bien", "saltazo": "Rally: el coche ha dado un salto enorme", "derrape": "Rally: el piloto ha hecho un derrape largo y controlado", "por_poco": "Rally: ha estado a punto de hacer un trompo y lo ha salvado",
+QUE_PASA = {"salto": "Rally: el coche ha saltado y ha caído bien", "saltazo": "Rally: el coche ha dado un salto enorme", "caida_dura": "Rally: tras un salto el coche ha caído muy fuerte", "caida_mala": "Rally: tras un salto ha caído torcido y casi pierde el control", "racha": "Rally: ha enlazado varias curvas seguidas igual o mejor que en su mejor pasada", "riesgo_pinchazo": "Rally: con los golpes que lleva hay riesgo de pinchar. Es un aviso, aún no ha pinchado", "agresivo": "Rally: va demasiado al límite para lo largo que es el tramo", "derrape": "Rally: el piloto ha hecho un derrape largo y controlado", "por_poco": "Rally: ha estado a punto de hacer un trompo y lo ha salvado",
             "trompo": "Rally: ha hecho un trompo", "toque": "Rally: ha tocado algo, un golpe pequeño", "golpe_tramo": "Rally: un golpe fuerte contra algo. Pregunta por él", "a_fondo": "Rally: lleva varios segundos a fondo y toca animarle", "motor_roto": "El motor se ha roto y no puede seguir",
             "calado": "El motor se ha calado y hay que arrancarlo", "pinchazo": "Ha pinchado una rueda", "temperatura": "El motor se está calentando demasiado", "sin_gasolina": "Se ha quedado sin gasolina"}
 

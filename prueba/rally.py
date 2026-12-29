@@ -7,6 +7,7 @@ import time
 
 import numpy as np
 
+import ruta
 from piloto import limitar
 
 TIPOS = {"horquillas": (0, 1), "lentas": (2, 3), "medias": (4,), "rapidas": (5, 6)}
@@ -20,7 +21,7 @@ FACETAS = {
     "control": ("Control", "Golpes, trompos y sustos por cada 10 kilómetros."),
     "saltos": ("Saltos", "Cuántos saltos acabas sin golpe, trompo ni susto en los cuatro segundos siguientes."),
 }
-SUPERFICIES = {"asfalto": "Asfalto", "tierra": "Tierra", "nieve": "Nieve o hielo"}
+SUPERFICIES = {"asfalto": "Asfalto", "tierra": "Tierra", "barro": "Barro", "nieve": "Nieve", "hielo": "Hielo"}
 PESOS = {"toque": 1, "por_poco": 1, "golpe_tramo": 3, "trompo": 4}
 RECIENTES = 24          # pasadas que cuentan para el perfil
 GRUPO = "juego=? AND coche=? AND tramo=?"
@@ -45,11 +46,12 @@ def coma(x, n=1):
     return f"{x:.{n}f}".replace(".", ",")
 
 
-def analizar(vuelta, largo, sitios, cuenta=None):
-    """Lo que se guarda de una pasada. sitios: las curvas del tramo, siempre las mismas para poder comparar."""
+def analizar(vuelta, largo, sitios, cuenta=None, angulos=()):
+    """Lo que se guarda de una pasada. angulos: (metros, cuánto iba cruzado). sitios: las curvas del tramo, siempre las mismas para poder comparar."""
     c = vuelta.crudo
     m, t, v, gas, freno = c["pos"] * largo, c["t"], c["v"], c["gas"], c["freno"]
     r, moviendo = [], v > 30
+    por_metros = np.array(angulos, dtype=float) if len(angulos) > 50 else None
     for i, s in enumerate(sitios):
         antes = sitios[i - 1]["fin"] if i else 0
         a, b = max(antes, s["m"] - 50), min(largo, s["fin"] + 40)
@@ -60,19 +62,29 @@ def analizar(vuelta, largo, sitios, cuenta=None):
         frena = np.flatnonzero((m > max(antes, s["m"] - 180)) & (m <= m[lento]) & (freno > 15))
         pisa = np.flatnonzero((m >= m[lento]) & (m <= s["fin"] + 120) & (gas > 80))
         r.append([i, round(float(np.interp(b, m, t) - np.interp(a, m, t)), 3), round(float(m[frena[0]]), 1) if len(frena) else None,
-                  round(float(t[pisa[0]] - t[lento]), 2) if len(pisa) and s["grado"] <= 4 else None, round(float(v[lento]), 1)])
+                  round(float(t[pisa[0]] - t[lento]), 2) if len(pisa) and s["grado"] <= 4 else None, round(float(v[lento]), 1),
+                  _cruzado(por_metros, s["m"] - 20, s["fin"] + 15)])
     cuenta = cuenta or {}
     return {"t": round(float(vuelta.tiempo), 3), "km": round(largo / 1000, 2), "c": r, "vacio": round(100 * float(np.mean((gas[moviendo] < 5) & (freno[moviendo] < 5))), 1) if moviendo.any() else None,
             "sucesos": {k: int(cuenta.get(k, 0)) for k in (*PESOS, "saltos", "malos")}}
 
 
+def _cruzado(angulos, desde, hasta):
+    """Lo más cruzado que ha ido en una curva, sin contar un pico suelto."""
+    if angulos is None:
+        return None
+    suyos = angulos[(angulos[:, 0] >= desde) & (angulos[:, 0] <= hasta), 1]
+    return round(float(np.percentile(suyos, 85))) if len(suyos) >= 4 else None
+
+
 def superficie_probable(datos, sitios):
-    """Por lo que agarra el coche en las curvas: en asfalto pasa de 0,9 g, en tierra ronda 0,7 y en nieve no llega a 0,5. Es una suposición y el piloto la puede cambiar."""
+    """Por lo que agarra el coche en las curvas: en asfalto pasa de 0,9 g, en tierra ronda 0,7, con barro baja a 0,5, en nieve a 0,4 y en hielo no llega a 0,28.
+    Es una suposición: entre dos vecinas se puede equivocar, y el piloto la puede cambiar."""
     g = [(x[4] / 3.6) ** 2 / max(6, sitios[x[0]]["radio"]) / 9.81 for x in datos["c"] if 1 <= sitios[x[0]]["grado"] <= 5]
     if len(g) < 4:
         return None
     g = float(np.percentile(g, 70))
-    return "asfalto" if g > 0.9 else "tierra" if g > 0.48 else "nieve"
+    return "asfalto" if g > 0.9 else "tierra" if g > 0.56 else "barro" if g > 0.47 else "nieve" if g > 0.28 else "hielo"
 
 
 class Rally:
@@ -91,7 +103,7 @@ class Rally:
     def _pasadas(self, clave, cuantas=40):
         return [json.loads(f["datos"]) for f in self.sql(f"SELECT datos FROM rally_pasadas WHERE {GRUPO} ORDER BY id DESC LIMIT ?", *clave, cuantas)]
 
-    def apuntar(self, clave, vuelta, largo, notas, cuenta, sin_copiloto=False):
+    def apuntar(self, clave, vuelta, largo, notas, cuenta, sin_copiloto=False, angulos=(), cien=None):
         """clave: juego, coche y tramo. notas: las curvas sacadas de esta pasada. Devuelve lo que hay que decir del ejercicio, si había uno."""
         self._cache = None
         juego, coche, tramo = clave
@@ -101,13 +113,20 @@ class Rally:
             if len(sitios) < 3:
                 return self._sin_medir("En este tramo no encuentro curvas para medir.")
             self.cambiar("INSERT OR REPLACE INTO rally_tramos VALUES (?,?,?,NULL,0)", juego, tramo, json.dumps(sitios))
-        previas, datos = self._pasadas(clave), analizar(vuelta, largo, sitios, cuenta)
+        previas, datos = self._pasadas(clave), analizar(vuelta, largo, sitios, cuenta, angulos)
+        if cien:
+            datos["cien"] = round(cien, 2)
         if not elegida:
             supuesta = superficie_probable(datos, sitios)
             if supuesta and (superficie is None or not previas):
                 self.cambiar("UPDATE rally_tramos SET superficie=? WHERE juego=? AND tramo=?", supuesta, juego, tramo)
         self.cambiar("INSERT INTO rally_pasadas (hora, juego, coche, tramo, datos) VALUES (?,?,?,?,?)", time.time(), juego, coche, tramo, json.dumps(datos, separators=(",", ":")))
         return self._acabar(clave, datos, previas, sitios, sin_copiloto)
+
+    def arranque(self, juego, coche):
+        """Su mejor 0 a 100 desde la salida con ese coche, o None."""
+        suyos = [json.loads(f["datos"]).get("cien") for f in self.sql("SELECT datos FROM rally_pasadas WHERE juego=? AND coche=? ORDER BY id DESC LIMIT 60", juego, coche)]
+        return min((c for c in suyos if c), default=None)
 
     def elegir_superficie(self, juego, tramo, cual):
         if cual in SUPERFICIES:
@@ -174,6 +193,20 @@ class Rally:
         dados = sum(s.get("saltos", 0) for s in saltos)
         if dados >= 5:
             notas["saltos"].append((100 * (dados - sum(s.get("malos", 0) for s in saltos)) / dados, 1.0))
+        # Cruzado o recto: por tipo de curva, lo que le sale más rápido. Solo cuenta la misma curva hecha de las dos maneras.
+        estilos = {}
+        for sitios, _, todas, _ in grupos.values():
+            for tipo, d in ruta.comparar_estilos(todas, sitios, TIPOS).items():
+                for estilo, (suma, n) in d.items():
+                    a = estilos.setdefault(tipo, {}).setdefault(estilo, [0.0, 0])
+                    a[0], a[1] = a[0] + suma, a[1] + n
+        derrapes = []
+        for tipo, d in estilos.items():
+            validos = {k: s / n for k, (s, n) in d.items() if n >= 2}
+            if len(validos) >= 2:
+                mejor = min(validos, key=validos.get)
+                gana = min(v for k, v in validos.items() if k != mejor) - validos[mejor]
+                derrapes.append({"id": tipo, "nombre": FACETAS[tipo][0], "mejor": ruta.ESTILOS[mejor], "gana": round(gana, 2), "curvas": d[mejor][1]})
         media = lambda l: round(sum(n * p for n, p in l) / sum(p for _, p in l)) if l and sum(p for _, p in l) else None
         facetas = [{"id": k, "nombre": n, "que_es": q, "nota": media(notas[k]), "antes": None} for k, (n, q) in FACETAS.items()]
         con = [f for f in facetas if f["nota"] is not None]
@@ -181,11 +214,12 @@ class Rally:
         return {"pasadas": len(filas), "kilometros": round(kilometros, 1), "facetas": facetas, "nota": round(statistics.mean(f["nota"] for f in con)) if len(con) >= 3 else None,
                 "fuerte": max(con, key=lambda f: f["nota"])["nombre"] if len(con) >= 3 else None, "debil": min(con, key=lambda f: f["nota"])["id"] if len(con) >= 3 else None,
                 "superficies": [{"id": k, "nombre": n, "km": round(por_superficie[k]["km"], 1), "nota": media(por_superficie[k]["notas"])} for k, n in SUPERFICIES.items() if k in por_superficie],
-                "tramos": [{**dict(t), "elegida": bool(t["elegida"])} for t in tramos], "todas_las_superficies": SUPERFICIES}
+                "tramos": [{**dict(t), "elegida": bool(t["elegida"])} for t in tramos], "todas_las_superficies": SUPERFICIES, "derrapes": derrapes}
 
     def para_la_ia(self):
         p = self.perfil()
         return {"kilometros_de_rally": p["kilometros"], "notas_de_rally": {f["nombre"]: f["nota"] for f in p["facetas"] if f["nota"] is not None},
+                "como_le_sale_mejor_cada_curva": [f"{d['nombre']}: {d['mejor'].lower()}, {coma(d['gana'], 2)} segundos por curva" for d in p["derrapes"] if d["gana"] >= 0.05],
                 "por_superficie": {s["nombre"]: s["nota"] for s in p["superficies"] if s["nota"] is not None}} if p["pasadas"] else {}
 
     # --- la academia ----------------------------------------------------------------------

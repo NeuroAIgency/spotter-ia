@@ -7,6 +7,8 @@ import re
 import urllib.error
 import urllib.request
 
+import simbolos
+
 VERSION = 1
 SERVICIO = "https://spotter-ia-compartir.ivanpn98.workers.dev"
 MAXIMO = 60_000
@@ -31,11 +33,13 @@ def _notas(d):
         x, texto = {"m": round(n["m"]), "fin": round(n["fin"])}, limpio(n.get("texto"), 80)
         if texto:
             x["texto"] = texto
+        if n.get("simbolo") in simbolos.TIPOS:
+            x["simbolo"] = n["simbolo"]
         if n.get("salto") is True:
             x["salto"] = True
         if n.get("lado") in (1, -1) and type(n.get("grado")) is int and 0 <= n["grado"] <= 6:
             x.update(lado=n["lado"], grado=n["grado"], **{k: True for k in DETALLES if n.get(k) is True})
-        if len(x) == 2:
+        if len(x) == 2 + ("simbolo" in x):
             raise ValueError("Esas notas no valen.")
         r.append(x)
     return {"largo": round(d["largo"]), "giro": d["giro"] if d.get("giro") in (1, -1) else None, "notas": sorted(r, key=lambda n: n["m"])}

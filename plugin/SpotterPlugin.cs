@@ -45,12 +45,12 @@ namespace SpotterIA
             this.AttachDelegate("Volumen", () => Motor.Numero("Volumen"));
             this.AttachDelegate("Record", () => Motor.Dato("Record"));
             this.AttachDelegate("ParadaPuesta", () => Motor.Dato("ParadaPuesta"));
-            foreach (string dato in new[] { "ReglajePropuesto", "Plan", "Curva", "DondePierdes", "Plan1", "Plan2", "Plan3", "Plan4" })
+            foreach (string dato in new[] { "ReglajePropuesto", "Plan", "Curva", "DondePierdes", "Plan1", "Plan2", "Plan3", "Plan4", "RallyNota", "RallySimbolo", "RallySiguiente" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Dato(cual));
             }
-            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica", "EsquemaAqui", "EsquemaALaVista", "PaginaPedida" })
+            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica", "EsquemaAqui", "EsquemaALaVista", "PaginaPedida", "RallyMetros" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Numero(cual));
@@ -84,6 +84,8 @@ namespace SpotterIA
             Accion("QuienPreparaLaParada", "parada_modo");
             Accion("Entrenador", "entrenador");
             Accion("DondePierdoTiempo", "conduccion");
+            Accion("CuentaAtras", "cuenta");
+            Accion("DictarNotas", "dictar");
             Accion("QueLeToco", "setup");
             Accion("CrearReglaje", "setup_crear");
             Accion("AplicarReglaje", "setup_aplicar");
