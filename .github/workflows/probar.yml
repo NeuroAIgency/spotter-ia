@@ -62,7 +62,7 @@ jobs:
           $lm = Join-Path (Split-Path $pp) 'Le Mans Ultimate.exe'; Copy-Item $pp $lm
           Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 45
           Start-Process $lm 'juego_lmu.py' -WorkingDirectory (Get-Location) -RedirectStandardOutput lmu.txt -RedirectStandardError lmu2.txt; Start-Sleep 5
-          & $py lmu_real.py; Get-Content lmu.txt, lmu2.txt
+          & $py lmu_real.py; Get-Content lmu.txt, lmu2.txt; Get-Process | Where-Object { $_.ProcessName -match 'mans' } | ForEach-Object { "Spotter lmu proceso $($_.ProcessName)" }; Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'rfactor|LMU|Mans|shared' | Select-Object -Last 25 | ForEach-Object { "Spotter lmu log $_" }
           python -c "import pyautogui as p; p.FAILSAFE=False; p.screenshot(r'C:\fotos\lmu.png')"
           Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'Spotter|Prueba|djson|ERROR|xception|formula|expression' | Select-Object -Last 90
       - uses: actions/upload-artifact@v4

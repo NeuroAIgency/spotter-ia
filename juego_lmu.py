@@ -47,7 +47,6 @@ if __name__ == "__main__":
     v.activeVehicles = 2; v.playerVehicleIdx = 0; v.playerHasVehicle = 1
     while time.time() - t0 < 110:
         vez += 1
-        for v_ in VIEJAS: v_[0:8] = vez.to_bytes(4, "little") * 2
         t = time.time() - t0; dist = 62.0 * t; vuelta = int(dist // LARGO); s.mCurrentET = t
         for k in (0, 1):
             x, y = v.telemInfo[k], d.scoring.vehScoringInfo[k]; x.mID = y.mID = 7 + k; nombre = ("Hidrx Racing 2025 #27:LM", "Otro Equipo 2025 #8:LM")[k]; pon(x.mVehicleName, nombre); pon(y.mVehicleName, nombre); pon(x.mTrackName, "Circuit de Barcelona"); pon(y.mDriverName, ("Hidrx", "Rival")[k]); pon(y.mVehicleClass, "GT3"); y.mIsPlayer = 1 - k; y.mPlace = 1 + k
@@ -57,4 +56,7 @@ if __name__ == "__main__":
             if t > 40 and not k: x.mDentSeverity[2] = 2; x.mWheel[1].mFlat = 1
             y.mNumPenalties = 1 if t > 50 and not k else 0; y.mBestLapTime = y.mLastLapTime = 80.6 if y.mTotalLaps else -1
             for w in range(4): r = x.mWheel[w]; r.mPressure = 180; r.mBrakeTemp = 673; r.mWear = .9; r.mTireLoad = 3500; r.mGripFract = .5; r.mTireCarcassTemperature = 353; r.mStaticUndeflectedRadius = 34; r.mRotation = -180; [r.mTemperature.__setitem__(i, 358) for i in range(3)]; [r.mTireInnerLayerTemperature.__setitem__(i, 356) for i in range(3)]
+        # La antigua lleva lo mismo: telemetría y clasificación con los mismos registros, cada una con su cabecera.
+        cab = vez.to_bytes(4, "little"); tel = cab * 2 + (0).to_bytes(4, "little") + (2).to_bytes(4, "little") + bytes(v.telemInfo[0]) + bytes(v.telemInfo[1]); sco = cab * 2 + (0).to_bytes(4, "little") + bytes(s)[:548] + bytes(d.scoring.vehScoringInfo[0]) + bytes(d.scoring.vehScoringInfo[1])
+        for v_, b_ in zip(VIEJAS, (tel, sco, cab * 2, cab * 2, b"", b"")): v_[0:len(b_)] = b_
         time.sleep(.01)
