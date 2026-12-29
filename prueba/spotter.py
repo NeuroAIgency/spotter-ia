@@ -1660,7 +1660,7 @@ def escuchar(oido, boca):
     if BOTONES.asignando:
         print(">>> PULSA AHORA el botón que quieras usar para hablar (volante o teclado).")
     else:
-        print("Listo. Para hablar, mantén", botones.describir(BOTONES.asignados["hablar"]))
+        print("Listo. Para hablar, mantén", BOTONES.texto("hablar"))
 
     while True:
         HABLAR.wait()

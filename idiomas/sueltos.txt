@@ -1685,3 +1685,64 @@ También se pinta su pareja, la marcada más suave.|Its match is painted too: th
 Elegir su pareja|Pick its match|Escolher o par|Choisir sa jumelle|Scegli il gemello|Gegenstück wählen
 Girar la copia|Rotate the copy|Girar a cópia|Tourner la copie|Ruota la copia|Kopie drehen
 Que vaya sola|Keep it separate|Deixar sozinha|La laisser seule|Lasciala da sola|Einzeln lassen
+Solo cambia esta. El fondo va quieto para no quitarle nada al juego.|Only this one changes. The background stays still so it takes nothing from the game.|Só muda esta. O fundo fica parado para não tirar nada ao jogo.|Seule celle-ci change. Le fond reste fixe pour ne rien enlever au jeu.|Cambia solo questa. Lo sfondo resta fermo per non togliere nulla al gioco.|Nur diese ändert sich. Der Hintergrund steht still, damit das Spiel nichts verliert.
+Poner así todas las páginas|Make every page like this|Pôr todas as páginas assim|Mettre toutes les pages ainsi|Metti così tutte le pagine|Alle Seiten so einstellen
+Quitar lo suyo|Clear its own settings|Tirar o que é só dela|Retirer ses réglages|Togli le sue modifiche|Eigenes entfernen
+Aspecto|Look|Aspeto|Apparence|Aspetto|Aussehen
+El dorsal y el nombre se cambian por separado. Elige cuál.|The number and the name are changed separately. Pick which.|O número e o nome mudam-se em separado. Escolhe qual.|Le numéro et le nom se changent séparément. Choisis lequel.|Il numero e il nome si cambiano separatamente. Scegli quale.|Startnummer und Name werden getrennt geändert. Wähle aus.
+Franja y sitio|Strip and position|Faixa e posição|Bande et position|Fascia e posizione|Streifen und Platz
+Medidas y colores|Size and colours|Medidas e cores|Tailles et couleurs|Misure e colori|Maße und Farben
+Volumen|Volume|Volume|Volume|Volume|Volumen
+Movimiento|Movement|Movimento|Mouvement|Movimento|Bewegung
+Fondo de la pantalla de espera|Idle screen background|Fundo do ecrã de espera|Fond de l'écran d'attente|Sfondo della schermata d'attesa|Hintergrund des Wartebildschirms
+Colores de las páginas|Page colours|Cores das páginas|Couleurs des pages|Colori delle pagine|Farben der Seiten
+Los de todas. Para cambiar una sola, ábrela en la vista previa.|For all of them. To change just one, open it in the preview.|As de todas. Para mudar só uma, abre-a na pré-visualização.|Pour toutes. Pour n'en changer qu'une, ouvre-la dans l'aperçu.|Di tutte. Per cambiarne una sola, aprila nell'anteprima.|Für alle. Um nur eine zu ändern, öffne sie in der Vorschau.
+Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Cada función admite hasta seis: por ejemplo, uno en cada volante. Si ese botón ya hace otra cosa, te aviso en rojo y decides tú. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.|Press Assign, then the button, dial, D-pad or key. Each function takes up to six: for example, one on each wheel. If that button already does something else, I'll warn you in red and you decide. For a dial, assign one direction to up and the other to down.|Carrega em Atribuir e depois no botão, seletor, cruzeta ou tecla. Cada função aceita até seis: por exemplo, um em cada volante. Se esse botão já faz outra coisa, aviso-te a vermelho e decides tu. Para um seletor, atribui um sentido a subir e o outro a baixar.|Appuie sur Attribuer puis sur le bouton, la molette, la croix ou la touche. Chaque fonction en accepte jusqu'à six : par exemple, un sur chaque volant. Si ce bouton fait déjà autre chose, je te préviens en rouge et tu décides. Pour une molette, attribue un sens à monter et l'autre à baisser.|Premi Assegna e poi il pulsante, la rotella, la croce o il tasto. Ogni funzione ne accetta fino a sei: per esempio, uno su ogni volante. Se quel pulsante fa già altro, ti avviso in rosso e decidi tu. Per una rotella, assegna un verso ad alzare e l'altro ad abbassare.|Drücke Zuweisen und dann Taste, Drehregler, Steuerkreuz oder Tastaturtaste. Jede Funktion nimmt bis zu sechs: zum Beispiel eine an jedem Lenkrad. Macht die Taste schon etwas anderes, warne ich dich in Rot und du entscheidest. Bei einem Drehregler weist du eine Richtung lauter und die andere leiser zu.
+El {0} ya lo usa «{1}».|{0} is already used by “{1}”.|{0} já é usado por «{1}».|{0} est déjà utilisé par « {1} ».|{0} è già usato da «{1}».|{0} wird schon von „{1}“ benutzt.
+Ya lo usa «{0}».|Already used by “{0}”.|Já é usado por «{0}».|Déjà utilisé par « {0} ».|Già usato da «{0}».|Wird schon von „{0}“ benutzt.
+Usarlo aquí|Use it here|Usá-lo aqui|L'utiliser ici|Usalo qui|Hier benutzen
+Dejarlo como estaba|Leave it as it was|Deixar como estava|Laisser comme avant|Lascia com'era|So lassen, wie es war
+Añadir otro|Add another|Adicionar outro|En ajouter un|Aggiungi un altro|Weitere hinzufügen
+Cobre|Copper|Cobre|Cuivre|Rame|Kupfer
+Titanio quemado|Burnt titanium|Titânio queimado|Titane brûlé|Titanio brunito|Angelaufenes Titan
+Negro mate|Matte black|Preto mate|Noir mat|Nero opaco|Mattschwarz
+Óxido|Rust|Ferrugem|Rouille|Ruggine|Rost
+Madera|Wood|Madeira|Bois|Legno|Holz
+Escamas|Scales|Escamas|Écailles|Scaglie|Schuppen
+Rayos|Rays|Raios|Rayons|Raggi|Strahlen
+Circuito impreso|Circuit board|Placa de circuito|Circuit imprimé|Circuito stampato|Leiterplatte
+Tartán|Tartan|Tartã|Tartan|Tartan|Schottenkaro
+Curvas de nivel|Contour lines|Curvas de nível|Courbes de niveau|Curve di livello|Höhenlinien
+Lava|Lava|Lava|Lave|Lava|Lava
+Diamante|Diamond|Diamante|Diamant|Diamante|Diamant
+Aurora|Aurora|Aurora|Aurore|Aurora|Polarlicht
+Lluvia en el visor|Rain on the visor|Chuva na viseira|Pluie sur la visière|Pioggia sulla visiera|Regen auf dem Visier
+Seda|Silk|Seda|Soie|Seta|Seide
+Láseres|Lasers|Lasers|Lasers|Laser|Laser
+Ocaso retro|Retro sunset|Pôr do sol retro|Coucher de soleil rétro|Tramonto rétro|Retro-Sonnenuntergang
+Llamas|Flames|Chamas|Flammes|Fiamme|Flammen
+El de la textura|From the texture|O da textura|Celui de la texture|Quello della texture|Wie die Textur
+Mate|Matte|Mate|Mat|Opaco|Matt
+Satinado|Satin|Acetinado|Satiné|Satinato|Seidenmatt
+Espejo|Mirror|Espelho|Miroir|Specchio|Spiegel
+Con tus colores|With your colours|Com as tuas cores|Avec tes couleurs|Con i tuoi colori|In deinen Farben
+Oscura|Dark|Escura|Sombre|Scura|Dunkel
+Clara|Light|Clara|Claire|Chiara|Hell
+Llena de color|Full colour|Cheia de cor|Pleine couleur|Piena di colore|Ganz farbig
+Sin franja|No strip|Sem faixa|Sans bande|Senza fascia|Ohne Streifen
+Debajo del dorsal|Below the number|Por baixo do número|Sous le numéro|Sotto il numero|Unter der Nummer
+Encima del dorsal|Above the number|Por cima do número|Au-dessus du numéro|Sopra il numero|Über der Nummer
+Separación|Spacing|Espaçamento|Espacement|Spaziatura|Abstand
+Escala de la textura|Texture scale|Escala da textura|Échelle de la texture|Scala della texture|Texturgröße
+Canto redondo|Rounded edge|Aresta arredondada|Bord arrondi|Bordo arrotondato|Runde Kante
+Color de los lados|Side colour|Cor dos lados|Couleur des côtés|Colore dei lati|Farbe der Seiten
+Brillo|Brightness|Brilho|Luminosité|Luminosità|Helligkeit
+Sin imagen|No image|Sem imagem|Sans image|Senza immagine|Ohne Bild
+Luces|Lights|Luzes|Lumières|Luci|Lichter
+Texturas|Textures|Texturas|Textures|Texture|Texturen
+Oscurecer la imagen|Darken the image|Escurecer a imagem|Assombrir l'image|Scurisci l'immagine|Bild abdunkeln
+Cuánto tapan las cajas|How solid the boxes are|Opacidade das caixas|Opacité des cases|Opacità dei riquadri|Deckkraft der Kästen
+Hecho: todas las páginas llevan este fondo y estos colores.|Done: every page has this background and these colours.|Feito: todas as páginas têm este fundo e estas cores.|C'est fait : toutes les pages ont ce fond et ces couleurs.|Fatto: tutte le pagine hanno questo sfondo e questi colori.|Fertig: Alle Seiten haben diesen Hintergrund und diese Farben.
+Volver al general|Back to the general one|Voltar ao geral|Revenir au général|Torna a quello generale|Zurück zum allgemeinen
+Como las demás|Like the others|Como as outras|Comme les autres|Come le altre|Wie die anderen
+Fondo y colores de esta página|Background and colours of this page|Fundo e cores desta página|Fond et couleurs de cette page|Sfondo e colori di questa pagina|Hintergrund und Farben dieser Seite

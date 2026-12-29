@@ -425,7 +425,7 @@ def revision():
         fila(nombre, estado, "Windows no tiene ninguno conectado." if not s["lista"] else f"«{s['elegido']}» no está conectado. Mientras, uso el de Windows." if s["falta"]
              else s["elegido"] or "El que tenga puesto Windows.", "sonido" if estado != "bien" else None)
     hablar = spotter.BOTONES.asignados.get("hablar")
-    fila("Botón de hablar", "bien" if hablar else "aviso", botones.describir(hablar) if hablar else "Sin asignar aquí. Si lo tienes puesto en SimHub, está bien.",
+    fila("Botón de hablar", "bien" if hablar else "aviso", spotter.BOTONES.texto("hablar") if hablar else "Sin asignar aquí. Si lo tienes puesto en SimHub, está bien.",
          None if hablar else "botones")
     libre = shutil.disk_usage(spotter.DATOS).free / 1e9
     fila("Disco", "bien" if libre > 2 else "aviso", f"Quedan {libre:.0f} GB libres." if libre > 2 else f"Solo quedan {rapidas.coma(libre)} GB. Libera espacio.")
@@ -770,7 +770,9 @@ def boton(datos):
     elif que == "cancelar":
         spotter.BOTONES.asignar(None)
     elif que == "quitar":
-        spotter.BOTONES.quitar(cual)
+        spotter.BOTONES.quitar(cual, datos["cual"] if type(datos.get("cual")) is int else None)
+    elif que in ("pasar", "dejar"):
+        spotter.BOTONES.resolver(cual, que == "pasar")
     elif que == "soltar" or (cual == "hablar" and spotter.HABLAR.is_set()):
         # En SimHub, con pulsación corta en vez de mantenida, la segunda pulsación termina.
         spotter.soltar(cual)
@@ -1002,7 +1004,7 @@ def conocidos():
     return fichas
 
 
-def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, animado=True, paginas=None, propias=(), cambio_a=0, paradas_solas=True, **mas):
+def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, animado=True, paginas=None, propias=(), por_pagina=None, cambio_a=0, paradas_solas=True, **mas):
     """Lo elegido para el dashboard, siempre con algo que valga. Lo que no se haya tocado sale de la pestaña Equipo y del perfil."""
     e = TALLER.equipo
     suyos = [c for c in e.get("colores") or [] if tablero.es_color(c)] if e.get("nombre") else []
@@ -1013,7 +1015,8 @@ def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, anima
     a = int(cambio_a) if str(cambio_a).isdigit() else 0
     return {"color": propio(color, 0, "#ffb000"), "color2": propio(color2, 1, "#2f6fd0"), "nombre": limpio(e.get("piloto") or spotter.PILOTO.nombre or "" if nombre is None else nombre, 18),
             "dorsal": limpio((e.get("dorsal") or "") if dorsal is None else dorsal, 3), "animado": animado not in (False, "0"),
-            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("estilo", tablero.ESTILOS), ("textura", tablero.TEXTURAS), ("movimiento", {**tablero.MOVIMIENTOS_3D, **tablero.MOVIMIENTOS}), ("fondo", tablero.FONDOS), ("tema", tablero.TEMAS))},
+            **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("fondo", tablero.FONDOS), ("tema", tablero.TEMAS))},
+            **tablero.ajustes_de_espera(mas), "por_pagina": tablero.ajustes_por_pagina(por_pagina, {*tablero.PAGINAS, *(x["id"] for x in propias)}),
             "cambio": mas["cambio"] if mas.get("cambio") in tablero.CAMBIOS else "barra", "cambio_a": a if 60 <= a <= 99 else 0, "paradas_solas": paradas_solas not in (False, "0"), "propias": propias,
             **{k: mas[k] if tablero.es_color(mas.get(k)) else "#" + serie for k, serie in (("cambio_color", tablero.ROJO), ("color_texto", tablero.CLARO))},
             "paginas": suyas or list(tablero.PAGINAS)}
@@ -1160,7 +1163,7 @@ def en_vivo():
                                        ("Flag_Blue", "azul")) if n.get(campo)), "")
     return {"e": e, "voz": voz["id"] if sonando else 0, "mic": round(min(1.0, spotter.MICRO["nivel"]), 2) if e == "escuchando" else 0, "aviso": spotter.MENSAJE["n"],
             "pregunta": spotter.MENSAJE["pregunta"] if e == "pensando" else "", "izq": (n.get("SpotterCarLeft") or 0) > 0, "der": (n.get("SpotterCarRight") or 0) > 0,
-            "bandera": bandera, "boton": botones.describir(spotter.BOTONES.asignados.get("hablar"))}
+            "bandera": bandera, "boton": spotter.BOTONES.texto("hablar")}
 
 
 def estado(pestana):
@@ -1169,9 +1172,9 @@ def estado(pestana):
     r = {
         "conexion": spotter.LECTOR.estado, "leyendo": spotter.LECTOR.jugando(), "carrera": carrera(),
         "plan": spotter.CARRERA.plan, "parada": spotter.PARADA.estado(spotter.LECTOR), "rivales": rivales() if spotter.LECTOR.jugando() else [],
-        "radio": radio(), "boton": botones.describir(spotter.BOTONES.asignados.get("hablar")),
-        "botones": {"asignando": spotter.BOTONES.asignando, "mandos": [m.get_name() for m in list(spotter.BOTONES.mandos.values())],
-                    "lista": [{"id": a, "nombre": n, "nota": d, "grupo": botones.GRUPO.get(a, "Otros"), "boton": botones.describir(spotter.BOTONES.asignados.get(a))}
+        "radio": radio(), "boton": spotter.BOTONES.texto("hablar"),
+        "botones": {"asignando": spotter.BOTONES.asignando, "aviso": spotter.BOTONES.aviso, "maximo": botones.MAXIMO, "mandos": [m.get_name() for m in list(spotter.BOTONES.mandos.values())],
+                    "lista": [{"id": a, "nombre": n, "nota": d, "grupo": botones.GRUPO.get(a, "Otros"), **spotter.BOTONES.ficha(a)}
                               for a, (n, d) in botones.ACCIONES.items()]}, "registro": list(REGISTRO.lineas)[-60:],
         "ajustes": {"voz": voz, "radio": efecto, "voces": voces.lista(spotter.CARPETA_VOCES),
                     "avisos": spotter.avisos_activos(), "volumen": spotter.VOLUMEN["valor"], "silencio": spotter.SILENCIO.is_set(), "nivel": spotter.nivel_comentarios(), "personalidad": texto,
@@ -1204,7 +1207,7 @@ def estado(pestana):
         r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1], "chat": spotter.CHAT.estado(spotter.LECTOR)}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "materiales": tablero.MATERIALES, "franjas": tablero.FRANJAS, "sitios": tablero.SITIOS, "de_pagina": tablero.DE_PAGINA, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["rally"] = spotter.RALLY.perfil()
         r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
@@ -1232,7 +1235,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):
@@ -1301,7 +1304,7 @@ class Peticion(BaseHTTPRequestHandler):
             return self._responder(200 if sesion else 404, json.dumps(sesion).encode("utf-8"))
         if ruta == "/api/tablero" and self._autorizada(self.headers.get("X-Token")):
             q = {k: v[0] for k, v in urllib.parse.parse_qs(consulta).items()}
-            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(","), "propias": ajustes.de_texto(q.get("propias", "[]"), [], list)}))[0]).encode("utf-8"))
+            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**{**q, "nombre": q.get("nombre", ""), "dorsal": q.get("dorsal", ""), "paginas": q.get("paginas", "").split(","), "propias": ajustes.de_texto(q.get("propias", "[]"), [], list), "por_pagina": ajustes.de_texto(q.get("por_pagina", "{}"), {}, dict)}))[0]).encode("utf-8"))
         if ruta == "/api/caja" and self._autorizada(self.headers.get("X-Token")):
             d = spotter.CAJA.leer(consulta.removeprefix("id="))
             if d:
@@ -1336,7 +1339,8 @@ class Peticion(BaseHTTPRequestHandler):
         if ruta in ESTATICOS and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "text/javascript; charset=utf-8")
         if ruta == "/api/tablerofoto" and self._autorizada(self.headers.get("X-Token")):
-            foto = spotter.DATOS / "tablero" / "textura.jpg"
+            cual = consulta.removeprefix("n=") if re.fullmatch(r"n=foto_[a-z0-9]{1,12}\.jpg", consulta) else "textura.jpg"
+            foto = spotter.DATOS / "tablero" / cual
             return self._responder(200, foto.read_bytes(), "image/jpeg") if foto.is_file() else self._responder(204)
         if ruta.startswith("/letra_") and ruta[1:] in {m["archivo"] for m in tablero.LETRAS.values()} and self._propia():
             return self._responder(200, (spotter.BASE / ruta[1:]).read_bytes(), "font/ttf")

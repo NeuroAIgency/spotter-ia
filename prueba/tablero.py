@@ -21,12 +21,22 @@ FONDO, CAJA, CARRIL, SUAVE, CLARO, ROJO, VERDE, AZUL = "0B0E12", "141920", "2831
 LETRAS = json.loads(Path(__file__).with_name("letras.json").read_text(encoding="utf-8"))
 ESTILOS = {"real": "3D real", "bloque": "3D macizo", "bisel": "3D pulido", "sombra": "Sombra", "contorno": "Contorno", "doble": "Doble contorno", "relieve": "Relieve", "neon": "Neón", "hueco": "Hueco", "pegatina": "Pegatina", "placa": "Placa", "limpio": "Limpio"}
 TEXTURAS = {"blanco": "Blanco", "uno": "Color 1", "dos": "Color 2", "fundido": "Fundido", "cromo": "Cromo", "oro": "Oro", "cepillado": "Aluminio", "carbono": "Carbono", "fuego": "Fuego", "hielo": "Hielo", "marmol": "Mármol", "camuflaje": "Camuflaje", "cuadros": "Cuadros",
-            "rayas": "Rayas", "panal": "Panal", "trama": "Trama", "pintura": "Salpicaduras", "espacio": "Galaxia", "irisado": "Irisado", "foto": "Tu imagen"}
+            "rayas": "Rayas", "panal": "Panal", "trama": "Trama", "pintura": "Salpicaduras", "espacio": "Galaxia", "irisado": "Irisado", "cobre": "Cobre", "titanio": "Titanio quemado", "negro": "Negro mate", "oxido": "Óxido", "madera": "Madera", "escamas": "Escamas", "sol": "Rayos", "circuito": "Circuito impreso", "tartan": "Tartán", "topografico": "Curvas de nivel",
+            "lava": "Lava", "diamante": "Diamante", "foto": "Tu imagen"}
+MATERIALES = {"auto": "El de la textura", "mate": "Mate", "satinado": "Satinado", "metal": "Metal", "espejo": "Espejo"}
+FRANJAS = {"colores": "Con tus colores", "oscura": "Oscura", "clara": "Clara", "llena": "Llena de color", "ninguna": "Sin franja"}
+SITIOS = {"abajo": "Debajo del dorsal", "arriba": "Encima del dorsal"}
+# Lo que se ajusta con un deslizador: valor de serie, mínimo y máximo. Lo mismo para el dorsal que, acabado en «_nombre», para el nombre.
+DE_PARTE = {"tam": (100, 50, 130), "separa": (0, -5, 40), "tex_tam": (100, 40, 300), "grosor": (100, 20, 300), "canto": (100, 0, 250), "inclina": (0, -30, 30)}
+DE_FONDO = {"fondo_vel": (100, 50, 200), "fondo_brillo": (100, 30, 160)}
+# Cada página puede tener lo suyo. Vacío es lo general. «oscuro» y «cajas» van en tanto por ciento.
+DE_PAGINA = {"fondo": "", "foto": "", "tema": "", "color": "", "color2": "", "color_texto": "", "oscuro": 45, "cajas": 85}
 MOVIMIENTOS = {"brillo": "Brillo que pasa", "giro": "Se balancea", "latido": "Late", "flota": "Flota", "motor": "Vibra como un motor", "fallo": "Interferencias", "quieto": "Quieto"}
 # Solo con el estilo «3D real»: el número gira en el espacio.
 MOVIMIENTOS_3D = {"vuelta": "Vuelta completa", "peonza": "Peonza", "voltereta": "Voltereta", "orbita": "Cámara en órbita", "cifras": "Cifra a cifra", "ola": "Ola", "caida": "Cae y rebota", "acercar": "Se acerca y se aleja"}
 # Los de luz se dibujan en la pantalla del programa (fondos.js) y llegan aquí hechos vídeo; los ligeros los mueve SimHub con cuatro piezas.
-DE_LUZ = {"aristas": "Aristas", "tunel": "Túnel de luz", "noche": "Pista de noche", "hiper": "Hipervelocidad", "chispas": "Chispas", "carbono": "Fibra de carbono", "bandera": "Bandera al viento", "panal": "Panal", "relieve": "Bloques", "humo": "Humo"}
+DE_LUZ = {"aristas": "Aristas", "tunel": "Túnel de luz", "noche": "Pista de noche", "hiper": "Hipervelocidad", "chispas": "Chispas", "carbono": "Fibra de carbono", "bandera": "Bandera al viento", "panal": "Panal", "relieve": "Bloques", "humo": "Humo",
+          "aurora": "Aurora", "lluvia": "Lluvia en el visor", "seda": "Seda", "laser": "Láseres", "ocaso": "Ocaso retro", "llamas": "Llamas", "foto": "Tu imagen"}
 PIEZAS_DE_VIDEO = {"fondo.webm": 40_000_000, "fondo.mp4": 40_000_000, "fondo.jpg": 4_000_000, "numero.png": 6_000_000, "textura.jpg": 6_000_000}
 LIGEROS = {"franjas": "Franjas", "rafagas": "Ráfagas", "cuadros": "Bandera a cuadros", "flechas": "Flechas", "focos": "Focos", "ondas": "Ondas", "liso": "Liso"}
 FONDOS = {**DE_LUZ, **LIGEROS}
@@ -49,6 +59,42 @@ def _luz(color):
     canal = lambda v: v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
     r, g, b = (canal(int(color[i:i + 2], 16) / 255) for i in (0, 2, 4))
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _entre(x, serie, minimo, maximo):
+    try:
+        return max(minimo, min(maximo, round(float(x))))
+    except (TypeError, ValueError, OverflowError):
+        return serie
+
+
+def ajustes_de_espera(d):
+    """Lo elegido para el dorsal, el nombre y su fondo, solo si vale."""
+    r, uno = {}, lambda k, posibles, serie: d[k] if d.get(k) in posibles else serie
+    for s, serie in (("", ("real", "blanco", "vuelta")), ("_nombre", ("limpio", "blanco", "quieto"))):
+        r.update({k + s: uno(k + s, posibles, v) for (k, posibles), v in zip((("estilo", ESTILOS), ("textura", TEXTURAS), ("movimiento", {**MOVIMIENTOS_3D, **MOVIMIENTOS})), serie)})
+        r.update({k + s: _entre(d.get(k + s), v[0], v[1], 200 if s and k == "tam" else v[2]) for k, v in DE_PARTE.items()})
+        r["material" + s] = uno("material" + s, MATERIALES, "auto")
+        r.update({k + s: d[k + s] if es_color(d.get(k + s)) else "" for k in ("color_a", "color_b", "color_lado")})
+    r.update({k: _entre(d.get(k), *v) for k, v in DE_FONDO.items()})
+    r.update({k: d[k] if es_color(d.get(k)) else "" for k in ("fondo_a", "fondo_b")})
+    return {**r, "franja": uno("franja", FRANJAS, "colores"), "sitio_nombre": uno("sitio_nombre", SITIOS, "abajo")}
+
+
+def ajustes_por_pagina(x, paginas):
+    """Lo que cada página lleva distinto. De la que está como todas no se guarda nada."""
+    r = {}
+    for cual, d in x.items() if isinstance(x, dict) else ():
+        if cual not in paginas or not isinstance(d, dict):
+            continue
+        q = {**DE_PAGINA, **{k: d[k] for k in ("color", "color2", "color_texto") if es_color(d.get(k))}, "oscuro": _entre(d.get("oscuro"), 45, 0, 90), "cajas": _entre(d.get("cajas"), 85, 30, 100)}
+        q["tema"] = d["tema"] if d.get("tema") in TEMAS else ""
+        fondo, foto = d.get("fondo"), d.get("foto")
+        q["foto"] = foto if isinstance(foto, str) and re.fullmatch(r"[a-z0-9]{4,12}", foto) else ""
+        q["fondo"] = fondo if fondo in DE_LUZ and fondo != "foto" or fondo == "foto" and q["foto"] or isinstance(fondo, str) and fondo[:2] == "t_" and fondo[2:] in TEXTURAS and fondo != "t_foto" else ""
+        if q != DE_PAGINA:
+            r[cual] = q
+    return r
 
 
 def _legible(color, caja=CAJA):
@@ -420,21 +466,34 @@ def poner_prueba(datos, **eleccion):
     panel, ficha = crear_de_prueba(**eleccion)
     try:
         carpeta.mkdir(parents=True, exist_ok=True)
-        _imagenes(carpeta, panel, {x.name: x.read_bytes() for x in hechas.glob("sim_*.png")}, NOMBRE_PRUEBA)
+        _imagenes(carpeta, panel, {**{x.name: x.read_bytes() for x in hechas.glob("sim_*.png")}, **fondos_de_pagina(hechas, eleccion.get("por_pagina"), eleccion.get("paginas"))}, NOMBRE_PRUEBA)
         _escribir(carpeta / (NOMBRE_PRUEBA + ".djson"), panel)
         _escribir(carpeta / (NOMBRE_PRUEBA + ".djson.metadata"), ficha)
     except PermissionError:
         raise RuntimeError("Windows no me deja escribir en la carpeta de SimHub.") from None
 
 
-def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, **de_espera):
+def _con_fondo(piezas, cual, cajas):
+    """La imagen de la página, debajo de todo, y sus cajas a medio tapar para que se vea."""
+    h = Hoja(CLARO)
+    h._poner("ImageItem", 0, 0, ANCHO, ALTO, None, Image="pag_" + cual, AutoSize=False, BackgroundColor="#00FFFFFF")
+    h.piezas[0]["Name"] = "FondoDeLaPagina"
+    for p in piezas:
+        if p["$type"].startswith(MODELO + "RectangleItem") and p["BackgroundColor"] in ("#FF" + CAJA, "#FF11161C"):
+            p["BackgroundColor"] = f"#{round(cajas * 2.55):02X}{p['BackgroundColor'][3:]}"
+    return h.piezas + piezas
+
+
+def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), por_pagina=None, tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, **de_espera):
     import casillas   # usa las medidas y los colores de aquí
     puro, segundo, propias = color[1:].upper(), color2[1:].upper(), {p["id"]: p for p in propias}
     paginas = [p for p in dict.fromkeys(paginas or PAGINAS) if p in PAGINAS or p in propias] or ["carrera"]
     ident = lambda que: str(uuid.uuid5(uuid.NAMESPACE_URL, "spotter-ia/tablero/" + que))
     pantallas = []
     for cual in ["espera", *paginas]:
-        h = Hoja(_legible(puro, TEMAS[tema][2]), puro, segundo, de_espera.get("nombre", ""), de_espera.get("dorsal", ""))
+        suyo = {**DE_PAGINA, **((por_pagina or {}).get(cual) or {})}
+        el_tema, el_texto, uno, dos = suyo["tema"] or tema, suyo["color_texto"] or color_texto, suyo["color"][1:].upper() or puro, suyo["color2"][1:].upper() or segundo
+        h = Hoja(_legible(uno, TEMAS[el_tema][2]), uno, dos, de_espera.get("nombre", ""), de_espera.get("dorsal", ""))
         if cual == "espera":
             espera(h, **de_espera)
         else:
@@ -446,15 +505,17 @@ def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), tema="noc
             if paradas_solas and cual != "rally":
                 aviso_de_paradas(h)
             h.avisos()
-        pantallas.append({"Name": propias[cual]["nombre"] if cual in propias else idioma.t(PAGINAS.get(cual, "Espera")), "InGameScreen": cual != "espera", "IdleScreen": cual == "espera", "PitScreen": False, "ScreenId": ident(cual),
-                          "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": "#FF" + FONDO, "Items": h.piezas})
+        if suyo["fondo"]:
+            h.piezas = _con_fondo(h.piezas, cual, suyo["cajas"])
+        pantallas.append(_con_tema({"Name": propias[cual]["nombre"] if cual in propias else idioma.t(PAGINAS.get(cual, "Espera")), "InGameScreen": cual != "espera", "IdleScreen": cual == "espera", "PitScreen": False, "ScreenId": ident(cual),
+                          "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": "#FF" + FONDO, "Items": h.piezas}, el_tema, el_texto[1:].upper()))
         if cual != "espera":   # cuando el ingeniero pide una página, las demás se apagan un momento y SimHub salta a ella
             pantallas[-1]["ScreenEnabledExpression"] = {"Expression": f"if(isnull({S % 'PaginaPedida'},0)=0,1,if(isnull({S % 'PaginaPedida'},0)={len(pantallas) - 1},1,0))"}
     ficha = {"Title": NOMBRE, "Author": "Spotter IA", "Description": "Carrera, coche, rivales, mapa, rally y tu ingeniero.", "ScreenCount": float(len(pantallas)), "InGameScreensIndexs": list(range(1, len(pantallas))),
              "IdleScreensIndexs": [0], "PitScreensIndexs": [], "MainPreviewIndex": 1, "IsOverlay": False, "Width": float(ANCHO), "Height": float(ALTO), "MetadataVersion": 2.0}
-    panel = {"Version": 2, "Id": ident("panel"), "BaseHeight": ALTO, "BaseWidth": ANCHO, "BackgroundColor": "#FF" + FONDO, "Screens": pantallas, "ShowOnScreenControls": True, "IsOverlay": False,
+    panel = {"Version": 2, "Id": ident("panel"), "BaseHeight": ALTO, "BaseWidth": ANCHO, "BackgroundColor": "#FF" + TEMAS[tema][1], "Screens": pantallas, "ShowOnScreenControls": True, "IsOverlay": False,
             "EnableClickThroughOverlay": True, "EnableOnDashboardMessaging": True, "Metadata": ficha}
-    return _con_tema(panel, tema, color_texto[1:].upper()), ficha
+    return panel, ficha
 
 
 def direccion():
@@ -482,10 +543,21 @@ def cambia_solo(datos):
         return False
 
 
+def fondos_de_pagina(hechas, por_pagina, paginas):
+    """Las imágenes de fondo de las páginas que la llevan."""
+    r = {}
+    for cual, x in (por_pagina or {}).items():
+        if x.get("fondo") and cual in (paginas or PAGINAS):
+            if not (hechas / f"pag_{cual}.jpg").is_file():
+                raise RuntimeError("Falta dibujar el fondo. Vuelve a pulsar el botón.")
+            r[f"pag_{cual}.jpg"] = (hechas / f"pag_{cual}.jpg").read_bytes()
+    return r
+
+
 def guardar_pieza(datos, nombre, cuerpo):
     """Lo que dibuja la pantalla del programa y necesita el dashboard: el vídeo del fondo y su foto."""
     firmas = {"webm": b"\x1a\x45\xdf\xa3", "mp4": b"ftyp", "jpg": b"\xff\xd8\xff", "png": b"\x89PNG"}
-    tope = 60_000 if re.fullmatch(r"sim_[a-z0-9]{2,12}\.png", nombre) else PIEZAS_DE_VIDEO.get(nombre, 0)
+    tope = 60_000 if re.fullmatch(r"sim_[a-z0-9]{2,12}\.png", nombre) else 4_000_000 if re.fullmatch(r"(?:pag|foto)_[a-z0-9]{1,12}\.jpg", nombre) else PIEZAS_DE_VIDEO.get(nombre, 0)
     if not 0 < len(cuerpo) <= tope or firmas[nombre[-4:].strip(".")] not in cuerpo[:12]:
         raise ValueError("Esa pieza del dashboard no vale.")
     carpeta = Path(datos) / "tablero"
@@ -520,6 +592,7 @@ def poner(datos, **eleccion):
         eleccion["video"] = "fondo_" + hashlib.md5(b"".join((hechas / n).read_bytes() for n in ("fondo.jpg", "fondo.webm") if (hechas / n).is_file())).hexdigest()[:8]
     elif (hechas / "numero.png").is_file():
         imagenes["numero.png"] = (hechas / "numero.png").read_bytes()
+    imagenes.update(fondos_de_pagina(hechas, eleccion.get("por_pagina"), eleccion.get("paginas")))
     if any(z[0] == "nota_rally" for p in eleccion.get("propias") or () for z in p["piezas"]):
         imagenes.update({x.name: x.read_bytes() for x in hechas.glob("sim_*.png")})
     panel, ficha = crear(**eleccion)
@@ -542,6 +615,10 @@ def poner(datos, **eleccion):
                     pass   # SimHub lo tiene abierto: se irá la próxima vez
         _escribir(carpeta / (NOMBRE + ".djson"), panel)
         _escribir(carpeta / (NOMBRE + ".djson.metadata"), ficha)
+        en_uso = {"foto_espera.jpg", *(f"foto_{x.get('foto')}.jpg" for x in (eleccion.get("por_pagina") or {}).values())}
+        for vieja in hechas.glob("foto_*.jpg"):   # fotos de fondos que ya no están
+            if vieja.name not in en_uso:
+                vieja.unlink(missing_ok=True)
     except PermissionError:
         raise RuntimeError("Windows no me deja escribir en la carpeta de SimHub.") from None
 

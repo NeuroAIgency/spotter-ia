@@ -1,5 +1,5 @@
 // Pestaña Dashboard: la vista previa se dibuja con el mismo archivo que se le da a SimHub, con valores de ejemplo.
-const Tablero = {elegido: null, pagina: 0, firma: "", panel: null, moviles: []};
+const Tablero = {elegido: null, pagina: 0, firma: "", panel: null, moviles: [], fotos: {}};
 const PAREJAS = [["#ffb000", "#2f6fd0"], ["#e10600", "#f2f2f2"], ["#1f5fd6", "#ff5a1f"], ["#00a19b", "#c6ced8"], ["#7ed321", "#12355b"], ["#d6249f", "#3b1a7a"]];
 const PISTA = "M70 250C60 190 90 120 150 95C215 68 250 120 300 105C360 87 400 40 450 80C495 118 455 170 400 185C345 200 330 235 380 262C430 290 420 330 350 325C270 320 240 270 190 285C140 300 82 318 70 250Z";
 
@@ -14,6 +14,7 @@ function piezaDeTablero(p) {
   } else if (tipo === "RectangleItem") e.style.cssText += `background:${color(p.BackgroundColor)};border-radius:${p.BorderStyle?.RadiusTopLeft || 0}px`;
   else if (tipo === "GradientItem") { const g = p.Color.LinearGradientBrush, q = g["LinearGradientBrush.GradientStops"].GradientStop.map(s => color(s["@Color"])); e.style.background = `linear-gradient(${g["@StartPoint"] === "0.5,1" ? "to top" : "to bottom"},${q.join(",")})`; }
   else if (tipo === "ImageItem" && p.Image.startsWith("sim_")) { const m = p.Image.match(/^sim_(horquilla|c\d)(i?)$/); e.append(lienzoSimbolo(m ? m[1] : p.Image.slice(4), !!(m && m[2]), p.Width)); }
+  else if (tipo === "ImageItem" && p.Image.startsWith("pag_")) { const h = hojaDeFondo(p.Image.slice(4)), l = document.createElement("canvas"); l.width = h.width; l.height = h.height; l.getContext("2d").drawImage(h, 0, 0); l.style.cssText = "display:block;width:100%;height:100%"; e.append(l); }
   else if (tipo === "VideoItem" || tipo === "ImageItem" && !Tablero.conVideo) {
     // Aquí el fondo, el dorsal y el nombre se dibujan en directo: es lo mismo que luego va en el vídeo o en la imagen.
     const l = document.createElement("canvas"); l.width = 800; l.height = 480; l.style.cssText = "display:block;width:100%;height:100%"; e.append(l); const f = s => pintarEspera(l, s); if (tipo === "VideoItem") { e.mueve = [["fondo", f]]; Tablero.moviles.push(e); } f(0); }
@@ -40,7 +41,7 @@ function verPagina(n) { Banco.piezas = [];
   const p = Tablero.panel; if (!p) return; Tablero.pagina = Math.max(0, Math.min(p.Screens.length - 1, n)); const hoja = document.createElement("div"); Tablero.moviles = [];
   hoja.style.cssText = `position:absolute;left:0;top:0;width:${p.BaseWidth}px;height:${p.BaseHeight}px;transform-origin:0 0;transform:scale(${$("tableroVista").clientWidth / p.BaseWidth});background:#${p.Screens[Tablero.pagina].BackgroundColor.slice(3)}`;
   Tablero.conVideo = p.Screens[Tablero.pagina].Items.some(x => x.$type.includes("VideoItem"));
-  hoja.append(...p.Screens[Tablero.pagina].Items.map(piezaDeTablero).filter(Boolean)); const misma = Tablero.vista === Tablero.pagina; Tablero.vista = Tablero.pagina; $("tableroVista").replaceChildren(hoja); if (!misma) animar(hoja, [{opacity: .3}, {opacity: 1}], 200); if (ultimo.tablero) pintarEditor(ultimo.tablero);
+  hoja.append(...p.Screens[Tablero.pagina].Items.map(piezaDeTablero).filter(Boolean)); const misma = Tablero.vista === Tablero.pagina; Tablero.vista = Tablero.pagina; $("tableroVista").replaceChildren(hoja); if (!misma) animar(hoja, [{opacity: .3}, {opacity: 1}], 200); if (ultimo.tablero) { pintarEditor(ultimo.tablero); pintarFondoDePagina(ultimo.tablero); }
   $("tableroVista").setAttribute("aria-label", `${T("Vista previa")}: ${p.Screens[Tablero.pagina].Name}`);
   $("tableroPaginas").replaceChildren(...p.Screens.map((s, i) => { const b = document.createElement("button"); b.className = "boton" + (i === Tablero.pagina ? " activo" : ""); b.textContent = s.Name; b.setAttribute("aria-pressed", i === Tablero.pagina); b.onclick = () => { Editor.elegido = -1; verPagina(i); }; return b; }));
 }
@@ -48,37 +49,47 @@ function verPagina(n) { Banco.piezas = [];
 /** Un solo dibujante para todo: cada lienzo con WebGL propio agotaría la gráfica. */
 function fondoVivo() { return Tablero.vivo ||= new FondoVivo(800, 480); }
 function pintarFondo(lienzo, segundos, cual = Tablero.elegido.fondo) {
-  const f = fondoVivo(), e = Tablero.elegido, F = FONDOS_LUZ[cual]; if (!f.g || !F) return; f.dibujar(cual, segundos / F[1] % 1, e.color, e.color2); lienzo.getContext("2d").drawImage(f.lienzo, 0, 0, lienzo.width, lienzo.height);
+  const F = FONDOS_LUZ[cual]; if (F) unFondo(fondoVivo(), lienzo, cual, segundos / duraFondo(F) % 1);
+}
+/** Lo que tarda en dar la vuelta, a la velocidad elegida. */
+const duraFondo = F => F[1] * 100 / Tablero.elegido.fondo_vel;
+function unFondo(f, lienzo, cual, u) {
+  const e = Tablero.elegido, g = lienzo.getContext("2d"), a = e.fondo_a || e.color, b = e.fondo_b || e.color2, W = lienzo.width, H = lienzo.height;
+  if (cual !== "foto") { if (f.g) { f.dibujar(cual, u, a, b, e.fondo_brillo / 100); g.drawImage(f.lienzo, 0, 0, W, H); } return; }
+  g.save(); g.filter = `brightness(${e.fondo_brillo}%)`; if (Tablero.fotos.espera) cubrir(g, Tablero.fotos.espera, W, H, 1.07 - .06 * Math.cos(2 * Math.PI * u)); else { const d = g.createLinearGradient(0, 0, W, H); d.addColorStop(0, a); d.addColorStop(1, b); g.fillStyle = d; g.fillRect(0, 0, W, H); } g.restore();
 }
 const deEspera_ = () => ({...Tablero.elegido, foto: Tablero.foto, sello: Tablero.sello});
 /** La pantalla de espera entera, en el segundo que toque. */
 function pintarEspera(lienzo, segundos) {
-  const g = lienzo.getContext("2d"), o = deEspera_(), F = FONDOS_LUZ[o.fondo], u = F ? segundos / F[1] % 1 : 0; g.clearRect(0, 0, 800, 480); if (F) { pintarFondo(lienzo, segundos); Dorsales.velo(g); } Dorsales.encima(g, o, u);
+  const g = lienzo.getContext("2d"), o = deEspera_(), F = FONDOS_LUZ[o.fondo], u = F ? segundos / duraFondo(F) % 1 : 0; g.clearRect(0, 0, 800, 480); if (F) { pintarFondo(lienzo, segundos); Dorsales.velo(g); } Dorsales.encima(g, o, u);
 }
 async function cargarFoto() {
-  const r = await fetch("/api/tablerofoto", {headers: {"X-Token": TOKEN}}); if (r.status === 200) { Tablero.foto = await createImageBitmap(await r.blob()); Tablero.sello = Date.now(); }
+  const e = Tablero.elegido, traer = async n => { const r = await fetch("/api/tablerofoto" + (n ? `?n=foto_${n}.jpg` : ""), {headers: {"X-Token": TOKEN}}); return r.status === 200 ? createImageBitmap(await r.blob()) : null; };
+  Tablero.foto = await traer(""); Tablero.sello = Date.now(); for (const n of new Set([...(e.fondo === "foto" ? ["espera"] : []), ...Object.values(e.por_pagina).map(x => x.foto).filter(Boolean)])) Tablero.fotos[n] ||= await traer(n);
 }
+/** Abre el selector de archivos. para: «textura», «espera» o la página que la va a llevar. */
+function pedirFoto(para) { Tablero.para = para; $("tableroFoto").click(); }
 async function elegirFoto(archivo) {
-  if (!archivo) return; try { const b = await createImageBitmap(archivo), k = Math.min(1, 1400 / Math.max(b.width, b.height)), l = document.createElement("canvas"); l.width = Math.round(b.width * k); l.height = Math.round(b.height * k); l.getContext("2d").drawImage(b, 0, 0, l.width, l.height); await subirPieza("textura.jpg", await new Promise(r => l.toBlob(r, "image/jpeg", .88))); Tablero.foto = b; Tablero.sello = Date.now(); Tablero.elegido.textura = "foto"; Tablero.pagina = 0; Tablero.firma = ""; pintarTablero(ultimo.tablero); }
+  if (!archivo) return; try { const b = await createImageBitmap(archivo), k = Math.min(1, 1400 / Math.max(b.width, b.height)), l = document.createElement("canvas"); l.width = Math.round(b.width * k); l.height = Math.round(b.height * k); l.getContext("2d").drawImage(b, 0, 0, l.width, l.height); const para = Tablero.para, clave = para === "espera" ? "espera" : Math.random().toString(36).slice(2, 10).padEnd(8, "0"); await subirPieza(para === "textura" ? "textura.jpg" : `foto_${clave}.jpg`, await new Promise(r => l.toBlob(r, "image/jpeg", .88))); if (para === "textura") { Tablero.foto = b; Tablero.sello = Date.now(); Tablero.elegido["textura" + sufijo()] = "foto"; Tablero.pagina = 0; Tablero.firma = ""; } else { Tablero.fotos[clave] = b; if (para === "espera") { Tablero.elegido.fondo = "foto"; Tablero.pagina = 0; $("tableroFondos").dataset.firma = ""; Tablero.firma = ""; } else { Vestir.tipo = "foto"; return cambiarPagina(para, {fondo: "foto", foto: clave}); } } tocarPaginas(); }
   catch (e) { poner("tableroMensaje", "No puedo abrir esa imagen. Prueba con un JPG o un PNG."); $("tableroMensaje").className = "aviso"; }
 }
 const subirPieza = async (n, cuerpo) => { const r = await (await fetch("/api/tableropieza?n=" + n, {method: "POST", headers: {"X-Token": TOKEN}, body: cuerpo})).json(); if (r.error) throw Error(r.error); };
 /** Cada estilo y cada textura, dibujados con su número y sus colores. */
 function pintarMuestras(t) {
-  const e = Tablero.elegido, elegir = (k, v) => { e[k] = v; Tablero.pagina = 0; pintarTablero(ultimo.tablero); }, base = {...deEspera_(), dorsal: e.dorsal || "27"};
-  const caja = (id, k, lista, W, H, o) => cambio(id, [e[k], base.dorsal, e.letra_dorsal, e.color, e.color2, k === "estilo" ? e.textura : 0, Tablero.sello, Tablero.cargadas === 2, IDIOMA], c => c.replaceChildren(...Object.entries(lista).map(([v, n]) => {
-    const b = document.createElement("button"), l = document.createElement("canvas"), s = document.createElement("span"); l.width = W; l.height = H; s.textContent = T(n); b.className = v === e[k] ? "activo" : ""; b.setAttribute("aria-pressed", v === e[k]); b.append(l, s); if (o(l, v) === false) return b; b.onclick = () => v === "foto" ? $("tableroFoto").click() : elegir(k, v); return b; })));
+  const e = Tablero.elegido, s = sufijo(), elegir = (k, v) => { e[k + s] = v; Tablero.pagina = 0; tocarPaginas(); }, base = {...Dorsales.parte(deEspera_(), Vestir.parte), tam: 100, separa: 0, inclina: 0, tex_tam: 100, grosor: 100, canto: 100}; base.dorsal = s ? (e.nombre || "ABC").slice(0, 5) : e.dorsal || "27";
+  const caja = (id, k, lista, W, H, o) => cambio(id, [e[k + s], s, base.dorsal, base.letra_dorsal, base.color, base.color2, k === "estilo" ? [base.textura, base.material, base.color_lado] : 0, Tablero.sello, Tablero.cargadas === 2, IDIOMA], c => c.replaceChildren(...Object.entries(lista).map(([v, n]) => {
+    const b = document.createElement("button"), l = document.createElement("canvas"), si = v === e[k + s]; l.width = W; l.height = H; b.className = si ? "activo" : ""; b.setAttribute("aria-pressed", si); b.append(l, el("span", n)); if (o(l, v) === false) return b; b.onclick = () => v === "foto" ? pedirFoto("textura") : elegir(k, v); return b; })));
   caja("tableroEstilos", "estilo", t.estilos, 220, 124, (l, v) => Dorsales.muestra(l, {...base, estilo: v}));
-  caja("tableroTexturas", "textura", t.texturas, 150, 90, (l, v) => { Dorsales.TEXTURAS[v][1](l.getContext("2d"), 150, 90, e.color, e.color2, Tablero.foto); });
+  caja("tableroTexturas", "textura", t.texturas, 150, 90, (l, v) => { Dorsales.TEXTURAS[v][1](l.getContext("2d"), 150, 90, base.color, base.color2, Tablero.foto); });
   // El 3D real tiene sus propios giros; los demás estilos, los suyos.
-  const suyos = e.estilo === "real" ? {...t.movimientos3d, quieto: t.movimientos.quieto} : t.movimientos; if (!(e.movimiento in suyos)) e.movimiento = Object.keys(suyos)[0];
-  cambio("tableroMovimientos", [e.movimiento, e.estilo === "real", IDIOMA], c => c.replaceChildren(...Object.entries(suyos).map(([v, n]) => { const b = el("button", n, "boton" + (v === e.movimiento ? " activo" : "")); b.onclick = () => elegir("movimiento", v); return b; })));
+  const mov = "movimiento" + s, real = e["estilo" + s] === "real", suyos = real ? {...t.movimientos3d, quieto: t.movimientos.quieto} : t.movimientos; if (!(e[mov] in suyos)) e[mov] = s ? "quieto" : Object.keys(suyos)[0];
+  elegirUno("tableroMovimientos", suyos, e[mov], v => elegir("movimiento", v));
 }
 /** Las miniaturas, con sus colores. Al pasar por encima, se mueve. */
 function pintarMiniaturas(t) {
-  const e = Tablero.elegido, elegir = k => { e.fondo = k; Tablero.pagina = 0; pintarTablero(ultimo.tablero); };
-  cambio("tableroFondos", [e.fondo, e.color, e.color2, IDIOMA], c => c.replaceChildren(...t.de_luz.map(k => {
-    const b = document.createElement("button"), l = document.createElement("canvas"), s = document.createElement("span"); l.width = 264; l.height = 158; s.textContent = T(t.fondos[k]); b.className = k === e.fondo ? "activo" : ""; b.setAttribute("aria-pressed", k === e.fondo); b.append(l, s); pintarFondo(l, FONDOS_LUZ[k][1] * .13, k); b.onclick = () => elegir(k);
+  const e = Tablero.elegido, elegir = k => { e.fondo = k; Tablero.pagina = 0; tocarPaginas(); };
+  cambio("tableroFondos", [e.fondo, e.fondo_a || e.color, e.fondo_b || e.color2, IDIOMA], c => c.replaceChildren(...t.de_luz.map(k => {
+    const b = document.createElement("button"), l = document.createElement("canvas"), s = document.createElement("span"); l.width = 264; l.height = 158; s.textContent = T(t.fondos[k]); b.className = k === e.fondo ? "activo" : ""; b.setAttribute("aria-pressed", k === e.fondo); b.append(l, s); pintarFondo(l, FONDOS_LUZ[k][1] * .13, k); b.onclick = () => k === "foto" ? pedirFoto("espera") : elegir(k);
     let vivo = false, t0 = 0; const paso = ahora => { if (!vivo) return; pintarFondo(l, FONDOS_LUZ[k][1] * .13 + (ahora - t0) / 1000, k); requestAnimationFrame(paso); }; b.onpointerenter = () => { vivo = true; t0 = performance.now(); requestAnimationFrame(paso); }; b.onpointerleave = () => { vivo = false; }; return b;
   })));
   cambio("tableroLigeros", [e.fondo, IDIOMA], c => c.replaceChildren(el("span", "Más sencillos, para PC justos:", "nota"), ...Object.keys(t.fondos).filter(k => !t.de_luz.includes(k)).map(k => { const b = el("button", t.fondos[k], "boton" + (k === e.fondo ? " activo" : "")); b.onclick = () => elegir(k); return b; })));
@@ -88,8 +99,8 @@ async function mandarFondo(avisar) {
   await cargarLetras(ultimo.tablero); const e = Tablero.elegido, F = FONDOS_LUZ[e.fondo], hoja = document.createElement("canvas"), g = hoja.getContext("2d"), o = deEspera_(), jpg = (l, tipo, q) => new Promise(r => l.toBlob(r, tipo, q)); hoja.width = 800; hoja.height = 480;
   if (!F) { Dorsales.encima(g, {...o, animado: false}, 0); return subirPieza("numero.png", await jpg(hoja, "image/png")); }
   const f = new FondoVivo(800, 480); if (!f.g) throw Error("Este PC no puede dibujar estos fondos. Elige uno de los sencillos.");
-  const pintar = u => { f.dibujar(e.fondo, u, e.color, e.color2); g.drawImage(f.lienzo, 0, 0); Dorsales.velo(g); Dorsales.encima(g, o, u); }; pintar(0); await subirPieza("fondo.jpg", await jpg(hoja, "image/jpeg", .9));
-  if (e.animado) { const v = await Video.hacer(hoja, pintar, F[1], avisar); await subirPieza("fondo.webm", v.webm); if (v.mp4) await subirPieza("fondo.mp4", v.mp4); }
+  const pintar = u => { unFondo(f, hoja, e.fondo, u); Dorsales.velo(g); Dorsales.encima(g, o, u); }; pintar(0); await subirPieza("fondo.jpg", await jpg(hoja, "image/jpeg", .9));
+  if (e.animado) { const v = await Video.hacer(hoja, pintar, duraFondo(F), avisar); await subirPieza("fondo.webm", v.webm); if (v.mp4) await subirPieza("fondo.mp4", v.mp4); }
   f.g.getExtension("WEBGL_lose_context")?.loseContext();
 }
 
@@ -99,12 +110,13 @@ function moverTablero() {
 }
 
 async function pedirTablero() {
-  const e = Tablero.elegido, q = new URLSearchParams({...e, animado: e.animado ? 1 : 0, paradas_solas: e.paradas_solas ? 1 : 0, paginas: e.paginas.join(","), propias: JSON.stringify(e.propias)}).toString(); if (q === Tablero.firma) return; Tablero.firma = q;
+  const e = {...Tablero.elegido}; for (const k of [...Dorsales.DE_PARTE.flatMap(k => [k, k + "_nombre"]), "fondo_vel", "fondo_brillo", "fondo_a", "fondo_b"]) delete e[k];   // se ven en directo, sin pedir nada
+  const q = new URLSearchParams({...e, animado: e.animado ? 1 : 0, paradas_solas: e.paradas_solas ? 1 : 0, paginas: e.paginas.join(","), propias: JSON.stringify(e.propias), por_pagina: JSON.stringify(e.por_pagina)}).toString(); if (q === Tablero.firma) return; Tablero.firma = q;
   const r = await fetch("/api/tablero?" + q, {headers: {"X-Token": TOKEN}}); if (r.ok && Tablero.firma === q) { Tablero.panel = await r.json(); verPagina(Tablero.pagina); }
 }
 
-const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", "estilo", "textura", "movimiento", "fondo", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas"];
-function pintarTablero(t) {
+const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", ...Dorsales.DE_PARTE.flatMap(k => [k, k + "_nombre"]), "franja", "sitio_nombre", "fondo", "fondo_vel", "fondo_brillo", "fondo_a", "fondo_b", "por_pagina", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas"];
+function pintarTablero(t) { Tablero.datos = t;
   if (t.simbolos) simbolosNuevos(...t.simbolos);
   if (!Tablero.elegido) Tablero.elegido = Object.fromEntries(DE_TABLERO.map(k => [k, structuredClone((t.borrador || t)[k])]));
   const e = Tablero.elegido, distinto = DE_TABLERO.some(k => JSON.stringify(e[k]) !== JSON.stringify(t[k])), tocar = (k, v) => { e[k] = v; pintarTablero(ultimo.tablero); };
@@ -115,6 +127,7 @@ function pintarTablero(t) {
     const b = document.createElement("button"), s = document.createElement("span"); s.textContent = muestra; b.append(s); b.style.fontFamily = `letra_${l}`; b.title = T(n); b.setAttribute("aria-label", T(n)); b.className = l === e[k] ? "activo" : ""; b.setAttribute("aria-pressed", l === e[k]); b.onclick = () => deEspera(k, l); return b; })));
   pintarMiniaturas(t);
   if (Tablero.cargadas === 2) pintarMuestras(t);
+  pintarParte(t); pintarFondoDePagina(t);
   $("tableroAnimado").disabled = e.fondo === "liso"; $("tableroAnimado").checked = e.animado; $("tableroAnimado").onchange = x => { Tablero.pagina = 0; tocar("animado", x.target.checked); };
   poner("tableroPoner", t.puesto ? distinto ? "Guardar los cambios" : "Volver a ponerlo" : "Ponerlo en SimHub"); $("tableroQuitar").hidden = !t.puesto; $("tableroPoner").classList.toggle("principal", !t.puesto || distinto);
   $("tableroMovil").hidden = !t.direccion; poner("tableroDireccion", t.direccion);
@@ -127,7 +140,7 @@ addEventListener("DOMContentLoaded", () => {
   const mandar = async (boton, datos, bien) => { boton.disabled = true; try { const r = await enviar("/api/revision", {que: "tablero", ...datos}), x = await r.json().catch(() => ({})); poner("tableroMensaje", x.error || bien); $("tableroMensaje").className = x.error ? "aviso" : "ok"; } finally { boton.disabled = false; } };
   $("tableroPoner").onclick = async e => {
     const b = e.target; b.disabled = true; $("tableroMensaje").className = "nota";
-    try { if (Tablero.elegido.propias.some(p => p.piezas.some(z => z[0] === "nota_rally"))) await mandarSimbolos(); await mandarFondo(p => poner("tableroMensaje", `Dibujando el fondo: ${Math.round(p * 100)} %`)); } catch (x) { poner("tableroMensaje", x.message); $("tableroMensaje").className = "aviso"; b.disabled = false; return; }
+    try { if (Tablero.elegido.propias.some(p => p.piezas.some(z => z[0] === "nota_rally"))) await mandarSimbolos(); await mandarPaginas(); await mandarFondo(p => poner("tableroMensaje", `Dibujando el fondo: ${Math.round(p * 100)} %`)); } catch (x) { poner("tableroMensaje", x.message); $("tableroMensaje").className = "aviso"; b.disabled = false; return; }
     await mandar(b, Tablero.elegido, "Puesto. Si no lo ves en Dash Studio, cierra SimHub y vuelve a abrirlo.");
   };
   $("tableroQuitar").onclick = e => mandar(e.target, {quitar: true}, "Quitado de SimHub.");

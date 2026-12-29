@@ -15,10 +15,10 @@ const alaVista = () => $("tableroVista").scrollIntoView({block: "nearest", behav
 const idNuevo = () => { let id; do id = "m" + Math.random().toString(36).slice(2, 8); while (Tablero.elegido.propias.some(p => p.id === id)); return id; };
 function crearPagina(nombre, piezas, tras) {
   const e = Tablero.elegido; if (e.propias.length >= 8) { avisoEditor("Caben ocho páginas tuyas. Borra alguna para hacer otra."); return; }
-  const id = idNuevo(); e.propias.push({id, nombre: T(nombre).slice(0, 16), piezas: structuredClone(piezas)}); e.paginas.splice(tras ?? e.paginas.length, 0, id); Tablero.pagina = e.paginas.indexOf(id) + 1; Editor.elegido = -1; Editor.plantillas = false; avisoEditor(""); tocarPaginas();
+  const id = idNuevo(), de = tras === undefined ? null : e.por_pagina[e.paginas[tras - 1]]; if (de) e.por_pagina[id] = {...de}; e.propias.push({id, nombre: T(nombre).slice(0, 16), piezas: structuredClone(piezas)}); e.paginas.splice(tras ?? e.paginas.length, 0, id); Tablero.pagina = e.paginas.indexOf(id) + 1; Editor.elegido = -1; Editor.plantillas = false; avisoEditor(""); tocarPaginas();
 }
 function borrarPagina(id) {
-  const e = Tablero.elegido; e.propias = e.propias.filter(p => p.id !== id); e.paginas = e.paginas.filter(p => p !== id); if (!e.paginas.length) e.paginas = ["carrera"]; Tablero.pagina = Math.min(Tablero.pagina, e.paginas.length); Editor.elegido = -1; tocarPaginas();
+  const e = Tablero.elegido; e.propias = e.propias.filter(p => p.id !== id); e.paginas = e.paginas.filter(p => p !== id); delete e.por_pagina[id]; if (!e.paginas.length) e.paginas = ["carrera"]; Tablero.pagina = Math.min(Tablero.pagina, e.paginas.length); Editor.elegido = -1; tocarPaginas();
 }
 /** El primer hueco donde quepa, y si no cabe a su tamaño, más pequeño. */
 function ponerWidget(cual) {
@@ -70,7 +70,7 @@ function pintarPaginas(t) {
 /** Colores de fondo, color de los números y la luz de cambio de marcha. */
 function pintarColoresYLuz(t) {
   const e = Tablero.elegido, juego = (k, v) => { e[k] = v; if (!Tablero.pagina) Tablero.pagina = 1; tocarPaginas(); };
-  cambio("tableroTemas", [e.tema, IDIOMA], c => c.replaceChildren(...Object.entries(t.temas).map(([k, [n, fondo, caja, carril]]) => { const b = document.createElement("button"), i = document.createElement("i"), s = el("span", n); i.style.background = `linear-gradient(115deg,#${fondo} 40%,#${caja} 40% 70%,#${carril} 70%)`; b.className = k === e.tema ? "activo" : ""; b.setAttribute("aria-pressed", k === e.tema); b.append(i, s); b.onclick = () => juego("tema", k); return b; })));
+  muestrasDeTema("tableroTemas", e.tema, t.temas, k => juego("tema", k));
   for (const [id, k] of [["tableroTexto", "color_texto"], ["tableroCambioColor", "cambio_color"]]) { const x = $(id); if (x !== document.activeElement) x.value = e[k]; x.oninput = () => juego(k, x.value); }
   cambio("tableroCambio", [e.cambio, IDIOMA], c => c.replaceChildren(...Object.entries(t.cambios).map(([k, n]) => { const b = el("button", n, "boton" + (k === e.cambio ? " activo" : "")); b.setAttribute("aria-pressed", k === e.cambio); b.onclick = () => { juego("cambio", k); setTimeout(probarCambio, 350); }; return b; })));
   const sola = $("tableroCambioSolo"), a = $("tableroCambioA"); $("tableroCambioMas").hidden = e.cambio === "no"; sola.checked = !e.cambio_a; sola.onchange = () => juego("cambio_a", sola.checked ? 0 : +a.value); a.disabled = !e.cambio_a; if (a !== document.activeElement) a.value = e.cambio_a || 94; a.oninput = () => juego("cambio_a", +a.value); $("tableroCambioValor").textContent = e.cambio_a ? `${e.cambio_a} %` : "";

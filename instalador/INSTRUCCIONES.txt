@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.41beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.42beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -148,6 +148,9 @@ EDITAR LA PARADA EN DIRECTO
 --------------------
 1. Pestaña Botones. En la acción que quieras, pulsa Asignar.
 2. Tienes 15 segundos para pulsar el botón, la cruceta o la tecla, o girar la ruleta.
+   Cada función admite hasta seis: pulsa "Añadir otro". Cualquiera de ellos la hace. Con la equis quitas uno.
+   Si el botón ya hace otra cosa, te avisa y las dos funciones se quedan en rojo hasta que elijas: "Usarlo aquí" o "Dejarlo como
+   estaba". Mientras tanto sigue haciendo lo de antes.
 3. Para el volumen con una ruleta: asigna un sentido de giro a "Subir la voz" y el otro a "Bajar la voz".
 4. Con "Probar" compruebas cualquier acción sin usar el volante.
 
@@ -410,9 +413,12 @@ CAJA NEGRA (pestaña Telemetría)
 EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    Seis páginas: carrera, coche, rivales, mapa, ingeniero (con botones para tocar) y rally. Abajo, siempre, lo último que te ha dicho.
    Cuando no hay juego, sale tu pantalla de espera: tu dorsal, tu nombre y un fondo con tus colores en movimiento.
-   34 letras, 12 estilos para el dorsal (3D, neón, placa...), 20 texturas por dentro (cromo, carbono, fuego, o una imagen tuya),
-   siete movimientos y diez fondos animados. Todo sale con tus dos colores. Hay siete fondos más sencillos por si tu PC va justo.
-   Con el estilo "3D real" el dorsal es un sólido que gira en el espacio, con ocho movimientos propios (vuelta, voltereta, ola...).
+   34 letras, 12 estilos (3D, neón, placa...), 32 texturas por dentro (cromo, carbono, lava, madera, o una imagen tuya), siete
+   movimientos y 17 fondos animados, uno con tu propia imagen. Hay siete fondos más sencillos por si tu PC va justo.
+   En "Aspecto" eliges si tocas el dorsal o el nombre: cada uno tiene su estilo, textura, movimiento, tamaño, separación, inclinación
+   y colores. El nombre lleva además su franja (con tus colores, oscura, clara, llena o ninguna) y va encima o debajo del dorsal.
+   Con el estilo "3D real" es un sólido que gira en el espacio, con ocho movimientos propios (vuelta, voltereta, ola...). Se le cambia
+   el grosor, el canto, el color de los lados y el material: mate, satinado, metal o espejo.
    1. Pon tu nombre, tu dorsal, tus dos colores y las páginas que quieras. Lo ves ahí mismo, con datos de ejemplo.
       Si ya tienes equipo en la pestaña Equipo, coge de ahí el nombre, el dorsal y los colores. El movimiento se puede quitar.
    2. Pulsa "Ponerlo en SimHub". Dibuja el fondo como un vídeo, y tarda unos segundos. Si no sale en Dash Studio, reinicia SimHub.
@@ -435,8 +441,10 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    ESQUEMA DE PARADAS
    Cuando el ingeniero tiene varias estrategias, el esquema sale solo unos segundos encima de la página. Toca un plan y lo sigue.
    También sale al preguntarle por la parada, o con el botón "Ver el esquema de paradas". Se puede quitar en la pestaña Dashboard.
-   FONDO DE LAS PÁGINAS
-   Siete, además de tus dos colores y el de los números.
+   FONDO Y COLORES DE CADA PÁGINA
+   A la derecha eliges los de todas: siete fondos lisos, tus dos colores y el de los números. Para que una página sea distinta, ábrela
+   en la vista previa: debajo le pones una de 16 luces, una de 31 texturas o una foto tuya, y sus propios colores. Puedes
+   oscurecer la imagen y decidir cuánto la tapan las cajas. "Poner así todas las páginas" lo copia al resto. El fondo va quieto.
    Donde el juego no da un dato, sale un guion. Si cambias de idioma, vuelve a ponerlo para que cambien los letreros.
    Al volver a ponerlo se pierde lo que hayas retocado en él: si lo quieres a tu gusto, haz antes una copia en Dash Studio.
 

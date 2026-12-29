@@ -52,6 +52,7 @@ GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repeti
           ("Chat del juego", ("chat_perdon", "chat_gracias", "chat_pasa", "chat_boxes")),
           ("Rally", ("cuenta", "dictar")),
           ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_mejor", "setup_modo")))
+MAXIMO = 6   # botones distintos para una misma acción
 GRUPO = {accion: grupo for grupo, acciones in GRUPOS for accion in acciones}
 
 
@@ -93,17 +94,21 @@ class Botones:
         self.asignados = {}
         self.asignando = None
         self.limite = None
+        self.conflictos = {}   # {acción: (botón, la que ya lo tiene)}: se queda en rojo hasta que se decida
+        self.aviso = ""
         self.pulsadas = set()
         self.mandos = {}
         self.cerrojo = threading.Lock()
 
     def cargar(self):
         guardado = ajustes.leer_json(self.archivo, {}, dict)
-        self.asignados = {a: tuple(e) for a, e in guardado.items() if a in ACCIONES and isinstance(e, list) and e}
+        # Antes se guardaba un solo botón por acción: ["boton", "Volante", 3] en vez de una lista de ellos.
+        self.asignados = {a: [tuple(x) for x in ([e] if isinstance(e[0], str) else e) if isinstance(x, list) and x][:MAXIMO] for a, e in guardado.items() if a in ACCIONES and isinstance(e, list) and e}
         if not self.archivo.exists():
             # Versiones anteriores solo guardaban el botón de hablar.
             viejo = ajustes.leer_json(self.antiguo, [], list)
-            self.asignados = {"hablar": tuple(viejo)} if viejo else {}
+            self.asignados = {"hablar": [tuple(viejo)]} if viejo else {}
+        self.asignados = {a: e for a, e in self.asignados.items() if e}
         if "hablar" not in self.asignados:
             self.asignando = "hablar"
 
@@ -115,10 +120,42 @@ class Botones:
         # Si se olvida a medias, la siguiente pulsación en carrera no debe cambiar nada.
         self.limite = time.monotonic() + 15
 
-    def quitar(self, accion):
+    def quitar(self, accion, cual=None):
+        """Uno, por su sitio en la lista, o todos."""
         with self.cerrojo:
-            if self.asignados.pop(accion, None):
-                self._guardar()
+            suyos = self.asignados.get(accion) or []
+            if cual is None:
+                quedan = []
+            else:
+                quedan = [e for i, e in enumerate(suyos) if i != cual]
+            if quedan != suyos:
+                self._cambiar({**self.asignados, accion: quedan})
+
+    def _cambiar(self, asignados):
+        self.asignados = {a: e for a, e in asignados.items() if e}
+        # Un choque deja de serlo en cuanto la otra acción suelta ese botón.
+        self.conflictos = {a: (e, de) for a, (e, de) in self.conflictos.items() if e in self.asignados.get(de, ())}
+        self._guardar()
+
+    def resolver(self, accion, pasarlo):
+        """Con un botón que ya usaba otra acción: se lo queda esta, o se deja como estaba."""
+        with self.cerrojo:
+            entrada, de = self.conflictos.pop(accion, (None, None))
+            if entrada and pasarlo:
+                otros = {a: [x for x in e if x != entrada] for a, e in self.asignados.items()}
+                otros[accion] = (otros.get(accion) or [])[:MAXIMO - 1] + [entrada]
+                self._cambiar(otros)
+            self.aviso = ""
+
+    def texto(self, accion):
+        """El primero de sus botones: para una frase, basta."""
+        return describir(next(iter(self.asignados.get(accion) or ()), None))
+
+    def ficha(self, accion):
+        """Para la pantalla: sus botones, y el que choca si lo hay."""
+        choca = self.conflictos.get(accion)
+        presta = {e: a for a, (e, de) in self.conflictos.items() if de == accion}
+        return {"botones": [{"texto": describir(e), "choca": e in presta} for e in self.asignados.get(accion) or ()], "choca": {"texto": describir(choca[0]), "con": ACCIONES[choca[1]][0]} if choca else None}
 
     def pulsar(self, entrada):
         if entrada in self.pulsadas:
@@ -127,22 +164,28 @@ class Botones:
         if self.asignando:
             with self.cerrojo:
                 accion, self.asignando = self.asignando, None
-                # Un mismo botón no puede hacer dos cosas.
-                self.asignados = {a: e for a, e in self.asignados.items() if e != entrada}
-                self.asignados[accion] = entrada
-                self._guardar()
-            print(f"{ACCIONES[accion][0]}: {describir(entrada)}")
+                self.conflictos.pop(accion, None)
+                de = next((a for a, e in self.asignados.items() if entrada in e), None)
+                # Un mismo botón no puede hacer dos cosas: no se le quita a nadie sin preguntar.
+                if de and de != accion:
+                    self.conflictos[accion] = (entrada, de)
+                    self.aviso = f"El {describir(entrada)} ya lo usa «{ACCIONES[de][0]}»."
+                elif not de and len(self.asignados.get(accion) or ()) < MAXIMO:
+                    self.aviso = ""
+                    self._cambiar({**self.asignados, accion: (self.asignados.get(accion) or []) + [entrada]})
+            print(self.aviso if accion in self.conflictos else f"{ACCIONES[accion][0]}: {describir(entrada)}")
             return
-        for accion, asignada in list(self.asignados.items()):
-            if asignada == entrada:
+        for accion, suyos in list(self.asignados.items()):
+            if entrada in suyos:
                 self.al_pulsar(accion)
 
     def soltar(self, entrada):
         if entrada not in self.pulsadas:
             return
         self.pulsadas.discard(entrada)
-        for accion, asignada in list(self.asignados.items()):
-            if asignada == entrada:
+        for accion, suyos in list(self.asignados.items()):
+            # Con dos botones pulsados para lo mismo, no se suelta hasta soltar los dos.
+            if entrada in suyos and not self.pulsadas & set(suyos):
                 self.al_soltar(accion)
 
     def evento(self, pygame, e):

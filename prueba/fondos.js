@@ -128,9 +128,78 @@ vec3 fondo(vec2 p, float u) {
   c += A * .50 * exp(-length((p - boca) * vec2(1.0, 2.2)) * 5.2) * (.86 + .14 * sin(6.2832 * u * 11.)) + vec3(1., .9, .75) * .5 * exp(-length(p - boca) * 13.);
   for (float i = 0.; i < 14.; i++) { vec2 o = vec2(azar(i + 5.) * 1.8 - .9, azar(i + 8.) * .7 - .14) + .02 * vec2(cos(6.2832 * (u + azar(i))), sin(6.2832 * (u + azar(i)))); float r = .025 + .055 * azar(i + 2.), d = length(p - o); c += (mod(i, 2.) < .5 ? A : B) * (smoothstep(r, r * .9, d) * .035 + smoothstep(.006, 0., abs(d - r)) * .05); }
   return c;
-}`]};
+}`],
+  aurora: ["Aurora", 8, `
+vec3 fondo(vec2 p, float u) {
+  // Cortinas de luz que ondean sobre una sierra, con su reflejo en un lago.
+  float agua = -.27; vec2 q = p; float refl = step(p.y, agua); if (refl > .5) { q.y = 2. * agua - p.y; q.x += .012 * sin(p.y * 130. + 6.2832 * u * 3.) * (1. + 4. * (agua - p.y)); }
+  vec3 c = mix(vec3(.010, .020, .036), vec3(.003, .006, .014), smoothstep(-.3, .5, q.y)); vec2 g = vec2(cos(6.2832 * u), sin(6.2832 * u));
+  vec2 e = q * 70., ce = floor(e); float h = azar2(ce); c += step(.972, h) * smoothstep(.34, 0., length(fract(e) - .5)) * (.55 + .45 * sin(6.2832 * (u * 2. + h * 90.))) * .8;
+  for (float i = 0.; i < 4.; i++) {
+    float x = q.x * (1.2 + .25 * i) + i * 1.9, base = -.16 + .085 * i + .085 * sin(x * 2.4 + 6.2832 * u + i * 1.7) + .20 * (nubes(vec2(x * 1.3, i * 4.) + g * .22) - .5), y = q.y - base;
+    float rayo = .30 + 1.25 * pow(nubes(vec2(x * 7. + sin(y * 3. + i) * .5, i * 7.) + g * .30), 1.6), v = smoothstep(-.012, .022, y) * exp(-max(y, 0.) * (5.2 - .5 * i)); c += mix(A, B, smoothstep(.0, .34, y)) * v * rayo * (.80 - .12 * i);
+  }
+  float sierra = -.27 + .16 * nubes(vec2(q.x * 2.6 + 3., 1.)) * (.6 + .4 * sin(q.x * 3. + 1.)); if (q.y < sierra) c = vec3(.004, .006, .010) + mezcla(q) * .05 * smoothstep(sierra - .035, sierra, q.y);
+  return refl > .5 ? c * .46 * exp((p.y - agua) * 1.6) : c;
+}`],
+  lluvia: ["Lluvia en el visor", 6, `
+vec3 luces(vec2 p, float u) { vec3 c = vec3(.006, .008, .014) + mezcla(p) * .13 * exp(-abs(p.y + .04) * 4.); for (float i = 0.; i < 15.; i++) { vec2 o = vec2(azar(i) * 1.9 - .95 + .035 * sin(6.2832 * (u + azar(i + 3.))), -.05 + (azar(i + 7.) - .5) * .42); float r = .035 + .075 * azar(i + 11.), d = length(p - o); c += (mod(i, 3.) < 1. ? vec3(1., .93, .82) : mod(i, 2.) < .5 ? A : B) * (smoothstep(r, r * .82, d) * .52 + smoothstep(r * .2, 0., abs(d - r * .92)) * .16); } return c; }
+vec3 fondo(vec2 p, float u) {
+  // Boxes de noche, desenfocados tras un cristal con gotas: cada gota ve lo de detrás del revés.
+  vec2 giro_ = vec2(0.); float brillo = 0., dentro = 0.;
+  for (float k = 0.; k < 2.; k++) {
+    float s = 8. + 7. * k; vec2 q = p * s + k * 13.7, c = floor(q); float h = azar2(c), h2 = azar2(c + 41.), vida = fract(h * 7. + u); vec2 o = c + .5 + (vec2(h, h2) - .5) * .36; float r = (.09 + .21 * h2 * h2) * smoothstep(0., .08, vida) * smoothstep(1., .82, vida) * step(.52, h); vec2 d = q - o; float l = length(d * vec2(1., .86)); if (l < r) { giro_ = d / r; dentro = 1.; brillo = smoothstep(.55, .0, length(d / r - vec2(-.35, .42))); }
+  }
+  for (float k = 0.; k < 2.; k++) {
+    // Las que resbalan, con su rastro.
+    float s = 6. + 4. * k, col = floor(p.x * s + k * 5.3), h = azar(col + k * 31.), t = fract(u * (1. + floor(h * 2.)) + h * 9.), y = .62 - 1.34 * t; vec2 d = vec2(p.x - (col + .5 + (h - .5) * .5 - k * 5.3) / s + .008 * sin(p.y * 24. + h * 9.), p.y - y); if (h < .35) continue; float r = .017 + .012 * h, l = length(d * vec2(1., .72)); if (l < r) { giro_ = d / r; dentro = 1.; brillo = smoothstep(.55, 0., length(d / r - vec2(-.35, .42))); }
+    else if (d.y > 0. && d.y < .34 && abs(d.x) < r * .42) { giro_ = vec2(d.x / r, 0.) * 1.6; dentro = max(dentro, .55 * (1. - d.y / .34)); }
+  }
+  vec3 lejos = luces(p, u) * .82, gota = luces(p - giro_ * .30, u) * (1.25 - .75 * dot(giro_, giro_) * .8) + brillo * .55; return mix(lejos, gota, dentro);
+}`],
+  seda: ["Seda", 8, `
+float pliegue(vec2 p, float u) { float f = 6.2832 * u; for (float i = 1.; i < 5.; i++) { p.x += .42 / i * sin(i * 1.7 * p.y + f + i * 1.3); p.y += .38 / i * cos(i * 1.5 * p.x - f + i * 2.1); } return sin(p.x * 1.9 + p.y * 1.3); }
+vec3 fondo(vec2 p, float u) {
+  // Una tela brillante con pliegues: el brillo sale de la inclinación de cada punto.
+  vec2 q = p * 1.75, e = vec2(.006, 0.); float h = pliegue(q, u); vec3 n = normalize(vec3(-(pliegue(q + e.xy, u) - h) / e.x, -(pliegue(q + e.yx, u) - h) / e.x, 2.1)); vec3 l = normalize(vec3(-.5, .65, .75)), l2 = normalize(vec3(.8, -.4, .5));
+  float dif = max(dot(n, l), 0.), s = pow(max(dot(reflect(-l, n), vec3(0., 0., 1.)), 0.), 26.), s2 = pow(max(dot(reflect(-l2, n), vec3(0., 0., 1.)), 0.), 12.); vec3 t = mix(A, B, smoothstep(-.9, .9, h)); return t * (.035 + .42 * dif * dif) + t * s2 * .30 + mix(t, vec3(1.), .55) * s * .75;
+}`],
+  laser: ["Láseres", 6, `
+vec3 fondo(vec2 p, float u) {
+  // Un escenario con humo: abanicos de láser que barren y se cruzan.
+  vec2 g = vec2(cos(6.2832 * u), sin(6.2832 * u)); float humo = .35 + 1.1 * nubes(p * 2.6 + g * .35); vec3 c = mezcla(p) * .035 * humo;
+  for (float k = 0.; k < 4.; k++) {
+    vec2 o = vec2(k < 2. ? (k - .5) * 1.75 : (k - 2.5) * .7, k < 2. ? -.56 : .56); float cara = k < 2. ? 1. : -1.; vec3 t = mod(k, 2.) < .5 ? A : B;
+    for (float i = 0.; i < 6.; i++) { float a = (k < 2. ? -(k - .5) * .85 : (k - 2.5) * .5) + (i - 2.5) * (.13 + .07 * sin(6.2832 * (u + k * .25))) + .38 * sin(6.2832 * (u * (1. + mod(k, 2.)) + k * .3)); vec2 d = vec2(sin(a), cos(a) * cara), q = p - o; float s = dot(q, d), l = abs(dot(q, vec2(d.y, -d.x))), w = .0012 + .0009 * s; if (s > 0.) c += (t * exp(-l / (w * 5.)) * .55 + vec3(1.) * exp(-l * l / (w * w * 2.)) * .55) * humo * exp(-s * .55); }
+    c += (t + .3) * .012 / (length(p - o) + .02) * .55;
+  }
+  return c;
+}`],
+  ocaso: ["Ocaso retro", 4, `
+vec3 fondo(vec2 p, float u) {
+  // El sol a rayas y la rejilla que avanza, con montañas de alambre a los lados.
+  float hor = -.06; vec3 c = mix(B * .22, vec3(.006, .005, .016), smoothstep(hor, .52, p.y));
+  if (p.y > hor) {
+    vec2 e = p * 60., ce = floor(e); float h = azar2(ce); c += step(.975, h) * smoothstep(.3, 0., length(fract(e) - .5)) * smoothstep(.05, .4, p.y) * (.5 + .5 * sin(6.2832 * (u + h * 60.))); vec2 s = p - vec2(0., .13); float d = length(s), y = (s.y + .24) / .48, raya = step(.5 - .46 * smoothstep(.62, .0, y), abs(fract(y * 9.) - .5) + step(.62, y)); c = mix(c, mix(A, mix(A, vec3(1., .95, .75), .65), smoothstep(.1, .95, y)) * 1.15, smoothstep(.242, .238, d) * raya); c += A * .34 * exp(-max(d - .23, 0.) * 7.);
+    float m = hor + .30 * smoothstep(.26, .95, abs(p.x)) * (.45 + .9 * abs(fract(p.x * 2.3 + .3) - .5) + .45 * abs(fract(p.x * 5.1) - .5)); if (p.y < m) c = vec3(.007, .006, .016) + B * (.9 * smoothstep(.007, 0., m - p.y) + .10 * smoothstep(.12, 0., m - p.y));
+  } else {
+    float z = .16 / (hor - p.y + .0015), x = p.x * z * 3.; vec2 q = vec2(x, z * 2.2 + u * 6.), f = abs(fract(q) - .5), w = vec2(.012 + .010 * z, .016 + .030 * z); float lin = max(smoothstep(.5 - w.x * 2.2, .5, f.x), smoothstep(.5 - w.y * 2.2, .5, f.y)) ; c = vec3(.006, .005, .014) + mix(A, B, .85) * (lin * 1.25 * exp(-z * .22) + .05); c += A * .55 * exp(-abs(p.x) * 5.) * exp(-(hor - p.y) * 9.);
+  }
+  return c + (A * .6 + .3) * .5 * exp(-abs(p.y - hor) * 90.);
+}`],
+  llamas: ["Llamas", 6, `
+vec3 fondo(vec2 p, float u) {
+  // Fuego que sube desde abajo, más alto en los lados para dejar sitio al número. Con pavesas.
+  float y = p.y + .5, x = p.x, s = 24. * u; float qx = x * 9. + (.6 + 2.2 * y) * (ruido24(vec2(x * 4. + 7., y * 5. - s)) - .5) * 2.;
+  // Lenguas: cada una con su altura, finas arriba y anchas abajo.
+  float n = ruido24(vec2(qx, y * 3.2 - s)) * .55 + ruido24(vec2(qx * 2.1 + 9., y * 7. - s * 2.)) * .30 + ruido24(vec2(qx * 4.3 + 3., y * 14. - s * 3.)) * .15; float alto_ = .40 + .40 * smoothstep(.15, .95, abs(x)), k = y / alto_, f = n * (1.35 - .25 * k) - k * .78 + .02; float a = smoothstep(.02, .30, f), b = smoothstep(.12, .55, f), d = smoothstep(.45, .95, f);
+  vec3 c = vec3(.006, .005, .008) + mix(A, B, .45) * .42 * a * (1. - b) + A * 1.05 * b * (.55 + .6 * n) + vec3(1., .88, .62) * d * .75; c += A * .10 * exp(-y * 2.6);
+  for (float i = 0.; i < 34.; i++) { float h = azar(i), h2 = azar(i + 40.), t = fract(h + u * (1. + floor(h2 * 2.))); vec2 o = vec2(h2 * 1.8 - .9 + .06 * sin(6.2832 * (t * 2. + h)), -.45 + t * 1.05); float l = length(p - o), r = .0016 + .0022 * azar(i + 9.); c += (A + .35) * (exp(-l * l / (r * r)) + .18 * exp(-l / (r * 4.))) * (1. - t) * smoothstep(0., .1, t); }
+  return c;
+}`],
+  foto: ["Tu imagen", 8, ""]};
 
-const FONDO_COMUN = `precision highp float; uniform vec2 R; uniform float U; uniform vec3 A, B;
+const FONDO_COMUN = `precision highp float; uniform vec2 R; uniform float U, K; uniform vec3 A, B;
 float azar(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
 float azar2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar2(i), azar2(i + vec2(1., 0.)), f.x), mix(azar2(i + vec2(0., 1.)), azar2(i + vec2(1., 1.)), f.x), f.y); }
@@ -143,7 +212,7 @@ const FONDO_FINAL = `
 void main() {
   vec2 p = (gl_FragCoord.xy - .5 * R) / R.y; vec3 c = max(fondo(p, U), 0.);
   c *= 1. - .30 * dot(p * vec2(.75, 1.), p * vec2(.75, 1.));            // viñeta
-  c = 1. - exp(-c * 1.55); c = pow(c, vec3(.88));                        // luces que no se queman
+  c = 1. - exp(-c * 1.55 * K); c = pow(c, vec3(.88));                        // luces que no se queman
   c += (azar2(gl_FragCoord.xy + floor(U * 40.) * 17.) - .5) * .022;      // grano de cámara: quita las bandas de los degradados
   gl_FragColor = vec4(c, 1.);
 }`;
@@ -158,10 +227,10 @@ class FondoVivo {
   programa(cual) {
     if (this.hechos[cual]) return this.hechos[cual]; const g = this.g, p = g.createProgram(), pieza = (tipo, t) => { const s = g.createShader(tipo); g.shaderSource(s, t); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw Error(cual + ": " + g.getShaderInfoLog(s)); g.attachShader(p, s); };
     pieza(g.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }"); pieza(g.FRAGMENT_SHADER, FONDO_COMUN + FONDOS_LUZ[cual][2] + FONDO_FINAL); g.bindAttribLocation(p, 0, "a"); g.linkProgram(p);
-    return this.hechos[cual] = {p, R: g.getUniformLocation(p, "R"), U: g.getUniformLocation(p, "U"), A: g.getUniformLocation(p, "A"), B: g.getUniformLocation(p, "B")};
+    return this.hechos[cual] = {p, R: g.getUniformLocation(p, "R"), U: g.getUniformLocation(p, "U"), A: g.getUniformLocation(p, "A"), B: g.getUniformLocation(p, "B"), K: g.getUniformLocation(p, "K")};
   }
-  dibujar(cual, u, a, b) {
+  dibujar(cual, u, a, b, brillo = 1) {
     const g = this.g; if (!g) return; const x = this.programa(cual), rgb = c => { const v = [1, 3, 5].map(i => Math.pow(parseInt(c.slice(i, i + 2), 16) / 255, 1.35)), m = Math.max(...v, .04); return v.map(y => y * Math.min(1.6, Math.max(1, .62 / m))); };
-    g.viewport(0, 0, this.lienzo.width, this.lienzo.height); g.useProgram(x.p); g.uniform2f(x.R, this.lienzo.width, this.lienzo.height); g.uniform1f(x.U, u); g.uniform3fv(x.A, rgb(a)); g.uniform3fv(x.B, rgb(b)); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.viewport(0, 0, this.lienzo.width, this.lienzo.height); g.useProgram(x.p); g.uniform2f(x.R, this.lienzo.width, this.lienzo.height); g.uniform1f(x.U, u); g.uniform1f(x.K, brillo); g.uniform3fv(x.A, rgb(a)); g.uniform3fv(x.B, rgb(b)); g.drawArrays(g.TRIANGLES, 0, 3);
   }
 }

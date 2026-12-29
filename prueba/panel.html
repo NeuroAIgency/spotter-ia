@@ -80,7 +80,7 @@
   .marco button{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;border:0;background:var(--rojo);color:#fff;font:700 18px/24px "Segoe UI",system-ui,sans-serif;padding:0;cursor:pointer;display:none;z-index:3}.marco.activo button,.marco:hover button{display:block}.marco i{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;cursor:nwse-resize;border:solid var(--ambar);border-width:0 5px 5px 0;border-radius:0 0 8px 0;opacity:0}.marco.activo i,.marco:hover i{opacity:1}
   .destello{position:absolute;inset:0;pointer-events:none;z-index:4}.destello.luz-fondo{background:color-mix(in srgb,var(--c) 62%,transparent)}.destello.luz-marco{border:14px solid var(--c)}.destello.luz-barra{background:var(--c);bottom:auto;height:2.6%}
   #editorNombre{max-width:200px}#editorGrupos .boton{padding:6px 12px}#editorWidgets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}#editorWidgets button{min-height:40px;text-align:left;background:var(--alto);border:1px solid transparent;border-radius:8px;color:var(--texto);font:600 14px/1.25 "Segoe UI",system-ui,sans-serif;padding:7px 11px;cursor:pointer}#editorWidgets button:hover{border-color:var(--suave)}#editorWidgets button.puesto{color:var(--suave)}#editorMensaje:empty{display:none}
-  #tableroTemas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}#tableroTemas button{display:grid;gap:5px;background:var(--alto);border:2px solid transparent;border-radius:9px;padding:5px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}#tableroTemas button:hover{border-color:var(--linea)}#tableroTemas button.activo{border-color:var(--ambar);color:var(--texto)}#tableroTemas i{display:block;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#tableroCambio .boton{padding:6px 12px}
+  .temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.temas button{display:grid;gap:5px;background:var(--alto);border:2px solid transparent;border-radius:9px;padding:5px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}.temas button:hover{border-color:var(--linea)}.temas button.activo{border-color:var(--ambar);color:var(--texto)}.temas i{display:block;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#tableroCambio .boton{padding:6px 12px}
   .deslizar{display:flex;align-items:center;gap:10px}.deslizar input{flex:1;min-width:0}.deslizar b{min-width:42px;font:600 17px var(--num)}.paginaFila{display:flex;align-items:center;gap:2px}.paginaFila .marca{flex:1;margin:0;min-height:36px;min-width:0}.paginaFila .boton{padding:4px 10px}
   .rallyDos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 28px;align-items:start}.rallyDos h3{margin-top:0}@media(max-width:760px){.rallyDos{grid-template-columns:1fr}}.tramoSuelo{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:5px 0}.tramoSuelo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rallyTramos{max-height:220px;overflow:auto;padding-right:6px}
   #academiaLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:12px}.ejercicio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--alto);border:1px solid transparent;border-radius:10px;padding:12px 14px}.ejercicio.activo{border-color:var(--ambar)}.estrellas{color:var(--ambar);letter-spacing:2px;white-space:nowrap}.etiqueta{color:var(--ambar);font-size:12px;font-weight:600}#mapaVivo svg{width:100%;height:auto;max-height:420px;display:block;margin-top:8px}.mapaCoche{cursor:pointer;outline:none}.mapaCoche.elegido circle,.mapaCoche:focus-visible circle{stroke:#fff}#mapaFicha{display:flex;flex-direction:column;gap:2px;background:var(--alto);border-radius:10px;padding:10px 12px;margin-top:8px}#mapaGomas .activo,#coche3dCaja .boton.activo{border-color:var(--ambar);color:var(--ambar)}#mapaGomas .boton,#coche3dCaja .fila .boton{padding:5px 11px}#coche3d{position:relative;height:330px;margin-top:6px}#coche3d canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;border-radius:8px}#coche3d canvas:active{cursor:grabbing}.rotulos3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}.rotulo3d{position:absolute;left:0;top:0;text-align:center;line-height:1.15;text-shadow:0 1px 4px #000,0 0 8px #000}.rotulo3d b{display:block;font:600 17px var(--num)}.rotulo3d small{font-size:11.5px;color:#c6ced8}#bancoAviso{display:flex;gap:14px;align-items:center;justify-content:center;background:var(--ambar);color:#0b0e12;font-weight:600;padding:7px 14px;font-size:14px}#bancoAviso[hidden]{display:none}#bancoAviso button{background:#0b0e12;color:#fff;border:0;border-radius:7px;padding:5px 12px;cursor:pointer;font:inherit}.bancoFila{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:12px}.probado{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--alto);margin-top:8px}.probado.gana{box-shadow:inset 3px 0 var(--verde,#3ecf6b)}.probado>b:first-child{font:700 20px var(--num);color:var(--suave)}.probado .cuanto{text-align:right}.probado .cuanto b{font:600 18px var(--num);display:block}.probado details{grid-column:1/-1}.fichaProbado{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 22px;margin-top:8px}.contra{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}@media(max-width:700px){.probado{grid-template-columns:34px minmax(0,1fr) auto}.probado .fila{grid-column:1/-1}}.simbolos{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;align-content:start}#simColor{width:64px;flex:none;padding:3px;height:34px}.simbolo{background:var(--alto);border:1px solid transparent;border-radius:8px;padding:5px;display:grid;place-items:center;cursor:pointer}.simbolo.activo{border-color:var(--ambar)}.simbolo.mio{box-shadow:inset 0 -3px var(--ambar)}#simHoja{width:220px;height:220px;background:var(--alto);border:1px solid var(--linea);border-radius:10px;touch-action:none;cursor:crosshair}.simDos{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;margin-top:12px}@media(max-width:700px){.simDos{grid-template-columns:1fr}}.siente{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin-top:7px;font-size:13px}.manera{display:flex;flex-direction:column;margin-top:8px}.relacionTres{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:16px}#fiableDatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}.fiable{background:var(--alto);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-content:start}.fiable p{grid-column:1/-1}.codigo{font-size:26px;font-weight:700;letter-spacing:5px;font-family:var(--num)}.recibido{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}
@@ -91,6 +91,10 @@
   #letraDorsal,#letraNombre{max-height:236px;overflow:auto;padding-right:4px}#tableroMovimientos .boton{padding:6px 12px}
   #tableroFondos{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:8px}#tableroFondos button{position:relative;aspect-ratio:5/3;padding:0;border:2px solid var(--linea);border-radius:9px;overflow:hidden;background:#0b0e12;cursor:pointer}#tableroFondos button:hover{border-color:var(--suave)}#tableroFondos button.activo{border-color:var(--ambar)}
   #tableroFondos canvas{display:block;width:100%;height:100%}#tableroFondos span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;background:linear-gradient(transparent,rgba(5,7,9,.88));color:#eef2f6;font:600 13px "Segoe UI",system-ui,sans-serif;text-align:left}#tableroLigeros .boton{padding:6px 12px}
+  .dosCol{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}@media(max-width:700px){.dosCol{grid-template-columns:1fr}}.dosCol .campo{grid-template-columns:130px 1fr}.tintas{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:8px}.tintaLibre{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--suave)}.tintaLibre span{white-space:nowrap}.tintaLibre input[type=color]{width:54px;flex:none}.tintaLibre input.general{opacity:.55}.tintaLibre .boton{padding:2px 8px;font-size:17px}
+  /* Al bajar a los ajustes, la vista previa se queda a la vista, en pequeño. */
+  #tableroHueco{aspect-ratio:5/3}#tableroVista.sigue{position:fixed;width:min(400px,46vw);z-index:4;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+  #paginaFondo{border-top:1px solid var(--linea);margin-top:18px}.sub{font-weight:600;color:var(--suave);margin:14px 0 0;font-size:14px}.partes .boton{padding:6px 12px}#tableroParte .boton{padding:9px 20px}
   .esperaDos{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.esperaDos .letras{margin-top:8px}@media(max-width:700px){.esperaDos{grid-template-columns:1fr}}
   #skinsSuelta{display:grid;gap:4px;justify-items:center;text-align:center;border:2px dashed var(--linea);border-radius:12px;padding:26px 16px;margin-top:12px;cursor:pointer;transition:border-color .2s,background-color .2s}#skinsSuelta:hover,#skinsSuelta:focus-within,#skinsSuelta.encima{border-color:var(--ambar)}#skinsSuelta.encima{background:#2b2410}#skinsSuelta.ocupada{opacity:.5;pointer-events:none}#skinsSuelta input{position:absolute;opacity:0;width:1px;height:1px}#skinsSuelta b{font-size:17px}#skinsSuelta span{color:var(--suave)}
   .skinNueva{display:grid;grid-template-columns:auto 180px minmax(0,1fr) minmax(200px,340px);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--alto)}.skinNueva img,.skinNueva .sinFoto{width:180px;height:101px;object-fit:cover;border-radius:8px;background:var(--alto);display:grid;place-items:center;color:var(--suave);font-size:12px}
@@ -137,12 +141,14 @@
   #clonPasos li.hecho b{color:var(--verde)}#clonPasos li.ahora b{color:var(--ambar)}
   #clonError{white-space:pre-wrap}
   .boton.fantasma{background:none;border-color:transparent;color:var(--suave);padding-left:10px;padding-right:10px}.boton.fantasma:hover:not(:disabled){color:var(--texto);border-color:var(--linea)}
-  .accion{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,230px) auto;gap:14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--alto);border-radius:8px}
+  .accion{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,1.3fr) auto;gap:14px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--alto);border-radius:8px}
   .accion .boton{padding:6px 12px}.accion>div:last-child{display:flex;gap:4px;justify-content:flex-end}
   .tecla{justify-self:start;font:600 13px var(--num);letter-spacing:.4px;padding:4px 10px;border-radius:6px;border:1px solid var(--linea);border-bottom-width:3px;background:var(--alto);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .teclas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}.teclas .tecla{display:inline-flex;align-items:center;gap:6px}.teclas .tecla>span{overflow:hidden;text-overflow:ellipsis}.tecla button{background:none;border:0;color:var(--suave);font:700 15px/1 system-ui;padding:2px 2px 3px;margin-right:-5px;cursor:pointer}.tecla button:hover,.tecla button:focus-visible{color:var(--texto)}
+  .tecla.choca{border-color:#ff5a4d;color:#ff8b80;background:#2c1412}.accion.choca{background:#1f1110;box-shadow:inset 0 0 0 1px #ff5a4d}.choque{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%;color:#ff8b80}.choque .boton{padding:4px 10px}
   .tecla.libre{border-color:transparent;background:none;color:var(--suave);font-weight:400;padding-left:0}
   .accion.espera{background:#2b2410;box-shadow:inset 0 0 0 1px var(--ambar)}.accion.espera .tecla{border-color:var(--ambar);color:var(--ambar);animation:late 1s ease-in-out infinite}
-  @media(max-width:700px){.accion{grid-template-columns:1fr auto}.accion .tecla{grid-row:2}.accion .tecla.libre{display:none}}
+  @media(max-width:700px){.accion{grid-template-columns:1fr auto}.accion .teclas{grid-row:2;grid-column:1/-1}.accion .tecla.libre{display:none}}
   table.matriz{border-collapse:separate;border-spacing:6px}table.matriz th{text-align:center}table.matriz th:first-child{text-align:left}
   table.matriz td{border:0;border-radius:8px;text-align:center;background:var(--alto);padding:10px 8px;white-space:normal}table.matriz td:first-child{background:none;text-align:left;padding-left:0;color:var(--suave)}
   table.matriz td.ok{background:rgba(62,207,107,.13)}table.matriz td.aviso{background:rgba(255,176,0,.15)}table.matriz td.alerta{background:rgba(255,90,77,.18)}
@@ -380,24 +386,32 @@
           <div><span class="nota">Que pase algo</span><div class="fila" style="margin-top:4px;flex-wrap:nowrap"><select id="bancoSucesos" aria-label="Que pase algo"></select><button class="boton principal" id="bancoSimular">Simular</button></div></div>
           <div class="fila" style="margin:0;align-items:end"><button class="boton" id="bancoReiniciar">Volver a empezar</button><button class="boton" data-banco="parar">Terminar</button></div></div>
           <p style="margin-top:14px;max-width:90ch">¿Quieres verlo en la pantalla del volante o en el móvil? Pon en SimHub la versión de prueba y ábrela en Dash Studio: se llama «Spotter IA - Prueba» y se mueve con estos mandos.</p><div class="fila"><button class="boton" id="bancoPoner">Poner la versión de prueba en SimHub</button></div></div></div>
-      <div class="caja c8"><div id="tableroVista" role="img"></div><div class="fila" id="tableroPaginas"></div>
+      <div class="caja c8"><div id="tableroHueco"><div id="tableroVista" role="img"></div></div><div class="fila" id="tableroPaginas"></div>
         <div class="fila"><button class="boton" id="editorNueva">Página nueva</button><button class="boton" id="editorCopiar" hidden>Cambiar esta a mi gusto</button></div><div class="fila" id="editorPlantillas" hidden></div>
         <div id="editor" hidden><div class="fila" style="margin-top:14px"><input type="text" id="editorNombre" maxlength="16" aria-label="Nombre de la página"><button class="boton" id="editorDuplicar">Duplicar</button><button class="boton fantasma" id="editorBorrar">Borrar página</button></div>
           <p class="nota" style="margin-top:8px">Arrastra un widget para moverlo, y de su esquina para cambiar el tamaño. Pulsa uno de abajo para añadirlo.</p><div class="fila" id="editorGrupos"></div><div id="editorWidgets"></div></div>
         <p class="aviso" id="editorMensaje" role="status"></p><p class="nota" style="margin-top:8px">Con datos de ejemplo. En pista verás los tuyos, y los avisos de coche al lado y banderas por encima.</p>
+        <div id="paginaFondo" hidden><h3 id="paginaFondoTitulo"></h3><p class="nota">Solo cambia esta. El fondo va quieto para no quitarle nada al juego.</p>
+          <div class="fila partes" id="paginaFondoTipo"></div><div id="paginaFondoMuestras" class="muestras chicas"></div><div class="dosCol" id="paginaFondoMedidas"></div>
+          <div class="tintas" id="paginaColores"></div><div id="paginaTemas" class="temas"></div>
+          <div class="fila"><button class="boton" id="paginaATodas">Poner así todas las páginas</button><button class="boton fantasma" id="paginaComoTodas">Quitar lo suyo</button></div></div>
         <h3>Pantalla de espera</h3><div class="esperaDos"><div><div class="campo"><span>Dorsal</span><input type="text" id="tableroDorsal" maxlength="3"></div><div id="letraDorsal" class="letras"></div></div>
           <div><div class="campo"><span>Tu nombre</span><input type="text" id="tableroNombre" maxlength="18"></div><div id="letraNombre" class="letras"></div>
           </div></div>
-        <h3>Estilo del dorsal</h3><div id="tableroEstilos" class="muestras"></div>
-        <h3>Por dentro</h3><div id="tableroTexturas" class="muestras chicas"></div><input type="file" id="tableroFoto" accept="image/*" hidden>
-        <h3>Movimiento del dorsal</h3><div id="tableroMovimientos" class="fila"></div>
-        <h3>Fondo</h3><div id="tableroFondos"></div><div id="tableroLigeros" class="fila"></div>
+        <h3>Aspecto</h3><p class="nota">El dorsal y el nombre se cambian por separado. Elige cuál.</p><div class="fila" id="tableroParte"></div>
+        <div id="parteNombre" hidden><p class="sub">Franja y sitio</p><div class="fila partes" id="parteFranja"></div><div class="fila partes" id="parteSitio"></div></div>
+        <p class="sub">Medidas y colores</p><div class="dosCol" id="parteMedidas"></div><div class="tintas" id="parteColores"></div>
+        <p class="sub">Estilo</p><div id="tableroEstilos" class="muestras"></div>
+        <div id="parte3d" hidden><p class="sub">Volumen</p><div class="fila partes" id="parteMaterial"></div><div class="dosCol" id="parteVolumen"></div><div class="tintas" id="parteLado"></div></div>
+        <p class="sub">Por dentro</p><div id="tableroTexturas" class="muestras chicas"></div><input type="file" id="tableroFoto" accept="image/*" hidden>
+        <p class="sub">Movimiento</p><div id="tableroMovimientos" class="fila partes"></div>
+        <h3>Fondo de la pantalla de espera</h3><div id="esperaFondo"><div class="dosCol" id="esperaFondoMedidas"></div><div class="tintas" id="esperaFondoColores"></div></div><div id="tableroFondos"></div><div id="tableroLigeros" class="fila"></div>
         <label class="marca"><input type="checkbox" id="tableroAnimado">Fondo en movimiento</label></div>
       <div class="caja c4"><h2>Tu dashboard</h2><p>Para la pantalla del volante, una tableta o el móvil. Abajo tienes siempre al ingeniero: qué hace y lo último que ha dicho.</p>
         <div class="fila" style="margin-top:16px"><button class="boton principal" id="tableroPoner">Ponerlo en SimHub</button><button class="boton fantasma" id="tableroQuitar" hidden>Quitar</button></div><p class="nota" id="tableroMensaje" role="status" style="margin-top:8px"></p>
         <h3>Tus colores</h3><div class="fila" id="tableroColores"></div>
         <div class="fila" style="flex-wrap:nowrap"><input type="color" id="tableroColor" aria-label="Color principal"><input type="color" id="tableroColor2" aria-label="Segundo color"></div>
-        <h3>Fondo de las páginas</h3><div id="tableroTemas"></div><label class="campo"><span>Números</span><input type="color" id="tableroTexto"></label>
+        <h3>Colores de las páginas</h3><p class="nota">Los de todas. Para cambiar una sola, ábrela en la vista previa.</p><div id="tableroTemas" class="temas"></div><label class="campo"><span>Números</span><input type="color" id="tableroTexto"></label>
         <h3>Luz de cambio de marcha</h3><p class="nota">Qué parpadea cuando toca subir marcha.</p><div class="fila" id="tableroCambio"></div>
         <div id="tableroCambioMas"><label class="campo"><span>Color</span><input type="color" id="tableroCambioColor"></label><label class="marca"><input type="checkbox" id="tableroCambioSolo">En el punto que marca SimHub para cada coche</label>
           <label class="campo"><span>Desde el</span><span class="deslizar"><input type="range" id="tableroCambioA" min="60" max="99"><b id="tableroCambioValor"></b></span></label><button class="boton" id="tableroProbarCambio" style="margin-top:8px">Probar</button></div>
@@ -575,7 +589,7 @@
   </section>
 
   <section id="botones">
-    <p style="max-width:80ch">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
+    <p style="max-width:80ch">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Cada función admite hasta seis: por ejemplo, uno en cada volante. Si ese botón ya hace otra cosa, te aviso en rojo y decides tú. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
     <p class="nota" id="mandos" style="margin:4px 0 6px"></p>
     <div id="acciones"></div>
   </section>
@@ -642,7 +656,7 @@
 <script src="/video.js"></script>
 <script src="/numero3d.js"></script>
 <script src="/dorsales.js"></script>
-<script src="/probados.js"></script><script src="/banco.js"></script><script src="/coche3d.js"></script><script src="/mapavivo.js"></script><script src="/tablero.js"></script><script src="/editor.js"></script><script src="/simbolos.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script><script src="/caracter.js"></script>
+<script src="/probados.js"></script><script src="/banco.js"></script><script src="/coche3d.js"></script><script src="/mapavivo.js"></script><script src="/vestir.js"></script><script src="/tablero.js"></script><script src="/editor.js"></script><script src="/simbolos.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script><script src="/caracter.js"></script>
 <script src="/momentos.js"></script>
 <script src="/caja.js"></script>
 <script src="/skins.js"></script>
@@ -820,19 +834,22 @@ function pintarBotones(b) {
       if (!$("acciones").querySelector(`[data-g="${a.grupo}"]`)) { const h = el("h3", a.grupo); h.dataset.g = a.grupo; $("acciones").append(h); }
       const fila = el("div", null, "accion"), nombre = el("div"), acciones = el("div");
       nombre.append(el("div", a.nombre), el("div", a.nota, "nota"));
-      f = filasBoton[a.id] = {fila, boton: el("span", null, "tecla"), asignar: el("button", "Asignar", "boton"), quitar: el("button", "Quitar", "boton fantasma"), probar: el("button", "Probar", "boton fantasma")};
-      const mandar = que => enviar("/api/boton", {que, accion: a.id});
+      f = filasBoton[a.id] = {fila, boton: el("div", null, "teclas"), asignar: el("button", "Asignar", "boton"), probar: el("button", "Probar", "boton fantasma")};
+      const mandar = f_ => enviar("/api/boton", {que: f_, accion: a.id});
       f.asignar.onclick = () => mandar(f.esperando ? "cancelar" : "asignar");
-      f.quitar.onclick = () => mandar("quitar");
       f.probar.onclick = () => mandar("pulsar");
       f.probar.hidden = a.id === "hablar";
-      acciones.append(f.probar, f.quitar, f.asignar); fila.append(nombre, f.boton, acciones); $("acciones").append(fila);
+      acciones.append(f.probar, f.asignar); fila.append(nombre, f.boton, acciones); $("acciones").append(fila);
     }
     f.esperando = b.asignando === a.id;
-    poner_(f.boton, f.esperando ? "Pulsa ahora el botón..." : a.boton || "Sin asignar");
-    f.boton.className = "tecla" + (f.esperando || a.boton ? "" : " libre"); f.fila.classList.toggle("espera", f.esperando);
-    poner_(f.asignar, f.esperando ? "Cancelar" : a.boton ? "Cambiar" : "Asignar");
-    f.quitar.hidden = !a.boton || f.esperando;
+    const firma = JSON.stringify([a.botones, a.choca, f.esperando, IDIOMA]);
+    if (f.firma !== firma) { f.firma = firma; const mandar = (que, mas) => enviar("/api/boton", {que, accion: a.id, ...mas});
+      const chapas = a.botones.map((b_, i) => { const t = el("span", null, "tecla" + (b_.choca ? " choca" : "")), x = el("button", "×"); t.append(el("span", b_.texto), x); x.setAttribute("aria-label", `${T("Quitar")}: ${b_.texto}`); x.onclick = () => mandar("quitar", {cual: i}); return t; });
+      if (f.esperando) chapas.push(el("span", "Pulsa ahora el botón...", "tecla")); else if (!chapas.length && !a.choca) chapas.push(el("span", "Sin asignar", "tecla libre"));
+      if (a.choca) { const c = el("div", null, "choque"), si = el("button", "Usarlo aquí", "boton"), no = el("button", "Dejarlo como estaba", "boton fantasma"); si.onclick = () => mandar("pasar"); no.onclick = () => mandar("dejar"); c.setAttribute("role", "alert"); c.append(el("span", a.choca.texto, "tecla choca"), el("span", `Ya lo usa «${T(a.choca.con)}».`), si, no); chapas.push(c); }
+      f.boton.replaceChildren(...chapas); }
+    f.fila.classList.toggle("espera", f.esperando); f.fila.classList.toggle("choca", !!a.choca || a.botones.some(b_ => b_.choca));
+    poner_(f.asignar, f.esperando ? "Cancelar" : a.botones.length ? "Añadir otro" : "Asignar"); f.asignar.disabled = !f.esperando && a.botones.length >= b.maximo;
     f.probar.hidden = a.id === "hablar" || f.esperando;
   });
 }
