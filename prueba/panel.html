@@ -82,6 +82,7 @@
   #editorNombre{max-width:200px}#editorGrupos .boton{padding:6px 12px}#editorWidgets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}#editorWidgets button{min-height:40px;text-align:left;background:var(--alto);border:1px solid transparent;border-radius:8px;color:var(--texto);font:600 14px/1.25 "Segoe UI",system-ui,sans-serif;padding:7px 11px;cursor:pointer}#editorWidgets button:hover{border-color:var(--suave)}#editorWidgets button.puesto{color:var(--suave)}#editorMensaje:empty{display:none}
   #tableroTemas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}#tableroTemas button{display:grid;gap:5px;background:var(--alto);border:2px solid transparent;border-radius:9px;padding:5px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}#tableroTemas button:hover{border-color:var(--linea)}#tableroTemas button.activo{border-color:var(--ambar);color:var(--texto)}#tableroTemas i{display:block;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#tableroCambio .boton{padding:6px 12px}
   .deslizar{display:flex;align-items:center;gap:10px}.deslizar input{flex:1;min-width:0}.deslizar b{min-width:42px;font:600 17px var(--num)}.paginaFila{display:flex;align-items:center;gap:2px}.paginaFila .marca{flex:1;margin:0;min-height:36px;min-width:0}.paginaFila .boton{padding:4px 10px}
+  .copiNota{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0}.copiNota>span:first-child{font:600 16px var(--num);color:var(--suave)}.copiNota input{padding:7px 10px}.copiNota .boton{padding:6px 12px}.copiNota input.mia{border-color:var(--ambar)}.copiNota.nueva{grid-template-columns:62px minmax(0,1fr) auto;margin-top:8px}#copiNotas{max-height:460px;overflow:auto;padding-right:6px}#copiLista.apagada #copiNotas{opacity:.55}#copiGiro{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}#copiMensaje:empty{display:none}#copiTonoValor{min-width:86px}
   .muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}.muestras.chicas{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.muestras button{background:var(--alto);border:2px solid transparent;border-radius:9px;padding:4px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}.muestras button:hover{border-color:var(--linea)}.muestras button.activo{border-color:var(--ambar);color:var(--texto)}.muestras canvas{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:3px}
   #letraDorsal,#letraNombre{max-height:236px;overflow:auto;padding-right:4px}#tableroMovimientos .boton{padding:6px 12px}
   #tableroFondos{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:8px}#tableroFondos button{position:relative;aspect-ratio:5/3;padding:0;border:2px solid var(--linea);border-radius:9px;overflow:hidden;background:#0b0e12;cursor:pointer}#tableroFondos button:hover{border-color:var(--suave)}#tableroFondos button.activo{border-color:var(--ambar)}
@@ -218,6 +219,7 @@
   <button role="tab" data-t="equipo">Equipo</button>
   <button role="tab" data-t="tablero">Dashboard</button>
   <button role="tab" data-t="ingeniero">Ingeniero</button>
+  <button role="tab" data-t="copiloto">Copiloto</button>
   <button role="tab" data-t="botones">Botones</button>
   <button role="tab" data-t="voz">Mi voz</button>
   <button role="tab" data-t="revision">Revisión<i id="hayFallo" hidden></i></button>
@@ -448,6 +450,34 @@
     </div>
   </section>
 
+  <section id="copiloto">
+    <div class="rejilla">
+      <div class="caja c7" style="align-self:start"><h2>Copiloto de rally</h2><p style="max-width:75ch">Los juegos no dan las notas de sus tramos, así que las saco de tu propia pasada. Haz un tramo una vez hasta la meta y, desde la siguiente, te lo canto. En tu juego, quita la voz del copiloto para no oír dos.</p>
+        <label class="marca"><input type="checkbox" id="copiActivo">Cantarme las notas</label><p class="nota" id="copiEstado" role="status" style="margin-top:6px"></p><p class="aviso" id="copiMensaje" role="status"></p>
+        <p id="copiSinNotas" class="nota" style="margin-top:14px">Todavía no tengo notas de ningún tramo.</p>
+        <div id="copiConNotas" hidden><h3>Notas del tramo</h3><select id="copiTramo" aria-label="Tramo"></select>
+          <div id="copiGiro" hidden><p id="copiGiroDonde"></p><div class="fila"><button class="boton principal" id="copiIzquierda">Izquierda</button><button class="boton principal" id="copiDerecha">Derecha</button></div><p class="nota" style="margin-top:6px">Solo te lo pregunto una vez por juego.</p></div>
+          <div id="copiLista"><div class="copiNota cabecera nota"><span>Km</span><span>Lo que digo</span></div><div id="copiNotas"></div>
+            <div class="copiNota nueva"><input type="text" id="copiKm" inputmode="decimal" placeholder="1,25" aria-label="Kilómetro"><input type="text" id="copiTexto" maxlength="80" placeholder="Nota nueva" aria-label="Nota nueva"><button class="boton" id="copiAnadir">Añadir</button></div></div>
+          <div class="fila"><button class="boton" id="copiGiroCambiar" hidden>Cambia derecha por izquierda</button><button class="boton fantasma" id="copiBorrar">Borrar y sacarlas otra vez</button></div></div></div>
+      <div class="c5"><div class="caja"><h2>Su voz</h2><select id="copiVoz" aria-label="Voz del copiloto"></select><p class="nota" style="margin-top:6px">También vale la tuya o la de un amigo: se copia en la pestaña Mi voz.</p>
+          <label class="campo"><span>Velocidad</span><span class="deslizar"><input type="range" id="copiVelocidad" min="0.8" max="1.5" step="0.05"><b id="copiVelocidadValor"></b></span></label>
+          <label class="campo"><span>Tono</span><span class="deslizar"><input type="range" id="copiTono" min="0.8" max="1.25" step="0.01"><b id="copiTonoValor"></b></span></label>
+          <label class="campo"><span>Antelación</span><span class="deslizar"><input type="range" id="copiAntelacion" min="1" max="7" step="0.25"><b id="copiAntelacionValor"></b></span></label>
+          <label class="marca"><input type="checkbox" id="copiRadio">Sonido de intercomunicador</label><button class="boton" id="copiProbar" style="margin-top:10px">Probar</button></div>
+        <div class="caja" style="margin-top:12px"><h2>Cómo canta</h2>
+          <label class="campo"><span>Curvas</span><select id="copiNumeros"><option value="lenta1">Del 1 al 6: el 1 es la más lenta</option><option value="rapida1">Del 1 al 6: el 1 es la más rápida</option><option value="palabras">Con palabras: cerrada, media, abierta</option></select></label>
+          <label class="campo"><span>Orden</span><select id="copiOrden"><option value="lado">Primero el lado: derecha 4</option><option value="numero">Primero el número: 4 derecha</option></select></label>
+          <label class="marca"><input type="checkbox" id="copiDistancias">Metros hasta la siguiente</label><label class="marca"><input type="checkbox" id="copiDetalles">Si abre, cierra, es larga o va a fondo</label><label class="marca"><input type="checkbox" id="copiRapidas">También las curvas más rápidas</label>
+          <details style="margin-top:12px"><summary>Cambiar las palabras</summary><div id="copiPalabras"></div></details></div>
+        <div class="caja" style="margin-top:12px"><h2>Reacciones</h2><p>Se asusta, se ríe o suspira con los saltos, derrapes, golpes y averías. En rally habla el copiloto; en circuito, el ingeniero, y solo con las averías.</p>
+          <label class="campo"><span>Cuántas</span><select id="reaCuanto"><option value="nada">Ninguna</option><option value="poco">Pocas</option><option value="normal">Normal</option><option value="mucho">Muchas</option></select></label>
+          <label class="campo"><span>Humor</span><select id="reaHumor"><option value="normal">Sin bromas</option><option value="gracioso">Con gracia</option><option value="negro">Humor negro</option></select></label>
+          <button class="boton" id="reaOir" style="margin-top:10px">Oír una</button>
+          <label class="marca" style="margin-top:14px"><input type="checkbox" id="vozCalidad">Voces más naturales (tardan el doble en contestar)</label></div></div>
+    </div>
+  </section>
+
   <section id="botones">
     <p style="max-width:80ch">Pulsa Asignar y luego el botón, la ruleta, la cruceta o la tecla. Para una ruleta, asigna un sentido de giro a subir y el otro a bajar.</p>
     <p class="nota" id="mandos" style="margin:4px 0 6px"></p>
@@ -513,7 +543,7 @@
 <script src="/video.js"></script>
 <script src="/numero3d.js"></script>
 <script src="/dorsales.js"></script>
-<script src="/tablero.js"></script><script src="/editor.js"></script>
+<script src="/tablero.js"></script><script src="/editor.js"></script><script src="/copiloto.js"></script>
 <script src="/momentos.js"></script>
 <script src="/caja.js"></script>
 <script src="/skins.js"></script>
@@ -808,6 +838,7 @@ function pintar(e) {
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
   apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
   if (e.tablero) pintarTablero(e.tablero);
+  if (e.copiloto) pintarCopiloto(e.copiloto);
   if (e.caja) pintarCaja(e.caja);
   if (e.clips) pintarMomentos(e.clips);
   if (e.sobre_juego) pintarSobre(e.sobre_juego);

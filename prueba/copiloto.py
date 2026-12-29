@@ -1,0 +1,370 @@
+"""El copiloto: canta las notas de un tramo que el piloto ya ha hecho.
+
+Los juegos no dan las notas, así que se sacan de su propia pasada: por dónde fue y cuánto giraba. La primera vez que se hace un tramo no hay nada que cantar.
+Las notas se pueden corregir a mano, y cambiar cómo se dicen, la voz, la velocidad y con cuánta antelación."""
+import copy
+import hashlib
+import queue
+import re
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+import numpy as np
+
+import ajustes
+import idioma
+
+PASO = 4                 # metros entre puntos al buscar las curvas
+RADIOS = (16, 30, 50, 80, 125, 210, 420)   # hasta cuántos metros de radio es cada una: horquilla, 1, 2, 3, 4, 5 y 6
+JUNTAS = 45              # dos curvas más cerca que esto se cantan de un tirón
+MAX_NOTAS = 400
+DE_SERIE = {"activo": True, "voz": "", "velocidad": 1.15, "tono": 1.0, "radio": True, "antelacion": 2.5, "orden": "lado", "numeros": "lenta1", "distancias": True, "detalles": True, "rapidas": True, "palabras": {}, "giro": {}}
+# Lo que se dice, en cada idioma. En las palabras de cada grado, la primera es la horquilla y la última la de a fondo.
+PALABRAS = {
+    "es": {"derecha": "derecha", "izquierda": "izquierda", "horquilla": "horquilla", "abre": "abre", "cierra": "cierra", "larga": "larga", "a": "a", "salto": "salto", "fondo": "a fondo", "cuidado": "ojo", "grados": ("cerradísima", "muy cerrada", "cerrada", "media", "abierta", "rápida")},
+    "en": {"derecha": "right", "izquierda": "left", "horquilla": "hairpin", "abre": "opens", "cierra": "tightens", "larga": "long", "a": "into", "salto": "jump", "fondo": "flat", "cuidado": "caution", "grados": ("very tight", "tight", "slow", "medium", "open", "fast")},
+    "pt": {"derecha": "direita", "izquierda": "esquerda", "horquilla": "gancho", "abre": "abre", "cierra": "fecha", "larga": "longa", "a": "para", "salto": "salto", "fondo": "a fundo", "cuidado": "cuidado", "grados": ("fechadíssima", "muito fechada", "fechada", "média", "aberta", "rápida")},
+    "fr": {"derecha": "droite", "izquierda": "gauche", "horquilla": "épingle", "abre": "ouvre", "cierra": "ferme", "larga": "longue", "a": "pour", "salto": "saut", "fondo": "à fond", "cuidado": "attention", "grados": ("très serrée", "serrée", "lente", "moyenne", "ouverte", "rapide")},
+    "it": {"derecha": "destra", "izquierda": "sinistra", "horquilla": "tornante", "abre": "apre", "cierra": "chiude", "larga": "lunga", "a": "per", "salto": "dosso", "fondo": "in pieno", "cuidado": "attenzione", "grados": ("strettissima", "molto stretta", "stretta", "media", "aperta", "veloce")},
+    "de": {"derecha": "rechts", "izquierda": "links", "horquilla": "Kehre", "abre": "öffnet", "cierra": "macht zu", "larga": "lang", "a": "in", "salto": "Sprung", "fondo": "voll", "cuidado": "Achtung", "grados": ("sehr eng", "eng", "langsam", "mittel", "offen", "schnell")},
+}
+EDITABLES = ("derecha", "izquierda", "horquilla", "abre", "cierra", "larga", "a", "salto", "fondo", "cuidado")
+
+
+def _suave(x, n):
+    n = max(1, int(n) | 1)
+    return np.convolve(np.pad(x, n // 2, mode="edge"), np.ones(n) / n, "valid")
+
+
+def sacar_notas(vuelta, largo, saltos=()):
+    """Las curvas de una pasada: dónde empiezan, cuánto cierran y qué hay después. El lado es +1 o -1: cuál es la derecha depende del juego."""
+    c = vuelta.crudo
+    puntos = max(50, int(largo / PASO))
+    s = np.linspace(0, 1, puntos)
+    v = np.interp(s, c["pos"], c["v"]) / 3.6
+    g = np.interp(s, c["pos"], c["guinada"])
+    g = g / 57.29578 if np.percentile(np.abs(c["guinada"]), 95) > 3 else g   # unos juegos dan grados por segundo y otros radianes
+    curva = np.where(v > 3, g / np.maximum(v, 3), 0.0)
+    if "x" in c:
+        # Con coordenadas se mide el dibujo de la carretera, no lo que cruza el coche: en tierra es muy distinto.
+        x, z = _suave(np.interp(s, c["pos"], c["x"]), 5), _suave(np.interp(s, c["pos"], c["z"]), 5)
+        dx, dz = np.gradient(x), np.gradient(z)
+        rumbo = np.unwrap(np.arctan2(dz, dx))
+        trazada = np.gradient(_suave(rumbo, 5)) / np.maximum(np.hypot(dx, dz), 0.5)
+        # El signo, el de la guiñada: es el mismo dato en los dos casos y el piloto solo tiene que decir una vez cuál es la derecha.
+        trazada *= np.sign(np.sum(_suave(curva, 9) * trazada)) or 1
+        curva = trazada
+    curva = _suave(curva, 5)
+    minima, notas, i = 1 / RADIOS[-1], [], 0
+    lado = np.where(np.abs(curva) > minima, np.sign(curva), 0)
+    while i < puntos:
+        if not lado[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < puntos and (lado[j + 1] == lado[i] or lado[j + 1] == 0 and (lado[j + 2:j + 5] == lado[i]).any()):
+            j += 1
+        trozo = np.abs(curva[i:j + 1])
+        gira = float(np.degrees(trozo.sum() * largo / puntos))
+        if gira > 9:
+            punta = _suave(trozo, 3).max()
+            grado = next((k for k, r in enumerate(RADIOS[:-1]) if 1 / punta <= r), 6)
+            if grado == 0 and gira < 95:
+                grado = 1   # muy cerrada, pero no da la vuelta: no es una horquilla
+            tercio = max(1, len(trozo) // 3)
+            entra, sale = trozo[:tercio].mean(), trozo[-tercio:].mean()
+            metros = (j - i) * largo / puntos
+            notas.append({"m": round(float(s[i] * largo)), "fin": round(float(s[j] * largo)), "lado": int(lado[i]), "grado": grado, "abre": bool(entra > 1.55 * sale and metros > 35), "cierra": bool(sale > 1.45 * entra and metros > 35),
+                          "larga": bool(metros > 70 and gira > 55 and grado > 1), "fondo": bool(grado >= 5 and np.interp(s[i:j + 1], c["pos"], c["gas"]).min() > 85)})
+        i = j + 1
+    for m in saltos:
+        if 0 < m < largo and not any(n.get("salto") and abs(n["m"] - m) < 40 for n in notas):
+            notas.append({"m": round(m), "fin": round(m), "salto": True})
+    notas.sort(key=lambda n: n["m"])
+    return notas[:MAX_NOTAS]
+
+
+class Copiloto:
+    def __init__(self, carpeta, hacer_voz, sonar):
+        """hacer_voz(texto, ajuste, destino): deja el sonido en un archivo. sonar(onda, frecuencia, texto): lo reproduce y espera a que acabe."""
+        self.carpeta, self.hacer_voz, self.sonar = Path(carpeta), hacer_voz, sonar
+        guardado = ajustes.leer_json(self.carpeta / "ajustes.json", {}, dict)
+        self.ajuste = {**copy.deepcopy(DE_SERIE), **self._valido(guardado)}
+        self.cerrojo = threading.Lock()
+        self.clave, self.ficha, self.frases = None, None, []
+        self.sonidos, self.pedidas, self.cola = {}, queue.PriorityQueue(), queue.Queue(maxsize=4)
+        self._orden, self._siguiente, self._intento, self._metros, self._hablando_hasta, self._generacion = 0, 0, None, 0.0, 0.0, 0
+        threading.Thread(target=self._fabricar, daemon=True).start()
+        threading.Thread(target=self._cantar, daemon=True).start()
+
+    # --- ajustes ------------------------------------------------------------------------
+    @staticmethod
+    def _valido(d):
+        r = {k: bool(d[k]) for k in ("activo", "radio", "distancias", "detalles", "rapidas") if k in d}
+        for k, a, b in (("velocidad", 0.8, 1.5), ("tono", 0.8, 1.25), ("antelacion", 1.0, 7.0)):
+            if isinstance(d.get(k), (int, float)) and not isinstance(d[k], bool):
+                r[k] = round(min(b, max(a, float(d[k]))), 2)
+        if d.get("orden") in ("lado", "numero"):
+            r["orden"] = d["orden"]
+        if d.get("numeros") in ("lenta1", "rapida1", "palabras"):
+            r["numeros"] = d["numeros"]
+        if isinstance(d.get("voz"), str):
+            r["voz"] = d["voz"][:60]
+        if isinstance(d.get("palabras"), dict):
+            r["palabras"] = {k: " ".join(str(d["palabras"][k]).split())[:24] for k in EDITABLES if str(d["palabras"].get(k) or "").strip()}
+        if isinstance(d.get("giro"), dict):
+            r["giro"] = {str(k)[:60]: x for k, x in d["giro"].items() if x in (1, -1)}
+        return r
+
+    def poner(self, datos):
+        with self.cerrojo:
+            self.ajuste.update(self._valido(datos))
+            self.carpeta.mkdir(parents=True, exist_ok=True)
+            ajustes.guardar_json(self.carpeta / "ajustes.json", self.ajuste)
+        self._rehacer()
+
+    def giro_de(self, juego):
+        """Qué signo es la derecha en ese juego. None si aún no lo ha dicho el piloto: sin saberlo no se canta nada."""
+        return self.ajuste["giro"].get(juego or "")
+
+    # --- las notas de cada tramo --------------------------------------------------------
+    def _archivo(self, clave):
+        return self.carpeta / (hashlib.sha1("|".join(clave).encode("utf-8")).hexdigest()[:16] + ".json")
+
+    def cargar(self, juego, nombre):
+        clave = (juego or "", nombre or "")
+        if clave == self.clave:
+            return
+        with self.cerrojo:
+            self.clave, self.ficha = clave, self._leer(clave)
+        self._rehacer()
+
+    def _leer(self, clave):
+        f = ajustes.leer_json(self._archivo(clave), {}, dict)
+        return f if isinstance(f.get("notas"), list) and f.get("largo") else None
+
+    def aprender(self, juego, nombre, vuelta, largo, saltos=()):
+        """Tras cada pasada buena. Si ya había notas y las ha tocado, no se le cambian: solo se añaden los saltos nuevos."""
+        if getattr(vuelta, "crudo", None) is None or not largo:
+            return False
+        clave, notas = (juego or "", nombre or ""), sacar_notas(vuelta, largo, saltos)
+        if not notas:
+            return False
+        antes = self._leer(clave)
+        if antes and (antes.get("tocada") or vuelta.tiempo >= antes.get("tiempo", 1e9)):
+            nuevos = [m for m in saltos if not any(n.get("salto") and abs(n["m"] - m) < 40 for n in antes["notas"])]
+            if not nuevos:
+                return False
+            notas = sorted(antes["notas"] + [{"m": round(m), "fin": round(m), "salto": True} for m in nuevos], key=lambda n: n["m"])
+            ficha = {**antes, "notas": notas}
+        else:
+            ficha = {"juego": clave[0], "nombre": clave[1], "largo": round(largo), "tiempo": vuelta.tiempo, "tocada": False, "notas": notas}
+        self._guardar(clave, ficha)
+        return True
+
+    def _guardar(self, clave, ficha):
+        self.carpeta.mkdir(parents=True, exist_ok=True)
+        ajustes.guardar_json(self._archivo(clave), ficha)
+        if clave == self.clave:
+            with self.cerrojo:
+                self.ficha = ficha
+            self._rehacer()
+
+    def tramos(self):
+        """Los tramos con notas, para la pantalla."""
+        r = []
+        for a in self.carpeta.glob("*.json"):
+            f = ajustes.leer_json(a, {}, dict)
+            if isinstance(f.get("notas"), list) and f.get("nombre"):
+                r.append({"juego": f.get("juego", ""), "nombre": f["nombre"], "notas": len(f["notas"]), "largo": f.get("largo", 0), "tocada": bool(f.get("tocada"))})
+        return sorted(r, key=lambda f: (f["juego"], f["nombre"]))
+
+    def ver(self, juego, nombre):
+        clave = (juego or "", nombre or "")
+        f = self.ficha if clave == self.clave else self._leer(clave)
+        if not f:
+            return None
+        giro = self.giro_de(juego)
+        return {"juego": f["juego"], "nombre": f["nombre"], "largo": f["largo"], "tocada": bool(f.get("tocada")), "giro": giro, "lado_primera": next((n["lado"] for n in f["notas"] if n.get("lado") and not n.get("texto")), None), "notas": [{"m": n["m"], "texto": self.decir(n, giro or 1), "mia": bool(n.get("texto")), "salto": bool(n.get("salto"))} for n in f["notas"]]}
+
+    def editar(self, juego, nombre, datos):
+        """Cambiar, quitar o añadir una nota, o volver a las de su pasada."""
+        clave = (juego or "", nombre or "")
+        f = self._leer(clave)
+        if not f:
+            return
+        notas = [dict(n) for n in f["notas"]]
+        i, texto = datos.get("nota"), " ".join(str(datos.get("texto") or "").split())[:80]
+        if datos.get("borrar_todas"):
+            self._archivo(clave).unlink(missing_ok=True)
+            if clave == self.clave:
+                with self.cerrojo:
+                    self.ficha = None
+                self._rehacer()
+            return
+        if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(notas):
+            if datos.get("quitar"):
+                notas.pop(i)
+            elif texto:
+                notas[i]["texto"] = texto
+            else:
+                notas[i].pop("texto", None)   # vacía: vuelve a la suya
+        elif texto and isinstance(datos.get("m"), (int, float)) and 0 <= datos["m"] <= f["largo"] and len(notas) < MAX_NOTAS:
+            notas.append({"m": round(datos["m"]), "fin": round(datos["m"]), "texto": texto})
+        else:
+            return
+        self._guardar(clave, {**f, "tocada": True, "notas": sorted(notas, key=lambda n: n["m"])})
+
+    # --- de la nota a la frase ------------------------------------------------------------
+    def palabra(self, cual):
+        return self.ajuste["palabras"].get(cual) or PALABRAS[idioma.codigo()][cual]
+
+    def decir(self, n, giro):
+        if n.get("texto"):
+            return n["texto"]
+        if n.get("salto"):
+            return self.palabra("salto").capitalize()
+        a, grado = self.ajuste, n["grado"]
+        lado = self.palabra("derecha" if n["lado"] == giro else "izquierda")
+        if grado == 0:
+            cual = self.palabra("horquilla")
+        elif a["numeros"] == "palabras":
+            cual = PALABRAS[idioma.codigo()]["grados"][grado - 1]
+        else:
+            cual = str(grado if a["numeros"] == "lenta1" else 7 - grado)
+        texto = f"{cual} {lado}" if a["orden"] == "numero" or grado == 0 else f"{lado} {cual}"
+        if a["detalles"]:
+            detalle = [self.palabra(k) for k in ("larga", "abre", "cierra", "fondo") if n.get(k)]
+            texto += (", " + ", ".join(detalle[:2])) if detalle else ""
+        return texto[0].upper() + texto[1:]
+
+    def ejemplo(self):
+        """Dos curvas para oír cómo queda lo que ha elegido."""
+        a, b = ({"lado": 1, "grado": 4, "abre": True}, {"lado": -1, "grado": 2, "cierra": True})
+        return f"{self.decir(a, 1)}{'. 80' if self.ajuste['distancias'] else ''}. {self.decir(b, 1)}."
+
+    def _montar(self):
+        """Las frases del tramo: las curvas seguidas van juntas, y tras una recta se dice cuánto hay hasta la siguiente."""
+        f, giro = self.ficha, self.giro_de(self.clave[0]) if self.clave else None
+        if not f or giro is None or not self.ajuste["activo"]:
+            return []
+        notas = [n for n in f["notas"] if self.ajuste["rapidas"] or n.get("texto") or n.get("salto") or n["grado"] < 6]
+        frases = []
+        for i, n in enumerate(notas):
+            texto, sigue = self.decir(n, giro), notas[i + 1]["m"] - n["fin"] if i + 1 < len(notas) else None
+            seguida = i and n["m"] - notas[i - 1]["fin"] < JUNTAS and len(frases[-1]["texto"]) < 60
+            if seguida:
+                frases[-1]["texto"] += f" {self.palabra('a')} {texto[0].lower() + texto[1:]}"
+            else:
+                frases.append({"m": n["m"], "texto": texto})
+            if self.ajuste["distancias"] and sigue is not None and sigue >= JUNTAS:
+                metros = round(sigue / 10) * 10 if sigue < 100 else round(sigue / 50) * 50
+                frases[-1]["texto"] += f". {metros}."
+        return frases
+
+    # --- las voces, hechas antes de salir --------------------------------------------------
+    def _rehacer(self):
+        with self.cerrojo:
+            self.frases = self._montar()
+            self._generacion += 1
+            firma = self._firma()
+            for k in [k for k in self.sonidos if k[0] != firma]:
+                del self.sonidos[k]
+            for x in self.frases:
+                self._orden += 1
+                self.pedidas.put((self._orden, self._generacion, x["texto"]))
+            self._colocar(self._metros)
+
+    def _firma(self):
+        a = self.ajuste
+        return (a["voz"], a["velocidad"], a["tono"], a["radio"], idioma.codigo())
+
+    def _fabricar(self):
+        while True:
+            _, generacion, texto = self.pedidas.get()
+            if generacion != self._generacion:
+                continue
+            clave = (self._firma(), texto)
+            if clave in self.sonidos:
+                continue
+            try:
+                self.sonidos[clave] = self.voz(texto)
+            except Exception as e:
+                print("Sin la voz de una nota:", repr(e)[:200])
+
+    def voz(self, texto):
+        import wave
+        with tempfile.TemporaryDirectory() as carpeta:
+            destino = Path(carpeta) / "nota.wav"
+            self.hacer_voz(texto, dict(self.ajuste), destino)
+            with wave.open(str(destino), "rb") as w:
+                onda, frecuencia = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16), w.getframerate()
+        # Sin el silencio de los extremos: en una nota, medio segundo es media curva.
+        fuerte = np.flatnonzero(np.abs(onda.astype(np.int32)) > 500)
+        return (onda[max(0, fuerte[0] - frecuencia // 50):fuerte[-1] + frecuencia // 11] if len(fuerte) else onda), frecuencia
+
+    def listas(self):
+        firma = self._firma()
+        return sum((firma, x["texto"]) in self.sonidos for x in self.frases), len(self.frases)
+
+    # --- en marcha -------------------------------------------------------------------------
+    def _colocar(self, metros):
+        self._siguiente = next((i for i, x in enumerate(self.frases) if x["m"] > metros + 5), len(self.frases))
+
+    def seguir(self, t, velocidad, ahora):
+        """En cada lectura del tramo."""
+        if t.clave:
+            self.cargar(t.clave[0], t.clave[2])
+        if t.fase != "marcha" or not t.medible or not self.frases:
+            self._metros = 0.0 if t.fase == "espera" else self._metros
+            self._intento = None
+            return
+        if t.intento != self._intento or t.metros < self._metros - 15:
+            self._intento = t.intento   # otra salida, o lo han recolocado en la carretera
+            self._colocar(t.metros)
+        self._metros = t.metros
+        v = max(4.0, velocidad / 3.6)
+        while self._siguiente < len(self.frases):
+            x = self.frases[self._siguiente]
+            sonido = self.sonidos.get((self._firma(), x["texto"]))
+            dura = len(sonido[0]) / sonido[1] if sonido else 1.5
+            falta = (x["m"] - t.metros) / v
+            if falta > self.ajuste["antelacion"] + dura:
+                return
+            self._siguiente += 1
+            # Una nota que ya no llega a tiempo estorba más que ayuda.
+            if sonido and falta > 0.25 * dura and self._hablando_hasta - ahora < max(0.6, falta):
+                try:
+                    self.cola.put_nowait((x["texto"], *sonido, ahora + falta))
+                except queue.Full:
+                    continue
+                self._hablando_hasta = max(ahora, self._hablando_hasta) + dura
+
+    def hueco(self, velocidad, ahora):
+        """Los segundos libres que quedan hasta que tenga que volver a hablar."""
+        if ahora < self._hablando_hasta:
+            return 0.0
+        if self._siguiente >= len(self.frases):
+            return 99.0
+        return max(0.0, (self.frases[self._siguiente]["m"] - self._metros) / max(4.0, velocidad / 3.6) - self.ajuste["antelacion"] - 1.5)
+
+    @property
+    def cantando(self):
+        return bool(self.frases) and self._intento is not None
+
+    def _cantar(self):
+        while True:
+            texto, onda, frecuencia, caduca = self.cola.get()
+            if time.monotonic() > caduca:
+                continue
+            try:
+                self.sonar(onda, frecuencia, texto)
+            except Exception as e:
+                print("No puedo cantar la nota:", e)
+
+    def estado(self):
+        hechas, todas = self.listas()
+        return {**self.ajuste, "tramos": self.tramos(), "ahora": {"juego": self.clave[0], "nombre": self.clave[1], "notas": len(self.ficha["notas"]) if self.ficha else 0, "hechas": hechas, "todas": todas, "giro": self.giro_de(self.clave[0])} if self.clave and self.clave[1] else None,
+                "serie": {k: PALABRAS[idioma.codigo()][k] for k in EDITABLES}}

@@ -7,8 +7,10 @@ import threading
 import time
 
 import ajustes
+import emociones
 import idioma
 import simhub
+import voces
 
 # tipo: (prioridad, qué pasa, huecos permitidos, frases de reserva)
 SUCESOS = {
@@ -62,6 +64,9 @@ SUCESOS = {
     "tramo_ultimo_km": (1, "Rally: empieza el último kilómetro del tramo", (), (
         "Último kilómetro. Tráelo entero.", "Queda un kilómetro. Sin regalar nada.")),
 }
+# Las reacciones: qué ha pasado lo dice emociones.py.
+SUCESOS.update({t: (3 if t in emociones.AVERIAS + ("golpe_tramo", "trompo") else 2, emociones.QUE_PASA[t], ("rueda",) if t == "pinchazo" else (), f[0]) for t, f in emociones.FRASES.items()})
+HUMOR = {"normal": "natural, como una persona que va sentada al lado", "gracioso": "con gracia y algo de guasa", "negro": "con humor negro sobre vosotros dos y el coche, sin insultar a nadie"}
 NIVELES = {"mudo": (99, 0), "callado": (3, 0), "normal": (1, 6), "charlatan": (1, 3)}  # prioridad mínima, parte cada N vueltas
 
 
@@ -85,7 +90,7 @@ def validar_banco(banco):
     return bueno
 
 
-def pedido_de_banco(personalidad):
+def pedido_de_banco(personalidad, humor="gracioso"):
     lista = "\n".join(f'- "{t}": {d}. Huecos: {", ".join("{%s}" % h for h in p) or "ninguno"}'
                       for t, (_, d, p, _) in SUCESOS.items())
     return f"""Eres el ingeniero de pista de un piloto en un simulador. Este es tu personaje:
@@ -95,6 +100,8 @@ Escribe lo que dirías por radio, en {idioma.LENGUAS[idioma.codigo()][1]}, ante 
 (como mucho 120 caracteres), habladas, con tu carácter y sin repetir la misma muletilla en todas.
 Los huecos entre llaves se rellenan solos; usa únicamente los indicados en cada suceso y no inventes datos.
 {{posicion}} es un número: escribe por ejemplo "vas el {{posicion}}". {{cantidad}} ya incluye la unidad.
+En los saltos, derrapes, golpes, trompos y averías reacciona en el momento y sin pensar, {HUMOR[humor]}. Ahí, y solo ahí, puedes empezar
+alguna frase con [risa], [suspiro] o [aire], que se oyen como tales.
 
 Sucesos:
 {lista}
@@ -114,12 +121,13 @@ class Comentarista:
         self.ultimo_parte = 0
         self.estado_banco = "frases de serie"
         self._personaje = None
+        self.humor = "gracioso"
         self.urgente = False   # si lo que se está diciendo no puede esperar
 
     # --- frases -------------------------------------------------------------
     def cargar_banco(self, personalidad):
         """Usa el banco guardado de ese personaje o pide uno nuevo en segundo plano."""
-        huella = hashlib.sha1((personalidad + ("" if idioma.codigo() == "es" else idioma.codigo())).encode("utf-8")).hexdigest()[:12]
+        huella = hashlib.sha1((personalidad + "|reacciones|" + self.humor + ("" if idioma.codigo() == "es" else idioma.codigo())).encode("utf-8")).hexdigest()[:12]
         self._personaje = huella
         ruta = self.carpeta / f"frases_{huella}.json"
         if ruta.exists():
@@ -132,7 +140,7 @@ class Comentarista:
 
         def tarea():
             try:
-                texto = self.pedir(pedido_de_banco(personalidad))
+                texto = self.pedir(pedido_de_banco(personalidad, self.humor))
                 banco = validar_banco(json.loads(texto[texto.index("{"):texto.rindex("}") + 1]))
                 if not banco:
                     raise ValueError("respuesta sin frases")
@@ -148,6 +156,8 @@ class Comentarista:
 
     def frase(self, tipo, datos):
         opciones = self.banco.get(tipo) or list(SUCESOS[tipo][3])
+        if tipo in emociones.FRASES:
+            opciones = list(self.banco.get(tipo) or []) + emociones.frases(tipo, self.humor)
         libres = [f for f in opciones if f != self.ultimas.get(tipo)] or opciones
         elegida = self.ultimas[tipo] = random.choice(libres)
         valores = dict(datos)
@@ -208,7 +218,7 @@ class Comentarista:
             texto = self.siguiente(time.monotonic())
             if not texto:
                 continue
-            print("Ingeniero:", texto)
+            print("Ingeniero:", voces.sin_gestos(texto))
             self.apuntar("Tú", texto)
             try:
                 self.decir(texto)

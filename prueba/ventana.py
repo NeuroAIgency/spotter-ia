@@ -4,6 +4,7 @@ import ctypes
 import faulthandler
 import json
 import os
+import random
 import re
 import secrets
 import shutil
@@ -438,6 +439,38 @@ def actualizar_ahora():
         threading.Timer(0.7, os._exit, (0,)).start()
 
 
+def notas_de(juego, nombre):
+    """Las notas de un tramo, con el lado de la primera curva: con lo que diga el piloto de ella se sabe cuál es la derecha en ese juego."""
+    r = spotter.COPILOTO.ver(str(juego or ""), str(nombre or ""))
+    return {"notas": r}
+
+
+def del_copiloto(datos):
+    c = spotter.COPILOTO
+    if isinstance(datos.get("ajuste"), dict):
+        c.poner(datos["ajuste"])
+    if isinstance(datos.get("reacciones"), dict):
+        spotter.EMOCIONES.poner(datos["reacciones"])
+        if spotter.COMENTARISTA.humor != spotter.EMOCIONES.humor:
+            spotter.COMENTARISTA.humor = spotter.EMOCIONES.humor
+            spotter.COMENTARISTA.cargar_banco(spotter.leer_personalidad())
+    if datos.get("calidad") in voces.PASOS:
+        ajustes.guardar(spotter.DATOS / "calidad_voz.txt", voces.calidad(datos["calidad"]))
+    if "probar" in datos:
+        texto = " ".join(str(datos["probar"] or "").split())[:80] or c.ejemplo()
+        en_marcha(lambda: spotter.cantar(*c.voz(texto), texto))
+    if datos.get("probar_reaccion"):
+        tipo = random.choice([t for t in spotter.emociones.FRASES if t != "pinchazo"])
+        en_marcha(lambda: spotter.oir_reaccion(tipo))
+    if isinstance(datos.get("editar"), dict):
+        e = datos["editar"]
+        c.editar(str(e.get("juego") or ""), str(e.get("nombre") or ""), e)
+        return notas_de(e.get("juego"), e.get("nombre"))
+    if isinstance(datos.get("ver"), dict):
+        return notas_de(datos["ver"].get("juego"), datos["ver"].get("nombre"))
+    return {}
+
+
 def revisar(datos):
     if datos.get("que") == "actualizar":
         return actualizar_ahora()
@@ -453,6 +486,8 @@ def revisar(datos):
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
             (spotter.DATOS / "tablero_borrador.json").unlink(missing_ok=True)
         return {}
+    if datos.get("que") == "copiloto":
+        return del_copiloto(datos)
     if datos.get("que") == "tablero_borrador":   # lo que se está cambiando y aún no está en SimHub
         ajustes.guardar_json(spotter.DATOS / "tablero_borrador.json", eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"}))
         return {}
@@ -845,6 +880,8 @@ def estado(pestana):
     if pestana == "ingeniero":
         r["clips"] = spotter.CLIPS.estado()
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
+    if pestana == "copiloto":
+        r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad()}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
                         "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
@@ -872,7 +909,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)

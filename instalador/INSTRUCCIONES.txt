@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.31beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.32beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -83,8 +83,9 @@ Telemetría   La caja negra, y todo lo que manda SimHub, con buscador.
 Coche        Cómo va el coche, dónde pierdes tiempo, el reglaje y cómo ha ido evolucionando.
 Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
 Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
-Dashboard    Una pantalla nuestra para el volante, una tableta o el móvil. Eliges color y páginas, y se pone en SimHub.
+Dashboard    Una pantalla nuestra para el volante, una tableta o el móvil. Eliges colores, páginas y widgets, y se pone en SimHub.
 Ingeniero    Personaje, voz, sonido de radio, cuánto habla, y qué micrófono y qué altavoces usa.
+Copiloto     En rally, las notas de cada tramo y cómo las canta. También las reacciones, para rally y circuito.
 Botones      Qué hace cada botón.
 Mi voz       Hacer que hable con tu voz.
 Revisión     Qué funciona y qué no, versiones nuevas, y contarnos un fallo o una idea. Un punto rojo avisa de que ChatGPT no va.
@@ -276,6 +277,22 @@ CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado:
    También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el clip". Deja 45 segundos entre clips.
    Pulsa "Probar" con el juego abierto: te dice si ha aparecido el vídeo en tu carpeta Vídeos. Si tu grabador usa otra, no lo verá.
 
+COPILOTO DE RALLY (pestaña Copiloto)
+   Los juegos no dan las notas de sus tramos, así que salen de tu propia pasada.
+   1. Haz un tramo una vez hasta la meta. Si ya lo habías hecho otro día con ese coche, las notas salen al volver a él.
+   2. La primera vez en cada juego, entra en la pestaña Copiloto y dile hacia dónde va la primera curva. Sin eso no canta.
+   3. La próxima vez te lo canta. Quita la voz del copiloto en tu juego para no oír dos.
+   Puedes elegir su voz (también una copiada), la velocidad, el tono, con cuánta antelación habla y cómo llama a las curvas:
+   del 1 al 6, al revés o con palabras. Cada palabra se puede cambiar por la tuya.
+   Cada nota se puede corregir, quitar u oír, y puedes añadir las que quieras diciendo el kilómetro. Lo que cambies no se pisa.
+   Hace falta que el juego diga por dónde vas. No sabe lo que tú no has visto: rocas, cortes prohibidos o cambios de asfalto, añádelos tú.
+
+REACCIONES (pestaña Copiloto)
+   Si saltas, derrapas, casi trompeas, te das un golpe o vas a fondo, el copiloto reacciona como una persona: se ríe, suspira o se asusta.
+   Con las averías también, en rally y en circuito: motor roto o calado, pinchazo, temperatura y depósito vacío. Eso depende de lo que dé el juego.
+   Elige cuántas quieres y el humor: sin bromas, con gracia o negro. Con "Oír una" las pruebas.
+   "Voces más naturales" mejora todas las voces, pero tardan el doble en contestar. Hay ocho voces nuevas para elegir.
+
 CAJA NEGRA (pestaña Telemetría)
    Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.
    Si te dan un golpe o te sales, los guarda en tu PC con unos segundos de después. También con "Guardar ahora", con un botón o
@@ -445,7 +462,7 @@ QUÉ HACE
    Si repites la salida, empieza de cero. Si abres el programa con el tramo empezado, ese no lo guarda.
 
 QUÉ NO HACE
-   No canta notas ni sabe qué curva viene: eso es del copiloto del juego.
+   El copiloto canta las notas de los tramos que ya has hecho: está en la pestaña Copiloto.
    No mide si el coche subvira o sobrevira, porque en rally se va de lado aposta. Para el reglaje, cuéntale tú qué hace
    ("se va de morro en las horquillas", "rebota en los baches"). Los cambios los pones tú.
    No sabe si es tierra, asfalto o nieve: díselo.

@@ -77,6 +77,7 @@ class Lector:
             try:
                 if conexion is None:
                     conexion = http.client.HTTPConnection("127.0.0.1", self.puerto, timeout=2)
+                empieza = time.monotonic()
                 conexion.request("GET", DATOS)
                 self.recibir(json.loads(conexion.getresponse().read()))
                 volante = VOLANTE.get((self.datos.get("GameName") or "").lower()) if self.jugando() else None
@@ -93,7 +94,8 @@ class Lector:
                 if self.jugando() and time.monotonic() - self._otros_en >= 0.5:
                     self.actualizar_rivales()
                 al_recibir(self)
-                time.sleep(0.05 if self.jugando() else 0.5)
+                # Veinte lecturas por segundo contando lo que tarda cada una: un golpe o un salto duran un instante.
+                time.sleep(max(0.01, 0.05 - (time.monotonic() - empieza)) if self.jugando() else 0.5)
             except (OSError, http.client.HTTPException, ValueError):
                 if conexion:
                     conexion.close()

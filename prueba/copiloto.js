@@ -1,0 +1,43 @@
+// Pestaña Copiloto: su voz, cómo canta las notas, las notas de cada tramo y las reacciones.
+const Copi = {elegido: "", notas: null, firma: "", espera: 0};
+const copiPedir = async datos => { const r = await (await enviar("/api/revision", {que: "copiloto", ...datos})).json().catch(() => ({})); $("copiMensaje").textContent = T(r.error || ""); return r; };
+/** Los mandos que se arrastran mandan muchos cambios: solo se guarda el último. */
+const copiAjuste = datos => { clearTimeout(Copi.espera); Object.assign(Copi.pendiente ||= {}, datos); Copi.espera = setTimeout(() => { const d = Copi.pendiente; Copi.pendiente = null; copiPedir({ajuste: d}); }, 350); };
+
+async function verNotas(clave) {
+  Copi.elegido = clave; if (!clave) { Copi.notas = null; return pintarNotas(); }
+  const [juego, nombre] = JSON.parse(clave), r = await copiPedir({ver: {juego, nombre}}); if (Copi.elegido === clave) { Copi.notas = r.notas || null; pintarNotas(); }
+}
+async function tocarNota(datos) { const [juego, nombre] = JSON.parse(Copi.elegido), r = await copiPedir({editar: {juego, nombre, ...datos}}); Copi.notas = r.notas || null; if (!Copi.notas) Copi.elegido = ""; pintarNotas(); }
+
+function pintarNotas() {
+  const n = Copi.notas, caja = $("copiNotas"); $("copiSinNotas").hidden = !!n; $("copiConNotas").hidden = !n; if (!n) return caja.replaceChildren();
+  // El juego no dice qué signo es la derecha: lo dice el piloto una vez y vale para todos los tramos de ese juego.
+  const primera = n.notas.find(x => !x.salto && !x.mia); $("copiGiro").hidden = !!n.giro || !primera; $("copiGiroCambiar").hidden = !n.giro; if (primera) poner("copiGiroDonde", `La primera curva de este tramo está a ${primera.m} metros de la salida. ¿Hacia dónde va?`);
+  const dicho = d => { const esDerecha = n.lado_primera === 1; tocarGiro(n.juego, d === "derecha" === esDerecha ? 1 : -1); }; $("copiDerecha").onclick = () => dicho("derecha"); $("copiIzquierda").onclick = () => dicho("izquierda"); $("copiGiroCambiar").onclick = () => tocarGiro(n.juego, -n.giro);
+  $("copiLista").classList.toggle("apagada", !n.giro);
+  caja.replaceChildren(...n.notas.map((x, i) => {
+    const f = el("div", null, "copiNota"), km = document.createElement("span"), t = document.createElement("input"), oir = el("button", "Oír", "boton"), quitar = document.createElement("button"); km.textContent = coma(x.m / 1000, 2); t.type = "text"; t.maxLength = 80; t.value = x.texto; t.className = x.mia ? "mia" : ""; t.setAttribute("aria-label", `${T("Kilómetro")} ${km.textContent}`);
+    t.onchange = () => { if (t.value.trim() !== x.texto) tocarNota({nota: i, texto: t.value}); }; oir.onclick = () => copiPedir({probar: t.value}); quitar.className = "boton fantasma"; quitar.textContent = "×"; quitar.setAttribute("aria-label", `${T("Quitar")}: ${x.texto}`); quitar.onclick = () => tocarNota({nota: i, quitar: true}); f.append(km, t, oir, quitar); return f; }));
+}
+const coma = (x, n) => IDIOMA === "en" ? x.toFixed(n) : x.toFixed(n).replace(".", ",");
+async function tocarGiro(juego, signo) { await copiPedir({ajuste: {giro: {...ultimo.copiloto.giro, [juego]: signo}}}); verNotas(Copi.elegido); }
+
+function pintarCopiloto(c) {
+  const ahora = c.ahora, claves = c.tramos.map(t => JSON.stringify([t.juego, t.nombre])), actual = ahora ? JSON.stringify([ahora.juego, ahora.nombre]) : "";
+  for (const [id, k] of [["copiActivo", "activo"], ["copiRadio", "radio"], ["copiDistancias", "distancias"], ["copiDetalles", "detalles"], ["copiRapidas", "rapidas"]]) { const x = $(id); x.checked = c[k]; x.onchange = () => copiAjuste({[k]: x.checked}); }
+  for (const [id, k, texto] of [["copiVelocidad", "velocidad", v => `${Math.round(v * 100)} %`], ["copiTono", "tono", v => v < .98 ? "Más grave" : v > 1.02 ? "Más agudo" : "El suyo"], ["copiAntelacion", "antelacion", v => `${coma(v, 1)} s`]]) { const x = $(id); if (x !== document.activeElement) x.value = c[k]; poner(id + "Valor", texto(+x.value)); x.oninput = () => { poner(id + "Valor", texto(+x.value)); copiAjuste({[k]: +x.value}); }; }
+  cambio("copiVoz", [c.voces, IDIOMA], s => s.replaceChildren(...[["", "Automática, distinta de la del ingeniero"], ...c.voces.map(v => [v, v])].map(([v, n]) => { const o = document.createElement("option"); o.value = v; o.textContent = T(n); return o; })));
+  for (const [id, k] of [["copiVoz", "voz"], ["copiOrden", "orden"], ["copiNumeros", "numeros"]]) { const x = $(id); if (x !== document.activeElement) x.value = c[k]; x.onchange = () => { copiAjuste({[k]: x.value}); if (Copi.elegido) setTimeout(() => verNotas(Copi.elegido), 700); }; }
+  cambio("copiPalabras", [c.palabras, c.serie, IDIOMA], x => x.replaceChildren(...Object.entries(c.serie).map(([k, v]) => { const l = el("label", null, "campo"), n = document.createElement("span"), i = document.createElement("input"); n.textContent = v; i.type = "text"; i.maxLength = 24; i.placeholder = v; i.value = c.palabras[k] || ""; i.onchange = () => { const p = {...ultimo.copiloto.palabras}; if (i.value.trim()) p[k] = i.value.trim(); else delete p[k]; copiAjuste({palabras: p}); if (Copi.elegido) setTimeout(() => verNotas(Copi.elegido), 700); }; l.append(n, i); return l; })));
+  poner("copiEstado", !c.activo ? "Apagado." : !ahora ? "Entra en un tramo y verás aquí si tengo sus notas." : !ahora.notas ? "De este tramo aún no tengo notas. Hazlo una vez hasta la meta y las saco de tu pasada." : !ahora.giro ? "Tengo las notas de este tramo, pero antes dime abajo hacia dónde va la primera curva." : ahora.hechas < ahora.todas ? `Preparando la voz: ${ahora.hechas} de ${ahora.todas}.` : "Listo. Te canto este tramo.");
+  if (actual && claves.includes(actual) && Copi.ultimo !== actual) { Copi.ultimo = actual; verNotas(actual); } else if (!Copi.elegido && claves.length && !Copi.notas) verNotas(claves[0]);
+  cambio("copiTramo", [c.tramos, Copi.elegido, IDIOMA], s => { s.replaceChildren(...c.tramos.map((t, i) => { const o = document.createElement("option"); o.value = claves[i]; o.textContent = `${t.nombre} · ${t.juego}`; return o; })); s.value = Copi.elegido; }); $("copiTramo").onchange = e => verNotas(e.target.value);
+  for (const [id, k] of [["reaCuanto", "cuanto"], ["reaHumor", "humor"]]) { const x = $(id); if (x !== document.activeElement) x.value = c.reacciones[k]; x.onchange = () => copiPedir({reacciones: {[k]: x.value}}); }
+  $("vozCalidad").checked = c.calidad === "alta"; $("vozCalidad").onchange = e => copiPedir({calidad: e.target.checked ? "alta" : "normal"});
+}
+
+addEventListener("DOMContentLoaded", () => {
+  $("copiProbar").onclick = () => copiPedir({probar: ""}); $("copiBorrar").onclick = () => tocarNota({borrar_todas: true}); $("reaOir").onclick = () => copiPedir({probar_reaccion: true});
+  $("copiAnadir").onclick = () => { const m = parseFloat($("copiKm").value.replace(",", ".")) * 1000, t = $("copiTexto").value.trim(); if (!t || !(m >= 0)) { $("copiMensaje").textContent = T("Escribe el kilómetro y la nota."); return; } tocarNota({m, texto: t}); $("copiKm").value = $("copiTexto").value = ""; };
+});

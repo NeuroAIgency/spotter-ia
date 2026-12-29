@@ -1,4 +1,5 @@
 import os
+import re
 import tempfile
 import threading
 import wave
@@ -14,6 +15,9 @@ POR_DEFECTO = "Hombre 1"
 VOCES = {
     **{f"Hombre {i}": ("super", f"M{i}", 1.0, 1.0, 0.0) for i in range(1, 6)},
     **{f"Mujer {i}": ("super", f"F{i}", 1.0, 1.0, 0.0) for i in range(1, 6)},
+    # Mezclas de dos voces de serie: suenan a otra persona.
+    **{f"Hombre {i}": ("super", m, 1.0, 1.0, 0.0) for i, m in ((6, "M1+M4"), (7, "M2+M5"), (8, "M3+M4"), (9, "M1+M5"))},
+    **{f"Mujer {i}": ("super", m, 1.0, 1.0, 0.0) for i, m in ((6, "F1+F4"), (7, "F2+F5"), (8, "F3+F4"), (9, "F1+F5"))},
     "Anciano": ("super", "M2", 0.88, 1.18, 0.03),
     "Anciana": ("super", "F2", 0.93, 1.18, 0.035),
     "Vozarrón": ("super", "M1", 0.82, 1.0, 0.0),
@@ -23,11 +27,26 @@ VOCES = {
 }
 MIAS = "mis_voces"
 NIVEL = 0.16
+# Lo que una persona hace al hablar y no son palabras. En el texto va como [risa]; se oye, pero no se lee ni se enseña.
+GESTOS = {"risa": "<laugh> <laugh>", "suspiro": "<sigh>", "aire": "<breath>"}
+GESTO = re.compile(r"\[(risa|suspiro|aire)\]\s*")
+PASOS = {"normal": 8, "alta": 16}   # más pasos, voz más limpia y el doble de espera
+_calidad = {"cual": "normal"}
 
 _cargado = {}
 _sin_voz = set()  # voces propias que no se han podido pasar a un idioma
 # Ninguno de los motores admite dos frases a la vez.
 _turno = threading.Lock()
+
+
+def calidad(cual=None):
+    if cual in PASOS:
+        _calidad["cual"] = cual
+    return _calidad["cual"]
+
+
+def sin_gestos(texto):
+    return GESTO.sub("", texto).strip() if isinstance(texto, str) else texto
 
 
 def lista(carpeta):
@@ -102,12 +121,75 @@ def _piper(carpeta, modelo):
     return _una_vez(modelo, crear)
 
 
-def _generar(carpeta, motor, modelo, tono, lentitud, texto):
+def _estilo(tts, modelo):
+    """Una voz de serie o la mezcla a medias de dos."""
+    def crear():
+        partes = [tts.get_voice_style(voice_name=m) for m in modelo.split("+")]
+        if len(partes) == 1:
+            return partes[0]
+        from supertonic.core import Style
+
+        return Style(*(sum(getattr(p, campo) for p in partes).astype(np.float32) / len(partes) for campo in ("ttl", "dp")))
+
+    return _una_vez("estilo " + modelo, crear)
+
+
+def _recortar(audio, frecuencia, margen=0.04):
+    fuerte = np.flatnonzero(np.abs(audio) > 0.03 * (np.abs(audio).max() + 1e-9))
+    m = int(margen * frecuencia)
+    return audio[max(0, fuerte[0] - m):fuerte[-1] + m] if len(fuerte) else audio
+
+
+def _con_gestos(tts, estilo, texto, velocidad):
+    """Cada gesto se hace aparte y sin idioma: metido en la frase, en español lo leería como una palabra."""
+    decir = lambda que, lengua, ritmo: np.asarray(tts.synthesize(que, voice_style=estilo, lang=lengua, speed=ritmo, total_steps=PASOS[_calidad["cual"]])[0], dtype=np.float64).squeeze()
+    trozos = GESTO.split(texto)
+    if len(trozos) == 1:
+        return decir(texto, idioma.codigo(), velocidad)
+    hechos = []
+    for i, trozo in enumerate(trozos):
+        if i % 2:
+            gesto = _recortar(decir(GESTOS[trozo], "na", 1.0), tts.sample_rate)
+            hechos.append(gesto * NIVEL * 0.8 / potencia(gesto))
+        elif trozo.strip():
+            habla = _recortar(decir(trozo.strip(), idioma.codigo(), velocidad), tts.sample_rate)
+            hechos.append(habla * NIVEL / potencia(habla))
+    pausa = np.zeros(int(0.12 * tts.sample_rate))
+    return np.concatenate([x for h in hechos for x in (h, pausa)])
+
+
+def estirar(audio, frecuencia, ritmo):
+    """Más deprisa o más despacio sin cambiar el tono, juntando trozos donde la onda encaja."""
+    if abs(ritmo - 1) < 0.02:
+        return audio
+    trozo, busca = int(0.03 * frecuencia) * 2, int(0.008 * frecuencia)
+    salto, ventana = trozo // 2, np.hanning(trozo)
+    total = int(len(audio) / ritmo)
+    fuera, peso = np.zeros(total + trozo * 2), np.zeros(total + trozo * 2)
+    dentro, previo = np.concatenate([audio, np.zeros(trozo * 2 + busca)]), None
+    for k in range(0, total, salto):
+        centro = int(k * ritmo)
+        if previo is not None:
+            desde = max(0, centro - busca)
+            zona = dentro[desde:centro + busca + salto]
+            objetivo = dentro[previo + salto:previo + 2 * salto]
+            if len(zona) > salto and len(objetivo) == salto:
+                centro = desde + int(np.argmax(np.correlate(zona, objetivo, "valid")))
+        parte = dentro[centro:centro + trozo]
+        if len(parte) < trozo:
+            break
+        fuera[k:k + trozo] += parte * ventana
+        peso[k:k + trozo] += ventana
+        previo = centro
+    return fuera[:total] / np.maximum(peso[:total], 1e-3)
+
+
+def _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo=1.0):
     if motor == "super":
         tts = _super(carpeta)
-        audio, _ = tts.synthesize(texto, voice_style=tts.get_voice_style(voice_name=modelo), lang=idioma.codigo(),
-                                  speed=1.05 / (tono * lentitud))
-        return np.asarray(audio, dtype=np.float64).squeeze(), tts.sample_rate
+        # El tono se cambia después acelerando la grabación: aquí se compensa.
+        return _con_gestos(tts, _estilo(tts, modelo), texto, min(1.9, max(0.7, 1.05 * ritmo / (tono * lentitud)))), tts.sample_rate
+    texto = sin_gestos(texto)
     if motor == "mia":
         import clonar
 
@@ -164,10 +246,13 @@ def acabar(audio, frecuencia, radio):
     return nivelar(efecto_radio(audio, frecuencia)) + np.random.default_rng().normal(0, 0.0025, len(audio))
 
 
-def sintetizar(carpeta, nombre, radio, texto, destino):
+def sintetizar(carpeta, nombre, radio, texto, destino, ritmo=1.0, mas_tono=1.0):
     motor, modelo, tono, lentitud, temblor = _buscar(carpeta, nombre)
+    tono *= mas_tono
     with _turno:
-        audio, frecuencia = _generar(carpeta, motor, modelo, tono, lentitud, texto)
+        audio, frecuencia = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+    if motor != "super":
+        audio = estirar(audio, frecuencia, ritmo / mas_tono)   # las demás no saben ir más deprisa
     if tono != 1.0 or temblor:
         audio = cambiar_tono(audio, frecuencia, tono, temblor)
     guardar(acabar(audio, frecuencia, radio), frecuencia, destino)

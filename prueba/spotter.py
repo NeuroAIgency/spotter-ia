@@ -23,6 +23,8 @@ import caja
 import ciego
 import comentarios
 import conduccion
+import copiloto
+import emociones
 import estrategia
 import idioma
 import nube
@@ -94,6 +96,8 @@ def pedir_video():
     return CLIPS.reciente(time.monotonic()) or CLIPS.guardar(time.monotonic())
 
 
+voces.calidad(ajustes.leer(DATOS / "calidad_voz.txt", "normal"))
+EMOCIONES = emociones.Emociones(DATOS / "reacciones.json")
 CAJA = caja.Caja(DATOS / "caja_negra", pedir_video)
 CLIPS.al_guardar = CAJA.con_video
 LITROS = {"pedidos": None, "hora": 0.0}
@@ -103,6 +107,7 @@ Habla como una persona de verdad en mitad de una carrera, en {lengua}: reacciona
 con tu carácter. No recites datos como un informe ni leas listas. De una a tres frases cortas, sin símbolos ni markdown.
 Los datos de abajo son los reales del simulador y las cuentas ya están hechas: no las rehagas. En estrategia manda el
 bloque "estrategia". Si un dato no aparece es que no se conoce: dilo con naturalidad, no lo inventes.
+Si de verdad viene a cuento, puedes empezar una frase con [risa], [suspiro] o [aire]: se oye como tal. Como mucho una vez, y casi nunca.
 No ejecutes comandos ni leas archivos.
 
 Tu personaje (afecta a cómo hablas, nunca a los datos):
@@ -165,7 +170,7 @@ def en_su_idioma():
 
 
 def apuntar(quien, texto):
-    HISTORIAL.append(f"{quien}: {idioma.t(texto)}")
+    HISTORIAL.append(f"{quien}: {voces.sin_gestos(idioma.t(texto))}")
 
 
 def datos_para_la_ia():
@@ -252,7 +257,10 @@ class Avisos:
 
     def al_recibir(self, lector):
         try:
+            if lector.rally:
+                COPILOTO.seguir(lector.tramo, ((lector.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0, time.monotonic())
             self.seguir_conduccion(lector)
+            self.seguir_reacciones(lector)
             self.seguir_carrera(lector)
         except Exception as e:
             print("Estrategia:", repr(e))
@@ -260,6 +268,11 @@ class Avisos:
         if frase and avisos_activos():
             self.pendiente = frase
             self.hay.set()
+
+    def seguir_reacciones(self, lector):
+        for s in EMOCIONES.mirar(lector, time.monotonic()):
+            if not SILENCIO.is_set() and nivel_comentarios() != "mudo":
+                reaccionar(s["tipo"], s["datos"], lector)
 
     def seguir_conduccion(self, lector):
         vuelta = CONDUCCION.muestra(lector, time.monotonic())
@@ -304,7 +317,14 @@ class Avisos:
     def seguir_tramo(self, t, pasada):
         """Rally: casi callado mientras corre, y el repaso en la meta."""
         if t.fase == "marcha":
-            self.entrenar()
+            if not COPILOTO.cantando:
+                self.entrenar()
+        elif t.fase == "espera" and COPILOTO.ficha is None and COPILOTO.clave and getattr(CONDUCCION.mejor, "crudo", None) is not None:
+            COPILOTO.aprender(*COPILOTO.clave, CONDUCCION.mejor, t.largo)   # de una pasada de otro día
+        if pasada and COPILOTO.clave:
+            nuevo = COPILOTO.ficha is None
+            if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos) and nuevo and COPILOTO.ajuste["activo"]:
+                en_segundo_plano(avisar_de_las_notas, t.intento)
         nivel = nivel_comentarios()
         for suceso in t.sucesos:
             if suceso == "meta":
@@ -411,6 +431,66 @@ class Avisos:
 AVISOS = Avisos()
 
 
+def voz_del_copiloto():
+    """La que haya elegido o, si no, una distinta de la del ingeniero: tienen que sonar a dos personas."""
+    suya = COPILOTO.ajuste["voz"]
+    return suya if suya in voces.lista(CARPETA_VOCES) else "Hombre 7" if leer_voz()[0] != "Hombre 7" else "Hombre 3"
+
+
+def hacer_voz_del_copiloto(texto, ajuste, destino):
+    voces.sintetizar(CARPETA_VOCES, voz_del_copiloto(), ajuste["radio"], texto, destino, ajuste["velocidad"], ajuste["tono"])
+
+
+def cantar(onda, frecuencia, texto):
+    """Las notas van por delante de todo: mientras canta, el ingeniero se calla."""
+    print("Copiloto:", texto)
+    AVISANDO.set()
+    try:
+        emitir(onda, frecuencia, "low", voz=("spotter", texto))
+    finally:
+        if COPILOTO.cola.empty():
+            AVISANDO.clear()
+
+
+COPILOTO = copiloto.Copiloto(DATOS / "copiloto", hacer_voz_del_copiloto, cantar)
+
+
+def reaccionar(tipo, datos, lector):
+    """Con copiloto, salta él, entre nota y nota; sin copiloto, el ingeniero."""
+    texto = COMENTARISTA.frase(tipo, datos)
+    if not (lector.rally and COPILOTO.cantando):
+        return COMENTARISTA.encolar(comentarios.SUCESOS[tipo][0], texto, tipo=tipo)
+
+    def soltarla():
+        texto_, hasta = idioma.t(texto), time.monotonic() + (15 if tipo in emociones.AVERIAS else 4)
+        try:
+            onda, frecuencia = COPILOTO.voz(texto_)
+        except Exception as e:
+            return print("Sin la reacción:", repr(e)[:200])
+        dura = len(onda) / frecuencia
+        while time.monotonic() < hasta:
+            v = ((LECTOR.datos or {}).get("NewData") or {}).get("SpeedKmh") or 0
+            if COPILOTO.hueco(v, time.monotonic()) > dura + 0.3 and not AVISANDO.is_set():
+                apuntar("Copiloto", texto_)
+                return cantar(onda, frecuencia, voces.sin_gestos(texto_))
+            time.sleep(0.1)
+
+    threading.Thread(target=soltarla, daemon=True).start()
+
+
+def oir_reaccion(tipo):
+    texto = idioma.t(COMENTARISTA.frase(tipo, {}))
+    cantar(*COPILOTO.voz(texto), voces.sin_gestos(texto))
+
+
+def avisar_de_las_notas(intento):
+    time.sleep(12)   # primero, el tiempo y el repaso
+    if LECTOR.tramo.intento != intento or LECTOR.tramo.fase == "marcha" or SILENCIO.is_set():
+        return
+    COMENTARISTA.encolar(3, "Ya tengo las notas de este tramo. La próxima vez te las canto." if COPILOTO.giro_de(COPILOTO.clave[0]) else
+                         "Ya tengo las notas de este tramo. Entra en la pestaña Copiloto, dime hacia dónde era la primera curva, y la próxima vez te las canto.")
+
+
 def en_carrera(lector):
     return "race" in (((lector.datos or {}).get("NewData") or {}).get("SessionTypeName") or "").lower()
 
@@ -423,6 +503,7 @@ def nivel_comentarios():
 COMENTARISTA = comentarios.Comentarista(
     DATOS, decir=lambda texto: decir(None, texto, urgente=COMENTARISTA.urgente, caduca=not COMENTARISTA.urgente), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
     ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
+COMENTARISTA.humor = EMOCIONES.humor
 
 
 def dar_parte():
@@ -452,7 +533,7 @@ def informe_de_carrera(resumen, datos, sesion):
         except RuntimeError as e:
             print(e)
     if sesion:
-        PILOTO.anotar_informe(sesion, resumen.get("puesto_de_salida"), texto)
+        PILOTO.anotar_informe(sesion, resumen.get("puesto_de_salida"), voces.sin_gestos(texto))
     print("Informe de la carrera:", texto)
     if habla and turno_libre():
         apuntar("Tú", texto)
@@ -474,7 +555,7 @@ def repaso_de_tramo(frase, datos, intento, sesion):
         print(e)
         return
     if sesion:
-        PILOTO.anotar_informe(sesion, None, texto)
+        PILOTO.anotar_informe(sesion, None, voces.sin_gestos(texto))
     print("Informe del tramo:", texto)
     if vale():
         apuntar("Tú", texto)
@@ -501,7 +582,7 @@ def emitir(onda, frecuencia, latencia="high", cortar=None, voz=None, ceder=None)
     ceder: si se activa a medias, se calla y devuelve por dónde iba, para seguir después."""
     trozo, parte = frecuencia // 20, 1.0
     if voz:
-        VOZ[voz[0]] = {"id": next(_voces), "quien": voz[0], "texto": voz[1], "dura": len(onda) / frecuencia, "cuadros": audio.huella(onda, frecuencia)}
+        VOZ[voz[0]] = {"id": next(_voces), "quien": voz[0], "texto": voces.sin_gestos(voz[1]), "dura": len(onda) / frecuencia, "cuadros": audio.huella(onda, frecuencia)}
     try:
         return _emitir(onda, frecuencia, latencia, cortar, trozo, parte, VOZ[voz[0]] if voz else {}, ceder)
     finally:
@@ -639,7 +720,7 @@ def parada_de_la_ia(pedida):
 
 
 def decir_y_apuntar(texto):
-    print("Ingeniero:", texto)
+    print("Ingeniero:", voces.sin_gestos(texto))
     apuntar("Tú", texto)
     decir(None, texto)
 
@@ -733,7 +814,7 @@ def responder(boca, pregunta, crear=False):
             raise nube.Cancelado()
         apuntar("Piloto", pregunta)
         apuntar("Tú", texto)
-        print(f"Ingeniero ({time.time() - inicio:.1f} s): {texto}")
+        print(f"Ingeniero ({time.time() - inicio:.1f} s): {voces.sin_gestos(texto)}")
         decir(boca, texto, vigente=vigente)
         return texto
     except nube.Cancelado:
