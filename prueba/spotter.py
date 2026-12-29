@@ -1696,7 +1696,7 @@ def seguir_reglaje():
     while True:
         time.sleep(1)
         try:
-            puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
+            puesto = (REGLAJE.orden or {}).get("detalle", "")   # lo que se está poniendo, que puede ser solo una parte
             for g in REGLAJE.garajes:
                 g.ver(LECTOR.datos)
                 g.seguir()

@@ -1875,3 +1875,65 @@ El juego, abajo|The game, at the bottom|O jogo, em baixo|Le jeu, en bas|Il gioco
 Texto de abajo|Bottom text|Texto de baixo|Texte du bas|Testo in basso|Text unten
 Letra pequeña|Small print|Letra pequena|Petits caractères|Testo piccolo|Kleingedrucktes
 Cambiar tu logo|Change your logo|Mudar o teu logótipo|Changer ton logo|Cambia il tuo logo|Dein Logo ändern
+Sin coche en pista|No car on track|Sem carro em pista|Pas de voiture en piste|Nessuna auto in pista|Kein Auto auf der Strecke
+En cuanto salgas verás aquí las gomas, la gasolina y el motor, dibujados. Para verlo ya, dale a «Probar sin abrir un juego» en la pestaña Dashboard.|As soon as you go out, you'll see the tyres, fuel and engine drawn here. To see it now, use “Try it without opening a game” in the Dashboard tab.|Assim que saíres vais ver aqui os pneus, a gasolina e o motor, desenhados. Para ver já, usa «Testar sem abrir um jogo» no separador Dashboard.|Dès que tu sors, tu verras ici les pneus, l'essence et le moteur, dessinés. Pour le voir tout de suite, utilise « Essayer sans ouvrir un jeu » dans l'onglet Dashboard.|Appena esci vedrai qui le gomme, il carburante e il motore, disegnati. Per vederlo subito, usa «Prova senza aprire un gioco» nella scheda Dashboard.|Sobald du rausfährst, siehst du hier Reifen, Sprit und Motor als Bild. Um es jetzt zu sehen, nutze „Ohne Spiel ausprobieren“ im Tab Dashboard.
+Marcha y pedales|Gear and pedals|Mudança e pedais|Rapport et pédales|Marcia e pedali|Gang und Pedale
+Fuerzas|Forces|Forças|Forces|Forze|Kräfte
+Neumáticos y frenos|Tyres and brakes|Pneus e travões|Pneus et freins|Gomme e freni|Reifen und Bremsen
+El aro de dentro es el freno: azul, frío; verde, bien; rojo, demasiado caliente.|The inner ring is the brake: blue, cold; green, good; red, too hot.|O aro de dentro é o travão: azul, frio; verde, bem; vermelho, demasiado quente.|L'anneau intérieur est le frein : bleu, froid ; vert, bien ; rouge, trop chaud.|L'anello interno è il freno: blu, freddo; verde, bene; rosso, troppo caldo.|Der innere Ring ist die Bremse: blau, kalt; grün, gut; rot, zu heiß.
+Ayudas y reparto|Aids and brake balance|Ajudas e repartição|Aides et répartition|Aiuti e ripartizione|Fahrhilfen und Bremsbalance
+Tracción|Traction|Tração|Traction|Trazione|Traktion
+Reparto de frenada|Brake balance|Repartição da travagem|Répartition du freinage|Ripartizione della frenata|Bremsbalance
+Más datos del coche|More car data|Mais dados do carro|Plus de données de la voiture|Altri dati dell'auto|Weitere Fahrzeugdaten
+Todos los datos, uno a uno|All the data, one by one|Todos os dados, um a um|Toutes les données, une par une|Tutti i dati, uno per uno|Alle Daten, einzeln
+Tal como los manda SimHub, con sus nombres. No te hacen falta para correr.|Just as SimHub sends them, with its names. You don't need them to race.|Tal como o SimHub os manda, com os seus nomes. Não precisas deles para correr.|Telles que SimHub les envoie, avec ses noms. Tu n'en as pas besoin pour courir.|Così come li manda SimHub, con i suoi nomi. Non ti servono per correre.|So wie SimHub sie schickt, mit dessen Namen. Zum Fahren brauchst du sie nicht.
+Presión: baja|Pressure: low|Pressão: baixa|Pression : basse|Pressione: bassa|Druck: niedrig
+Presión: bien|Pressure: good|Pressão: bem|Pression : bonne|Pressione: bene|Druck: gut
+Presión: alta|Pressure: high|Pressão: alta|Pression : haute|Pressione: alta|Druck: hoch
+Presión: pierde aire|Pressure: losing air|Pressão: perde ar|Pression : perd de l'air|Pressione: perde aria|Druck: verliert Luft
+Goma: fría|Tyre: cold|Pneu: frio|Pneu : froid|Gomma: fredda|Reifen: kalt
+Goma: bien|Tyre: good|Pneu: bem|Pneu : bien|Gomma: bene|Reifen: gut
+Goma: caliente|Tyre: hot|Pneu: quente|Pneu : chaud|Gomma: calda|Reifen: heiß
+Goma: demasiado caliente|Tyre: too hot|Pneu: demasiado quente|Pneu : trop chaud|Gomma: troppo calda|Reifen: zu heiß
+Baja|Low|Baixa|Basse|Bassa|Niedrig
+Alta|High|Alta|Haute|Alta|Hoch
+Pierde aire|Losing air|Perde ar|Perd de l'air|Perde aria|Verliert Luft
+Fría|Cold|Fria|Froid|Fredda|Kalt
+Frío|Cold|Frio|Froid|Freddo|Kalt
+Caliente|Hot|Quente|Chaud|Caldo|Heiß
+Demasiado caliente|Too hot|Demasiado quente|Trop chaud|Troppo caldo|Zu heiß
+Goma|Tyre|Pneu|Pneu|Gomma|Reifen
+Le queda|Left|Resta|Reste|Resta|Übrig
+Gas|Throttle|Acelerador|Gaz|Gas|Gas
+Energía virtual: {0#} %|Virtual energy: {0#} %|Energia virtual: {0#} %|Énergie virtuelle : {0#} %|Energia virtuale: {0#} %|Virtuelle Energie: {0#} %
+El coche visto desde arriba|The car from above|O carro visto de cima|La voiture vue de dessus|L'auto vista dall'alto|Das Auto von oben
+Roja|Red|Vermelha|Rouge|Rossa|Rot
+Este juego no da los daños.|This game doesn't report damage.|Este jogo não dá os danos.|Ce jeu ne donne pas les dégâts.|Questo gioco non dà i danni.|Dieses Spiel meldet keine Schäden.
+Sin daños|No damage|Sem danos|Aucun dégât|Nessun danno|Kein Schaden
+El color de la goma es su temperatura: este juego no da con qué saber si la presión es buena. Si una rueda pierde aire, se pone roja.|The tyre's colour is its temperature: this game doesn't give enough to tell whether the pressure is right. If a tyre loses air, it turns red.|A cor do pneu é a temperatura: este jogo não dá como saber se a pressão é boa. Se um pneu perder ar, fica vermelho.|La couleur du pneu est sa température : ce jeu ne permet pas de savoir si la pression est bonne. Si un pneu perd de l'air, il devient rouge.|Il colore della gomma è la temperatura: questo gioco non permette di sapere se la pressione è giusta. Se una gomma perde aria, diventa rossa.|Die Reifenfarbe zeigt die Temperatur: Dieses Spiel verrät nicht, ob der Druck stimmt. Verliert ein Reifen Luft, wird er rot.
+El color de la goma es su presión: azul, baja; verde, bien; ámbar, alta; rojo, pierde aire.|The tyre's colour is its pressure: blue, low; green, good; amber, high; red, losing air.|A cor do pneu é a pressão: azul, baixa; verde, bem; âmbar, alta; vermelho, perde ar.|La couleur du pneu est sa pression : bleu, basse ; vert, bonne ; ambre, haute ; rouge, perd de l'air.|Il colore della gomma è la pressione: blu, bassa; verde, bene; ambra, alta; rosso, perde aria.|Die Reifenfarbe zeigt den Druck: blau, niedrig; grün, gut; gelb, hoch; rot, verliert Luft.
+Este juego no da la presión: el color es la temperatura.|This game doesn't give the pressure: the colour is the temperature.|Este jogo não dá a pressão: a cor é a temperatura.|Ce jeu ne donne pas la pression : la couleur est la température.|Questo gioco non dà la pressione: il colore è la temperatura.|Dieses Spiel meldet keinen Druck: Die Farbe zeigt die Temperatur.
+Este juego no da la gasolina.|This game doesn't give the fuel.|Este jogo não dá a gasolina.|Ce jeu ne donne pas l'essence.|Questo gioco non dà il carburante.|Dieses Spiel meldet keinen Sprit.
+vueltas puedes dar|laps you can do|voltas podes dar|tours possibles|giri che puoi fare|Runden möglich
+Da una vuelta y te digo para cuántas da|Do one lap and I'll tell you how many it's good for|Dá uma volta e digo-te para quantas dá|Fais un tour et je te dis pour combien ça suffit|Fai un giro e ti dico per quanti basta|Fahr eine Runde, dann sage ich dir, für wie viele es reicht
+Te faltan {0} {1} para acabar|You're {0} {1} short of the finish|Faltam-te {0} {1} para acabar|Il te manque {0} {1} pour finir|Ti mancano {0} {1} per finire|Dir fehlen {0} {1} bis ins Ziel
+Llegas. Sobran {0} {1}|You'll make it, with {0} {1} to spare|Chegas. Sobram {0} {1}|Tu arrives. Il reste {0} {1}|Ci arrivi. Avanzano {0} {1}|Es reicht. {0} {1} bleiben übrig
+Gastas {0} por vuelta|You use {0} per lap|Gastas {0} por volta|Tu consommes {0} par tour|Consumi {0} a giro|Du verbrauchst {0} pro Runde
+Gasolina: {0} de {1}|Fuel: {0} of {1}|Gasolina: {0} de {1}|Essence : {0} sur {1}|Carburante: {0} di {1}|Sprit: {0} von {1}
+leve|light|leve|léger|lieve|leicht
+medio|medium|médio|moyen|medio|mittel
+fuerte|heavy|forte|fort|forte|stark
+Vuelta válida|Valid lap|Volta válida|Tour valide|Giro valido|Gültige Runde
+Rueda perdida|Lost wheel|Roda perdida|Roue perdue|Ruota persa|Rad verloren
+Boxes|Pits|Boxes|Stands|Box|Box
+Pista|Track|Pista|Piste|Pista|Strecke
+Fuerzas G|G forces|Forças G|Forces G|Forze G|G-Kräfte
+Poner todos|Apply all|Pôr todos|Tout mettre|Metti tutti|Alle einstellen
+Esperando|Waiting|À espera|En attente|In attesa|Wartet
+Ya está|Done|Já está|C'est fait|Fatto|Erledigt
+Ya los he puesto todos|I've set them all|Já os pus todos|Je les ai tous mis|Li ho messi tutti|Hab alle eingestellt
+Ese cambio ya no está en la lista.|That change is no longer on the list.|Essa alteração já não está na lista.|Ce changement n'est plus dans la liste.|Quella modifica non è più nella lista.|Diese Änderung steht nicht mehr auf der Liste.
+Hecho. Quedan {0#}.|Done. {0#} left.|Feito. Faltam {0#}.|C'est fait. Il en reste {0#}.|Fatto. Ne restano {0#}.|Fertig. Noch {0#}.
+Hecho. Queda uno.|Done. One left.|Feito. Falta um.|C'est fait. Il en reste un.|Fatto. Ne resta uno.|Fertig. Noch eine.
+Apuntado. Quedan {0#}.|Noted. {0#} left.|Anotado. Faltam {0#}.|Noté. Il en reste {0#}.|Segnato. Ne restano {0#}.|Notiert. Noch {0#}.
+Apuntado. Queda uno.|Noted. One left.|Anotado. Falta um.|Noté. Il en reste un.|Segnato. Ne resta uno.|Notiert. Noch eine.

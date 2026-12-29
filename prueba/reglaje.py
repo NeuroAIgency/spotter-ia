@@ -417,15 +417,36 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         zonas = list(dict.fromkeys(c["area"] for c in cambios))
         return f"Son {cuantos} cambios, en {', '.join(zonas[:-1]) + ' y ' + zonas[-1] if len(zonas) > 1 else zonas[0]}. Los tienes en pantalla."
 
-    def aplicar(self):
+    @staticmethod
+    def _clave(cambio):
+        return cambio.get("name") or cambio["nombre"]
+
+    def _quitar_de_la_lista(self, p, van):
+        """Deja en pantalla solo lo que falta por poner. Devuelve cuántos cambios quedan, contando como uno las dos ruedas de un eje."""
+        p.setdefault("todos", p["cambios"])
+        p["cambios"] = [c for c in p["cambios"] if self._clave(c) not in van]
+        if not p["cambios"]:
+            self.propuesta = None
+            return 0
+        p["detalle"] = self.detallar(p["cambios"]) if p["aplicable"] else "; ".join(f"{c['nombre']}, {c['cambio']}" for c in p["cambios"])
+        p["texto"] = self.contar(p["cambios"]) if p["aplicable"] else p["detalle"]
+        return len({c["nombre"] for c in p["cambios"]})
+
+    def aplicar(self, cuales=None):
+        """cuales: los que ha elegido, si los va poniendo de uno en uno. Sin decirlo, todos."""
         p, coche = self.propuesta, self.coche()
         if self.bloqueado():
             return self.bloqueado()
         if not p:
             return "No tengo ningún cambio pendiente."
+        van = [c for c in p["cambios"] if cuales is None or self._clave(c) in cuales]
+        if not van:
+            return "Ese cambio ya no está en la lista."
         if not p["aplicable"]:   # lo ha puesto él, y lo dice: desde aquí se sigue afinando
-            self.ultimo, self.propuesta = {"hechos": [], "donde": SIN_VERLO, "detalle": p["detalle"], "usadas": self.usadas}, None
-            return "Apuntado. Da tres vueltas y me cuentas cómo va ahora."
+            p["hechos"] = [*p.get("hechos", ()), *(f"{c['nombre']}, {c['cambio']}" for c in van)]
+            self.ultimo = {"hechos": [], "donde": SIN_VERLO, "detalle": "; ".join(p["hechos"]), "usadas": self.usadas}
+            quedan = self._quitar_de_la_lista(p, {self._clave(c) for c in van})
+            return (f"Apuntado. Quedan {quedan}." if quedan > 1 else "Apuntado. Queda uno.") if quedan else "Apuntado. Da tres vueltas y me cuentas cómo va ahora."
         if not coche:
             return self.garaje.falta() if self.en_garaje else "No veo el juego. Tiene que estar abierto y con la app Spotter IA."
         if (coche["coche"], coche["pista"]) != (p["coche"], p["pista"]):
@@ -434,8 +455,12 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         if coche.get("impuesto"):
             return "Esta sesión no deja cambiar el reglaje."
         base = self._base(coche)
-        self._mandar(coche, p["cambios"], "aplicar")
-        self.orden.update(detalle=p["detalle"], base=base, usadas=self.usadas)
+        if cuales is not None and self.orden and self.orden["motivo"] == "aplicar" and self.orden.get("lista") == p["hora"]:   # aún no ha podido poner los de antes: van juntos
+            ya = {c["name"] for c in self.orden["cambios"]}
+            van = [c for c in p["cambios"] if c in van or c["name"] in ya]
+        self._mandar(coche, van, "aplicar")
+        usadas = self.usadas if cuales is None else {k: v for k, v in self.usadas.items() if any(c["name"].startswith(k[0]) for c in van)}
+        self.orden.update(detalle=self.detallar(van), base=base, usadas=usadas, lista=p["hora"])
         if coche.get("rally"):
             return self.garaje.poniendo if coche["editable"] else self.garaje.cierra
         return "Lo estoy poniendo." if coche["editable"] else "Entra en boxes y abre el menú de reglajes, que lo pongo yo."
@@ -484,11 +509,20 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             return f"Gasolina puesta: {numero(orden['litros'])} litros."
         if orden.get("base"):
             self._recordar_base(coche, orden["base"])
+        p = self.propuesta
         if motivo == "deshacer":
+            if p and self.ultimo and p["hora"] == self.ultimo.get("lista"):   # los que se habían puesto de esta lista vuelven a ella
+                p.update(cambios=p["todos"], hechos=[], texto=self.contar(p["todos"]), detalle=self.detallar(p["todos"]))
             self.ultimo = None
             return self.garaje.deshecho if rally else f"Ya está como antes, y guardado como {NOMBRE}."
-        self.ultimo = {"hechos": r["hechos"], "donde": (coche["coche"], coche["pista"]), "detalle": detalle, "usadas": orden.get("usadas") or {}}
-        self.propuesta = None
+        # De uno en uno, «Deshacer» los quita todos: de cada ajuste vale lo que había antes del primero.
+        antes = self.ultimo if self.ultimo and self.ultimo.get("lista") == orden.get("lista") else {"hechos": [], "usadas": {}, "detalle": ""}
+        ya = {h["name"] for h in antes["hechos"]}
+        self.ultimo = {"hechos": [*antes["hechos"], *(h for h in r["hechos"] if h["name"] not in ya)], "donde": (coche["coche"], coche["pista"]), "detalle": "; ".join(x for x in (antes["detalle"], detalle) if x),
+                       "usadas": {**antes["usadas"], **(orden.get("usadas") or {})}, "lista": orden.get("lista")}
+        quedan = self._quitar_de_la_lista(p, {c["name"] for c in orden["cambios"]}) if p and p["hora"] == orden.get("lista") else 0
+        if quedan:
+            return f"Hecho. Quedan {quedan}." if quedan > 1 else "Hecho. Queda uno."
         if rally:
             return self.garaje.hecho
         return f"Hecho. Está puesto y guardado como {NOMBRE}. Sal, da tres vueltas y me cuentas."
@@ -497,5 +531,5 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         coche = self.coche()
         return {"automatico": self.automatico, "instalada": self.carpeta is not None, "conectado": bool(coche),
                 "editable": bool(coche and coche["editable"]), "impuesto": bool(coche and coche.get("impuesto")),
-                "propuesta": self.propuesta, "esperando": self.orden is not None, "deshacer": self.ultimo is not None and self.ultimo["donde"] != SIN_VERLO,
+                "propuesta": self.propuesta, "esperando": self.orden is not None, "en_espera": [c["name"] for c in self.orden["cambios"]] if self.orden and self.orden["motivo"] == "aplicar" else [], "deshacer": self.ultimo is not None and self.ultimo["donde"] != SIN_VERLO,
                 "coche": coche.get("nombre") if coche else None, "rally": self.garaje.estado() if self.garaje else None, "pista": coche.get("pista") if coche else None}

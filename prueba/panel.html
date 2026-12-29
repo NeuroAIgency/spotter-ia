@@ -57,6 +57,23 @@
   #registro .dicho[data-q="Tú"] b{color:var(--azul)}#registro .dicho[data-q="Tú"] span{color:var(--suave)}#registro .dicho[data-q=Spotter] b{color:var(--rojo)}
   #registro .dicho small{color:var(--suave);font-size:12px;margin-left:8px;white-space:nowrap}
   #registro .sistema{display:none;color:var(--suave);font-size:12px;padding-left:86px;overflow-wrap:anywhere}#registro.todo .sistema{display:block}
+  .mTinta{transition:fill .3s,stroke .3s,d .3s}.mAsienta{transition:transform .3s}.mValor{font:700 23px var(--num);fill:var(--texto)}.mUnidad{font:600 11px var(--num);fill:var(--suave)}.mUnidad.claro{fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:3px}
+  .mRueda{min-width:0;text-align:center}.mRueda svg{display:block;width:100%;max-width:150px;margin:0 auto}.mPie{display:grid;gap:4px;max-width:180px;margin:2px auto 0;font-size:12px}.mPie>b{font:600 14px var(--num)}.mFila{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left}.mFila small,.mFila span{color:var(--suave);font-size:12px;font-variant-numeric:tabular-nums}.mFila span{color:var(--texto)}.mFila[hidden]{display:none}
+  .mBanda{display:grid;grid-auto-flow:column;gap:2px;height:12px}.mBanda i{border-radius:2px;transition:background-color .3s}.mVida{height:6px;border-radius:3px;background:var(--linea);overflow:hidden}.mVida i,.mPila i{display:block;height:100%;transform-origin:0 50%;transition:transform .3s linear}.mFreno:not(:empty)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;border:2.5px solid var(--t);margin-right:6px;vertical-align:-1px}
+  .mTanque{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:16px;align-items:center}.mTanque svg{display:block;width:100%}.mTanque svg.poco{animation:late 1s ease-in-out infinite}.mTanque.vacio svg{opacity:.4}.mLiquido,.mMeta{transition:transform .5s linear}.mOnda{animation:mOnda 5s linear infinite}.mOnda.a{animation-duration:8s;animation-direction:reverse}@keyframes mOnda{to{transform:translateX(85px)}}.quieto .mOnda{animation:none}
+  .mLitros{font:700 38px var(--num);fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.45);stroke-width:4px}.mTanqueLado p{margin-top:8px}.mTanqueLado .medio{font-size:34px}.mPila{height:12px;border-radius:3px;background:var(--linea);overflow:hidden;margin-top:12px}.mPila[hidden]{display:none}
+  .mCuenta{display:block;width:100%;max-width:300px;margin:0 auto}.mGiro{transition:stroke-dashoffset .1s linear}.mMarcha{font:700 74px var(--num);fill:var(--texto)}.mCuenta.cambia .mMarcha{fill:var(--rojo)}.mVelo{font:700 32px var(--num);fill:var(--texto)}
+  .mMandos{display:flex;justify-content:center;align-items:end;gap:18px}.mPedal{display:grid;justify-items:center;gap:4px;width:44px}.mPedal>div{width:30px;height:96px;border-radius:6px;background:var(--linea);overflow:hidden}.mPedal i{display:block;height:100%;transform:scaleY(0);transform-origin:50% 100%;transition:transform .09s linear}.mPedal b{font:600 15px var(--num)}.mMandos small{color:var(--suave);font-size:12px}.mVolante{display:grid;justify-items:center;gap:6px;width:104px}.mVolante[hidden]{display:none}.mVolante svg{width:100%}.mGira{transition:transform .1s linear}
+  .mTermos{display:flex;justify-content:space-evenly;gap:10px}.mTermo{display:grid;justify-items:center;text-align:center;min-width:0}.mTermo[hidden]{display:none}.mTermo svg{width:62px}.mTermo rect{transition:y .4s,height .4s,fill .3s}.mTermo b{font:700 24px/1.2 var(--num)}.mTermo span{color:var(--suave);font-size:13px}.mTermo small{font-size:12px;min-height:17px}
+  .mFuerzas{display:block;width:100%;max-width:190px}.mCoche{display:block;width:100%;max-width:150px;margin:0 auto}.mLado{transition:opacity .15s}#dirG{display:grid;justify-items:center;gap:6px}
+  .mAyudas{display:flex;flex-wrap:wrap;gap:8px}.mAyudas>div{background:var(--alto);border-radius:9px;padding:6px 14px;border:1px solid transparent}.mAyudas>div[hidden]{display:none}.mAyudas small{display:block;color:var(--suave);font-size:12px}.mAyudas b{font:700 22px var(--num)}.mAyudas .actua{border-color:var(--ambar)}.mAyudas .actua b{color:var(--ambar)}#dirReparto{margin-top:14px}#dirReparto[hidden]{display:none}#dirRepartoBarra{height:14px;border-radius:4px;background:#256abf;margin-top:6px;overflow:hidden}#dirRepartoBarra i{display:block;height:100%;width:var(--p);background:var(--ambar);border-right:3px solid var(--panel);transition:width .3s}#dirReparto .fila b{color:var(--texto);font:600 15px var(--num)}
+  #dirBandera{display:flex;align-items:center;gap:10px;margin-top:10px}#dirBandera[hidden]{display:none}#dirBandera i{width:42px;height:28px;border-radius:4px;border:1px solid #465364}
+  #dirTablero{display:grid;gap:12px;grid-template-columns:minmax(250px,3fr) minmax(430px,6fr) minmax(290px,3.6fr);align-items:start}#dirTablero[hidden],#dirMas[hidden]{display:none}.dCol{display:grid;gap:12px;min-width:0}
+  #dirRuedas{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,150px) minmax(0,1fr);gap:18px 12px;align-items:center;margin:6px 0 14px}#dirRuedas .mCoche{grid-area:1/2/3/3}#dirCuenta{display:grid;gap:14px}
+  .dAyudas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 28px;align-items:center}.dAyudas[hidden]{display:none}.dAyudas h2{grid-column:1/-1}.dAyudas #dirReparto{margin-top:0}
+  .plegado{margin-top:12px}.plegado summary{cursor:pointer;font-weight:600}.plegado[open] summary{margin-bottom:8px}#dirMasLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 26px}
+  @media(max-width:1180px){#dirTablero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#dirTablero>.dCentro{grid-column:1/-1;order:-1}}@media(max-width:640px){#dirTablero{grid-template-columns:minmax(0,1fr)}.dAyudas{grid-template-columns:1fr}#dirRuedas{grid-template-columns:1fr 74px 1fr;gap:12px 4px}.mFila{gap:5px}}
+  @media(min-width:2000px){#dirTablero{grid-template-columns:3.4fr 6fr 3.4fr}#dirTablero{align-items:stretch}.dCol:not(.dCentro){grid-template-columns:1fr 1fr}.dCol{grid-template-rows:1fr auto}.dCuenta,.dG{grid-row:span 2}.dTanque{grid-column:1/-1}.mCuenta{max-width:440px}.mFuerzas{max-width:330px}#dirG{margin-top:30px}.mPedal{width:60px}.mPedal>div{width:44px;height:170px}.mVolante{width:160px}.mTanque{grid-template-columns:minmax(200px,300px) 1fr;height:calc(100% - 24px)}.mTanqueLado .medio{font-size:58px}.mTanqueLado p,.mTanqueLado .nota{font-size:18px}.mTermo svg{width:84px}.mRueda svg{max-width:210px}.mPie{max-width:260px}.mCoche{max-width:210px}#dirRuedas{grid-template-columns:1fr 210px 1fr}}
   .pila{display:grid;gap:12px;grid-template-rows:auto 1fr;min-width:0}
   #vecinos{margin-top:8px}#vecinos .par span{color:var(--texto);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vecinos small{color:var(--suave);font-size:12px;margin-right:6px}
   #vecinos b.cerca{color:var(--ambar)}
@@ -120,7 +137,7 @@
   td{padding:6px 8px;border-bottom:1px solid var(--alto);font-variant-numeric:tabular-nums;white-space:nowrap}
   tr.yo td{background:#2b2410;color:var(--ambar);font-weight:700}
   #todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 18px;margin-top:10px}
-  #propuesta{max-height:430px;overflow:auto}#propuesta .zona{color:var(--ambar);font-size:13px;margin-top:10px}#propuesta small{display:block;color:var(--suave);font-size:12px}#propuesta .par span{color:var(--texto)}
+  #propuesta{max-height:430px;overflow:auto}#propuesta .zona{color:var(--ambar);font-size:13px;margin-top:10px}#propuesta small{display:block;color:var(--suave);font-size:12px}#propuesta .par span{color:var(--texto)}#propuesta .conBoton{align-items:center;padding:6px 0}#propuesta .conBoton span{flex:1;min-width:0}#propuesta .conBoton .boton{padding:5px 14px;flex:none}
   #todo .par span{overflow-wrap:anywhere;font-size:12px}#todo .par b{font-size:15px;overflow-wrap:anywhere}
   input[type=text],input[type=password],select,textarea{width:100%;background:var(--alto);color:var(--texto);border:1px solid var(--linea);border-radius:8px;padding:9px 11px;font:15px "Segoe UI",system-ui,sans-serif}
   textarea{resize:vertical;min-height:110px}
@@ -270,10 +287,7 @@
         <div class="barra"><i id="rpm"></i></div><div class="nota" id="coche"></div></div>
 
       <div class="c4 pila">
-        <div class="caja deCircuito"><h2>Combustible</h2><div><span class="grande" id="combustible">–</span> <span class="nota" id="deposito"></span></div>
-          <div class="barra"><i id="nivel"></i></div>
-          <div class="par"><span>Consumo por vuelta</span><b id="consumo">–</b></div>
-          <div class="par"><span>Vueltas que puedes dar</span><b id="autonomia">–</b></div></div>
+        <div class="caja deCircuito"><h2>Gasolina</h2><div id="tanque"></div></div>
         <div class="caja"><h2>Pedales y pista</h2><div id="pedales"></div>
           <div class="par" id="temperaturasFila" style="margin-top:8px"><span>Aire y asfalto</span><b id="temperaturas">–</b></div>
           <div class="par deRally" id="tramoGasolinaFila"><span>Gasolina</span><b id="tramoGasolina">–</b></div>
@@ -308,15 +322,34 @@
   </section>
 
   <section id="telemetria">
-    <div class="caja" id="cajaNegra" style="margin-bottom:14px"><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0">Caja negra</h2><span class="nota" id="cajaGrabando"></span></div>
+    <div class="caja" id="dirSin"><p class="medio">Sin coche en pista</p><p style="margin-top:6px;max-width:70ch">En cuanto salgas verás aquí las gomas, la gasolina y el motor, dibujados. Para verlo ya, dale a «Probar sin abrir un juego» en la pestaña Dashboard.</p></div>
+    <div id="dirTablero" hidden>
+      <div class="dCol">
+      <div class="caja dCuenta"><h2>Marcha y pedales</h2><div id="dirCuenta"></div></div>
+      <div class="caja dG"><h2>Fuerzas</h2><div id="dirG"><b class="medio" id="dirGvalor">–</b></div></div>
+      </div>
+      <div class="dCol dCentro">
+      <div class="caja dGomas"><h2>Neumáticos y frenos</h2><div id="dirRuedas"></div><p class="nota" id="dirPresion"></p><p class="nota">El aro de dentro es el freno: azul, frío; verde, bien; rojo, demasiado caliente.</p><div class="par" style="margin-top:6px"><span>Daños</span><b id="dirDanos">–</b></div></div>
+      <div class="caja dAyudas" id="dirAyudasCaja"><h2>Ayudas y reparto</h2><div class="mAyudas"><div id="dirTc"><small>Tracción</small><b></b></div><div id="dirAbs"><small>ABS</small><b></b></div><div id="dirLimitador" class="actua" hidden><small>Boxes</small><b>Limitador</b></div></div>
+        <div id="dirReparto"><p class="nota">Reparto de frenada</p><div id="dirRepartoBarra"><i></i></div><div class="fila nota" style="margin:4px 0 0;justify-content:space-between"><span>Delante <b id="dirDelante"></b></span><span>Detrás <b id="dirDetras"></b></span></div></div></div>
+      </div>
+      <div class="dCol">
+      <div class="caja dTanque"><h2>Gasolina</h2><div id="dirTanque"></div></div>
+      <div class="caja dMotor" id="dirMotorCaja"><h2>Motor</h2><div class="mTermos" id="dirMotor"></div></div>
+      <div class="caja dPista" id="dirPistaCaja"><h2>Pista</h2><div class="mTermos" id="dirPista"></div><div id="dirBandera" hidden><i></i><b></b></div></div>
+      </div>
+    </div>
+    <div class="caja" id="cajaNegra" style="margin-top:12px"><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0">Caja negra</h2><span class="nota" id="cajaGrabando"></span></div>
       <p style="max-width:80ch;margin-top:6px">Guarda siempre en memoria los últimos minutos: velocidad, pedales, rivales y lo que os habéis dicho. Si te dan un golpe o te sales, los guarda en tu PC para que veas qué pasó.</p>
       <div class="fila"><button class="boton principal" id="cajaGuardar">Guardar ahora</button><select id="cajaMinutos" aria-label="Cuánto guarda" style="width:auto"></select>
         <label class="marca" style="margin:0"><input type="checkbox" id="cajaSola">Guardar sola tras un golpe</label><label class="marca" style="margin:0"><input type="checkbox" id="cajaVideo">Con vídeo, si has elegido grabador en Ingeniero</label></div>
       <p class="nota" id="cajaMensaje" role="status" style="margin-top:8px"></p>
       <div id="cajaLista"></div><div id="cajaVisor" hidden></div></div>
-    <input type="text" id="filtro" placeholder="Buscar un dato: fuel, tyre, lap..." aria-label="Buscar un dato">
-    <p class="nota" id="cuantos"></p>
-    <div id="todo"></div>
+    <details class="caja plegado" id="dirMas"><summary>Más datos del coche</summary><div id="dirMasLista"></div></details>
+    <details class="caja plegado" id="dirTodo"><summary>Todos los datos, uno a uno</summary><p class="nota">Tal como los manda SimHub, con sus nombres. No te hacen falta para correr.</p>
+      <input type="text" id="filtro" placeholder="Buscar un dato: fuel, tyre, lap..." aria-label="Buscar un dato" style="margin-top:10px">
+      <p class="nota" id="cuantos" style="margin-top:8px"></p>
+      <div id="todo"></div></details>
   </section>
 
   <section id="coche">
@@ -328,7 +361,7 @@
         <div class="fila" role="radiogroup" aria-label="Quién ajusta el coche">
           <button class="boton" id="modoYo" role="radio">Lo pongo yo</button><button class="boton" id="modoIa" role="radio">Lo pone la IA</button></div>
         <div id="propuesta" style="margin-top:14px"></div>
-        <div class="fila"><button class="boton principal" id="cocheAplicar">Aplicar</button><button class="boton" id="cocheDeshacer">Deshacer</button></div>
+        <div class="fila"><button class="boton principal" id="cocheAplicar">Poner</button><button class="boton" id="cocheDeshacer">Deshacer</button></div>
         <div class="fila" style="margin-top:18px"><button class="boton" id="cochePedir">¿Qué le toco?</button><button class="boton" id="cocheCrear">Créame un reglaje</button></div>
         <h3>Pasarse reglajes</h3><p class="nota">En los juegos en los que lo pongo yo. Ves cada cambio antes de ponerlo.</p><div id="cocheCompartir"></div>
       </div>
@@ -676,7 +709,7 @@
 <script src="/dorsales.js"></script>
 <script src="/probados.js"></script><script src="/banco.js"></script><script src="/coche3d.js"></script><script src="/mapavivo.js"></script><script src="/vestir.js"></script><script src="/tablero.js"></script><script src="/editor.js"></script><script src="/simbolos.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script><script src="/caracter.js"></script>
 <script src="/momentos.js"></script>
-<script src="/caja.js"></script>
+<script src="/medidores.js"></script><script src="/caja.js"></script>
 <script src="/skins.js"></script>
 <script src="/ciego.js"></script>
 <script src="/sesiones.js"></script>
@@ -701,16 +734,10 @@ const poner = (id, v) => { const t = v === null || v === undefined || v === "" ?
 const enviar = (ruta, datos) => fetch(ruta, {method: "POST", headers: {"X-Token": TOKEN}, body: JSON.stringify(datos)});
 const hueco = v => v === null ? "–" : `${Math.abs(v).toFixed(1)} s ${v < 0 ? "delante" : "detrás"}`;
 
-const NOMBRES = ["Delantera izq.", "Delantera der.", "Trasera izq.", "Trasera der."];
-const ruedas = NOMBRES.map(n => {
-  const caja = el("div", null, "rueda"), valor = el("b", "–"), barra = el("div", null, "barra"), i = el("i"), pie = el("div", null, "nota");
-  barra.append(i); caja.append(el("div", n, "nota"), valor, barra, pie); $("ruedas").append(caja);
-  return {valor, i, pie};
-});
-const pedales = ["Acelerador", "Freno", "Embrague"].map(n => {
+const ruedas = [0, 1, 2, 3].map(i => { const r = Medidores.rueda(i); $("ruedas").append(r.caja); return r; }), Tanque = Medidores.deposito(); $("tanque").append(Tanque.caja);
+const pedales = ["Acelerador", "Freno"].map(n => {
   const fila = el("div", null, "pedal"), barra = el("div", null, "barra"), i = el("i"), v = el("span");
   if (n === "Freno") i.style.background = "var(--rojo)";
-  if (n === "Embrague") i.style.background = "var(--azul)";
   barra.append(i); fila.append(el("span", n), barra, v); $("pedales").append(fila);
   return {i, v};
 });
@@ -743,22 +770,15 @@ function pintarCarrera(c) {
   poner("coches", v.coches ? `de ${v.coches} coches` : v.sesion ? tipoDe({tipo: v.sesion}) : " ");
   numero("vuelta", v.vuelta ? (v.vueltas > 1 ? `${v.vuelta}/${v.vueltas}` : v.vuelta) : null);
   poner("quedan", v.quedan_vueltas ? `quedan ${v.quedan_vueltas} vueltas` : v.tiempo ? `quedan ${v.tiempo}` : " ");
-  for (const k of ["actual", "consumo", "autonomia"]) poner(k, v[k]);
+  poner("actual", v.actual);
   rodar($("ultima"), v.ultima || "–", 1); rodar($("mejor"), v.mejor || "–", 1, "brilla");
   if ($("marcha").textContent !== (v.marcha || "–")) { poner("marcha", v.marcha); animar($("marcha"), [{transform: "scale(1.22)"}, {transform: "none"}], 170); }
   poner("velocidad", c ? `${v.velocidad} ${v.unidad_velocidad === "MPH" ? "mph" : "km/h"}` : null);
   llenar($("rpm"), v.rpm_max ? v.rpm / v.rpm_max : 0); $("rpm").classList.toggle("corta", v.rpm_max > 0 && v.rpm / v.rpm_max > .95);
   poner("coche", c ? [v.coche, v.circuito].filter(Boolean).join(" · ") : " ");
-  poner("combustible", c ? v.combustible : null);
-  poner("deposito", v.deposito ? `de ${v.deposito}` : " ");
-  llenar($("nivel"), v.deposito ? v.combustible / v.deposito : 0);
-  (v.ruedas || [{}, {}, {}, {}]).forEach((r, i) => {
-    ruedas[i].valor.textContent = r.goma ? r.goma + " %" : "–";
-    llenar(ruedas[i].i, (r.goma || 0) / 100);
-    ruedas[i].i.style.background = r.goma < 30 ? "var(--rojo)" : r.goma < 60 ? "var(--ambar)" : "var(--verde)";
-    ruedas[i].pie.textContent = [r.temp && r.temp + " °", r.presion && `${T("presión")} ${r.presion}`, r.freno && `${T("freno")} ${r.freno} °`].filter(Boolean).join(" · ") || " ";
-  });
-  [v.acelerador, v.freno, v.embrague].forEach((x, i) => { llenar(pedales[i].i, (x || 0) / 100); pedales[i].v.textContent = Math.round(x || 0); });
+  Tanque.poner(v.directo?.gasolina);
+  (v.directo?.ruedas || [{}, {}, {}, {}]).forEach((r, i) => ruedas[i].poner(r));
+  [v.acelerador, v.freno].forEach((x, i) => { llenar(pedales[i].i, (x || 0) / 100); pedales[i].v.textContent = Math.round(x || 0); });
   poner("temperaturas", c ? `${v.aire} ° / ${v.pista} °` : null);
   poner("bandera", c ? (v.boxes ? "En boxes" : v.bandera) : null);
 }
@@ -767,7 +787,6 @@ function pintarTramo(c, perdidas) {
   const t = c && c.tramo; $("enPista").classList.toggle("rally", !!t);
   // Casi ningún juego de rally da el estado de las gomas; la temperatura de los frenos, alguno sí.
   const frenos = !!t && !c.ruedas.some(r => r.goma); $("enPista").classList.toggle("soloFrenos", frenos); poner("ruedasTitulo", frenos ? "Frenos" : "Neumáticos");
-  if (frenos) c.ruedas.forEach((r, i) => { ruedas[i].valor.textContent = r.freno ? r.freno + " °" : "–"; ruedas[i].pie.textContent = [r.temp && `${T("goma")} ${r.temp} °`, r.presion && `${T("presión")} ${r.presion}`].filter(Boolean).join(" · ") || " "; });
   $("temperaturasFila").hidden = !!t && !c.aire && !c.pista;
   if (!t) return;
   const km = x => x.toFixed(1).replace(".", ","), d = t.diferencia, dif = d === null ? null : Math.abs(d) < .05 ? "0,0" : `${d < 0 ? "−" : "+"}${km(Math.abs(d))}`;
@@ -877,7 +896,8 @@ const HABITOS = {a_fondo_por_ciento: ["A fondo", " %"], sin_gas_ni_freno_por_cie
   abs_actuando_por_ciento: ["ABS actuando", " %"], tc_actuando_por_ciento: ["Control de tracción actuando", " %"], diferencia_entre_sus_vueltas_segundos: ["Variación entre vueltas", " s"]};
 const parDe = (a, b) => { const d = el("div", null, "par"); d.append(el("span", a), el("b", b)); return d; };
 const LADO = /_([LR])([FR])$/;
-function filasDeCambios(cambios) {
+/** poner: con él, cada cambio lleva su botón. espera: los que ya se han pedido y el juego aún no ha puesto. */
+function filasDeCambios(cambios, poner = null, espera = [], rotulo = "Poner") {
   // Las dos ruedas de un eje se cuentan juntas, salvo que lleven valores distintos.
   const filas = []; let zona = null;
   cambios.forEach(x => {
@@ -886,6 +906,10 @@ function filasDeCambios(cambios) {
     if (x.area && x.area !== zona) { zona = x.area; filas.push(el("div", zona[0].toUpperCase() + zona.slice(1), "zona")); }
     const d = parDe(x.nombre + (m && !iguales ? (m[1] === "L" ? " izq." : " der.") : ""), x.cambio || `${x.de} → ${x.a}`);
     if (x.por) d.firstChild.append(el("small", x.por)); filas.push(d);
+    if (poner) {
+      const suyos = [x.name || x.nombre, ...(iguales ? [otra.name] : [])], pedido = suyos.every(n => espera.includes(n)), b = el("button", pedido ? "Esperando" : rotulo, "boton"); d.classList.add("conBoton");
+      b.disabled = pedido; b.setAttribute("aria-label", `${T(b.textContent)}: ${T(x.nombre)}`); b.onclick = () => { b.disabled = true; poner(suyos); }; d.append(b);
+    }
   });
   return filas;
 }
@@ -907,15 +931,16 @@ function pintarCoche(c) {
   $("modoIa").classList.toggle("activo", c.automatico); $("modoYo").classList.toggle("activo", !c.automatico);
   $("modoIa").setAttribute("aria-checked", c.automatico); $("modoYo").setAttribute("aria-checked", !c.automatico);
   poner("progreso", c.progreso); $("entrenador").checked = c.entrenador;
-  const p = c.propuesta, firma = JSON.stringify([p, c.esperando]);
+  const p = c.propuesta, firma = JSON.stringify([p, c.esperando, c.en_espera, c.automatico]);
   if ($("propuesta").dataset.firma !== firma) {
     $("propuesta").dataset.firma = firma;
-    const filas = !p ? [el("div", "Sin cambios pendientes.", "nota")] : filasDeCambios(p.cambios);
+    const filas = !p ? [el("div", "Sin cambios pendientes.", "nota")] : filasDeCambios(p.cambios, c.automatico ? null : nombres => enviar("/api/ajuste", {reglaje_poner: nombres}), c.en_espera, p.aplicable ? "Poner" : "Ya está");
     if (p && p.busca && p.busca.length) filas.unshift(el("div", "Para corregir que " + p.busca.join("; ") + ".", "nota"));
     if (c.esperando) filas.push(el("div", y ? y.frase ? "Esperando a que entres en el garaje." : "Esperando a que cierres el juego. O copia tú los números." : "Esperando a que abras el menú de reglajes en boxes.", "aviso"));
     $("propuesta").replaceChildren(...filas); enCascada(filas);
   }
-  $("cocheAplicar").disabled = !p || c.esperando; poner("cocheAplicar", p && !p.aplicable ? "Ya lo he puesto" : "Aplicar");
+  const varios = p && new Set(p.cambios.map(x => x.nombre)).size > 1, todoPedido = !!p && c.esperando && p.cambios.every(x => c.en_espera.includes(x.name));
+  $("cocheAplicar").disabled = !p || (c.automatico ? c.esperando : todoPedido || c.esperando && !c.en_espera.length); poner("cocheAplicar", p && !p.aplicable ? varios ? "Ya los he puesto todos" : "Ya lo he puesto" : varios ? "Poner todos" : "Poner");
   $("cocheDeshacer").disabled = !c.deshacer && !c.esperando;
   poner("cocheDeshacer", c.esperando ? "Cancelar" : "Deshacer");
   const conDatos = eq && typeof eq === "object";
@@ -994,7 +1019,7 @@ function pintar(e) {
   if (e.sobre_juego) pintarSobre(e.sobre_juego);
   if ($("animaciones") !== document.activeElement) $("animaciones").checked = e.animaciones; Bola.viva(e.animaciones); document.body.classList.toggle("quieto", !e.animaciones);
   if (pestana === "rivales") pintarRivales(e.rivales);
-  if (pestana === "telemetria") pintarTodo(e.telemetria);
+  if (pestana === "telemetria") { seguirDirecto(); if ($("dirTodo").open) pintarTodo(e.telemetria); }
   pintarAjustes(e.ajustes);
   pintarBotones(e.botones);
   pintarCoche(e.coche);
@@ -1010,7 +1035,7 @@ function pintar(e) {
 let ronda = 0, espera = 0;
 async function pedir() {
   const mia = ++ronda; clearTimeout(espera); let e = null;
-  try { e = await (await fetch("/api/estado?p=" + pestana, {headers: {"X-Token": TOKEN}, signal: AbortSignal.timeout(10000)})).json(); } catch (err) { /* se avisa abajo */ }
+  try { e = await (await fetch("/api/estado?p=" + pestana + (pestana === "telemetria" && $("dirTodo").open ? "&todo" : ""), {headers: {"X-Token": TOKEN}, signal: AbortSignal.timeout(10000)})).json(); } catch (err) { /* se avisa abajo */ }
   if (mia !== ronda) return;  // han cambiado de pestaña mientras tanto: manda la petición nueva
   if (e) { try { pintar(e); } catch (err) { console.error(err); } }
   else { poner("conexion", "El motor se ha parado. Reinicia SimHub."); $("conexion").classList.remove("bien"); $("conexion").classList.add("mal"); }

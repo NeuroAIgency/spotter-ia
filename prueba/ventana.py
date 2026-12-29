@@ -50,6 +50,7 @@ import simbolos
 import simhub
 import spotter
 import tablero
+import telemetria
 import voces
 
 PAGINA = spotter.BASE / "panel.html"
@@ -347,6 +348,15 @@ def ajustar(datos):
         elegir_plan(datos["plan"])
     if "reglaje_rally" in datos:
         spotter.REGLAJE.garaje.elegir(str(datos["reglaje_rally"]))
+    if isinstance(datos.get("reglaje_poner"), list) and not spotter.REGLAJE.automatico:
+        def poner_uno():
+            antes = spotter.REGLAJE.orden
+            texto = spotter.REGLAJE.aplicar([str(x) for x in datos["reglaje_poner"][:8]])
+            # Uno a uno no hace falta que lo cuente todo: calla mientras lo pone, y no repite que entres en boxes.
+            if not antes and not texto.startswith(("Lo estoy", "Lo pongo")):
+                spotter.decir(None, texto)
+
+        en_marcha(poner_uno)
     if "reglaje_automatico" in datos:
         spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
     if "actualizar_sola" in datos:
@@ -1002,8 +1012,16 @@ def carrera():
         "autonomia": round(hay / lector.consumo, 1) if lector.consumo else None,
         "ruedas": ruedas, "aire": round(n.get("AirTemperature") or 0), "pista": round(n.get("RoadTemperature") or 0),
         "bandera": BANDERAS.get(n.get("Flag_Name") or "None", n.get("Flag_Name")), "boxes": bool(n.get("IsInPitLane") or n.get("IsInPit")),
-        "agua": round((((n.get("WaterTemperature") or 0) - 32) / 1.8 if n.get("TemperatureUnit") == "Fahrenheit" else n.get("WaterTemperature") or 0)), "danos": zonas_de_dano(lector, n), "modelo3d": modelo_del_coche(lector, n),
+        "agua": round((((n.get("WaterTemperature") or 0) - 32) / 1.8 if n.get("TemperatureUnit") == "Fahrenheit" else n.get("WaterTemperature") or 0)), "danos": zonas_de_dano(lector, n), "modelo3d": modelo_del_coche(lector, n), "directo": directo(),
     }
+
+
+DIRECTO = telemetria.Directo()
+
+
+def directo():
+    lector = spotter.LECTOR
+    return DIRECTO.leer(lector, zonas_de_dano(lector, lector.datos["NewData"]) if lector.jugando() else None)
 
 
 def conocidos():
@@ -1178,7 +1196,7 @@ def en_vivo():
             "bandera": bandera, "boton": spotter.BOTONES.texto("hablar")}
 
 
-def estado(pestana):
+def estado(pestana, bruto=False):
     voz, efecto = spotter.leer_voz()
     texto = spotter.leer_personalidad()
     r = {
@@ -1232,7 +1250,7 @@ def estado(pestana):
         r["fiable"] = spotter.FIABLE.estado(spotter.LECTOR.jugando())
     if pestana == "telemetria":
         r["caja"] = spotter.CAJA.estado()
-    if pestana == "telemetria" and spotter.LECTOR.datos:
+    if pestana == "telemetria" and bruto and spotter.LECTOR.datos:   # la lista entera, solo si la ha desplegado
         pares = {}
         plano(spotter.LECTOR.datos, "", pares)
         r["telemetria"] = pares
@@ -1247,7 +1265,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):
@@ -1310,7 +1328,10 @@ class Peticion(BaseHTTPRequestHandler):
             return self._responder(200, PAGINA.read_bytes(), "text/html; charset=utf-8")
         if ruta == "/api/estado" and self._autorizada(self.headers.get("X-Token")):
             self.server.visto, self.server.adios = time.monotonic(), None
-            return self._responder(200, json.dumps(estado(consulta.removeprefix("p="))).encode("utf-8"))
+            return self._responder(200, json.dumps(estado(consulta.partition("&")[0].removeprefix("p="), consulta.endswith("&todo"))).encode("utf-8"))
+        if ruta == "/api/directo" and self._autorizada(self.headers.get("X-Token")):
+            self.server.visto = time.monotonic()
+            return self._responder(200, json.dumps(directo()).encode("utf-8"))
         if ruta == "/api/vivo" and self._autorizada(self.headers.get("X-Token")):
             return self._en_directo()
         if ruta == "/api/sesion" and self._autorizada(self.headers.get("X-Token")):

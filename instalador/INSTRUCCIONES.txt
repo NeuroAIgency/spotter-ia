@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.43beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.44beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -79,7 +79,7 @@ SIN CHATGPT
 Carrera      Tus datos en directo, a quién tienes delante y detrás, el plan de paradas y lo que os decís por radio.
              Sin juego abierto, te dice qué falta para empezar.
 Rivales      Clasificación, distancias y tiempos de todos, y contra quién has corrido otras veces.
-Telemetría   La caja negra, y todo lo que manda SimHub, con buscador.
+Telemetría   Las gomas, la gasolina, el motor y los pedales, dibujados y en directo. Debajo, la caja negra.
 Coche        Cómo va el coche, dónde pierdes tiempo, el reglaje y cómo ha ido evolucionando.
 Piloto       Tu perfil: notas, evolución, récords y lo que el ingeniero sabe de ti.
 Equipo       Crea tu equipo y pinta con él tus coches de Assetto Corsa.
@@ -193,7 +193,8 @@ CÓMO DECIDE LOS CAMBIOS
    Cuanto más concreto seas, mejor acierta: en qué curvas (lentas o rápidas) y cuándo (al frenar, en medio o al dar gas).
 
 QUIÉN PONE LOS CAMBIOS (se elige en la pestaña Coche o con el botón "¿Quién ajusta el coche?")
-   "Lo pongo yo"      Te dice qué cambiar. Lo pones tú, o pulsas Aplicar y lo pone él.
+   "Lo pongo yo"      Te dice qué cambiar. Lo pones tú, o pulsas Poner en cada cambio, o Poner todos, y lo pone él.
+                      Si estás en pista, se quedan esperando a que entres en boxes. Deshacer quita todos los que hayas puesto.
    "Lo pone la IA"    En cuanto propone algo, lo deja preparado para ponerlo solo.
 
 ASSETTO CORSA (con Custom Shaders Patch), PASO A PASO
@@ -212,7 +213,7 @@ EN LOS DEMÁS JUEGOS
    Te aconseja qué cambiar, pero lo pones tú. Si un juego no da los datos del volante, se guía por lo que le cuentas.
 
 PRUEBA A CIEGAS (pestaña Coche; solo Assetto Corsa)
-   Para saber si un cambio es mejor o solo lo parece. Pide un cambio ("¿Qué le toco?") y, en vez de aplicarlo, pulsa "Empezar la prueba".
+   Para saber si un cambio es mejor o solo lo parece. Pide un cambio ("¿Qué le toco?") y, en vez de ponerlo, pulsa "Empezar la prueba".
    Te pone el reglaje de antes o el nuevo sin decirte cuál, en cuatro tandas de 3 a 5 vueltas. Cada vez, entra en boxes y abre el menú de
    reglajes: lo pone solo. No mires los números, que ahí sí se ven. Al acabar cada tanda, ponle nota del 1 al 5, en pantalla o por radio.
    Al final te enseña los tiempos de los dos, cuál notaste mejor y si coincide. Si la diferencia cabe en lo que varían tus vueltas, te
@@ -223,7 +224,7 @@ REGLAJES EN LOS DEMÁS JUEGOS (pestaña Coche)
                                 el juego no lo dice. El nuevo se guarda como "Spotter IA" y lo cargas tú en su menú, sin cerrar nada.
                                 Los tuyos no los toca. Los límites de cada coche salen de miles de reglajes de verdad.
    Le Mans Ultimate             Lo lee y lo cambia en el propio coche, con el juego abierto. Entra en el garaje, espera unos segundos y dale
-                                a Aplicar. Comprueba uno por uno que el juego los ha aceptado y, si alguno no, lo deja todo como estaba.
+                                a Poner. Comprueba uno por uno que el juego los ha aceptado y, si alguno no, lo deja todo como estaba.
                                 Si te gusta, guárdalo tú en el juego.
    iRacing, RaceRoom, Automobilista 2, F1, AC Evo y los demás
                                 No dejan escribir el reglaje. Te digo qué tocar y cuánto, lo pones tú y le das a "Ya lo he puesto". Con las
@@ -398,7 +399,7 @@ PASARSE NOTAS Y REGLAJES
    escribe en "Tengo un código", pulsa Traer, ve lo que hay y decide si lo usa. Lleva tu nombre de piloto.
    Se guarda en internet y solo lo ve quien tenga el código: no hay lista ni buscador. Si prefieres no subir nada, usa el archivo.
    Los reglajes se pasan en Assetto Corsa, Assetto Corsa Rally, Assetto Corsa Competizione y Le Mans Ultimate, con ese mismo coche: ves
-   cada cambio y lo pones con Aplicar. Deshacer lo quita.
+   cada cambio y lo pones con Poner. Deshacer lo quita.
    La gasolina y las gomas no se comparten. Las notas valen para cualquier coche, en ese mismo juego y tramo.
 
 REACCIONES (pestaña Copiloto)
@@ -428,6 +429,15 @@ EL MAPA Y EL COCHE POR DENTRO (pestaña Carrera)
    En Assetto Corsa es el modelo real del coche que llevas. La primera vez tarda unos segundos en prepararlo. Algunos mods lo tienen
    protegido y entonces sale uno genérico. Los demás juegos no dejan leer sus modelos: si tienes ese mismo coche en Assetto Corsa usa
    ese, y si no, el genérico. Las zonas dañadas solo las da Assetto Corsa; Automobilista 2 y RaceRoom dan los daños por piezas.
+
+LOS DATOS EN DIRECTO (pestaña Telemetría)
+   Ruedas         El color de la goma es su presión: azul, baja; verde, bien; ámbar, alta; rojo, pierde aire. El aro de dentro, el freno.
+                  Se sabe por el calor del centro y de los bordes de la goma. Si el juego no lo da, el color es la temperatura, y lo pone.
+                  En Assetto Corsa Competizione se usa el margen de las guías: tómalo como orientación.
+   Gasolina       El nivel, una raya por vuelta y una línea con la bandera: lo que necesitas para acabar. En Le Mans Ultimate, también la energía.
+   El coche       Se colorea por donde te han dado, y sale una línea roja si tienes a alguien al lado.
+   Lo demás       Marcha, pedales, volante, agua y aceite, fuerzas, ayudas, reparto de frenada, aire, asfalto y bandera.
+   Lo que no hace falta para correr está plegado: "Más datos del coche" y "Todos los datos, uno a uno", con buscador.
 
 CAJA NEGRA (pestaña Telemetría)
    Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.
@@ -646,7 +656,7 @@ ASSETTO CORSA RALLY
    su meta; hasta entonces los kilómetros que quedan pueden bailar un poco. Este juego no da los daños ni el desgaste de las gomas.
    EL REGLAJE (pestaña Coche): guarda antes uno en el juego, aunque sea el de serie con otro nombre, y elige en "El que llevas" con cuál
    estás corriendo: el juego no lo dice. Cuéntale qué hace el coche, o pulsa "Créame un reglaje", y te calcula los cambios.
-   Para que lo guarde él, dale a Aplicar y cierra el juego: a los pocos segundos está en tu lista como "Spotter IA". Con el juego abierto
+   Para que lo guarde él, dale a Poner y cierra el juego: a los pocos segundos está en tu lista como "Spotter IA". Con el juego abierto
    no se puede, pero ves cada número y puedes copiarlo a mano. Tus reglajes no los cambia nunca, y guarda una copia del archivo cada vez.
    Toca muelles, alturas, barras, amortiguadores, presiones, precarga y reparto. Las gomas, los discos y las marchas las eliges tú.
    LAS SKINS (pestaña Equipo): abajo sale la plantilla del coche, la carrocería desmontada y en plano. Toca una pieza y dale color, o
