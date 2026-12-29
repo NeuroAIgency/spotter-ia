@@ -11,7 +11,7 @@ async function verNotas(clave) {
 async function tocarNota(datos) { const [juego, nombre] = JSON.parse(Copi.elegido), r = await copiPedir({editar: {juego, nombre, ...datos}}); Copi.notas = r.notas || null; if (!Copi.notas) Copi.elegido = ""; pintarNotas(); }
 
 function pintarNotas() {
-  const n = Copi.notas, caja = $("copiNotas"); $("copiSinNotas").hidden = !!n; $("copiConNotas").hidden = !n; if (Copi.compartir) Copi.compartir.disabled = !n; if (!n) return caja.replaceChildren();
+  const n = Copi.notas, caja = $("copiNotas"); $("copiSinNotas").hidden = !!n; $("copiConNotas").hidden = !n; if (Copi.compartir) for (const b of Copi.compartir) b.disabled = !n; if (!n) return caja.replaceChildren();
   // El juego no dice qué signo es la derecha: lo dice el piloto una vez y vale para todos los tramos de ese juego.
   const primera = n.notas.find(x => !x.salto && !x.mia); $("copiGiro").hidden = !!n.giro || !primera; $("copiGiroCambiar").hidden = !n.giro; if (primera) poner("copiGiroDonde", `La primera curva de este tramo está a ${primera.m} metros de la salida. ¿Hacia dónde va?`);
   const dicho = d => { const esDerecha = n.lado_primera === 1; tocarGiro(n.juego, d === "derecha" === esDerecha ? 1 : -1); }; $("copiDerecha").onclick = () => dicho("derecha"); $("copiIzquierda").onclick = () => dicho("izquierda"); $("copiGiroCambiar").onclick = () => tocarGiro(n.juego, -n.giro);

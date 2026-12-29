@@ -413,6 +413,8 @@ def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), tema="noc
             h.avisos()
         pantallas.append({"Name": propias[cual]["nombre"] if cual in propias else idioma.t(PAGINAS.get(cual, "Espera")), "InGameScreen": cual != "espera", "IdleScreen": cual == "espera", "PitScreen": False, "ScreenId": ident(cual),
                           "IsForegroundLayer": False, "IsBackgroundLayer": False, "BackgroundColor": "#FF" + FONDO, "Items": h.piezas})
+        if cual != "espera":   # cuando el ingeniero pide una página, las demás se apagan un momento y SimHub salta a ella
+            pantallas[-1]["ScreenEnabledExpression"] = {"Expression": f"if(isnull({S % 'PaginaPedida'},0)=0,1,if(isnull({S % 'PaginaPedida'},0)={len(pantallas) - 1},1,0))"}
     ficha = {"Title": NOMBRE, "Author": "Spotter IA", "Description": "Carrera, coche, rivales, mapa, rally y tu ingeniero.", "ScreenCount": float(len(pantallas)), "InGameScreensIndexs": list(range(1, len(pantallas))),
              "IdleScreensIndexs": [0], "PitScreensIndexs": [], "MainPreviewIndex": 1, "IsOverlay": False, "Width": float(ANCHO), "Height": float(ALTO), "MetadataVersion": 2.0}
     panel = {"Version": 2, "Id": ident("panel"), "BaseHeight": ALTO, "BaseWidth": ANCHO, "BackgroundColor": "#FF" + FONDO, "Screens": pantallas, "ShowOnScreenControls": True, "IsOverlay": False,
@@ -433,6 +435,14 @@ def direccion():
 def puesto(datos):
     try:
         return (carpeta_de_simhub(datos) / "DashTemplates" / NOMBRE / (NOMBRE + ".djson")).is_file()
+    except (RuntimeError, OSError):
+        return False
+
+
+def cambia_solo(datos):
+    """Si el dashboard que hay puesto ya entiende que le pidan una página."""
+    try:
+        return "PaginaPedida" in (carpeta_de_simhub(datos) / "DashTemplates" / NOMBRE / (NOMBRE + ".djson")).read_text(encoding="utf-8")
     except (RuntimeError, OSError):
         return False
 

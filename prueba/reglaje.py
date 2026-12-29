@@ -1,5 +1,6 @@
 """Cambios de reglaje: lo que calcula el taller, quién los aplica y cómo se deshacen."""
 import json
+import math
 import re
 import time
 from pathlib import Path
@@ -262,6 +263,19 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             return f"{self.propuesta['texto']} {self.aplicar()}"
         return f"{self.propuesta['texto']} Ponlo tú, o dale a aplicar y lo pongo yo."
 
+    def poner_gasolina(self, litros):
+        """Solo la gasolina, en el menú de reglajes. Devuelve qué ha pasado, o None si aquí no se puede tocar."""
+        coche = self.coche()
+        a = next((a for a in (coche or {}).get("ajustes", ()) if a["name"].startswith("FUEL") and not a.get("readOnly")), None)
+        if not a or coche.get("impuesto") or self.orden or self.bloqueado():
+            return None
+        valor = max(a["min"], min(a["max"], math.ceil(litros)))
+        if abs(valor - a["value"]) < 0.5:
+            return f"La gasolina ya está bien: {numero(valor)} litros."
+        self._mandar(coche, [{"name": a["name"], "value": valor}], "gasolina")
+        self.orden["litros"] = valor
+        return f"Pongo {numero(valor)} litros." if coche["editable"] else f"Pongo {numero(valor)} litros en cuanto abras el menú de reglajes."
+
     # --- de otra persona ------------------------------------------------------------
     def para_compartir(self, de, mejor):
         coche = self.coche()
@@ -367,6 +381,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
         (self.carpeta / "orden.json").unlink(missing_ok=True)
         if r.get("error"):
             return r["error"]
+        if motivo == "gasolina":
+            return f"Gasolina puesta: {numero(orden['litros'])} litros."
         if orden.get("base"):
             self._recordar_base(coche, orden["base"])
         if motivo == "deshacer":

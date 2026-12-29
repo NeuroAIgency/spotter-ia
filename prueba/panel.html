@@ -83,7 +83,7 @@
   #tableroTemas{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}#tableroTemas button{display:grid;gap:5px;background:var(--alto);border:2px solid transparent;border-radius:9px;padding:5px;color:var(--suave);font:600 12px "Segoe UI",system-ui,sans-serif;cursor:pointer}#tableroTemas button:hover{border-color:var(--linea)}#tableroTemas button.activo{border-color:var(--ambar);color:var(--texto)}#tableroTemas i{display:block;height:26px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}#tableroCambio .boton{padding:6px 12px}
   .deslizar{display:flex;align-items:center;gap:10px}.deslizar input{flex:1;min-width:0}.deslizar b{min-width:42px;font:600 17px var(--num)}.paginaFila{display:flex;align-items:center;gap:2px}.paginaFila .marca{flex:1;margin:0;min-height:36px;min-width:0}.paginaFila .boton{padding:4px 10px}
   .rallyDos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px 28px;align-items:start}.rallyDos h3{margin-top:0}@media(max-width:760px){.rallyDos{grid-template-columns:1fr}}.tramoSuelo{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:10px;align-items:center;padding:5px 0}.tramoSuelo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rallyTramos{max-height:220px;overflow:auto;padding-right:6px}
-  #academiaLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:12px}.ejercicio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--alto);border:1px solid transparent;border-radius:10px;padding:12px 14px}.ejercicio.activo{border-color:var(--ambar)}.estrellas{color:var(--ambar);letter-spacing:2px;white-space:nowrap}.etiqueta{color:var(--ambar);font-size:12px;font-weight:600}.recibido{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}
+  #academiaLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px;margin-top:12px}.ejercicio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--alto);border:1px solid transparent;border-radius:10px;padding:12px 14px}.ejercicio.activo{border-color:var(--ambar)}.estrellas{color:var(--ambar);letter-spacing:2px;white-space:nowrap}.etiqueta{color:var(--ambar);font-size:12px;font-weight:600}.siente{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;margin-top:7px;font-size:13px}.manera{display:flex;flex-direction:column;margin-top:8px}.relacionTres{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:16px}#fiableDatos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}.fiable{background:var(--alto);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-content:start}.fiable p{grid-column:1/-1}.codigo{font-size:26px;font-weight:700;letter-spacing:5px;font-family:var(--num)}.recibido{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}
   .canal{display:grid;grid-template-columns:130px minmax(150px,1.2fr) minmax(150px,1fr) minmax(170px,1fr) minmax(140px,1fr) auto;gap:14px;align-items:end;padding:12px 0;border-bottom:1px solid var(--alto)}.canal>b{align-self:center;font-weight:600}.canalCampo{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:13px;min-width:0}.canalCampo>span{color:var(--suave)}.canalCampo>b{font:600 13px var(--num);color:var(--texto)}.canalCampo select,.canalCampo input{grid-column:1/-1;min-width:0;width:100%}.canalCampo select{padding:7px 9px}.canalCampo input{height:34px;margin:0}.canalCampo>b{grid-row:1;grid-column:2}#mesaMensaje:empty{display:none}
   @media(max-width:1000px){.canal{grid-template-columns:1fr 1fr}.canal>b{grid-column:1/-1}}@media(max-width:520px){.canal{grid-template-columns:1fr}}
   .copiNota{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0}.copiNota>span:first-child{font:600 16px var(--num);color:var(--suave)}.copiNota input{padding:7px 10px}.copiNota .boton{padding:6px 12px}.copiNota input.mia{border-color:var(--ambar)}.copiNota.nueva{grid-template-columns:62px minmax(0,1fr) auto;margin-top:8px}#copiNotas{max-height:460px;overflow:auto;padding-right:6px}#copiLista.apagada #copiNotas{opacity:.55}#copiGiro{background:var(--alto);border:1px solid var(--ambar);border-radius:10px;padding:12px 14px;margin-top:10px}#copiMensaje:empty{display:none}#copiTonoValor{min-width:86px}
@@ -332,6 +332,10 @@
         <div id="radar" style="height:270px;margin-top:8px"></div>
         <div class="fila nota" id="radarLeyenda" style="justify-content:center;margin:0"></div></div>
       <div class="caja c7"><h2>Tus notas</h2><div id="facetas"></div><p class="nota" id="facetasNota" style="margin-top:10px"></p></div>
+      <div class="caja c12" id="relacion" hidden><div class="fila" style="margin:0;justify-content:space-between;align-items:flex-start"><div><h2>El ingeniero y tú</h2><b class="grande" id="relacionNombre" style="font-size:22px"></b><p class="nota" id="relacionDatos" style="margin-top:4px"></p></div></div>
+        <div class="barra" style="margin-top:10px"><i id="relacionBarra"></i></div><p class="nota" style="margin-top:6px">Crece corriendo carreras juntos, y cambia cómo te habla.</p>
+        <div class="relacionTres"><div><h3>Lo que haces siempre</h3><div id="relacionManeras"></div></div><div><h3>Lo que se te da bien</h3><div id="relacionFuertes"></div></div><div><h3>Tus últimas carreras</h3><div id="relacionUltimos"></div></div>
+          <div id="relacionAnimo"><h3>Cómo está él ahora: <span id="relacionEsta"></span></h3><div id="relacionSiente"></div></div></div></div>
       <div class="caja c12" id="rallyPerfil" hidden><div class="fila" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><div><h2>Tu perfil de rally</h2><p class="nota" id="rallyResumen"></p></div><div style="text-align:right;flex:none"><span class="grande" id="rallyNota">–</span><span class="nota"> /100</span></div></div>
         <div class="rallyDos"><div id="rallyRadar" style="height:270px"></div><div><div id="rallyFacetas"></div><p class="nota" id="rallyTexto" style="margin-top:10px"></p></div>
           <div><h3>Por superficie</h3><div id="rallySuperficies"></div></div><div><h3>Superficie de cada tramo</h3><p class="nota">El juego no la dice. La supongo por lo que agarra el coche: corrígela si me equivoco.</p><div id="rallyTramos"></div></div></div>
@@ -442,6 +446,18 @@
         <div class="fila"><select id="sobreFuerza" aria-label="Cuánto brilla" style="width:auto"><option value="suave">Suave</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option></select>
           <button class="boton principal" id="sobrePoner">Poner sobre el juego</button><button class="boton" id="sobreQuitar" hidden>Quitar</button></div>
         <p class="nota" id="sobreMensaje" role="status" style="margin-top:8px"></p></div>
+      <div class="caja c12"><h2>Carácter</h2>
+        <div class="rejilla">
+          <div class="c6"><label class="marca" style="margin-top:0"><input type="checkbox" id="carAnimo">Que tenga ánimo: se alegra, se preocupa y se tensa según va la carrera</label>
+            <label class="marca"><input type="checkbox" id="carRectas">Que espere a las rectas para hablar, y no moleste con alguien pegado</label>
+            <label class="marca"><input type="checkbox" id="carCalmar">Que me calme si me nota nervioso</label>
+            <label class="marca"><input type="checkbox" id="carDiscutir">Que me lleve la contraria con la estrategia si no lo ve claro</label>
+            <p class="nota" style="margin-top:8px">Lo urgente no espera: coches al lado, golpes, sanciones y la entrada a boxes se dicen al momento.</p></div>
+          <div class="c6"><label class="marca" style="margin-top:0"><input type="checkbox" id="carInmersion">Modo inmersión: que me pregunte él al entrar en boxes</label>
+            <p style="margin-top:8px">Pídeselo todo de una vez, con el botón de hablar: «Prepárame el coche para clasificación, comprueba los sistemas, ponme el dashboard de carrera y avísame cuando pueda salir».</p>
+            <div class="fila"><button class="boton" data-pedir="sistemas">Comprobar los sistemas</button><button class="boton" data-pedir="avisar">Avísame para salir</button></div>
+            <p class="nota" style="margin-top:8px">La gasolina la pone él solo en Assetto Corsa, con su app. En los demás juegos te dice cuánta.</p></div>
+        </div></div>
       <div class="caja c12"><h2>Clips de los mejores momentos</h2>
         <p style="max-width:80ch">Cuando pasa algo bueno, se guarda en vídeo el último minuto. También con un botón del volante o diciéndole «guarda el clip». Es opcional: si no eliges nada, no se graba nada.</p>
         <div class="fila"><select id="clipPrograma" aria-label="Con qué grabas" style="width:auto"><option value="no">No guardar clips</option><option value="nvidia">NVIDIA</option><option value="amd">AMD</option><option value="windows">Windows (ya lo tienes)</option><option value="otro">Otro programa</option></select></div><p class="nota" id="clipConsejo" style="margin-top:8px"></p>
@@ -486,7 +502,7 @@
           <div id="copiLista"><div class="copiNota cabecera nota"><span>Km</span><span>Lo que digo</span></div><div id="copiNotas"></div>
             <div class="copiNota nueva"><input type="text" id="copiKm" inputmode="decimal" placeholder="1,25" aria-label="Kilómetro"><input type="text" id="copiTexto" maxlength="80" placeholder="Nota nueva" aria-label="Nota nueva"><button class="boton" id="copiAnadir">Añadir</button></div></div>
           <div class="fila"><button class="boton" id="copiGiroCambiar" hidden>Cambia derecha por izquierda</button><button class="boton fantasma" id="copiBorrar">Borrar y sacarlas otra vez</button></div></div>
-        <h3>Pasarse las notas</h3><p class="nota">Se guardan en un archivo en tu escritorio, con tu nombre de piloto. Pásalo por Discord o por donde quieras.</p><div id="copiCompartir"></div></div>
+        <h3>Pasarse las notas</h3><p class="nota">Te doy un código de ocho letras y números para pasarlo por Discord o por donde quieras. También puedes guardarlas en un archivo.</p><div id="copiCompartir"></div></div>
       <div class="c5"><div class="caja"><h2>Su voz</h2><select id="copiVoz" aria-label="Voz del copiloto"></select><p class="nota" style="margin-top:6px">También vale la tuya o la de un amigo: se copia en la pestaña Mi voz.</p>
           <label class="campo"><span>Velocidad</span><span class="deslizar"><input type="range" id="copiVelocidad" min="0.8" max="1.5" step="0.05"><b id="copiVelocidadValor"></b></span></label>
           <label class="campo"><span>Tono</span><span class="deslizar"><input type="range" id="copiTono" min="0.8" max="1.25" step="0.01"><b id="copiTonoValor"></b></span></label>
@@ -550,6 +566,9 @@
         <p class="nota" id="informeMensaje" role="status" style="margin-top:8px"></p>
         <p class="nota" style="margin-top:12px">Llega a quien hace el programa. El informe lleva el registro con lo que habéis dicho por radio, tus ajustes y los datos de la sesión, con los nombres de los rivales. No lleva claves, voces, grabaciones ni tu historial.</p>
         </div>
+      <div class="caja c12"><h2>Qué datos me da cada juego</h2><p id="fiableJuego"></p><div id="fiableDatos"></div>
+        <div id="fiableOtros" hidden style="margin-top:16px"><h3>Los juegos que ya conozco</h3><div style="overflow:auto"><table><thead><tr><th>Juego</th><th>Me llega</th><th>No lo he visto llegar</th></tr></thead><tbody id="fiableTabla"></tbody></table></div></div>
+        <p class="nota" style="margin-top:10px">Los tirones sueltos los tapo con el último valor bueno, para que nadie saque una conclusión de un dato roto.</p></div>
       <div class="caja c12"><h2>Versión</h2>
         <p><b id="versionActual"></b> <span class="nota" id="versionEstado"></span></p>
         <div class="fila"><button class="boton principal" id="actualizarYa" hidden>Actualizar ahora</button><button class="boton" id="buscarVersion">Buscar versión nueva</button></div>
@@ -573,7 +592,7 @@
 <script src="/video.js"></script>
 <script src="/numero3d.js"></script>
 <script src="/dorsales.js"></script>
-<script src="/tablero.js"></script><script src="/editor.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script>
+<script src="/tablero.js"></script><script src="/editor.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script><script src="/caracter.js"></script>
 <script src="/momentos.js"></script>
 <script src="/caja.js"></script>
 <script src="/skins.js"></script>
@@ -869,6 +888,7 @@ function pintar(e) {
   apilar($("registro"), e.registro, lineaDeRadio); $("sinRadio").hidden = $("verTodo").checked || !!$("registro").querySelector(".dicho");
   if (e.tablero) pintarTablero(e.tablero);
   if (e.mesa) pintarMesa(e.mesa);
+  if (e.caracter) pintarCaracter(e.caracter); if (e.relacion) pintarRelacion(e.relacion); if (e.fiable) pintarFiable(e.fiable);
   if (e.copiloto) { pintarCopiloto(e.copiloto); pintarAcademia(e.copiloto.academia); } if (e.rally) pintarPerfilRally(e.rally);
   if (e.caja) pintarCaja(e.caja);
   if (e.clips) pintarMomentos(e.clips);

@@ -24,14 +24,20 @@ function pintarAcademia(a) {
 
 /** Lo que llega de otra persona se enseña antes de usarlo. */
 function montarCompartir(caja, tipo, dame) {
-  const guardar = el("button", tipo === "notas" ? "Compartir estas notas" : "Compartir mi reglaje", "boton"), abrir = el("button", "Abrir uno que me han pasado", "boton"), archivo = document.createElement("input"), dicho = el("p", null, "nota"), vista = document.createElement("div"); archivo.type = "file"; archivo.accept = ".spotter"; archivo.hidden = true; vista.className = "recibido"; vista.hidden = true; dicho.setAttribute("role", "status");
+  const guardar = el("button", tipo === "notas" ? "Compartir estas notas" : "Compartir mi reglaje", "boton"), enArchivo = el("button", "Guardarlo en un archivo", "boton fantasma"), tengo = document.createElement("input"), traer = el("button", "Traer", "boton"), codigo = el("div", null, "recibido"), abrir = el("button", "Abrir un archivo", "boton fantasma"), archivo = document.createElement("input"), dicho = el("p", null, "nota"), vista = document.createElement("div"); archivo.type = "file"; archivo.accept = ".spotter"; archivo.hidden = true; vista.className = "recibido"; vista.hidden = true; dicho.setAttribute("role", "status");
   const pide = async d => { const r = await enviar("/api/revision", {que: "compartir", ...d}).then(x => x.json()).catch(() => ({error: "No puedo abrir ese archivo."})); dicho.textContent = T(r.error || r.dicho || ""); dicho.className = r.error ? "aviso" : "ok"; return r; };
-  guardar.onclick = () => pide({guardar: tipo, ...dame()}); abrir.onclick = () => archivo.click();
+  tengo.type = "text"; tengo.maxLength = 12; tengo.placeholder = T("Tengo un código"); tengo.setAttribute("aria-label", T("Tengo un código")); tengo.style.cssText = "width:170px;text-transform:uppercase"; codigo.hidden = true;
+  guardar.onclick = async () => { guardar.disabled = true; codigo.hidden = true; const r = await pide({guardar: tipo, con_codigo: true, ...dame()}); guardar.disabled = false; if (!r.codigo) return;
+    const n = document.createElement("span"), copiar = el("button", "Copiar", "boton"), f = el("div", null, "fila"); n.className = "codigo"; n.textContent = r.codigo; copiar.onclick = () => navigator.clipboard.writeText(r.codigo).then(() => { copiar.textContent = T("Copiado"); }).catch(() => getSelection().selectAllChildren(n)); f.style.margin = 0; f.append(n, copiar); codigo.replaceChildren(f, el("p", "Pásale este código a quien quieras. Solo lo ve quien lo tenga, y lleva tu nombre.", "nota")); codigo.hidden = false; };
+  enArchivo.onclick = () => pide({guardar: tipo, ...dame()}); traer.onclick = async () => { if (tengo.value.trim()) ensenar(await pide({codigo: tengo.value})); }; tengo.onkeydown = e => { if (e.key === "Enter") traer.onclick(); }; abrir.onclick = () => archivo.click();
   archivo.onchange = async () => {
-    const f = archivo.files[0]; archivo.value = ""; if (!f) return; if (f.size > 60000) { dicho.textContent = T("Ese archivo no es de Spotter IA."); dicho.className = "aviso"; return; } const r = await pide({abrir: await f.text()}); vista.hidden = !r.trae; if (!r.trae) return;
+    const f = archivo.files[0]; archivo.value = ""; if (!f) return; if (f.size > 60000) { dicho.textContent = T("Ese archivo no es de Spotter IA."); dicho.className = "aviso"; return; } ensenar(await pide({abrir: await f.text()}));
+  };
+  const ensenar = r => {
+    vista.hidden = !r.trae; if (!r.trae) return;
     const usar = el("button", r.trae.tipo === "notas" ? "Usar estas notas" : "Ver los cambios", "boton principal"), no = el("button", "Cancelar", "boton fantasma"), que = document.createElement("b"), fila = el("div", null, "fila"); que.textContent = r.trae.titulo; usar.onclick = async () => { const x = await pide({usar: true}); if (!x.error) { vista.hidden = true; if (x.notas) verNotas(JSON.stringify(x.notas)); else document.querySelector("nav [data-t=coche]").click(); } }; no.onclick = () => { vista.hidden = true; dicho.textContent = ""; }; fila.append(usar, no);
     vista.replaceChildren(que, el("p", r.trae.detalle), ...(r.trae.aviso ? [el("p", r.trae.aviso, "aviso")] : []), fila);
   };
-  const f = el("div", null, "fila"); f.append(guardar, abrir, archivo); caja.replaceChildren(f, dicho, vista); return guardar;
+  const f = el("div", null, "fila"); f.append(guardar, tengo, traer, enArchivo, abrir, archivo); caja.replaceChildren(f, codigo, dicho, vista); return [guardar, enArchivo];
 }
 addEventListener("DOMContentLoaded", () => { Copi.compartir = montarCompartir($("copiCompartir"), "notas", () => { const [juego, nombre] = JSON.parse(Copi.elegido || '["",""]'); return {juego, nombre}; }); montarCompartir($("cocheCompartir"), "reglaje", () => ({})); });

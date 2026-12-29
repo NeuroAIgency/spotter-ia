@@ -20,6 +20,7 @@ import ajustes
 import audio
 import botones
 import caja
+import caracter
 import ciego
 import comentarios
 import conduccion
@@ -27,7 +28,9 @@ import copiloto
 import detalles
 import emociones
 import estrategia
+import fiable
 import idioma
+import inmersion
 import nube
 import momentos
 import parada
@@ -39,6 +42,7 @@ import rally
 import rapidas
 import reglaje
 import simhub
+import tablero
 import tramo
 import voces
 
@@ -93,6 +97,11 @@ CIEGO = ciego.Ciego(DATOS / "ciego.json", REGLAJE)
 REGLAJE.bloqueado = lambda: ciego.EN_PRUEBA if CIEGO.activa else ""
 PILOTO.a_ciegas = lambda: CIEGO.activa
 CLIPS = momentos.Momentos(DATOS / "clips.json")
+FIABLE = fiable.Fiable(DATOS / "juegos.json")
+LECTOR.limpiar = FIABLE.limpiar
+CARRERA.fiable = lambda dato: FIABLE.como(dato) != "tirones"
+CARACTER = caracter.Caracter(DATOS / "caracter.json", PILOTO._sql)
+SALIDA = inmersion.Salida(DATOS / "salidas.json")
 
 
 def pedir_video():
@@ -192,7 +201,13 @@ def datos_para_la_ia():
     analisis = CONDUCCION.resumen()
     if analisis:
         datos["conduccion"] = analisis
-    datos["piloto"] = PILOTO.para_la_ia(LECTOR)
+    datos["piloto"] = {**PILOTO.para_la_ia(LECTOR), **CARACTER.para_la_ia(PILOTO.perfil())}
+    if LECTOR.jugando():
+        datos.update(FIABLE.para_la_ia(LECTOR.rally))
+        if FIABLE.como("gasolina") == "tirones":
+            datos.pop("combustible", None)
+        if "tirones" in (FIABLE.como("desgaste"), FIABLE.como("temperatura")):
+            datos.pop("neumaticos", None)
     if PARADA.puesta:
         datos["parada_puesta_en_el_juego"] = parada.contar(PARADA.puesta)
     return json.dumps(datos, ensure_ascii=False)
@@ -233,7 +248,7 @@ def guardar_voz(voz, radio):
 
 def sintetizar(boca, texto, destino):
     voz, radio = leer_voz()
-    voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino)
+    voces.sintetizar(CARPETA_VOCES, voz, radio, texto, destino, *CARACTER.voz())
 
 
 DE_CADA_UNO = {"spotter": ("Hombre 4", "Hombre 2"), "comisario": ("Hombre 8", "Hombre 6"), "equipo": ("Hombre 5", "Mujer 3")}
@@ -266,6 +281,7 @@ class Avisos:
         self.en_boxes = True
         self.vueltas_sin_hablar = 0
         self.parada_boxes, self.parada_clave = False, None
+        self.vueltas_hechas, self.boxes_de = None, None
         self.saludado, self.sitio, self.por_despedir, self.fuera_desde = False, None, None, None
         self.hay = threading.Event()
 
@@ -289,6 +305,7 @@ class Avisos:
             self.seguir_reacciones(lector)
             self.seguir_detalles(lector, time.monotonic())
             self.seguir_carrera(lector)
+            self.seguir_caracter(lector, time.monotonic())
         except Exception as e:
             print("Estrategia:", repr(e))
         frase = self.avisador.decidir(lector, time.monotonic())
@@ -298,12 +315,36 @@ class Avisos:
             self.pendiente = frase
             self.hay.set()
 
+    def seguir_caracter(self, lector, ahora):
+        """Los nervios del piloto, lo que no cuadra en los datos y el aviso para salir de boxes."""
+        n = (lector.datos or {}).get("NewData") or {}
+        hechas, antes = n.get("CompletedLaps") or 0, self.vueltas_hechas
+        self.vueltas_hechas = hechas
+        SALIDA.mirar(lector)
+        nuevos = CARACTER.seguir(lector, ahora, en_carrera(lector), not lector.rally and antes is not None and hechas == antes + 1)
+        dudas = FIABLE.mirar(lector, ahora)
+        puede = SALIDA.seguir(lector, simhub.segundos(n.get("BestLapTime")) or simhub.segundos(n.get("LastLapTime")), ahora, REGLAJE.orden is not None)
+        if puede:
+            COMENTARISTA.encolar(3, puede)   # lo ha pedido él: aunque esté en «no molestar»
+        if SILENCIO.is_set():
+            return
+        COMENTARISTA.anotar(nuevos, nivel_comentarios(), ahora=ahora)
+        if dudas and nivel_comentarios() != "mudo":
+            COMENTARISTA.encolar(2, dudas)
+        # En modo inmersión pregunta él, una vez por sesión, mientras está en el garaje.
+        g, sesion = lector.datos or {}, ((lector.datos or {}).get("GameName"), (lector.datos or {}).get("SessionId"), n.get("SessionTypeName"))
+        if CARACTER.a["inmersion"] and lector.jugando() and not lector.rally and sesion != self.boxes_de and n.get("IsInPit") and not hechas and not (g.get("GamePaused") or g.get("GameReplay") or g.get("GameInMenu")):
+            primera, self.boxes_de = self.boxes_de is None, sesion
+            if not en_carrera(lector):
+                COMENTARISTA.encolar(2, "Dime si preparo el coche para clasificar o para carrera, y te aviso cuando haya hueco para salir." if primera else "Sesión nueva. ¿Lo preparo para clasificar o para carrera?")
+
     def seguir_detalles(self, lector, ahora):
         g, n = lector.datos or {}, (lector.datos or {}).get("NewData") or {}
         if not lector.jugando():
             self.fuera_desde = self.fuera_desde or ahora
             if self.por_despedir and ahora - self.fuera_desde > 5:
                 texto, self.por_despedir = detalles.despedida(self.por_despedir), None
+                texto = " ".join(x for x in (CARACTER.subir_de_nivel(), texto) if x)
                 if texto and RADIO.a["detalles"] and not SILENCIO.is_set() and nivel_comentarios() != "mudo":
                     COMENTARISTA.encolar(3, texto)
             return
@@ -325,6 +366,7 @@ class Avisos:
 
     def seguir_reacciones(self, lector):
         for s in EMOCIONES.mirar(lector, time.monotonic()):
+            CARACTER.pasa(s["tipo"], time.monotonic())
             if not SILENCIO.is_set() and nivel_comentarios() != "mudo":
                 reaccionar(s["tipo"], s["datos"], lector)
 
@@ -337,6 +379,7 @@ class Avisos:
             if dicho:
                 COMENTARISTA.encolar(3, dicho)
         if any(tipo == "record" for tipo, _ in novedades):
+            CARACTER.pasa("record", time.monotonic())
             CLIPS.suceso("record", time.monotonic())
         if novedades and not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan"):
             for tipo, texto in novedades:
@@ -425,12 +468,15 @@ class Avisos:
         if any(s["tipo"] in ("plan_combustible", "plan_gomas") for s in sucesos):
             mostrar_paradas(25)
         for s in sucesos:
+            CARACTER.pasa(s["tipo"], ahora)
             CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
         CLIPS.seguir(ahora)
         sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
         if PERCANCE.activo and not antes:
             CAJA.suceso(next((s["tipo"] for s in sucesos if s["tipo"] in caja.MOTIVOS), ""), ahora, PERCANCE.impacto)
             COMENTARISTA.quitar(percance.CALLAR)
+            CARACTER.pasa(next((s["tipo"] for s in sucesos if s["tipo"] in caracter.ERRORES), ""), ahora)
+            CARACTER.estropear_debate()
         if PERCANCE.activo or antes:
             CARRERA.olvidar_puestos(datos.get("Position"))
         if aviso and avisos_activos():
@@ -440,6 +486,9 @@ class Avisos:
             # Se toma la foto ahora: al salir al menú del juego los datos desaparecen.
             resumen = CARRERA.resumen(lector.datos["NewData"].get("Position"))
             self.por_despedir = resumen
+            veredicto = CARACTER.veredicto(ahora)
+            if veredicto and not SILENCIO.is_set() and nivel_comentarios() != "mudo":
+                COMENTARISTA.encolar(3, veredicto)
             fiesta = detalles.que_celebrar(resumen.get("puesto_final"), resumen.get("puesto_de_salida"), len(lector.rivales))
             if fiesta and RADIO.a["celebrar"] and not SILENCIO.is_set() and nivel_comentarios() != "mudo":
                 en_segundo_plano(celebrar, fiesta)
@@ -454,6 +503,9 @@ class Avisos:
                 ORDENES.put("parada_plan")
             self.parada_boxes, self.parada_clave = boxes, clave
         que = COMISARIO.mirar(lector, lector.sanciones, ahora)
+        if que in detalles.GRAVES:
+            CARACTER.pasa("sancion", ahora)
+            CARACTER.estropear_debate()
         if que and RADIO.a["comisario"] and not SILENCIO.is_set():
             en_segundo_plano(comunicar, que)
         nivel = nivel_comentarios()
@@ -628,6 +680,8 @@ COMENTARISTA = comentarios.Comentarista(
     DATOS, decir=lambda texto: decir(None, texto, urgente=COMENTARISTA.urgente, caduca=not COMENTARISTA.urgente), pedir=lambda pedido: pedir_a_codex(pedido, limite=150),
     ocupado=lambda: ESCUCHANDO.is_set() or PENSANDO.is_set() or HABLANDO.locked(), apuntar=apuntar)
 COMENTARISTA.humor = EMOCIONES.humor
+COMENTARISTA.animo = CARACTER.otra_frase
+COMENTARISTA.momento = lambda: CARACTER.mal_momento(LECTOR, CONDUCCION.curvas, CONDUCCION.mejor, CONDUCCION._pos)
 # El copiloto reacciona con sus propias frases: no es el ingeniero sentado al lado.
 FRASES_DEL_COPILOTO = comentarios.Comentarista(DATOS, decir=None, pedir=COMENTARISTA.pedir, ocupado=lambda: False, apuntar=None)
 FRASES_DEL_COPILOTO.humor, FRASES_DEL_COPILOTO.solo = EMOCIONES.humor, tuple(emociones.FRASES)
@@ -757,7 +811,8 @@ def esperar_calma(urgente=False, tope=20):
     desde = libre = time.monotonic()
     while not CALLAR.is_set():
         ahora = time.monotonic()
-        if AVISANDO.is_set() or not urgente and coche_al_lado() and ahora - desde < tope:
+        # Una curva se espera poco: si ha preguntado algo, tampoco es cosa de dejarle colgado.
+        if AVISANDO.is_set() or not urgente and (coche_al_lado() and ahora - desde < tope or ahora - desde < 4 and COMENTARISTA.momento() == "curva"):
             libre = None
         elif libre is None:
             libre = ahora
@@ -851,7 +906,59 @@ def parada_de_la_ia(pedida):
         deseo["gomas"] = pedida["gomas"]
     if isinstance(pedida.get("reparar"), bool):
         deseo["reparar"] = pedida["reparar"]
-    return PARADA.poner(deseo, LECTOR) if deseo else "Pero no he entendido qué parada quieres."
+    return poner_parada(deseo) if deseo else "Pero no he entendido qué parada quieres."
+
+
+def poner_parada(deseo):
+    """Se pone lo que pide y, si no cuadra con las cuentas, se le dice."""
+    pega = CARACTER.objecion(deseo, CARRERA.plan)
+    return " ".join(x for x in (PARADA.poner(deseo, LECTOR), pega) if x)
+
+
+# --- modo inmersión -------------------------------------------------------------------------
+def paginas_del_tablero():
+    """Los nombres de las páginas del dashboard que hay puestas, por orden."""
+    e = ajustes.leer_json(DATOS / "tablero.json", {}, dict)
+    propias = {p["id"]: p.get("nombre") or "" for p in e.get("propias") or [] if isinstance(p, dict) and p.get("id")}
+    return [propias.get(p) or tablero.PAGINAS.get(p) for p in e.get("paginas") or tablero.PAGINAS if propias.get(p) or p in tablero.PAGINAS]
+
+
+def poner_pagina(nombre):
+    if not tablero.cambia_solo(DATOS):
+        return "Para cambiar la página del dashboard por voz, vuelve a ponerlo una vez en SimHub desde la pestaña Dashboard."
+    busca = " ".join(nombre.lower().split())
+    for i, p in enumerate(paginas_del_tablero(), 1):
+        if any(x == busca or len(x) > 3 and x in busca for x in (p.lower(), idioma.t(p).lower())):
+            inmersion.pedir_pagina(i)
+            return f"Dashboard en {p}."
+    return "Esa página no está en tu dashboard."
+
+
+def preparar(tareas):
+    """Todo lo que haya pedido de una vez, y qué se ha podido hacer."""
+    if not LECTOR.jugando():
+        return poner_pagina(tareas["dashboard"]) if set(tareas) == {"dashboard"} else "Todavía no me llegan datos del juego. Entra en boxes y lo preparamos."
+    dicho = []
+    if tareas.get("coche") and LECTOR.rally:
+        dicho.append(SIN_PARADAS)
+    elif tareas.get("coche"):
+        litros, falta = inmersion.litros_para(tareas["coche"], LECTOR, CARRERA.consumo(LECTOR))
+        puesta = REGLAJE.poner_gasolina(litros) if litros else falta
+        dicho.append(puesta or f"Pon {litros} litros en el menú del juego: aquí no puedo tocarlos yo.")
+        if litros and tareas["coche"] == "clasificacion":
+            dicho.append("Es para tres vueltas: salir, la buena y volver.")
+    if tareas.get("sistemas"):
+        dicho.append(inmersion.sistemas(LECTOR, FIABLE))
+    if tareas.get("dashboard"):
+        dicho.append(poner_pagina(tareas["dashboard"]))
+    if tareas.get("avisar"):
+        n = LECTOR.datos["NewData"]
+        if LECTOR.rally or not (n.get("IsInPitLane") or n.get("IsInPit")):
+            dicho.append("Para avisarte tienes que estar en boxes.")
+        else:
+            SALIDA.empezar(time.monotonic())
+            dicho.append("Te aviso cuando puedas salir.")
+    return " ".join(dicho)
 
 
 def decir_y_apuntar(texto):
@@ -871,6 +978,11 @@ def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
     if HABLA_DE_PARADAS.search(pregunta):
         mostrar_paradas(30)
+    tareas = inmersion.entender(pregunta, [p for p in paginas_del_tablero()]) if idioma.codigo() == "es" else None
+    if tareas:
+        apuntar("Piloto", pregunta)
+        MENSAJE["pregunta"] = ""
+        return decir_y_apuntar(preparar(tareas))
     if idioma.codigo() != "es":
         pass  # las órdenes al momento solo se entienden en español; en los demás idiomas las entiende la IA
     elif LECTOR.rally:
@@ -887,7 +999,7 @@ def atender(boca, pregunta):
         if deseo:
             apuntar("Piloto", pregunta)
             MENSAJE["pregunta"] = ""
-            return decir_y_apuntar(PARADA.poner(deseo, LECTOR))
+            return decir_y_apuntar(poner_parada(deseo))
     responder(boca, pregunta)
 
 
@@ -914,12 +1026,15 @@ def lo_que_se_sabe(pregunta, fallo):
 
 def pensar(pregunta, crear, vigente):
     """Lo que contesta la IA, con el reglaje, los recuerdos y la parada ya atendidos. La IA entiende al piloto; los cambios los calcula el taller."""
-    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA)
-    texto, sintomas, recuerdos, pedida = reglaje.separar(preguntar_a_codex(pedido, vigente=vigente))
+    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA + (caracter.DISCUTIR if CARACTER.a["discutir"] else "")) + inmersion.PARA_LA_IA
+    contestado, tareas = inmersion.separar(preguntar_a_codex(pedido, vigente=vigente))
+    texto, sintomas, recuerdos, pedida = reglaje.separar(contestado)
     if not vigente():
         raise nube.Cancelado()
     if pedida:
         texto = f"{texto} {SIN_PARADAS if LECTOR.rally else parada_de_la_ia(pedida)}"
+    if tareas:
+        texto = f"{texto} {preparar(tareas)}".strip()
     for recuerdo in recuerdos[:3]:
         PILOTO.recordar(recuerdo)
     if sintomas is not None or crear:

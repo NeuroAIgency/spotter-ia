@@ -1,11 +1,14 @@
-"""Pasarse notas de rally y reglajes con otra gente, en un archivo .spotter.
+"""Pasarse notas de rally y reglajes con otra gente, con un código o en un archivo .spotter.
 
 Lo que llega lo ha escrito otra persona: solo se coge lo que se reconoce, campo a campo, y nada se aplica sin que el piloto lo vea antes."""
 import json
 import math
 import re
+import urllib.error
+import urllib.request
 
 VERSION = 1
+SERVICIO = "https://spotter-ia-compartir.ivanpn98.workers.dev"
 MAXIMO = 60_000
 DETALLES = ("abre", "cierra", "larga", "fondo")
 
@@ -67,6 +70,34 @@ def leer(cuerpo):
         return revisar(json.loads(cuerpo.decode("utf-8-sig")))
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
         raise ValueError("Ese archivo no es de Spotter IA.") from None
+
+
+def _pedir(ruta, cuerpo=None):
+    peticion = urllib.request.Request(SERVICIO + ruta, data=cuerpo, headers={"Content-Type": "application/json", "User-Agent": "SpotterIA"})
+    try:
+        with urllib.request.urlopen(peticion, timeout=15) as r:
+            return r.read(MAXIMO + 1)
+    except urllib.error.HTTPError as e:
+        try:
+            porque = str(json.loads(e.read(2000))["error"])[:200]
+        except (ValueError, KeyError, TypeError, OSError):
+            porque = "El servicio de códigos no contesta. Prueba más tarde o usa un archivo."
+        raise ValueError(porque) from None
+    except OSError:
+        raise ValueError("No puedo llegar al servicio de códigos. Mira tu conexión, o usa un archivo.") from None
+
+
+def subir(datos):
+    """Lo guarda en internet y devuelve el código. Solo lo ve quien tenga el código."""
+    r = json.loads(_pedir("/v1/compartir", json.dumps(revisar(datos), ensure_ascii=False).encode("utf-8")))
+    return str(r["codigo"])[:12]
+
+
+def bajar(codigo):
+    codigo = re.sub(r"[^0-9A-Z]", "", str(codigo).upper())
+    if len(codigo) != 8:
+        raise ValueError("Un código tiene ocho letras y números.")
+    return leer(_pedir("/v1/c/" + codigo))
 
 
 def guardar(datos, carpeta):

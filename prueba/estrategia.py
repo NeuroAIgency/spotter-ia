@@ -10,6 +10,7 @@ GOMA_MINIMA = 25  # por debajo de este porcentaje restante, el neumático no deb
 
 class Carrera:
     def __init__(self):
+        self.fiable = lambda dato: True   # si ese dato no llega a tirones
         self.reiniciar(None)
 
     def reiniciar(self, sesion):
@@ -72,7 +73,7 @@ class Carrera:
     def planificar(self, lector, elegidas=None):
         n = lector.datos["NewData"]
         distancia, consumo = lector.distancia_restante(), self.consumo(lector)
-        if "race" not in (n.get("SessionTypeName") or "").lower() or not distancia or not consumo:
+        if "race" not in (n.get("SessionTypeName") or "").lower() or not distancia or not consumo or not self.fiable("gasolina"):
             return None
         hay, deposito = n.get("Fuel") or 0, n.get("MaxFuel") or 0
         hechas, avance = n.get("CompletedLaps", 0), n.get("TrackPositionPercent") or 0.0
@@ -82,7 +83,7 @@ class Carrera:
         sobra = hay - distancia * consumo
 
         gomas = [n.get("TyreWear" + r) or 0 for r in RUEDAS]
-        goma = min(gomas) if all(g > 0 for g in gomas) else None
+        goma = min(gomas) if all(g > 0 for g in gomas) and self.fiable("desgaste") else None
         ritmo = self.ritmo_desgaste()
         goma_final = goma - ritmo * distancia if goma and ritmo else None
         por_gomas = goma_final is not None and goma_final < GOMA_MINIMA
@@ -226,7 +227,7 @@ class Carrera:
             self._una_vez(eventos, "salida_de_boxes", ahora, 30)
 
         goma = [n.get("TyreWear" + r) or 0 for r in RUEDAS]
-        if all(goma) and min(goma) < 30:
+        if all(goma) and min(goma) < 30 and self.fiable("desgaste"):
             self._una_vez(eventos, "gomas_gastadas", ahora, 600, porcentaje=round(min(goma)))
         danos = max((n.get(f"CarDamage{i}") or 0 for i in range(1, 6)), default=0)
         if (g.get("GameName") or "").lower() in ("assettocorsa", "automobilista2"):

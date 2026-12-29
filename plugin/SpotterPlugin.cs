@@ -50,7 +50,7 @@ namespace SpotterIA
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Dato(cual));
             }
-            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica", "EsquemaAqui", "EsquemaALaVista" })
+            foreach (string dato in new[] { "PuestoConGomas", "PuestoSinGomas", "EntrenadorActivo", "AvisosActivos", "NoMolestarActivo", "ParadaAutomatica", "EsquemaAqui", "EsquemaALaVista", "PaginaPedida" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Numero(cual));

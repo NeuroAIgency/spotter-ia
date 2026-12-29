@@ -58,6 +58,10 @@ SUCESOS = {
         "¡Última vuelta! Vas {posicion}, tráelo a casa.", "Queda una. Sin tonterías, que vas {posicion}.")),
     "meta": (2, "Acaba de cruzar la meta", ("posicion",), (
         "¡Bandera a cuadros! Acabas {posicion}. Buen trabajo.", "Se acabó. {posicion} en meta, para celebrar o aprender.")),
+    "nervios": (2, "Va más nervioso que de costumbre: corrige mucho con el volante o lleva varios fallos seguidos. Cálmale sin reñirle, con una idea sencilla", (), (
+        "Oye, respira. Suelta los hombros y haz una vuelta tranquila, sin mirar el tiempo.", "Te noto mucha tensión. Frena un poco antes, manos suaves, y el tiempo vendrá solo.", "Calma. Una curva detrás de otra. Olvida lo que ha pasado.")),
+    "calmado": (1, "Se había puesto nervioso y ya vuelve a conducir limpio", (), (
+        "Eso es. Ya estás otra vez en tu sitio.", "Mucho mejor. Así, suave.")),
     # Rally: poco y corto, que el copiloto va cantando notas.
     "tramo_parcial": (1, "Rally: va por un punto del tramo (por ejemplo, la mitad) y se compara con su mejor tiempo", ("punto", "diferencia"), (
         "{punto}: {diferencia}.",)),
@@ -124,6 +128,8 @@ class Comentarista:
         self.estado_banco = "frases de serie"
         self._personaje = None
         self.humor, self.solo = "gracioso", None   # solo: los sucesos que comenta, si no son todos
+        self.animo = None      # animo(tipo): otra frase, según cómo esté el ingeniero
+        self.momento = None    # momento(): "curva" o "pelea" si no conviene hablarle ahora
         self.urgente = False   # si lo que se está diciendo no puede esperar
 
     # --- frases -------------------------------------------------------------
@@ -161,7 +167,7 @@ class Comentarista:
         if tipo in emociones.FRASES:
             opciones = list(self.banco.get(tipo) or []) + emociones.frases(tipo, self.humor)
         libres = [f for f in opciones if f != self.ultimas.get(tipo)] or opciones
-        elegida = self.ultimas[tipo] = random.choice(libres)
+        elegida = self.ultimas[tipo] = self.animo and self.animo(tipo) or random.choice(libres)
         valores = dict(datos)
         if "tiempo" in valores:
             valores["tiempo"] = simhub.hablado(simhub.segundos(valores["tiempo"]))
@@ -201,6 +207,10 @@ class Comentarista:
             if not self.cola or self.ocupado() or (ahora - self.ultima_vez < 6 and max(c[0] for c in self.cola) < 3):
                 return None
             elegido = max(self.cola, key=lambda c: (c[0], -c[1]))
+            porque = self.momento() if self.momento and elegido[0] < 3 else ""
+            # Se espera a la recta, pero no tanto que ya no venga a cuento; y con alguien pegado, solo lo que tenga que ver con eso.
+            if porque == "curva" and ahora - elegido[1] < 8 or porque == "pelea" and elegido[0] < 2 and elegido[3] not in ("cazando", "presion"):
+                return None
             self.cola.remove(elegido)
             self.urgente = elegido[0] >= 3
             return elegido[2]

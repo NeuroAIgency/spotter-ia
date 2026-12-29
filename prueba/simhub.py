@@ -74,6 +74,7 @@ class Lector:
         self._raro = ""
         self.modos = {}  # {juego: "rally" o "circuito"}: lo que ha corregido el piloto
         self.tramo = tramo.Tramo()
+        self.limpiar = None   # quien tapa los datos imposibles antes de usarlos
 
     def arrancar(self, al_recibir):
         threading.Thread(target=self._bucle, args=(al_recibir,), daemon=True).start()
@@ -127,6 +128,8 @@ class Lector:
                 time.sleep(0.2)
 
     def recibir(self, datos):
+        if self.limpiar:
+            self.limpiar(datos, time.monotonic())
         self.datos = datos
         if not self.jugando():
             self.tramo.apagar()

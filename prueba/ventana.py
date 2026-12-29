@@ -34,6 +34,7 @@ import comentarios
 import equipo
 import idioma
 import informe
+import inmersion
 import personalidades
 import rapidas
 from rivales import clave_de
@@ -294,6 +295,24 @@ def cambiar_idioma(nuevo):
     en_marcha(poner)
 
 
+def elegir_plan(paradas):
+    """El piloto escoge sus paradas, y el ingeniero dice lo que piensa."""
+    spotter.CARRERA.elegir(paradas)
+    if not paradas:
+        spotter.CARACTER.debate = None
+        return
+
+    def opinar():
+        time.sleep(0.8)   # hasta que la carrera haya hecho las cuentas con lo elegido
+        r = esquema()
+        cual = lambda clave: next((x for x in r["planes"] if x.get(clave)), None) if r else None
+        texto = spotter.CARACTER.opinar(cual("elegido"), cual("ingeniero"), time.monotonic())
+        if texto and not spotter.SILENCIO.is_set():
+            spotter.decir_y_apuntar(texto)
+
+    en_marcha(opinar)
+
+
 def ajustar(datos):
     voz, radio = spotter.leer_voz()
     if "voz" in datos or "radio" in datos:
@@ -314,7 +333,7 @@ def ajustar(datos):
     if isinstance(datos.get("parada"), dict):
         en_marcha(lambda: spotter.decir_y_apuntar(spotter.parada_de_la_ia(datos["parada"])))
     if isinstance(datos.get("plan"), list):
-        spotter.CARRERA.elegir(datos["plan"])
+        elegir_plan(datos["plan"])
     if "reglaje_automatico" in datos:
         spotter.REGLAJE.poner_modo(bool(datos["reglaje_automatico"]))
     if "actualizar_sola" in datos:
@@ -479,21 +498,22 @@ _RECIBIDO = {"datos": None}
 
 
 def pasarse(datos):
-    """Notas y reglajes en un archivo. Lo que llega se enseña primero y se usa solo si el piloto dice que sí."""
+    """Notas y reglajes, con un código o en un archivo. Lo que llega se enseña primero y se usa solo si el piloto dice que sí."""
     de = spotter.PILOTO.nombre or ""
+    fuera = lambda d: {"codigo": compartir.subir(d)} if datos.get("con_codigo") else {"dicho": f"Guardado en tu escritorio: {compartir.guardar(d, informe.escritorio()).name}"}
     if datos.get("guardar") == "notas":
         d = spotter.COPILOTO.para_compartir(str(datos.get("juego") or ""), str(datos.get("nombre") or ""), de)
         if not d:
             raise ValueError("Elige antes un tramo con notas.")
-        return {"dicho": f"Guardado en tu escritorio: {compartir.guardar(d, informe.escritorio()).name}"}
+        return fuera(d)
     if datos.get("guardar") == "reglaje":
         c = spotter.REGLAJE.coche()
         a = spotter.PILOTO.actual
         mejor = spotter.PILOTO.record(*a["clave"][1:4]) if c and a else None
-        return {"dicho": f"Guardado en tu escritorio: {compartir.guardar(spotter.REGLAJE.para_compartir(de, mejor), informe.escritorio()).name}"}
-    if isinstance(datos.get("abrir"), str):
+        return fuera(spotter.REGLAJE.para_compartir(de, mejor))
+    if isinstance(datos.get("abrir"), str) or isinstance(datos.get("codigo"), str):
         _RECIBIDO["datos"] = None
-        d = _RECIBIDO["datos"] = compartir.leer(datos["abrir"].encode("utf-8", "replace"))
+        d = _RECIBIDO["datos"] = compartir.leer(datos["abrir"].encode("utf-8", "replace")) if "abrir" in datos else compartir.bajar(datos["codigo"])
         firma = f"De {d['de']}. " if d["de"] else ""
         if d["tipo"] == "notas":
             ya = spotter.COPILOTO.ver(d["juego"], d["nombre"])
@@ -569,6 +589,12 @@ def revisar(datos):
         return de_la_radio(datos)
     if datos.get("que") == "rally":
         return del_rally(datos)
+    if datos.get("que") == "caracter":
+        if isinstance(datos.get("ajuste"), dict):
+            spotter.CARACTER.poner(datos["ajuste"])
+        if datos.get("pedir") in ("sistemas", "avisar"):   # lo mismo que diciéndolo por radio
+            en_marcha(lambda: spotter.decir_y_apuntar(spotter.preparar({datos["pedir"]: True})))
+        return {}
     if datos.get("que") == "compartir":
         return pasarse(datos)
     if datos.get("que") == "copiloto":
@@ -623,7 +649,7 @@ def boton(datos):
         r, n = esquema(), str(cual)[-1]
         if r and n.isdigit() and 0 < int(n) <= len(r["planes"]):
             plan = r["planes"][int(n) - 1]
-            spotter.CARRERA.elegir([] if plan.get("ingeniero") else [{"vuelta": s["vuelta"], "gomas": s["gomas"]} for s in plan["paradas"]])
+            elegir_plan([] if plan.get("ingeniero") else [{"vuelta": s["vuelta"], "gomas": s["gomas"]} for s in plan["paradas"]])
             spotter.mostrar_paradas(4)
         return
     if cual == "ocultar_paradas":
@@ -702,6 +728,7 @@ def resumen_simple():
     datos["ReglajePropuesto"] = (spotter.REGLAJE.propuesta or {}).get("detalle", "")
     datos.update(datos_de_carrera(plan))
     datos.update(esquema_para_simhub(time.monotonic()))
+    datos["PaginaPedida"] = inmersion.pagina_pedida()
     datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
     for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "Plan", "Curva", "DondePierdes"):
@@ -964,6 +991,7 @@ def estado(pestana):
         r["evolucion"] = spotter.PILOTO.evolucion_de_reglajes()
     if pestana == "ingeniero":
         r["clips"] = spotter.CLIPS.estado()
+        r["caracter"] = spotter.CARACTER.a
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
         r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS)}
@@ -974,12 +1002,14 @@ def estado(pestana):
                         "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["rally"] = spotter.RALLY.perfil()
+        r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
         r["piloto"] = {**spotter.PILOTO.perfil(), "nombre": spotter.PILOTO.nombre, "notas": spotter.PILOTO.notas_personales(), "lista": spotter.PILOTO.sesiones()}
     r["equipo"] = TALLER.ficha() if pestana == "equipo" else TALLER.estado()
     if (spotter.LECTOR.datos or {}).get("NewData") and (spotter.LECTOR.datos["NewData"].get("SpeedKmh") or 0) > 5:
         r["equipo"]["falta"] = None  # pintar da un tirón: solo con el coche parado
     if pestana == "revision":
         r["revision"] = {"filas": revision(), "version": informe.NOMBRE}
+        r["fiable"] = spotter.FIABLE.estado(spotter.LECTOR.jugando())
     if pestana == "telemetria":
         r["caja"] = spotter.CAJA.estado()
     if pestana == "telemetria" and spotter.LECTOR.datos:
@@ -997,7 +1027,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/mesa.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)

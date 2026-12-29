@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.34beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.35beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -289,6 +289,31 @@ LA RADIO (pestaña Radio)
    DETALLES: te saluda al salir a pista, te felicita el cumpleaños si pones la fecha, se acuerda de dónde ganaste, de tu primera carrera
    con un coche y de los circuitos a los que hace meses que no vas. Si ganas, haces podio o remontas mucho, lo celebra todo el equipo.
 
+EL CARÁCTER DEL INGENIERO (pestaña Ingeniero)
+   ÁNIMO: se alegra, se preocupa y se tensa según va la carrera, y se le nota al hablar. Si la cosa se calma, él también.
+   CUÁNDO HABLA: espera a las rectas y se calla con alguien pegado. Para saber dónde están las curvas necesita una vuelta tuya entera.
+   Lo urgente no espera: coches al lado, golpes, sanciones y la entrada a boxes.
+   TE CALMA si te sales varias veces seguidas o si corriges con el volante bastante más que en tus vueltas anteriores.
+   TE LLEVA LA CONTRARIA: si eliges un plan de paradas que le sale peor, te lo dice con los segundos y lo sigue igual. En la meta, si
+   tenías razón tú, lo reconoce. Con un golpe o una sanción por medio no opina, porque ya no se puede comparar.
+   Las cuatro cosas se pueden quitar. En la pestaña Piloto, "El ingeniero y tú" enseña la confianza que tenéis, lo que haces siempre
+   en todos los circuitos y tus últimas carreras.
+
+MODO INMERSIÓN
+   Pídeselo todo de una vez con el botón de hablar: "Prepárame el coche para clasificación, comprueba los sistemas, ponme el dashboard
+   de carrera y avísame cuando pueda salir". También cada cosa por separado, o con los botones de la pestaña Ingeniero.
+      El coche       Calcula la gasolina: tres vueltas para clasificar, o la carrera entera si el juego ya dice cuántas vueltas son.
+                     En Assetto Corsa la pone él, con el menú de reglajes abierto. En los demás te dice cuánta poner.
+      Los sistemas   Gasolina, gomas, presiones, motor y daños. Lo que tu juego no da, lo dice.
+      El dashboard   Cambia de página solo. La primera vez hay que volver a poner el dashboard desde su pestaña y reiniciar SimHub.
+      La salida      Espera a que no venga nadie y te avisa. Como mucho, dos minutos y medio.
+   Con la casilla "Modo inmersión" es él quien te pregunta al entrar en boxes.
+
+QUÉ DATOS DA CADA JUEGO (pestaña Revisión)
+   Cada juego manda unos datos y otros no. Ahí ves cuáles llegan del tuyo, y se acuerda de los que ya ha visto.
+   Los tirones sueltos (la gasolina que sube sola, una goma a 900 grados) se tapan con el último valor bueno. Si un dato llega mal muchas
+   veces, deja de usarlo en esa sesión y te avisa.
+
 COPILOTO DE RALLY (pestaña Copiloto)
    Los juegos no dan las notas de sus tramos, así que salen de tu propia pasada.
    1. Haz un tramo una vez hasta la meta. Si ya lo habías hecho otro día con ese coche, las notas salen al volver a él.
@@ -307,8 +332,9 @@ PERFIL DE RALLY (pestaña Piloto) Y ACADEMIA (pestaña Copiloto)
    te llevas y qué hace falta para la siguiente. Si no lo puede medir en ese tramo, lo dice y el ejercicio sigue en marcha.
 
 PASARSE NOTAS Y REGLAJES
-   "Compartir estas notas" (Copiloto) y "Compartir mi reglaje" (Coche) dejan un archivo .spotter en tu escritorio, con tu nombre de
-   piloto. Quien lo reciba le da a "Abrir uno que me han pasado", ve lo que trae y decide si lo usa.
+   "Compartir estas notas" (Copiloto) y "Compartir mi reglaje" (Coche) te dan un código de ocho letras y números. Quien lo reciba lo
+   escribe en "Tengo un código", pulsa Traer, ve lo que hay y decide si lo usa. Lleva tu nombre de piloto.
+   Se guarda en internet y solo lo ve quien tenga el código: no hay lista ni buscador. Si prefieres no subir nada, usa el archivo.
    Los reglajes son solo para Assetto Corsa, con ese mismo coche y en boxes: ves cada cambio y lo pones con Aplicar. Deshacer lo quita.
    La gasolina y las gomas no se comparten. Las notas valen para cualquier coche, en ese mismo juego y tramo.
 
