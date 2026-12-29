@@ -43,7 +43,7 @@ if __name__ == "__main__":
     def pon(a, s):
         for i, b in enumerate(s.encode()[:len(a) - 1] + b"\0"): a[i] = b
     LARGO, t0 = 5000.0, time.time(); g, s, v = d.generic, d.scoring.scoringInfo, d.telemetry
-    d.generic.gameVersion = 13; pon(s.mTrackName, "Circuit de Barcelona"); s.mSession = 10; s.mMaxLaps = 20; s.mEndET = 0; s.mLapDist = LARGO; s.mNumVehicles = 2; s.mGamePhase = 5; s.mInRealtime = 1; pon(s.mPlayerName, "Hidrx"); s.mAmbientTemp = 22; s.mTrackTemp = 30; s.mSessionTimeRemaining = 3000
+    d.generic.gameVersion = 13; pon(s.mTrackName, "Circuit de Barcelona"); s.mSession = 10; s.mMaxLaps = 20; s.mEndET = 0; s.mLapDist = LARGO; s.mNumVehicles = 2; s.mGamePhase = 5; s.mInRealtime = 1; pon(s.mPlayerName, "Hidrx"); s.mAmbientTemp = 22; s.mRaining = 0.5; s.mDarkCloud = 0.8; s.mMinPathWetness = 0.3; s.mMaxPathWetness = 0.6; s.mAvgPathWetness = 0.45; s.mTrackTemp = 30; s.mSessionTimeRemaining = 3000
     v.activeVehicles = 2; v.playerVehicleIdx = 0; v.playerHasVehicle = 1
     while time.time() - t0 < 110:
         vez += 1

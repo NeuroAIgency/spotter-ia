@@ -47,6 +47,7 @@ jobs:
           python fotos.py
           & $py voz.py
           & $py copi_real.py
+          & $py graba_real.py
           python -c "import pyautogui as p,time; p.FAILSAFE=False; p.click(169,250); time.sleep(8); p.screenshot(r'C:\fotos\simhub.png')"
           & $py chat_real.py (Get-Command python).Source; Start-Sleep 3; "Spotter motor tras cerrar: $(@(Get-Process tts-server -ErrorAction SilentlyContinue).Count)"
           & "$s\SimHubWPF.exe" -exit; Start-Sleep 12; Get-Process SimHubWPF -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -60,10 +61,11 @@ jobs:
           python -c "import pyautogui as p; p.FAILSAFE=False; p.screenshot(r'C:\fotos\acr.png')"
           & "$s\SimHubWPF.exe" -exit; Start-Sleep 12; Get-Process SimHubWPF,acr -ErrorAction SilentlyContinue | Stop-Process -Force
           '{"LastTabShown":"","LastGame":"LMU"}' | Set-Content $x -Encoding ascii
+          '{"programa":"propio"}' | Set-Content "$env:LOCALAPPDATA\SpotterIA\clips.json" -Encoding ascii
           $lm = Join-Path (Split-Path $pp) 'Le Mans Ultimate.exe'; Copy-Item $pp $lm
           Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 45
           Start-Process $lm 'juego_lmu.py' -WorkingDirectory (Get-Location) -RedirectStandardOutput lmu.txt -RedirectStandardError lmu2.txt; Start-Sleep 5
-          & $py lmu_real.py; Get-Content lmu.txt, lmu2.txt; Get-Process | Where-Object { $_.ProcessName -match 'mans' } | ForEach-Object { "Spotter lmu proceso $($_.ProcessName)" }; Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'rfactor|LMU|Mans|shared' | Select-Object -Last 25 | ForEach-Object { "Spotter lmu log $_" }
+          & $py lmu_real.py; Get-ChildItem "$env:LOCALAPPDATA\SpotterIA" -Recurse -Filter registro*.txt | Get-Content | Select-String -Pattern "Grabador|Clip|Ingeniero|agua|lluv" | Select-Object -Last 12 | ForEach-Object { "Spotter motor dice $_" }; Get-Content lmu.txt, lmu2.txt; Get-Process | Where-Object { $_.ProcessName -match 'mans' } | ForEach-Object { "Spotter lmu proceso $($_.ProcessName)" }; Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'rfactor|LMU|Mans|shared' | Select-Object -Last 25 | ForEach-Object { "Spotter lmu log $_" }
           python -c "import pyautogui as p; p.FAILSAFE=False; p.screenshot(r'C:\fotos\lmu.png')"
           Get-Content "$s\Logs\SimHub.txt" | Select-String -Pattern 'Spotter|Prueba|djson|ERROR|xception|formula|expression' | Select-Object -Last 90
       - uses: actions/upload-artifact@v4
