@@ -12,3 +12,8 @@ for k in range(3): time.sleep(8); p.click(796, 601)
 time.sleep(5); p.screenshot(r"C:\fotos\2-plugin.png")
 cierra(); time.sleep(2); print("Spotter ventana corrida", corre[0]); p.click(954 + corre[0], 374); time.sleep(1); p.screenshot(r"C:\fotos\2b-plugin.png"); p.click(845 + corre[0], 471)
 time.sleep(4); p.screenshot(r"C:\fotos\3-tras-plugin.png")
+# SimHub reinicia sus complementos al aceptar: hasta que el nuestro no esté en marcha no se sigue, o no lo deja guardado.
+import os, pathlib
+R = pathlib.Path(os.environ["LOCALAPPDATA"]) / "SpotterIA" / "registro.txt"; t = time.time()
+while time.time() - t < 90 and not R.exists(): time.sleep(2)
+print("Spotter arranca en SimHub:", R.exists(), round(time.time() - t), "s"); time.sleep(15); p.screenshot(r"C:\fotos\4-en-marcha.png")
