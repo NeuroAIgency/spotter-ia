@@ -40,7 +40,7 @@ e = c / "DashTemplates" / "Prueba Paginas"; e.mkdir(exist_ok=True); t._imagenes(
 t.poner_prueba(D, paginas=["carrera", "coche"], propias=[], paradas_solas=False)
 # El modo de prueba, encendido solo al arrancar el motor.
 x = v.read_text(encoding="utf-8"); a = "    try:\n        spotter.escuchar(oido, boca)"; assert x.count(a) == 1; v.write_text(x.replace(a, "    en_marcha(lambda: (time.sleep(25), spotter.empezar_prueba('carrera')))\n" + a), encoding="utf-8")
-guarda("Prueba Paradas", "carrera", []); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
+guarda("Prueba Rally", "rally", [], paradas_solas=False); guarda("Prueba Paradas", "carrera", []); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
 Path("paginas.txt").write_text("\n".join([f"Prueba W{i}" for i in range(len(paginas))] + ["Prueba Paradas", "Prueba Carrera", "Prueba Resistencia"])); print("Spotter paginas", len(paginas))
 s._escribir(c / "OverlayLayouts" / "Prueba.olayout", {"OverlayLayoutParts": [{"DashboardName": f"DashTemplates\\{n}\\{n}.djson", "Left": x, "Top": 20.0, "Width": 500.0, "Height": 300.0, "Placed": True, "Transparent": False} for n, x in (("Prueba Paradas", 10.0), ("Prueba Resistencia", 515.0))], "AutoMode": 1})
 for f in (c / "PluginsData" / "Common").glob("DashStudioSettings*.json"):
