@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.40beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.41beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -549,6 +549,11 @@ TEN EN CUENTA
    Algunos coches usan el mismo trozo de pintura en los dos costados. Ahí no se ponen textos ni imágenes: en uno saldrían del revés.
    Los coches que su autor ha protegido no se pueden pintar. Te lo dice.
 
+SIMETRÍA (en "Colores y dibujo")
+   Lo que pongas en un costado sale también en el otro, y lo que no esté en el centro del capó o del techo se repite al otro lado. Los
+   números y los textos no se voltean: se leen bien en los dos. Un dibujo tuyo sin letras, como una flecha, puede ir volteado: márcalo en
+   sus opciones. En los diseños que ya tenías viene apagada, para no cambiártelos.
+
 SKINS DE OTROS (abajo, en la pestaña Equipo)
    Suelta ahí la skin que te hayas bajado, en ZIP, 7z o RAR, y la pone en su coche, sea de Assetto Corsa o de Assetto Corsa Rally. "Buscar skins en OverTake" te abre su web: baja la
    que quieras y, al volver, sale en la lista. Si el archivo no dice de qué coche es, lo deduce por sus texturas y te pide que lo mires.
@@ -595,6 +600,8 @@ ASSETTO CORSA RALLY
    LAS SKINS (pestaña Equipo): abajo sale la plantilla del coche, la carrocería desmontada y en plano. Toca una pieza y dale color, o
    "Reparte mis colores". Encima van dorsales, textos y logos: arrástralos, y con la rueda del ratón te acercas. "Crear en el juego" la
    deja en Documentos\My Games\acr\Liveries. Las nuevas salen al reiniciar el juego. Admite 25 por coche.
+   Con "Simetría", lo que pintes o pongas en una pieza sale también en su pareja del otro lado, con los números y los textos legibles.
+   La pareja la busca él por la forma. Si no acierta, toca la pieza y dale a "Elegir su pareja" o a "Girar la copia".
    Aquí no se ve el coche en 3D ni vale el diseño que pinta solo todos los coches: eso sigue siendo de Assetto Corsa.
 
 SI SE EQUIVOCA DE MODO, o corres un tramo en Assetto Corsa o BeamNG

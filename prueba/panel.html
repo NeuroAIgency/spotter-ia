@@ -416,7 +416,7 @@
           <label class="campo"><span>Nombre</span><input type="text" id="equipoNombre" maxlength="40" placeholder="Nombre del equipo"></label>
           <label class="campo"><span>Piloto</span><input type="text" id="equipoPiloto" maxlength="40" placeholder="Tu nombre"></label>
           <label class="campo"><span>Dorsal</span><input type="text" id="equipoDorsal" maxlength="3"></label></details>
-        <details class="caja" open><summary>Colores y dibujo</summary><div id="equipoColores"></div><div id="equipoPaletas"></div><div id="equipoDibujo"></div></details>
+        <details class="caja" open><summary>Colores y dibujo</summary><label class="marca" style="margin:0 0 4px"><input type="checkbox" id="equipoSimetria">Simetría: los dos lados iguales</label><p class="nota" style="margin:0 0 12px">Lo que pongas en un lado sale también en el otro. Los textos y los números, legibles en los dos.</p><div id="equipoColores"></div><div id="equipoPaletas"></div><div id="equipoDibujo"></div></details>
         <details class="caja" open><summary>Imágenes, textos y dorsales</summary>
           <div class="fila" style="margin-top:0"><button class="boton" id="equipoImagen">Imagen o logo</button><button class="boton" id="equipoTexto">Texto</button><button class="boton" id="equipoNumero">Dorsal</button><button class="boton" id="equipoQr">Código QR</button><button class="boton" id="equipoMarca">Logo de Spotter IA</button></div>
           <p class="nota" id="equipoSinElementos">Añade algo y arrástralo por el coche.</p><div id="equipoElementos"></div></details>
@@ -437,6 +437,7 @@
       <div class="rejilla" style="margin-top:12px"><div class="c4" id="plantillaMandos">
         <label class="campo"><span>Coche</span><select id="plantillaCoche"></select></label>
         <label class="campo"><span>Nombre</span><input type="text" id="plantillaNombre" maxlength="50" placeholder="Nombre de la skin"></label>
+        <label class="marca"><input type="checkbox" id="plantillaSimetria">Simetría: los dos lados iguales</label><p class="nota" style="margin-top:4px">Pinta un lado y el otro se hace solo. Los textos y los números salen legibles en los dos.</p>
         <h3>Colores</h3><div id="plantillaColor"></div>
         <h3>Lo que lleva puesto</h3><div class="fila"><button class="boton" id="plantillaImagen">Imagen o logo</button><button class="boton" id="plantillaTexto">Texto</button><button class="boton" id="plantillaDorsal">Dorsal</button><button class="boton" id="plantillaMarca">Logo de Spotter IA</button></div><div id="plantillaElementos"></div></div>
       <div class="c8"><canvas id="plantillaLienzo" aria-label="La plantilla del coche. Toca una pieza para elegirla o arrastra lo que lleva puesto."></canvas>

@@ -15,7 +15,7 @@ void main(){ float u=1./255.; o=vec4(p.x>.15?u:0., p.x<-.15?u:0., u, 1.); }`;
 
 const DIBUJO = `#version 300 es
 precision highp float; in vec3 p; in vec3 nor; in vec2 uv; out vec4 o;
-uniform vec3 A,B,C,D; uniform vec3 caja0,caja1; uniform int tipo,trama,zona; uniform float pos,incl,tam,fino,fuerza; uniform sampler2D foto,fotoTrama; uniform bool entera;
+uniform vec3 A,B,C,D; uniform vec3 caja0,caja1; uniform int tipo,trama,zona; uniform float pos,incl,tam,fino,fuerza; uniform sampler2D foto,fotoTrama; uniform bool entera,simetrico;
 float borde(float d){ float w=fwidth(d)+1e-5; return clamp(d/w+.5,0.,1.); }
 float dentro(float x,float a,float b){ return borde(x-a)*borde(b-x); }
 vec3 azar(vec3 q){ q=fract(q*vec3(.1031,.1030,.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yxx)*q.zyx); }
@@ -23,6 +23,7 @@ vec2 encima(vec3 q){ vec3 k=abs(nor); return k.y>k.x&&k.y>k.z?q.zx:k.x>k.z?q.zy:
 float ruido(vec2 q){ vec2 i=floor(q),f=fract(q); f=f*f*(3.-2.*f); float a=azar(vec3(i,1.)).x,b=azar(vec3(i+vec2(1,0),1.)).x,c=azar(vec3(i+vec2(0,1),1.)).x,d=azar(vec3(i+1.,1.)).x; return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
 float hex(vec2 q,out vec2 c){ const vec2 s=vec2(1.,1.7320508); vec2 a=mod(q,s)-s*.5,b=mod(q-s*.5,s)-s*.5; vec2 g=dot(a,a)<dot(b,b)?a:b; c=q-g; g=abs(g); return max(g.x,dot(g,s*.5)); }
 void main(){
+  vec3 p=vec3(simetrico&&tipo!=6&&tipo!=11?abs(p.x):p.x,p.yz); // las mitades y la foto no se parten
   vec3 k=(p-caja0)/(caja1-caja0); float l=k.z, h=k.y, x=abs(p.x), q=l+(h-.5)*incl, b=0., c=0.; vec4 im=vec4(0.); // b y c: cuánto hay del segundo y del tercer color
   if(tipo==1){ float w=.05+.2*tam, e=.03+pos*.25, s=borde(abs(nor.y)+.5-abs(nor.x)); b=dentro(x,e,e+w)*s; c=dentro(x,e+w+.02,e+w+.04)*s; }
   else if(tipo==2){ float v=q+x*.18*sign(incl+.001), w=.06+.3*tam; b=dentro(v,pos,pos+w); c=dentro(v,pos+w+.02,pos+w+.045); }
@@ -194,7 +195,7 @@ class Pintor {
   hornear(p, d, lado) {
     const gl = this.gl, a = this.hoja(lado), b = this.hoja(lado), claves = o => Object.keys(o); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.viewport(0, 0, lado, lado); gl.clearColor(0, 0, 0, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.clear(gl.COLOR_BUFFER_BIT); let u = this.usar("dibujo"); gl.uniform1i(u.plano, 1); gl.uniform3fv(u.caja0, this.caja[0]); gl.uniform3fv(u.caja1, this.caja[1]);
-    for (const k of ["pos", "incl", "tam", "fino", "fuerza"]) gl.uniform1f(u[k], d[k]); gl.uniform1i(u.zona, d.zona); gl.uniform1i(u.entera, 1); this.atar(u.foto, 0, d.foto ? d.foto.t : this.nada()); this.atar(u.fotoTrama, 1, d.fotoTrama ? d.fotoTrama.t : this.nada());
+    for (const k of ["pos", "incl", "tam", "fino", "fuerza"]) gl.uniform1f(u[k], d[k]); gl.uniform1i(u.zona, d.zona); gl.uniform1i(u.entera, 1); gl.uniform1i(u.simetrico, d.simetria ? 1 : 0); this.atar(u.foto, 0, d.foto ? d.foto.t : this.nada()); this.atar(u.fotoTrama, 1, d.fotoTrama ? d.fotoTrama.t : this.nada());
     const conDibujo = p.materiales.filter(m => !d.propios[m.nombre]);
     p.materiales.forEach(m => {
       const propio = d.propios[m.nombre], simple = propio || p.sinPlantilla; ["A", "B", "C", "D"].forEach((k, i) => gl.uniform3fv(u[k], aColor(propio || d.colores[i])));
