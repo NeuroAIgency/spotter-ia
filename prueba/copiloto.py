@@ -101,6 +101,7 @@ class Copiloto:
         self.emisora = lambda: ""   # si cambia el sonido de la radio, hay que grabar otra vez
         self.mudo = self.ha_cantado = False   # mudo: en el ejercicio de memoria. ha_cantado: si ha dicho algo en esta pasada
         self.sonidos, self.pedidas, self.cola = {}, queue.PriorityQueue(), queue.Queue(maxsize=4)
+        self._de_prueba = False
         self.dictando, self._ultima, self._fallan = False, None, 0   # dictando: el piloto va diciendo las notas
         self.simbolos = simbolos.limpiar(ajustes.leer_json(self.carpeta / "simbolos.json", {}, dict))
         self._orden, self._siguiente, self._intento, self._metros, self._hablando_hasta, self._generacion = 0, 0, None, 0.0, 0.0, 0
@@ -135,7 +136,7 @@ class Copiloto:
 
     def giro_de(self, juego):
         """Qué signo es la derecha en ese juego. None si aún no lo ha dicho el piloto: sin saberlo no se canta nada."""
-        return self.ajuste["giro"].get(juego or "")
+        return 1 if self._de_prueba and self.clave and juego == self.clave[0] else self.ajuste["giro"].get(juego or "")
 
     # --- las notas de cada tramo --------------------------------------------------------
     def _archivo(self, clave):
@@ -147,6 +148,14 @@ class Copiloto:
             return
         with self.cerrojo:
             self.clave, self.ficha = clave, self._leer(clave)
+        self._rehacer()
+
+    def probar(self, juego, nombre="", notas=(), largo=0):
+        """Unas notas solo para el modo de prueba: no se guardan. Sin juego, se quitan."""
+        with self.cerrojo:
+            self.clave = (juego, nombre) if juego else None
+            self.ficha = {"juego": juego, "nombre": nombre, "largo": round(largo), "tiempo": 0, "tocada": True, "notas": list(notas)} if juego else None
+        self._de_prueba = bool(juego)
         self._rehacer()
 
     def _leer(self, clave):

@@ -392,6 +392,35 @@ def _con_tema(panel, tema, texto):
 DIBUJOS = {"carrera": carrera, "coche": coche, "rivales": rivales, "mapa": mapa, "ingeniero": ingeniero, "rally": rally}
 
 
+NOMBRE_PRUEBA = "Spotter IA - Prueba"
+DEL_JUEGO = re.compile(r"\[(?:DataCorePlugin\.GameData\.NewData|DataCorePlugin\.Computed|PersistantTrackerPlugin)\.(\w+)\]")
+
+
+def crear_de_prueba(**eleccion):
+    """Las mismas páginas, leyendo los datos inventados del modo de prueba: SimHub no deja meter los suyos sin un juego abierto."""
+    panel, ficha = crear(**eleccion)
+    texto = DEL_JUEGO.sub(lambda m: f"[SpotterPlugin.T_{m[1]}]", json.dumps(panel))
+    panel = json.loads(texto)
+    paginas = panel["Screens"][1:]   # sin la de espera: no hay juego, y saldría siempre esa
+    for i, p in enumerate(paginas):
+        p.update(InGameScreen=True, IdleScreen=True, ScreenId=str(uuid.uuid5(uuid.NAMESPACE_URL, f"spotter-ia/prueba/{i}")))
+    ficha = {**ficha, "Title": NOMBRE_PRUEBA, "ScreenCount": float(len(paginas)), "InGameScreensIndexs": list(range(len(paginas))), "IdleScreensIndexs": list(range(len(paginas))), "MainPreviewIndex": 0}
+    panel.update(Id=str(uuid.uuid5(uuid.NAMESPACE_URL, "spotter-ia/prueba/panel")), Screens=paginas, Metadata=ficha)
+    return panel, ficha
+
+
+def poner_prueba(datos, **eleccion):
+    carpeta, hechas = carpeta_de_simhub(datos) / "DashTemplates" / NOMBRE_PRUEBA, Path(datos) / "tablero"
+    panel, ficha = crear_de_prueba(**eleccion)
+    try:
+        carpeta.mkdir(parents=True, exist_ok=True)
+        _imagenes(carpeta, panel, {x.name: x.read_bytes() for x in hechas.glob("sim_*.png")}, NOMBRE_PRUEBA)
+        _escribir(carpeta / (NOMBRE_PRUEBA + ".djson"), panel)
+        _escribir(carpeta / (NOMBRE_PRUEBA + ".djson.metadata"), ficha)
+    except PermissionError:
+        raise RuntimeError("Windows no me deja escribir en la carpeta de SimHub.") from None
+
+
 def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, **de_espera):
     import casillas   # usa las medidas y los colores de aquí
     puro, segundo, propias = color[1:].upper(), color2[1:].upper(), {p["id"]: p for p in propias}
@@ -460,9 +489,9 @@ def guardar_pieza(datos, nombre, cuerpo):
         (carpeta / "fondo.mp4").unlink(missing_ok=True)
 
 
-def _imagenes(carpeta, panel, imagenes):
+def _imagenes(carpeta, panel, imagenes, nombre=NOMBRE):
     """SimHub guarda las imágenes de un dashboard en un ZIP al lado, y en él apunta cuáles son."""
-    zip_ = carpeta / (NOMBRE + ".djson.ressources")
+    zip_ = carpeta / (nombre + ".djson.ressources")
     panel["Images"] = [{"Name": n.rpartition(".")[0], "Extension": "." + n.rpartition(".")[2], "Modified": False, "Optimized": True, "Width": ANCHO, "Height": ALTO, "Length": len(b), "MD5": hashlib.md5(b).hexdigest()} for n, b in imagenes.items()]
     if not imagenes:
         return zip_.unlink(missing_ok=True)
@@ -512,4 +541,5 @@ def poner(datos, **eleccion):
 
 
 def quitar(datos):
-    shutil.rmtree(carpeta_de_simhub(datos) / "DashTemplates" / NOMBRE, ignore_errors=True)
+    for nombre in (NOMBRE, NOMBRE_PRUEBA):
+        shutil.rmtree(carpeta_de_simhub(datos) / "DashTemplates" / nombre, ignore_errors=True)

@@ -26,6 +26,7 @@ import permisos
 import skins
 import sobre_juego
 import ajustes
+import banco
 import botones
 import casillas
 import clonar
@@ -39,6 +40,7 @@ import personalidades
 import radio as sonido
 import rapidas
 from rivales import clave_de
+import silueta
 import simbolos
 import simhub
 import spotter
@@ -498,6 +500,43 @@ def del_rally(datos):
     return {}
 
 
+def del_banco(datos):
+    """Los mandos del modo de prueba."""
+    if "empezar" in datos:
+        spotter.empezar_prueba(datos["empezar"])
+    elif datos.get("parar"):
+        spotter.terminar_prueba()
+    elif spotter.LECTOR.banco:
+        if datos.get("reiniciar"):
+            spotter.empezar_prueba(spotter.LECTOR.banco.modo)
+        elif datos.get("simular"):
+            spotter.LECTOR.banco.simular(str(datos["simular"]))
+        else:
+            spotter.LECTOR.banco.poner(datos)
+    return {}
+
+
+COMO_TIEMPO = ("Time", "TimeLeft")
+TEXTOS_DEL_PLUGIN = ("Plan", "Plan1", "Plan2", "Plan3", "Plan4", "RallyNota", "RallySiguiente", "UltimaFrase", "Curva")
+
+
+def propiedades_de_prueba():
+    """Lo que leería el dashboard en SimHub, con sus mismos nombres. Los tiempos, en segundos."""
+    lector = spotter.LECTOR
+    if not lector.banco or not lector.datos:
+        return {"activo": bool(lector.banco)}
+    n = lector.datos["NewData"]
+    p = {"DataCorePlugin.GameData.NewData." + k: simhub.segundos(v) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else v for k, v in n.items() if not isinstance(v, (list, dict))}
+    p.update({"DataCorePlugin.Computed.Fuel_LitersPerLap": lector.consumo or 0, "DataCorePlugin.Computed.Fuel_RemainingLaps": (n.get("Fuel") or 0) / lector.consumo if lector.consumo else 0})
+    delta = spotter.CONDUCCION.delta()
+    p.update({"PersistantTrackerPlugin.SessionBestLiveDeltaSeconds": delta, "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds": delta})
+    for linea in resumen_simple().split("\n"):
+        k, _, v = linea.partition("=")
+        p["SpotterPlugin." + k] = float(v) if re.fullmatch(r"-?\d+(\.\d+)?", v) and k not in TEXTOS_DEL_PLUGIN else v
+    coches = [{"nombre": o["Name"], "puesto": o["Position"], "yo": bool(o["IsPlayer"]), "boxes": o["IsCarInPitLane"], "hueco": o["RelativeGapToPlayer"], "ultima": simhub.segundos(o["LastLapTime"]), "mejor": simhub.segundos(o["BestLapTime"])} for o in lector.rivales]
+    return {"activo": True, "props": p, "coches": coches}
+
+
 _RECIBIDO = {"datos": None}
 
 
@@ -589,6 +628,8 @@ def revisar(datos):
     if datos.get("que") == "tablero":
         if datos.get("quitar"):
             tablero.quitar(spotter.DATOS)
+        elif datos.get("de_prueba"):
+            tablero.poner_prueba(spotter.DATOS, **eleccion_de_tablero(**{k: v for k, v in datos.items() if k not in ("que", "de_prueba")}))
         else:
             eleccion = eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"})
             tablero.poner(spotter.DATOS, **eleccion)
@@ -599,6 +640,8 @@ def revisar(datos):
         return de_la_radio(datos)
     if datos.get("que") == "rally":
         return del_rally(datos)
+    if datos.get("que") == "banco":
+        return del_banco(datos)
     if datos.get("que") == "caracter":
         if isinstance(datos.get("ajuste"), dict):
             spotter.CARACTER.poner(datos["ajuste"])
@@ -742,6 +785,14 @@ def resumen_simple():
     datos["PaginaPedida"] = inmersion.pagina_pedida()
     datos.update(EntrenadorActivo=int(spotter.ENTRENADOR.is_set()), AvisosActivos=int(spotter.avisos_activos()),
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
+    b = spotter.LECTOR.banco
+    datos["Banco"] = int(bool(b))
+    if b and spotter.LECTOR.datos:
+        # Con el modo de prueba, también lo que daría el juego: lo lee el dashboard de prueba.
+        n = spotter.LECTOR.datos["NewData"]
+        datos.update({"T_" + k: round(simhub.segundos(v), 3) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else round(v, 3) if isinstance(v, float) else int(v) if isinstance(v, bool) else v for k, v in n.items() if v is not None and not isinstance(v, (list, dict))})
+        delta = spotter.CONDUCCION.delta()
+        datos.update(T_Fuel_LitersPerLap=spotter.LECTOR.consumo or 0, T_Fuel_RemainingLaps=round((n.get("Fuel") or 0) / spotter.LECTOR.consumo, 2) if spotter.LECTOR.consumo else 0, T_SessionBestLiveDeltaSeconds=delta or 0, T_AllTimeBestLiveDeltaSeconds=delta or 0)
     for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "Plan", "Curva", "DondePierdes"):
         datos[clave] = idioma.t(datos[clave])
     return "\n".join(f"{k}={' '.join(str(v).split())}" for k, v in datos.items())
@@ -765,6 +816,86 @@ def plano(valor, nombre, salida):
             salida[nombre] = f"lista de {len(valor)} elementos"
     else:
         salida[nombre] = round(valor, 3) if isinstance(valor, float) else valor
+
+
+def zonas_de_dano(lector, n):
+    """{zona: cuánto}, vacío si está entero, o None si el juego no lo da."""
+    if lector.banco:
+        return {z: round(n[f"CarDamage{i}"]) for i, z in enumerate(("delante", "detras", "izquierda", "derecha", "centro"), 1) if n[f"CarDamage{i}"] >= 1}
+    d = lector._danos(lector.datos, n)
+    return {k: v for k, v in d.items() if k != "nota"} if isinstance(d, dict) else {} if d == "ninguno" else None
+
+
+_MODELO = {"de": None, "es": None}
+
+
+def modelo_del_coche(lector, n):
+    """El modelo real que se puede enseñar: {id, nombre, exacto}. Solo Assetto Corsa los tiene legibles; en otro juego vale si allí está el mismo coche."""
+    app = (spotter.REGLAJE.app() or {}).get("coche") if spotter.REGLAJE.carpeta else None
+    de = (lector.datos.get("GameName"), n.get("CarModel"), n.get("CarId"), app)
+    if _MODELO["de"] == de:
+        return _MODELO["es"]
+    r = None
+    try:
+        lista = TALLER.lista() if TALLER.coches_del_juego else []
+        if lista and (lector.banco or (lector.datos.get("GameName") or "").lower() == "assettocorsa"):
+            nombre = str(n.get("CarModel") or "").lower()
+            de_id = lambda quien: next((c for c in lista if quien and c["id"].lower() == str(quien).lower()), None)
+            r = de_id(app) or de_id(n.get("CarId")) or next((c for c in lista if nombre in (c["nombre"].lower(), c["id"].lower())), None) or de_id(TALLER.actual()[0])
+            r = {**r, "exacto": True} if r else None
+        elif lista:
+            suyo = silueta.parecido(n.get("CarModel"), lista)
+            r = next(({**c, "exacto": False} for c in lista if c["id"] == suyo), None)
+    except (OSError, ValueError) as e:
+        print("Modelo del coche:", e)
+    _MODELO.update(de=de, es=r)
+    return r
+
+
+def donde_sale(lector, gomas, litros):
+    """El sitio de la pista al que volvería si parase ahora, y a quién tendría cerca."""
+    s = spotter.PARADA.puesto_al_salir(lector, {"gomas": gomas, "litros": litros})
+    n = lector.datos["NewData"]
+    ritmo = simhub.segundos(n.get("LastLapTime")) or simhub.segundos(n.get("BestLapTime"))
+    if not s or ritmo <= 0:
+        return None
+    # A quién se encuentra en la pista, esté en su vuelta o no: por eso se mira la distancia dentro de la vuelta.
+    mio, cerca = ((n.get("TrackPositionPercent") or 0) - s["pierdo"] / ritmo) % 1, []
+    for o in lector.rivales:
+        if not o.get("IsPlayer") and o.get("CurrentLapHighPrecision") is not None and not o.get("IsCarInPitLane") and not o.get("IsCarInPit"):
+            cerca.append((((o["CurrentLapHighPrecision"] % 1 - mio + 0.5) % 1 - 0.5) * ritmo, o.get("Name")))
+    delante, detras = min((x for x in cerca if x[0] >= 0), default=None), max((x for x in cerca if x[0] < 0), default=None)
+    quien = lambda x: {"nombre": x[1], "segundos": round(abs(x[0]), 1)} if x and abs(x[0]) < 15 else None
+    junto = min((abs(x[0]) for x in cerca), default=99)
+    return {"pos": round(mio, 4), "puesto": s["puesto_clase"] if s["clases"] else s["puesto"], "delante": quien(delante), "detras": quien(detras), "como": "trafico" if junto < 1.2 else "cerca" if junto < 3 else "libre"}
+
+
+def mapa_vivo():
+    lector = spotter.LECTOR
+    if not lector.jugando() or lector.rally or len(lector.rivales) < 2:
+        return None
+    g, n = lector.datos, lector.datos["NewData"]
+    # Para mover los puntos entre dato y dato vale el tiempo de cualquiera.
+    ritmo = simhub.segundos(n.get("LastLapTime")) or simhub.segundos(n.get("BestLapTime")) or min((s for o in lector.rivales if (s := simhub.segundos(o.get("LastLapTime"))) > 20), default=95.0)
+    coches = [{"nombre": o.get("Name") or "", "puesto": o.get("Position"), "pos": round((n.get("TrackPositionPercent") or 0) if o.get("IsPlayer") else o["CurrentLapHighPrecision"] % 1, 4), "yo": bool(o.get("IsPlayer")), "coche": o.get("CarName") or "",
+               "hueco": None if o.get("RelativeGapToPlayer") is None else round(o["RelativeGapToPlayer"], 1), "boxes": bool(o.get("IsCarInPitLane") or o.get("IsCarInPit")), "ultima": simhub.tiempo_vuelta(o.get("LastLapTime")), "mejor": simhub.tiempo_vuelta(o.get("BestLapTime")), "paradas": o.get("PitCount")}
+              for o in lector.rivales if o.get("IsPlayer") or isinstance(o.get("CurrentLapHighPrecision"), (int, float)) and o.get("IsConnected", True)]
+    zonas = None
+    if spotter.en_carrera(lector) and not n.get("IsInPitLane"):
+        litros = (spotter.PARADA.del_plan(spotter.CARRERA.plan) or {}).get("litros", 0) if spotter.CARRERA.plan else 0
+        con, sin = donde_sale(lector, "todas", litros), donde_sale(lector, "ninguna", litros)
+        zonas = {"con": con, "sin": sin} if con and sin else None
+    return {"clave": "|".join(str(x) for x in (g.get("GameName"), n.get("TrackName"), n.get("TrackConfig"), g.get("SessionId") if lector.banco else "", len(spotter.PILOTO.actual["tiempos"]) > 0 if spotter.PILOTO.actual else "")), "ritmo": ritmo, "coches": coches, "zonas": zonas}
+
+
+def dibujo_del_mapa():
+    lector = spotter.LECTOR
+    if lector.banco:
+        return lector.banco.mapa()
+    if not lector.jugando():
+        return None
+    juego, n = lector.datos.get("GameName"), lector.datos["NewData"]
+    return spotter.PILOTO.mapas.leer(juego, " ".join(x for x in (n.get("TrackName"), n.get("TrackConfig")) if x), juego in ajustes.leer_json(spotter.DATOS / "espejos.json", [], list))
 
 
 BANDERAS = {"None": "Ninguna", "Green": "Verde", "Yellow": "Amarilla", "Blue": "Azul", "Black": "Negra", "White": "Blanca", "Orange": "Naranja",
@@ -800,6 +931,7 @@ def carrera():
         "autonomia": round(hay / lector.consumo, 1) if lector.consumo else None,
         "ruedas": ruedas, "aire": round(n.get("AirTemperature") or 0), "pista": round(n.get("RoadTemperature") or 0),
         "bandera": BANDERAS.get(n.get("Flag_Name") or "None", n.get("Flag_Name")), "boxes": bool(n.get("IsInPitLane") or n.get("IsInPit")),
+        "agua": round((((n.get("WaterTemperature") or 0) - 32) / 1.8 if n.get("TemperatureUnit") == "Fahrenheit" else n.get("WaterTemperature") or 0)), "danos": zonas_de_dano(lector, n), "modelo3d": modelo_del_coche(lector, n),
     }
 
 
@@ -995,7 +1127,9 @@ def estado(pestana):
     if not r["leyendo"]:
         # Sin juego, la pantalla principal cuenta qué falta en vez de enseñar un tablero vacío.
         r["previa"] = {"listo": spotter.LISTO.is_set(), "filas": revision()}
+    r["banco"] = spotter.LECTOR.banco.estado() if spotter.LECTOR.banco else None
     if pestana == "carrera":
+        r["mapa_vivo"] = mapa_vivo()
         r["esquema"] = esquema()
     if pestana == "coche":
         r["ciego"] = spotter.CIEGO.estado(spotter.PILOTO.escrito)
@@ -1038,13 +1172,14 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
 SKINS = skins.Skins(spotter.DATOS, TALLER)
 DEL_EQUIPO = {"/api/skinfoto": lambda q: SKINS.foto(q["id"], q["n"]),
               "/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
+              "/api/silueta": lambda q: silueta.leer(TALLER, q["c"], spotter.DATOS / "coches3d"),
               "/api/imagen": lambda q: TALLER.imagen(q["id"])}
 
 
@@ -1106,6 +1241,11 @@ class Peticion(BaseHTTPRequestHandler):
             if d:
                 d["mapa"] = spotter.PILOTO.mapas.leer(d["juego"], d["circuito"], d["juego"] in ajustes.leer_json(spotter.DATOS / "espejos.json", [], list))
             return self._responder(200 if d else 404, json.dumps(d).encode("utf-8"))
+        if ruta == "/api/banco" and self._autorizada(self.headers.get("X-Token")):
+            return self._responder(200, json.dumps(propiedades_de_prueba()).encode("utf-8"))
+        if ruta == "/api/mapavivo" and self._autorizada(self.headers.get("X-Token")):
+            m = dibujo_del_mapa()
+            return self._responder(200 if m else 404, json.dumps(m).encode("utf-8"))
         if ruta == "/api/rivales" and self._autorizada(self.headers.get("X-Token")):
             return self._responder(200, json.dumps(conocidos()).encode("utf-8"))
         if ruta == "/api/circuito" and self._autorizada(self.headers.get("X-Token")):

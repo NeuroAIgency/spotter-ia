@@ -54,6 +54,17 @@ namespace SpotterIA
             return int.TryParse(Dato(nombre), out valor) ? valor : 0;
         }
 
+        /// <summary>Un dato del modo de prueba, con el mismo tipo que le daría SimHub. Null si no está en marcha.</summary>
+        internal static object DePrueba(string nombre)
+        {
+            string valor = Dato("T_" + nombre);
+            if (valor.Length == 0) return null;
+            double numero;
+            if (nombre == "Gear" || !double.TryParse(valor, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out numero)) return valor;
+            if (nombre.EndsWith("Time") || nombre.EndsWith("TimeLeft")) return TimeSpan.FromSeconds(numero);
+            return numero;
+        }
+
         internal static void Asegurar()
         {
             lock (Cerrojo)
@@ -127,7 +138,7 @@ namespace SpotterIA
                     if (puerto == 0) mensaje = "El spotter no arranca.\n\n" + e.Message;
                     Thread.Sleep(3000);
                 }
-                Thread.Sleep(puerto == 0 ? 300 : 500);
+                Thread.Sleep(puerto == 0 ? 300 : Dato("Banco") == "1" ? 80 : 500);   // en la prueba, el dashboard tiene que ir suave
             }
         }
 

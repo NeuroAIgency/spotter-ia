@@ -4,7 +4,7 @@ const PAREJAS = [["#ffb000", "#2f6fd0"], ["#e10600", "#f2f2f2"], ["#1f5fd6", "#f
 const PISTA = "M70 250C60 190 90 120 150 95C215 68 250 120 300 105C360 87 400 40 450 80C495 118 455 170 400 185C345 200 330 235 380 262C430 290 420 330 350 325C270 320 240 270 190 285C140 300 82 318 70 250Z";
 
 function piezaDeTablero(p) {
-  if (!p.Visible) return null;
+  if (!p.Visible && !(Banco.activo && p.Bindings?.Visible)) return null;
   const mueve = Object.entries(p.Bindings || {}).filter(([k, b]) => b.Formula.Interpreter === 1 && !b.Formula.Expression.includes("$prop")), tipo = p.$type.split(".Models.")[1].split(",")[0], e = document.createElement("div"), color = c => c ? `#${c.slice(3)}${c.slice(1, 3)}` : "";
   e.style.cssText = `position:absolute;left:${p.Left}px;top:${p.Top}px;width:${p.Width}px;height:${p.Height}px;` + (p.Rotation ? `transform:rotate(${p.Rotation}deg);` : "") + (p.Opacity !== undefined ? `opacity:${p.Opacity / 100};` : "");
   if (mueve.length) { e.mueve = mueve.map(([k, b]) => [k, new Function(b.Formula.Expression)]); Tablero.moviles.push(e); }
@@ -25,6 +25,7 @@ function piezaDeTablero(p) {
     const s = svg("svg", {viewBox: "0 0 520 390", width: "100%", height: "100%"}), via = (c, w) => svg("path", {d: PISTA, fill: "none", stroke: c, "stroke-width": w}); s.append(via(color(p.TrackBorderColor), 14), via(color(p.TrackColor), 9));
     [[150, 95, p.OpponentStyle, 1], [300, 105, p.OpponentStyle, 2], [400, 185, p.OpponentStyle, 3], [350, 325, p.PlayerStyle, 4], [190, 285, p.OpponentStyle, 5]].forEach(([x, y, q, n]) => { const t = svg("text", {x, y: y + 5, "text-anchor": "middle", "font-size": 14, "font-weight": 700}); t.textContent = n; t.style.fill = color(q.LabelColor); s.append(svg("circle", {cx: x, cy: y, r: q.DotRadius / 2, fill: color(q.DotColor), stroke: "#0b0e12", "stroke-width": 2}), t); }); e.append(s);
   }
+  if (Banco.activo && p.Bindings) { e.verComo = e.style.display; if (!p.Visible) e.style.display = "none"; Banco.piezas.push([e, p]); }
   return e;
 }
 
@@ -35,7 +36,7 @@ async function cargarLetras(t) {
   await cargarFoto().catch(() => {}); Tablero.cargadas = 2; if (Tablero.panel) verPagina(Tablero.pagina); pintarMuestras(t); })();
 }
 
-function verPagina(n) {
+function verPagina(n) { Banco.piezas = [];
   const p = Tablero.panel; if (!p) return; Tablero.pagina = Math.max(0, Math.min(p.Screens.length - 1, n)); const hoja = document.createElement("div"); Tablero.moviles = [];
   hoja.style.cssText = `position:absolute;left:0;top:0;width:${p.BaseWidth}px;height:${p.BaseHeight}px;transform-origin:0 0;transform:scale(${$("tableroVista").clientWidth / p.BaseWidth});background:#${p.Screens[Tablero.pagina].BackgroundColor.slice(3)}`;
   Tablero.conVideo = p.Screens[Tablero.pagina].Items.some(x => x.$type.includes("VideoItem"));

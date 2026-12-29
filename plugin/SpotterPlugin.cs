@@ -55,6 +55,12 @@ namespace SpotterIA
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Numero(cual));
             }
+            // Los datos inventados del modo de prueba, para verlo en la pantalla de verdad sin abrir un juego.
+            foreach (string dato in new[] { "ABSLevel", "AirTemperature", "AllTimeBestLiveDeltaSeconds", "BestLapTime", "BrakeBias", "BrakeTemperatureFrontLeft", "BrakeTemperatureFrontRight", "BrakeTemperatureRearLeft", "BrakeTemperatureRearRight", "CarDamagesMax", "CarSettings_MaxRPM", "CarSettings_RPMRedLineReached", "CurrentLap", "CurrentLapTime", "DRSEnabled", "ERSPercent", "EngineMap", "Flag_Black", "Flag_Blue", "Flag_Checkered", "Flag_Orange", "Flag_Yellow", "Fuel", "FuelPercent", "Fuel_LitersPerLap", "Fuel_RemainingLaps", "Gear", "LastLapTime", "MaxSpeedLocal", "OilPressure", "OilTemperature", "OpponentsCount", "PitLimiterOn", "Position", "RemainingLaps", "RoadTemperature", "Rpms", "Sector1BestTime", "Sector1LastLapTime", "Sector2BestTime", "Sector2LastLapTime", "Sector3BestTime", "Sector3LastLapTime", "SessionBestLiveDeltaSeconds", "SessionTimeLeft", "SpeedLocal", "SpeedLocalUnit", "SpotterCarLeft", "SpotterCarRight", "TCLevel", "TotalLaps", "TrackPositionPercent", "TurboBar", "TyrePressureFrontLeft", "TyrePressureFrontRight", "TyrePressureRearLeft", "TyrePressureRearRight", "TyreTemperatureFrontLeft", "TyreTemperatureFrontRight", "TyreTemperatureRearLeft", "TyreTemperatureRearRight", "TyreWearFrontLeft", "TyreWearFrontRight", "TyreWearRearLeft", "TyreWearRearRight", "WaterTemperature" })
+            {
+                string cual = dato;
+                this.AttachDelegate("T_" + cual, () => Motor.DePrueba(cual));
+            }
             foreach (string nota in new[] { "Nota", "NotaRitmo", "NotaConsistencia", "NotaFrenada", "NotaNeumaticos", "NotaDefensa", "NotaAdelantamientos" })
             {
                 string cual = nota;

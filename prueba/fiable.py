@@ -6,6 +6,7 @@ import collections
 import math
 
 import ajustes
+import banco
 
 RUEDAS = ("FrontLeft", "FrontRight", "RearLeft", "RearRight")
 # id: nombre, campos, si tiene que moverse al rodar, y qué se pierde sin él.
@@ -126,7 +127,7 @@ class Fiable:
 
     def _guardar(self):
         """Lo que se ha visto llegar alguna vez se queda apuntado para ese juego."""
-        if not self.juego or self.rodando < MIRANDO:
+        if not self.juego or self.juego == banco.JUEGO or self.rodando < MIRANDO:
             return
         d = self.sabido.setdefault(self.juego, {"llega": [], "minutos": 0})
         antes = (list(d.get("llega") or []), d.get("minutos"))

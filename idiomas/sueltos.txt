@@ -1430,3 +1430,52 @@ Borrada.|Deleted.|Apagada.|Effacée.|Cancellata.|Gelöscht.
 No tengo ninguna que borrar.|I have none to delete.|Não tenho nenhuma para apagar.|Je n'en ai aucune à effacer.|Non ne ho nessuna da cancellare.|Ich habe keine zum Löschen.
 Para apuntar notas tienes que estar corriendo el tramo, y el juego tiene que decir por dónde vas.|To write notes you have to be running the stage, and the game has to say where you are.|Para anotar você tem que estar no trecho, e o jogo precisa dizer onde você está.|Pour prendre des notes, il faut être en spéciale, et que le jeu dise où tu es.|Per prendere note devi essere in prova, e il gioco deve dire dove sei.|Für Notizen musst du auf der Prüfung sein, und das Spiel muss sagen, wo du bist.
 Esa no la he entendido. Repítemela.|I didn't get that one. Say it again.|Essa não entendi. Repete.|Celle-là, je ne l'ai pas comprise. Répète.|Quella non l'ho capita. Ripetimela.|Das habe ich nicht verstanden. Sag es noch mal.
+Mapa de la carrera|Race map|Mapa da corrida|Carte de la course|Mappa della gara|Rennkarte
+Aún no conozco el dibujo de este circuito: da una vuelta limpia y saldrá el de verdad.|I don't know this track's shape yet: do a clean lap and the real one will show up.|Ainda não conheço o desenho deste circuito: dê uma volta limpa e aparece o de verdade.|Je ne connais pas encore le tracé de ce circuit : fais un tour propre et le vrai apparaîtra.|Non conosco ancora il disegno di questo circuito: fai un giro pulito e uscirà quello vero.|Ich kenne die Form dieser Strecke noch nicht: Fahr eine saubere Runde, dann erscheint die echte.
+El coche, por dentro|The car, inside out|O carro por dentro|La voiture, de l'intérieur|L'auto, dall'interno|Das Auto von innen
+Temperatura|Temperature|Temperatura|Température|Temperatura|Temperatur
+Desgaste|Wear|Desgaste|Usure|Usura|Verschleiß
+Motor|Engine|Motor|Moteur|Motore|Motor
+Probar sin abrir un juego|Try it without opening a game|Testar sem abrir um jogo|Essayer sans ouvrir de jeu|Provare senza aprire un gioco|Ohne Spiel ausprobieren
+Una carrera|A race|Uma corrida|Une course|Una gara|Ein Rennen
+Un tramo de rally|A rally stage|Um trecho de rali|Une spéciale de rallye|Una prova di rally|Eine Rallyeprüfung
+Un coche inventado da vueltas y el dashboard de aquí abajo se mueve como en pista. También hablan el ingeniero, el spotter y el copiloto. Nada de lo que pase se guarda en tu historial.|A made-up car drives laps and the dashboard below moves as it would on track. The engineer, the spotter and the co-driver talk too. Nothing that happens is saved to your history.|Um carro inventado dá voltas e o dashboard abaixo se mexe como na pista. O engenheiro, o spotter e o navegador também falam. Nada do que acontecer fica no seu histórico.|Une voiture inventée fait des tours et le dashboard ci-dessous bouge comme en piste. L'ingénieur, le spotter et le copilote parlent aussi. Rien n'est enregistré dans ton historique.|Un'auto inventata gira e la dashboard qui sotto si muove come in pista. Parlano anche l'ingegnere, lo spotter e il navigatore. Niente di ciò che succede finisce nel tuo storico.|Ein erfundenes Auto dreht Runden, und das Dashboard unten bewegt sich wie auf der Strecke. Auch Ingenieur, Spotter und Beifahrer sprechen. Nichts davon landet in deinem Verlauf.
+Mover yo las revoluciones|Move the revs myself|Mexer eu nas rotações|Régler moi-même le régime|Muovo io i giri|Drehzahl selbst bewegen
+Que pase algo|Make something happen|Que aconteça algo|Qu'il se passe quelque chose|Fai succedere qualcosa|Etwas passieren lassen
+Simular|Simulate|Simular|Simuler|Simula|Simulieren
+Volver a empezar|Start over|Recomeçar|Recommencer|Ricomincia|Neu beginnen
+La del coche|The car's own|A do carro|Celui de la voiture|Quella dell'auto|Die des Autos
+Las del coche|The car's own|As do carro|Celui de la voiture|Quelli dell'auto|Die des Autos
+¿Quieres verlo en la pantalla del volante o en el móvil? Pon en SimHub la versión de prueba y ábrela en Dash Studio: se llama «Spotter IA - Prueba» y se mueve con estos mandos.|Want to see it on your wheel's screen or your phone? Put the test version in SimHub and open it in Dash Studio: it's called "Spotter IA - Prueba" and moves with these controls.|Quer ver na tela do volante ou no celular? Coloque a versão de teste no SimHub e abra no Dash Studio: chama-se «Spotter IA - Prueba» e se mexe com estes controles.|Tu veux le voir sur l'écran du volant ou le téléphone ? Mets la version d'essai dans SimHub et ouvre-la dans Dash Studio : elle s'appelle « Spotter IA - Prueba » et bouge avec ces commandes.|Vuoi vederla sullo schermo del volante o sul telefono? Metti in SimHub la versione di prova e aprila in Dash Studio: si chiama «Spotter IA - Prueba» e si muove con questi comandi.|Willst du es auf dem Lenkrad-Display oder Handy sehen? Setz die Testversion in SimHub ein und öffne sie in Dash Studio: Sie heißt „Spotter IA - Prueba“ und folgt diesen Reglern.
+Poner la versión de prueba en SimHub|Put the test version in SimHub|Colocar a versão de teste no SimHub|Mettre la version d'essai dans SimHub|Metti la versione di prova in SimHub|Testversion in SimHub einsetzen
+Qué probar|What to test|O que testar|Quoi essayer|Cosa provare|Was testen
+Este PC no puede dibujar en 3D.|This PC can't draw in 3D.|Este PC não consegue desenhar em 3D.|Ce PC ne peut pas dessiner en 3D.|Questo PC non può disegnare in 3D.|Dieser PC kann nicht in 3D zeichnen.
+El coche en 3D. Con las flechas se gira.|The car in 3D. Use the arrow keys to turn it.|O carro em 3D. Gire com as setas.|La voiture en 3D. Les flèches la font tourner.|L'auto in 3D. Si gira con le frecce.|Das Auto in 3D. Mit den Pfeiltasten drehen.
+Aerodinámica|Aero|Aerodinâmica|Aéro|Aerodinamica|Aerodynamik
+Suspensión|Suspension|Suspensão|Suspension|Sospensioni|Aufhängung
+Transmisión|Transmission|Transmissão|Transmission|Trasmissione|Getriebe
+Este coche es genérico: de este juego no puedo leer el modelo. En Assetto Corsa sale el tuyo.|This car is generic: I can't read this game's models. In Assetto Corsa you get your own.|Este carro é genérico: deste jogo não consigo ler o modelo. No Assetto Corsa aparece o seu.|Cette voiture est générique : je ne peux pas lire les modèles de ce jeu. Dans Assetto Corsa, c'est la tienne.|Quest'auto è generica: di questo gioco non posso leggere il modello. In Assetto Corsa esce la tua.|Dieses Auto ist allgemein: Die Modelle dieses Spiels kann ich nicht lesen. In Assetto Corsa siehst du deins.
+Modelo real: {0}|Real model: {0}|Modelo real: {0}|Modèle réel : {0}|Modello reale: {0}|Echtes Modell: {0}
+Modelo de Assetto Corsa: {0}|Assetto Corsa model: {0}|Modelo do Assetto Corsa: {0}|Modèle d'Assetto Corsa : {0}|Modello di Assetto Corsa: {0}|Modell aus Assetto Corsa: {0}
+Preparando el modelo de tu coche. La primera vez tarda unos segundos.|Preparing your car's model. The first time takes a few seconds.|Preparando o modelo do seu carro. A primeira vez leva alguns segundos.|Préparation du modèle de ta voiture. La première fois prend quelques secondes.|Preparo il modello della tua auto. La prima volta ci vuole qualche secondo.|Das Modell deines Autos wird vorbereitet. Beim ersten Mal dauert es ein paar Sekunden.
+Este juego no informa de los daños.|This game doesn't report damage.|Este jogo não informa os danos.|Ce jeu n'indique pas les dégâts.|Questo gioco non comunica i danni.|Dieses Spiel meldet keine Schäden.
+Adelantas a uno|You overtake someone|Você ultrapassa um|Tu dépasses quelqu'un|Superi qualcuno|Du überholst jemanden
+Te adelantan|You get overtaken|Te ultrapassam|On te dépasse|Ti superano|Du wirst überholt
+Uno pegado detrás|Someone right behind|Um colado atrás|Quelqu'un collé derrière|Uno attaccato dietro|Einer dicht dahinter
+Drive-through|Drive-through|Drive-through|Drive-through|Drive-through|Drive-Through
+Pinchazo|Puncture|Furo|Crevaison|Foratura|Reifenschaden
+Motor muy caliente|Engine very hot|Motor muito quente|Moteur très chaud|Motore molto caldo|Motor sehr heiß
+Motor roto|Blown engine|Motor quebrado|Moteur cassé|Motore rotto|Motorschaden
+Queda poca gasolina|Low fuel|Pouco combustível|Peu d'essence|Poca benzina|Wenig Sprit
+Gomas gastadas|Worn tyres|Pneus gastos|Pneus usés|Gomme usurate|Abgefahrene Reifen
+Datos que llegan mal|Bad data coming in|Dados que chegam errados|Données qui arrivent mal|Dati che arrivano male|Fehlerhafte Daten
+Última vuelta|Last lap|Última volta|Dernier tour|Ultimo giro|Letzte Runde
+Derrape|Slide|Derrapagem|Dérapage|Derapata|Drift
+Trompo|Spin|Rodada|Tête-à-queue|Testacoda|Dreher
+Modo de prueba: los datos son inventados.|Test mode: the data is made up.|Modo de teste: os dados são inventados.|Mode essai : les données sont inventées.|Modalità di prova: i dati sono inventati.|Testmodus: Die Daten sind erfunden.
+Hay un juego en marcha. Ciérralo antes de probar.|A game is running. Close it before testing.|Há um jogo aberto. Feche-o antes de testar.|Un jeu est en cours. Ferme-le avant d'essayer.|C'è un gioco in corso. Chiudilo prima di provare.|Es läuft ein Spiel. Schließ es vor dem Test.
+Si paras ahora, sales el {0#}.|If you stop now, you come out {0#}.|Se parar agora, sai em {0#}.|Si tu t'arrêtes maintenant, tu ressors {0#}.|Se ti fermi ora, esci {0#}.|Wenn du jetzt stoppst, kommst du auf {0#} raus.
+Delante, {0} a {1#} s.|Ahead, {0} at {1#} s.|À frente, {0} a {1#} s.|Devant, {0} à {1#} s.|Davanti, {0} a {1#} s.|Vorn {0}, {1#} s.
+Detrás, {0} a {1#} s.|Behind, {0} at {1#} s.|Atrás, {0} a {1#} s.|Derrière, {0} à {1#} s.|Dietro, {0} a {1#} s.|Hinten {0}, {1#} s.
+1 parada|1 stop|1 parada|1 arrêt|1 sosta|1 Stopp
+{0#} paradas|{0#} stops|{0#} paradas|{0#} arrêts|{0#} soste|{0#} Stopps

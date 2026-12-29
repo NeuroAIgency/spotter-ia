@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.36beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.37beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -360,6 +360,15 @@ REACCIONES (pestaña Copiloto)
    Elige cuántas quieres y el humor: sin bromas, con gracia o negro. Con "Oír una" las pruebas.
    "Voces más naturales" mejora todas las voces, pero tardan el doble en contestar. Hay ocho voces nuevas para elegir.
 
+EL MAPA Y EL COCHE POR DENTRO (pestaña Carrera)
+   MAPA: todos los coches en su sitio. Pulsa uno para ver su distancia, sus tiempos y sus paradas. El círculo de puntos es donde
+   volverías a la pista si pararas ahora, con gomas o sin ellas: verde si está libre, naranja si hay alguien cerca, rojo si hay tráfico.
+   El dibujo es el de verdad en cuanto das una vuelta limpia a ese circuito.
+   COCHE: gomas y frenos por temperatura o por desgaste, el motor por su calor y la carrocería donde te han dado. Arrástralo para girarlo.
+   En Assetto Corsa es el modelo real del coche que llevas. La primera vez tarda unos segundos en prepararlo. Algunos mods lo tienen
+   protegido y entonces sale uno genérico. Los demás juegos no dejan leer sus modelos: si tienes ese mismo coche en Assetto Corsa usa
+   ese, y si no, el genérico. Las zonas dañadas solo las da Assetto Corsa; Automobilista 2 y RaceRoom dan los daños por piezas.
+
 CAJA NEGRA (pestaña Telemetría)
    Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.
    Si te dan un golpe o te sales, los guarda en tu PC con unos segundos de después. También con "Guardar ahora", con un botón o
@@ -380,6 +389,11 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    2. Pulsa "Ponerlo en SimHub". Dibuja el fondo como un vídeo, y tarda unos segundos. Si no sale en Dash Studio, reinicia SimHub.
    3. En Dash Studio busca "Spotter IA - Dashboard" y ábrelo en la pantalla que quieras.
       En el móvil o una tableta, con el mismo wifi: abre en su navegador la dirección que sale en la pestaña y búscalo en "Quick run".
+   PROBARLO SIN ABRIR UN JUEGO: arriba del todo, "Empezar la prueba". Un coche inventado corre una carrera o un tramo de rally y el
+   dashboard de la pantalla se mueve. Puedes mover tú las revoluciones, elegir marcha y simular lo que quieras: adelantamientos,
+   banderas, un golpe, un pinchazo, poca gasolina, una parada, datos rotos... También hablan todos. No se guarda nada en tu historial.
+   Para verlo en la pantalla del volante o en el móvil, pulsa "Poner la versión de prueba en SimHub" y abre "Spotter IA - Prueba" en
+   Dash Studio. Ahí, los widgets de rivales y el mapa salen vacíos: esos SimHub los saca del juego.
    TUS PROPIAS PÁGINAS
    Pulsa "Página nueva" y elige con qué empiezas, o "Cambiar esta a mi gusto" en una de las de siempre: se hace una copia.
    Hay 109 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.

@@ -107,6 +107,13 @@ class Conduccion:
         self._muestras, self._gomas, self._sucia, self._valida, self._sitios = [], [], sucia, True, []
         self._comentadas, self._dicho = set(), -1e9  # metros del último comentario en un tramo
 
+    def delta(self):
+        """Segundos frente a su mejor vuelta, por donde va ahora. None si no hay con qué comparar."""
+        m, mejor = self._muestras, self.mejor
+        if self.rally or not m or mejor is None or getattr(mejor, "crudo", None) is None or self._sucia:
+            return None
+        return round(float(m[-1][1] - m[0][1] - np.interp(m[-1][0], mejor.crudo["pos"], mejor.crudo["t"] - mejor.crudo["t"][0])), 3)
+
     def velocidad_normal(self):
         """A cuánto suele pasar por donde está, según su mejor vuelta. None si aún no hay ninguna."""
         mejor, pos = self.mejor, self._pos

@@ -18,6 +18,7 @@ import numpy as np
 
 import ajustes
 import audio
+import banco
 import botones
 import caja
 import caracter
@@ -323,7 +324,8 @@ class Avisos:
         n = (lector.datos or {}).get("NewData") or {}
         hechas, antes = n.get("CompletedLaps") or 0, self.vueltas_hechas
         self.vueltas_hechas = hechas
-        SALIDA.mirar(lector)
+        if not lector.banco:
+            SALIDA.mirar(lector)
         nuevos = CARACTER.seguir(lector, ahora, en_carrera(lector), not lector.rally and antes is not None and hechas == antes + 1)
         dudas = FIABLE.mirar(lector, ahora)
         puede = SALIDA.seguir(lector, simhub.segundos(n.get("BestLapTime")) or simhub.segundos(n.get("LastLapTime")), ahora, REGLAJE.orden is not None)
@@ -441,6 +443,8 @@ class Avisos:
         if "llegada" in t.sucesos:
             en_segundo_plano(preparar_salida, t.intento)
         arranque = RUTA.de_la_salida(RALLY.arranque(*t.clave[:2])) if "meta" in t.sucesos and t.clave else ""
+        if LECTOR.banco:
+            pasada = None   # en el modo de prueba no se aprende nada: ni notas, ni marcas, ni perfil
         if pasada and getattr(pasada, "crudo", None) is not None and t.largo:
             cuenta = EMOCIONES.cuenta + collections.Counter({"golpe_tramo": t.recolocado})   # que lo pongan otra vez en la carretera también cuenta
             ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado, EMOCIONES.angulos, RUTA.salida.get("cien"))
@@ -483,7 +487,8 @@ class Avisos:
         datos = (lector.datos or {}).get("NewData") or {}
         if PERCANCE.mirar(ahora, datos.get("SpeedKmh") or 0):
             CAJA.suceso("contacto", ahora)
-        CAJA.apuntar(lector, ahora)
+        if not lector.banco:
+            CAJA.apuntar(lector, ahora)
         if ahora - self.seguido < 0.25:
             return
         self.seguido = ahora
@@ -492,7 +497,8 @@ class Avisos:
             mostrar_paradas(25)
         for s in sucesos:
             CARACTER.pasa(s["tipo"], ahora)
-            CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
+            if not lector.banco:
+                CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
         CLIPS.seguir(ahora)
         sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
         if PERCANCE.activo and not antes:
@@ -993,6 +999,44 @@ def poner_parada(deseo):
     """Se pone lo que pide y, si no cuadra con las cuentas, se le dice."""
     pega = CARACTER.objecion(deseo, CARRERA.plan)
     return " ".join(x for x in (PARADA.poner(deseo, LECTOR), pega) if x)
+
+
+# --- modo de prueba -------------------------------------------------------------------------
+_ANTES_DE_PROBAR = {}
+
+
+def empezar_prueba(modo):
+    """Datos inventados en vez de los del juego. Se aparta lo que podría acabar en el historial del piloto."""
+    if LECTOR.jugando() and not LECTOR.banco:
+        raise ValueError("Hay un juego en marcha. Ciérralo antes de probar.")
+    if not LECTOR.banco:
+        _ANTES_DE_PROBAR.update(carpeta=CONDUCCION.carpeta, modos=dict(LECTOR.modos), ficha=COPILOTO.ficha, clave=COPILOTO.clave)
+    CONDUCCION.carpeta = None
+    CONDUCCION.reiniciar(None)
+    PILOTO.actual = None
+    CARRERA.reiniciar(None)
+    COMENTARISTA.vaciar()
+    b = banco.Banco(modo)
+    LECTOR.modos = {**LECTOR.modos, banco.JUEGO: "rally" if b.modo == "rally" else "circuito"}
+    if b.modo == "rally":
+        # Un tramo con sus notas ya hechas, sacadas del propio dibujo y solo en memoria.
+        p = b.pista
+        vuelta = conduccion.Vuelta([(s, t, v * 3.6, 80, 0, 0, np.degrees(c * v), 0, 0) for s, t, v, c in zip(p.s, p.t, p.v, p.curva)], p.dura, None, True, 1000)
+        COPILOTO.probar(banco.JUEGO, "Tramo de prueba", copiloto.sacar_notas(vuelta, p.largo), p.largo)
+    LECTOR.banco = b
+
+
+def terminar_prueba():
+    if not LECTOR.banco:
+        return
+    LECTOR.banco, LECTOR.datos = None, None
+    CONDUCCION.carpeta, LECTOR.modos = _ANTES_DE_PROBAR["carpeta"], _ANTES_DE_PROBAR["modos"]
+    CONDUCCION.reiniciar(None)
+    PILOTO.actual = None
+    CARRERA.reiniciar(None)
+    LECTOR.tramo.apagar()
+    COMENTARISTA.vaciar()
+    COPILOTO.probar(None)
 
 
 # --- modo inmersión -------------------------------------------------------------------------

@@ -8,6 +8,7 @@ import time
 import urllib.request
 
 import ajustes
+import banco
 import simhub
 
 GOMAS = {"ninguna": "sin cambiar gomas", "todas": "cambio de las cuatro gomas", "delanteras": "gomas delanteras", "traseras": "gomas traseras"}
@@ -292,6 +293,8 @@ class Parada:
     # --- cuánto se pierde parando ---------------------------------------------------
     def observar(self, lector, ahora):
         """Aprende de cada parada que ve, propia o ajena, cuánto cuesta en este circuito."""
+        if lector.datos.get("GameName") == banco.JUEGO:
+            return   # lo que pasa en el modo de prueba no enseña nada de un circuito
         n = lector.datos["NewData"]
         sesion = lector.datos.get("SessionId")
         if sesion != self._sesion:

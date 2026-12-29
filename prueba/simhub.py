@@ -75,6 +75,7 @@ class Lector:
         self._raro = ""
         self.modos = {}  # {juego: "rally" o "circuito"}: lo que ha corregido el piloto
         self.tramo = tramo.Tramo()
+        self.banco = None   # con el modo de prueba, de aquí salen los datos en vez de SimHub
         self.cuenta_atras = None   # segundos hasta la salida del tramo, en los juegos que lo dan
         self.limpiar = None   # quien tapa los datos imposibles antes de usarlos
 
@@ -85,6 +86,10 @@ class Lector:
         conexion = None
         while True:
             try:
+                if self.banco:
+                    self._del_banco(al_recibir)
+                    time.sleep(0.05)
+                    continue
                 if conexion is None:
                     conexion = http.client.HTTPConnection("127.0.0.1", self.puerto, timeout=2)
                 empieza = time.monotonic()
@@ -138,6 +143,13 @@ class Lector:
                     self._raro = repr(e)
                     print("Dato inesperado del juego:", self._raro, traceback.format_exc()[-600:])
                 time.sleep(0.2)
+
+    def _del_banco(self, al_recibir):
+        datos, coches, self.giro, self.sanciones, consumo = self.banco.leer()
+        self.cuenta_atras = None
+        self.recibir(datos)   # al cambiar de sesión vacía los rivales: se ponen después
+        self.rivales, self.consumo = coches, consumo
+        al_recibir(self)
 
     def recibir(self, datos):
         if self.limpiar:
