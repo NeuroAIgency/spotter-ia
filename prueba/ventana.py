@@ -504,8 +504,7 @@ def de_la_radio(datos):
     if oir == "ingeniero":
         en_marcha(lambda: spotter.decir(None, "Aquí tu ingeniero. Te recibo alto y claro.", False, quien="ingeniero"))
     elif oir == "copiloto":
-        texto = spotter.COPILOTO.ejemplo()
-        en_marcha(lambda: spotter.cantar(*spotter.COPILOTO.voz(texto), texto))
+        en_marcha(cantar_muestra)
     elif oir == "spotter":
         en_marcha(lambda: spotter.decir_como("spotter", "Coche a la izquierda."))
     if oir == "comisario" or datos.get("sancion"):
@@ -637,6 +636,12 @@ def notas_de(juego, nombre):
     return {"notas": r}
 
 
+def cantar_muestra(*cual):
+    """Una nota suya, una recién escrita o las de muestra, tal como se oirán en el tramo."""
+    for texto, onda, frecuencia in spotter.COPILOTO.oir(*cual):
+        spotter.cantar(onda, frecuencia, texto)
+
+
 def del_copiloto(datos):
     c = spotter.COPILOTO
     if isinstance(datos.get("ajuste"), dict):
@@ -652,8 +657,8 @@ def del_copiloto(datos):
     if datos.get("calidad") in voces.PASOS:
         ajustes.guardar(spotter.DATOS / "calidad_voz.txt", voces.calidad(datos["calidad"]))
     if "probar" in datos:
-        texto = " ".join(str(datos["probar"] or "").split())[:80] or c.ejemplo()
-        en_marcha(lambda: spotter.cantar(*c.voz(texto), texto))
+        n, texto = datos.get("nota") if isinstance(datos.get("nota"), dict) else {}, " ".join(str(datos["probar"] or "").split())[:120]
+        en_marcha(lambda: cantar_muestra(str(n.get("juego") or ""), str(n.get("nombre") or ""), n.get("i"), texto))
     if datos.get("probar_reaccion"):
         tipo = random.choice([t for t in spotter.emociones.FRASES if t != "pinchazo"])
         en_marcha(lambda: spotter.oir_reaccion(tipo))

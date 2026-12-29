@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.44beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.45beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -359,7 +359,17 @@ COPILOTO DE RALLY (pestaña Copiloto)
    Puedes elegir su voz (también una copiada), la velocidad, el tono, con cuánta antelación habla y cómo llama a las curvas:
    del 1 al 6, al revés o con palabras. Cada palabra se puede cambiar por la tuya.
    Cada nota se puede corregir, quitar u oír, y puedes añadir las que quieras diciendo el kilómetro. Lo que cambies no se pisa.
-   Hace falta que el juego diga por dónde vas. No sabe lo que tú no has visto: rocas, cortes prohibidos o cambios de asfalto, añádelos tú.
+   Hace falta que el juego diga por dónde vas.
+   LO QUE APUNTA de tu pasada: si la curva es corta, larga o muy larga, si cierra o abre y si lo hace al final, los rasantes y si tapan la
+   carretera, las compresiones, los contraperaltes, los saltos, las frenadas fuertes y los sitios donde ya te has dado un golpe.
+   LO QUE NO PUEDE SABER, porque ningún juego lo cuenta: si se puede cortar, si está sucio, por dónde ir y si cambia el piso. Ponlo tú con
+   el + de cada nota, o díctalo. Con el mismo + quitas lo que no te cuadre. Las notas de versiones anteriores se completan solas en tu
+   siguiente pasada limpia por ese tramo.
+   CÓMO LO DICE: alarga las curvas cerradas, aprieta los avisos, sube el tono si viene algo y lo baja al acabar. Une las curvas según los
+   metros que hay entre ellas: "para", "y", "enlaza", "seguida de" o "inmediatamente". Hay cuatro estilos (clásico, profesional, agresivo
+   y calmado) y mandos de expresividad, avisos, énfasis, velocidad, pausas, naturalidad y antelación. "Oír cómo queda" te canta un ejemplo.
+   EN MARCHA: cuanto más deprisa vas, antes te avisa. Si vienen muchas seguidas, adelanta las primeras y habla más rápido. Si aun así no
+   llega, dice solo lo que no se puede callar: la curva, si cierra y los peligros.
 
    HABLAR CON ÉL: de la salida a la meta, el botón de hablar te pone con el copiloto, no con el ingeniero. Contesta corto y entre nota y
    nota: si llega una a media frase, se calla y la canta. El ingeniero te espera en la asistencia: antes de salir háblale empezando por
@@ -372,7 +382,7 @@ COPILOTO DE RALLY (pestaña Copiloto)
    limpia las cambia.
 
    DICTAR LAS NOTAS: pulsa "Empezar a dictar" (o di "vamos a dictar las notas"), haz el tramo despacio y, donde empiece cada curva,
-   pulsa el botón de hablar y dila: "derecha 3, cierra", "ojo, piedras". La apunta en ese punto y te la repite. "Borra la última" la
+   pulsa el botón de hablar y dila: "derecha 3 larga, se cierra, no cortar", "ojo, piedras". La apunta en ese punto y te la repite. "Borra la última" la
    quita y "termina las notas" acaba. Sirve también para un tramo que nunca has hecho. Las curvas se guardan como curvas si ya le
    has dicho cuál es la derecha en ese juego; si no, se quedan con tus palabras.
    LA SALIDA: en la línea repasa contigo lo que hay que hacer y canta la cuenta atrás. En Richard Burns Rally y gRally va con el

@@ -48,6 +48,12 @@ def animo(texto, ritmo=1.0):
     return "fiesta" if FIESTA.search(texto) or texto.count("!") >= 2 else "calma" if ritmo < 1.03 else "urgencia"
 
 
+def toma_de(nombre, estilo):
+    """La toma con la que canta un tramo: la de las notas o, en los avisos, la suya de peligro."""
+    hay = ACTORES[nombre]["animos"]
+    return next((t for t in (("aviso", "notas") if estilo == "aviso" else ("notas",) if estilo == "notas" else ()) if t in hay), "")
+
+
 _atadura = []
 
 
@@ -260,7 +266,7 @@ class Actores:
         if not self.listo() or time.monotonic() - self._roto < DESCANSO:
             return None
         try:
-            audio, frecuencia = self._pedir(nombre, "notas" if estilo == "notas" and "notas" in ACTORES[nombre]["animos"] else animo(texto, 1.0 if estilo == "charla" else ritmo), texto)
+            audio, frecuencia = self._pedir(nombre, toma_de(nombre, estilo) or animo(texto, 1.0 if estilo == "charla" else ritmo), texto)
         except (OSError, RuntimeError, ValueError, EOFError, wave.Error) as e:
             print("Actores: uso la voz de siempre.", repr(e)[:200])
             self._roto = time.monotonic()

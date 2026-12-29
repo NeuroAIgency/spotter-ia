@@ -166,6 +166,13 @@ PELIGROS = {"cruce": r"\bcruce|desv[ií]o", "estrecho": r"estrech", "rasante": r
             "asfalto": r"asfalto", "tierra": r"\btierra", "publico": r"p[uú]blico|gente", "peligro": r"\bojo\b|cuidado|peligro|no cortes|no corta"}
 
 
+# Cómo puede decir cada cosa de una curva. De lo más largo a lo más corto: «cierra al final» no es «cierra».
+SE_DICE = (("cierra_fin", r"\b(se )?cierra (al|en el) final|cierra tarde"), ("abre_fin", r"\b(se )?abre (al|en el) final|abre tarde"), ("no_cortar", r"\bno (cortar|cortes|corta|se corta)\b"), ("cortar", r"\b(cortar|corta por dentro|se puede cortar)\b"),
+           ("sobre", r"\b(sobre|en|con) (el |un )?(cambio de )?rasante"), ("ciega", r"\b(sin visibilidad|ciega|no se ve)\b"), ("contra", r"\bcontra ?peralte"), ("interior", r"\b(mant[eé]n|por|pegad[oa] al?) (el )?(interior|dentro)"), ("exterior", r"\b(mant[eé]n|por|pegad[oa] al?) (el )?(exterior|fuera)"),
+           ("sucio", r"\b(muy )?suci[oa]\b|gravilla"), ("asfalto", r"\b(cambia|pasa|entra) (a|en) asfalto"), ("tierra", r"\b(cambia|pasa|entra) (a|en) tierra"), ("nieve", r"\b(cambia|pasa|entra) (a|en) nieve"), ("muy_larga", r"\bmuy larga"), ("larga", r"\blarga"), ("corta", r"\b(muy )?corta\b"),
+           ("cierra", r"\b(que )?(se )?cierra"), ("abre", r"\b(que )?(se )?abre"), ("fondo", r"\ba fondo"), ("frena", r"\bfrena(da)?( fuerte)?\b"), ("ojo", r"\b(ojo|cuidado|atenci[oó]n)\b"))
+
+
 def interpretar(texto, numeros="lenta1"):
     """Una nota dicha de viva voz. Si es una curva entera, se guarda como curva; si no, con sus palabras. None si es una orden, o nada."""
     t = " ".join(re.sub(r"[.,;:!¡?¿]", " ", texto.lower()).split())
@@ -179,11 +186,17 @@ def interpretar(texto, numeros="lenta1"):
     # El que haya nombrado antes; «ojo» o «cuidado», solo si no dice de qué.
     halla = sorted((m.start(), k) for k, p in PELIGROS.items() if k != "peligro" and (m := re.search(p, t)))
     peligro = halla[0][1] if halla else "peligro" if re.search(PELIGROS["peligro"], t) else None
-    detalles = {k: True for k, p in (("abre", r"\babre"), ("cierra", r"\bcierra"), ("larga", r"\blarga"), ("fondo", r"a fondo")) if re.search(p, t)}
-    # Lo que no es ni lado, ni número, ni detalle: si hay algo más, se guarda tal cual para no perder nada.
-    resto = re.sub(r"\b(a|la|una|curva|de|y|derecha|izquierda|horquilla|abre|cierra|larga|fondo|[1-6]|uno|dos|tres|cuatro|cinco|seis)\b", " ", t).split()
+    dichos, queda = [], t
+    for k, p in SE_DICE:
+        if re.search(p, queda):
+            dichos.append(k)
+            queda = re.sub(p, " ", queda)
+    # Lo que no es ni lado, ni número, ni nada de lo de arriba: si hay algo más, se guarda tal cual para no perder nada.
+    resto = re.sub(r"\b(a|la|el|una|curva|de|y|con|en|que|derecha|izquierda|horquilla|[1-6]|uno|dos|tres|cuatro|cinco|seis)\b", " ", queda).split()
     if lado and grado is not None and not resto:
-        return {"lado": lado, "grado": grado, **detalles}
+        return {"lado": lado, "grado": grado, **({"extra": dichos} if dichos else {})}
+    if peligro == "rasante" and not resto[1:] and not lado:
+        return {"rasante": True, **({"extra": [k for k in dichos if k in ("ciega", "ojo")]} if {"ciega", "ojo"} & set(dichos) else {})}
     if peligro == "salto" and not resto[1:] and not lado:
         return {"salto": True}
     limpio = " ".join(texto.split()).strip(" .")

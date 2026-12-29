@@ -6,7 +6,7 @@ import re
 
 # id: nombre y color de serie.
 TIPOS = {"horquilla": ("Horquilla", "#ff5a4d"), "c1": ("Curva de 1", "#ff5a4d"), "c2": ("Curva de 2", "#ff8a3d"), "c3": ("Curva de 3", "#ffb000"), "c4": ("Curva de 4", "#ffd24a"), "c5": ("Curva de 5", "#9bd64a"), "c6": ("Curva de 6", "#3ecf6b"),
-         "salto": ("Salto", "#4fb3ff"), "rasante": ("Rasante", "#4fb3ff"), "cruce": ("Cruce", "#eef2f6"), "estrecho": ("Estrecho", "#ffb000"), "puente": ("Puente", "#eef2f6"), "roca": ("Piedras", "#c9a27a"), "agua": ("Agua", "#4fb3ff"),
+         "salto": ("Salto", "#4fb3ff"), "rasante": ("Rasante", "#4fb3ff"), "compresion": ("Compresión", "#4fb3ff"), "cruce": ("Cruce", "#eef2f6"), "estrecho": ("Estrecho", "#ffb000"), "puente": ("Puente", "#eef2f6"), "roca": ("Piedras", "#c9a27a"), "agua": ("Agua", "#4fb3ff"),
          "barro": ("Barro", "#b07a4a"), "hielo": ("Hielo", "#a8e4ff"), "gravilla": ("Gravilla", "#c9b48f"), "asfalto": ("Pasa a asfalto", "#9aa6b4"), "tierra": ("Pasa a tierra", "#d69a5b"), "publico": ("Público", "#eef2f6"), "peligro": ("Peligro", "#ff5a4d")}
 MAX_TRAZOS, MAX_PUNTOS = 14, 80
 
@@ -63,6 +63,7 @@ DE_SERIE = {
     "horquilla": _curva(180, 20, 44, 34), "c1": _curva(135, 21, 40, 26), "c2": _curva(105, 24, 40, 24), "c3": _curva(82, 28, 38, 24), "c4": _curva(60, 36, 34, 26), "c5": _curva(38, 54, 30, 26), "c6": _curva(18, 90, 34, 24),
     "salto": [[[5, 90], [24, 90], [42, 72]], [[72, 90], [95, 90]], *_flecha(_vuelo(30, 46, 84, 70, 38, 22), 20)],
     "rasante": [_arco(50, 88, 42, 180, 0, 24, 34), *_flecha([(50, 42), (50, 8)], 18)],
+    "compresion": [_arco(50, 38, 42, 180, 360, 24, 34), *_flecha([(50, 6), (50, 46)], 18)],
     "cruce": [[[50, 92], [50, 8]], [[8, 50], [92, 50]]],
     "estrecho": [[[16, 92], [16, 68], [38, 44], [38, 8]], [[84, 92], [84, 68], [62, 44], [62, 8]]],
     "puente": [[[6, 36], [94, 36]], [[14, 36], [14, 82]], [[86, 36], [86, 82]], _arco(50, 82, 25, 180, 0)],
@@ -83,6 +84,10 @@ def de(n):
         return n["simbolo"]
     if n.get("salto"):
         return "salto"
+    if n.get("rasante"):
+        return "rasante"
+    if n.get("compresion"):
+        return "compresion"
     if n.get("lado"):
         return "horquilla" if n["grado"] == 0 else f"c{n['grado']}"
     return ""

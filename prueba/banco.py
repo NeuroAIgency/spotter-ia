@@ -56,6 +56,8 @@ class Circuito:
         if rally:
             v[:40] = np.minimum(v[:40], np.sqrt(np.arange(1, 41) * 2 * 5 * paso[0]))
         self.v, self.rumbo = v, rumbo
+        # El tramo tiene cambios de rasante y un par de hondonadas: así se oyen también en las notas de prueba.
+        self.alto = 3 * np.sin(self.x / 90) + (sum(h * np.exp(-0.5 * ((np.arange(n) / n - p) * self.largo / 19) ** 2) for p, h in ((0.13, 2.1), (0.31, 1.9), (0.44, -2.2), (0.57, 2.2), (0.72, 1.9), (0.86, 2.1))) if rally else 0)
         self.s = np.concatenate([[0], np.cumsum(paso)])[:n] / self.largo
         self.t = np.concatenate([[0], np.cumsum(paso / np.maximum(v, 2))])[:n]
         self.dura = float(self.t[-1] + paso[-1] / max(v[-1], 2))
@@ -64,7 +66,7 @@ class Circuito:
     def en(self, t):
         """Todo lo del coche en ese segundo de la vuelta."""
         i = min(len(self.t) - 1, int(np.searchsorted(self.t, t)))
-        return {"pos": float(np.interp(t, self.t, self.s)), "v": float(np.interp(t, self.t, self.v)), "a": float(self.acelera[i]), "curva": float(self.curva[i]), "x": float(np.interp(t, self.t, self.x)), "y": float(np.interp(t, self.t, self.y)), "rumbo": float(np.degrees(self.rumbo[i]))}
+        return {"pos": float(np.interp(t, self.t, self.s)), "v": float(np.interp(t, self.t, self.v)), "a": float(self.acelera[i]), "curva": float(self.curva[i]), "x": float(np.interp(t, self.t, self.x)), "y": float(np.interp(t, self.t, self.y)), "rumbo": float(np.degrees(self.rumbo[i])), "alto": float(np.interp(t, self.t, self.alto))}
 
 
 class Banco:
@@ -160,7 +162,7 @@ class Banco:
         self.temperatura += ((124.0 if caliente else 84.0) - self.temperatura) * min(1.0, pasa / 2)
         gomas = [self.goma - e for e in (3, 1, 0, 0.5)]
         carga = abs(c["curva"]) * v * v
-        cruz, alto = 0.0, 3 * math.sin(c["x"] / 90)
+        cruz, alto = 0.0, c["alto"]
         if (u := lleva("derrape")) is not None:
             cruz = 44 * math.sin(math.pi * u / 2.4)
         if (u := lleva("trompo")) is not None:

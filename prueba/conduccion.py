@@ -39,6 +39,10 @@ class Vuelta:
         if sitios is not None and len(sitios) == len(muestras):
             donde = np.asarray(sitios, dtype=float)[unicos]
             self.crudo["x"], self.crudo["z"] = donde[:, 0], donde[:, 1]
+            if donde.shape[1] > 3:   # en rally, la altura y lo que se inclina el coche: de ahí salen los rasantes y los peraltes
+                self.crudo["y"] = donde[:, 2]
+                if np.isfinite(donde[:, 3]).all():
+                    self.crudo["roll"] = donde[:, 3]
         rejilla = np.linspace(0, 1, puntos)
         self.t = np.interp(rejilla, self.crudo["pos"], self.crudo["t"] - self.crudo["t"][0])
         self.v = np.interp(rejilla, self.crudo["pos"], self.crudo["v"])
@@ -172,7 +176,8 @@ class Conduccion:
                                n.get("ABSActive") or 0, n.get("TCActive") or 0))
         donde = n.get("CarCoordinates")
         if isinstance(donde, (list, tuple)) and len(donde) >= 3 and (donde[0] or donde[2]):
-            self._sitios.append((donde[0], donde[2]))
+            roll = n.get("OrientationRoll") if self.rally else None
+            self._sitios.append((donde[0], donde[2], donde[1], roll if isinstance(roll, (int, float)) else np.nan) if self.rally else (donde[0], donde[2]))
 
     # --- rally ------------------------------------------------------------------------
     def _muestra_de_tramo(self, lector):

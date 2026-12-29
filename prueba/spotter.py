@@ -29,6 +29,7 @@ import ciego
 import comentarios
 import conduccion
 import copiloto
+import cuaderno
 import detalles
 import emociones
 import estrategia
@@ -537,7 +538,7 @@ class Avisos:
             ejercicio = RALLY.apuntar(t.clave, pasada, t.largo, copiloto.sacar_notas(pasada, t.largo), cuenta, not COPILOTO.ha_cantado, EMOCIONES.angulos, RUTA.salida.get("cien"))
         if pasada and COPILOTO.clave:
             nuevo = COPILOTO.ficha is None
-            if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos, bool(t.recolocado or EMOCIONES.cuenta["golpe_tramo"] or EMOCIONES.cuenta["trompo"])) and nuevo and COPILOTO.ajuste["activo"]:
+            if COPILOTO.aprender(*COPILOTO.clave, pasada, t.largo, EMOCIONES.saltos, bool(t.recolocado or EMOCIONES.cuenta["golpe_tramo"] or EMOCIONES.cuenta["trompo"]), EMOCIONES.sustos) and nuevo and COPILOTO.ajuste["activo"]:
                 en_segundo_plano(avisar_de_las_notas, t.intento)
         nivel = nivel_comentarios()
         for suceso in t.sucesos:
@@ -700,7 +701,7 @@ def hacer_voz_del_copiloto(texto, ajuste, destino):
     voz = voz_del_copiloto()
     if ajuste.get("respaldo") and voz in actores.ACTORES:
         voz = actores.ACTORES[voz]["respaldo"]
-    voces.sintetizar(CARPETA_VOCES, voz, ajuste["radio"], texto, destino, ajuste["velocidad"], ajuste["tono"], "charla" if ajuste.get("charla") else "notas")
+    voces.sintetizar(CARPETA_VOCES, voz, ajuste["radio"], texto, destino, ajuste["velocidad"], ajuste["tono"], "charla" if ajuste.get("charla") else ajuste.get("animo") or "notas")
 
 
 def cantar(onda, frecuencia, texto):
@@ -741,19 +742,32 @@ def nota_bien_dicha(onda, frecuencia, texto):
         return True
     p = copiloto.PALABRAS[idioma.codigo()]
     x = np.interp(np.arange(0, len(onda), frecuencia / 16000), np.arange(len(onda)), onda / 32768).astype(np.float32)
-    trozos, _ = OIDO["modelo"].transcribe(x, language=idioma.codigo(), initial_prompt=f"{p['derecha']} {p['izquierda']} {p['horquilla']} {p['abre']} {p['cierra']}")
+    trozos, _ = OIDO["modelo"].transcribe(x, language=idioma.codigo(), initial_prompt=", ".join(p[k] for k in ("derecha", "izquierda", "horquilla", "abre", "cierra", "cuidado", "frena", "no_cortar", "sobre")))
     llano = lambda t: re.sub(r"[^\w ]", " ", numeros_.en_palabras(t, idioma.codigo()).lower()).split()
     igual = {"for": "four", "fore": "four", "to": "two", "too": "two", "write": "right"} if idioma.codigo() == "en" else {}   # suenan lo mismo
     lados = {w for k in ("derecha", "izquierda", "horquilla") for w in p[k].lower().split()}
     # En francés, «cent» y «sans» o «deux» y «de» se oyen igual: ahí solo se mira el lado.
     claves = lados if idioma.codigo() == "fr" else lados | {w for n in range(1, 1000) for w in llano(str(n))} - {"y", "e", "et", "und"}
+    claves |= set(llano(" ".join((p["cuidado"], p["frena"], p["salto"]))))
     pide = [w for w in llano(texto) if w in claves]
     return [w for w in (igual.get(w, w) for w in llano(" ".join(t.text for t in trozos))) if w in claves] == pide
 
 
 COPILOTO = copiloto.Copiloto(DATOS / "copiloto", hacer_voz_del_copiloto, cantar)
 COPILOTO.emisora = RADIO.emisora
+
+
+def acabar_nota(x, frecuencia, radio):
+    """El intercomunicador, sobre la nota ya interpretada. No se nivela por dentro: lo que sube o baja cada palabra es aposta."""
+    if not radio:
+        return x
+    voz, ruido = RADIO.filtrar(x, frecuencia)
+    return voz * voces.NIVEL / voces.potencia(voz) + ruido
+
+
+COPILOTO.acabar = acabar_nota
 COPILOTO.revisar, COPILOTO.con_actor = nota_bien_dicha, lambda: voz_del_copiloto() in actores.ACTORES
+COPILOTO.quien = lambda: (voz_del_copiloto(), voces.calidad())
 
 
 def reaccionar(tipo, datos, lector):
@@ -1290,7 +1304,8 @@ def empezar_prueba(modo):
         # Un tramo con sus notas ya hechas, sacadas del propio dibujo y solo en memoria.
         p = b.pista
         vuelta = conduccion.Vuelta([(s, t, v * 3.6, 80, 0, 0, np.degrees(c * v), 0, 0) for s, t, v, c in zip(p.s, p.t, p.v, p.curva)], p.dura, None, True, 1000)
-        COPILOTO.probar(banco.JUEGO, "Tramo de prueba", copiloto.sacar_notas(vuelta, p.largo), p.largo)
+        vuelta.crudo["y"] = np.interp(vuelta.crudo["pos"], p.s, p.alto)
+        COPILOTO.probar(banco.JUEGO, "Tramo de prueba", cuaderno.enriquecer(copiloto.sacar_notas(vuelta, p.largo), vuelta.crudo, p.largo), p.largo)
     LECTOR.banco = b
 
 

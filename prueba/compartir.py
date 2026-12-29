@@ -7,12 +7,13 @@ import re
 import urllib.error
 import urllib.request
 
+import cuaderno
 import simbolos
 
 VERSION = 1
 SERVICIO = "https://spotter-ia-compartir.ivanpn98.workers.dev"
 MAXIMO = 60_000
-DETALLES = ("abre", "cierra", "larga", "fondo")
+DETALLES = ("abre", "cierra", "larga", "fondo", "muy_larga", "corta", "cierra_fin", "abre_fin", "sobre", "ciega", "contra", "frena")
 
 
 def limpio(texto, largo):
@@ -35,10 +36,17 @@ def _notas(d):
             x["texto"] = texto
         if n.get("simbolo") in simbolos.TIPOS:
             x["simbolo"] = n["simbolo"]
-        if n.get("salto") is True:
-            x["salto"] = True
+        for k in ("salto", "rasante", "compresion"):
+            if n.get(k) is True:
+                x[k] = True
+        if n.get("rasante") is True and n.get("ciega") is True:
+            x["ciega"] = True
         if n.get("lado") in (1, -1) and type(n.get("grado")) is int and 0 <= n["grado"] <= 6:
             x.update(lado=n["lado"], grado=n["grado"], **{k: True for k in DETALLES if n.get(k) is True})
+        for k in ("extra", "quita"):
+            suyos = [r_ for r_ in dict.fromkeys(n[k]) if isinstance(r_, str) and r_ in cuaderno.RASGOS] if isinstance(n.get(k), list) else []
+            if suyos and ("lado" in x or "salto" in x or "rasante" in x or "compresion" in x):
+                x[k] = suyos
         if len(x) == 2 + ("simbolo" in x):
             raise ValueError("Esas notas no valen.")
         r.append(x)

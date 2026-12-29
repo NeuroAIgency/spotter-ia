@@ -88,6 +88,7 @@ class Emociones:
         self.previas = collections.deque(maxlen=40)   # dos segundos
         self.angulo, self.angulos, self.nuevos = None, [], []   # cuánto va cruzado ahora, por metros del tramo, y lo que acaba de pasar, se comente o no
         self._cae = None
+        self.sustos, self._en = [], 0.0               # dónde se ha dado o ha trompeado: ahí se le avisa la próxima vez
         self.saltos = []                              # metros del tramo donde ha volado, para que el copiloto lo cante la próxima vez
         self._dicho, self._vuela, self._cruce, self._pie = {}, None, None, None
         self.cuenta, self._contado, self._aterrizo, self._golpe = collections.Counter(), {}, -1e9, None
@@ -117,6 +118,7 @@ class Emociones:
                 self.rumbo = Rumbo()
             self._juego = clave
             self.reiniciar()
+        self._en = getattr(lector.tramo, "metros", 0.0) or 0.0
         if not lector.jugando() or g.get("GamePaused") or g.get("GameReplay") or g.get("GameInMenu") or n.get("IsInPitLane") or n.get("IsInPit"):
             self.previas.clear()
             self._vuela = self._cruce = self._pie = self._parado = None
@@ -158,6 +160,8 @@ class Emociones:
             self._aterrizo = ahora
         elif tipo in ("toque", "golpe_tramo", "por_poco", "trompo"):
             self.cuenta[tipo] += 1
+            if tipo in ("golpe_tramo", "trompo") and self._en > 30:
+                self.sustos.append(round(self._en))
             if ahora - self._aterrizo < 4:
                 self.cuenta["malos"] += 1
                 self._aterrizo = -1e9
