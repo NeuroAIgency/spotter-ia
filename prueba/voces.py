@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+import actores
 import idioma
 
 POR_DEFECTO = "Hombre 1"
@@ -18,6 +19,8 @@ VOCES = {
     # Mezclas de dos voces de serie: suenan a otra persona.
     **{f"Hombre {i}": ("super", m, 1.0, 1.0, 0.0) for i, m in ((6, "M1+M4"), (7, "M2+M5"), (8, "M3+M4"), (9, "M1+M5"))},
     **{f"Mujer {i}": ("super", m, 1.0, 1.0, 0.0) for i, m in ((6, "F1+F4"), (7, "F2+F5"), (8, "F3+F4"), (9, "F1+F5"))},
+    # Con actores: una descarga aparte (actores.py).
+    **{n: ("actor", n, 1.0, 1.0, 0.0) for n in actores.ACTORES},
     "Anciano": ("super", "M2", 0.88, 1.18, 0.03),
     "Anciana": ("super", "F2", 0.93, 1.18, 0.035),
     "Vozarrón": ("super", "M1", 0.82, 1.0, 0.0),
@@ -37,6 +40,7 @@ _cargado = {}
 _sin_voz = set()  # voces propias que no se han podido pasar a un idioma
 # Ninguno de los motores admite dos frases a la vez.
 _turno = threading.Lock()
+_de_actores = threading.Lock()   # va por su cuenta: mientras prepara una frase, las demás voces pueden hablar
 
 
 def calidad(cual=None):
@@ -52,12 +56,16 @@ def sin_gestos(texto):
 def lista(carpeta):
     # Con un punto en el nombre son copias a medias o la misma voz aprendida para otro idioma.
     mias = sorted({p.stem for p in (carpeta / MIAS).glob("*.*") if p.suffix in (".safetensors", ".wav") and "." not in p.stem})
-    return mias + [v for v, d in VOCES.items() if d[0] != "piper" or idioma.codigo() == "es"]
+    con_actores = actores.ACTUAL.en(carpeta).listo()
+    todas = [v for v, d in VOCES.items() if (d[0] != "piper" or idioma.codigo() == "es") and (d[0] != "actor" or con_actores)]
+    return sorted(todas, key=lambda v: VOCES[v][0] != "actor") + mias if con_actores else mias + todas
 
 
 def _buscar(carpeta, nombre):
     if nombre in VOCES and (VOCES[nombre][0] != "piper" or idioma.codigo() == "es"):
-        return VOCES[nombre]
+        if VOCES[nombre][0] != "actor" or actores.ACTUAL.en(carpeta).listo():
+            return VOCES[nombre]
+        return VOCES[actores.ACTORES[nombre]["respaldo"]]
     if nombre in lista(carpeta) and nombre not in VOCES and _en_este_idioma(carpeta / MIAS, nombre):
         return ("mia", nombre, 1.0, 1.0, 0.0)
     return VOCES[POR_DEFECTO]
@@ -190,6 +198,8 @@ def _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo=1.0):
         # El tono se cambia después acelerando la grabación: aquí se compensa.
         return _con_gestos(tts, _estilo(tts, modelo), texto, min(1.9, max(0.7, 1.05 * ritmo / (tono * lentitud)))), tts.sample_rate
     texto = sin_gestos(texto)
+    if motor == "actor":
+        return actores.ACTUAL.hablar(modelo, texto, ritmo)
     if motor == "mia":
         import clonar
 
@@ -201,8 +211,13 @@ def _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo=1.0):
 
 def preparar(carpeta, nombre=POR_DEFECTO):
     """Descarga y carga lo necesario para que la primera respuesta no espere."""
+    voz = _buscar(carpeta, nombre)
+    if voz[0] == "actor":
+        with _de_actores:
+            _generar(carpeta, *voz[:4], "Hola.")
+        voz = VOCES[actores.ACTORES[nombre]["respaldo"]]
     with _turno:
-        _generar(carpeta, *_buscar(carpeta, nombre)[:4], "Hola.")
+        _generar(carpeta, *voz[:4], "Hola.")
 
 
 def cambiar_tono(audio, frecuencia, tono, temblor):
@@ -255,8 +270,17 @@ def acabar(audio, frecuencia, radio):
 def sintetizar(carpeta, nombre, radio, texto, destino, ritmo=1.0, mas_tono=1.0):
     motor, modelo, tono, lentitud, temblor = _buscar(carpeta, nombre)
     tono *= mas_tono
-    with _turno:
-        audio, frecuencia = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+    hecho = None
+    if motor == "actor":
+        with _de_actores:
+            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+        if hecho is None:
+            motor, modelo, tono, lentitud, temblor = VOCES[actores.ACTORES[modelo]["respaldo"]]
+            tono *= mas_tono
+    if hecho is None:
+        with _turno:
+            hecho = _generar(carpeta, motor, modelo, tono, lentitud, texto, ritmo)
+    audio, frecuencia = hecho
     if motor != "super":
         audio = estirar(audio, frecuencia, ritmo / mas_tono)   # las demás no saben ir más deprisa
     if tono != 1.0 or temblor:

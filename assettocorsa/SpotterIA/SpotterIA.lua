@@ -6,6 +6,7 @@ local RUTA_ESTADO = __dirname .. '/estado.json'
 local RUTA_ORDEN = __dirname .. '/orden.json'
 local RUTA_PARADA = __dirname .. '/parada.json'
 local RUTA_SKIN = __dirname .. '/skin.json'
+local RUTA_CHAT = __dirname .. '/chat.json'
 
 local espera = 0
 local ultimaOrden = nil
@@ -15,6 +16,7 @@ local mensaje = 'Esperando al ingeniero.'
 local parada = { ultima = nil, espera = 0, respuesta = nil, pendiente = nil }
 local tiempos = nil
 local skin = { ultima = nil, espera = 0, respuesta = nil }
+local chat = { ultima = nil, espera = 0, enviado = nil, mensajes = {}, n = 0, sesion = tostring(os.time()) }
 
 local function intentar(f, ...)
   local bien, valor = pcall(f, ...)
@@ -198,6 +200,44 @@ local function pasoSkin(dt)
   espera = 0
 end
 
+-- El chat: lo que escriben los demás se guarda para contárselo al piloto, y lo que manda él sale por aquí.
+local function enLinea()
+  local sim = intentar(ac.getSim)
+  return sim ~= nil and intentar(function () return sim.isOnlineRace end) == true
+end
+
+if ac.onChatMessage then
+  intentar(ac.onChatMessage, function (texto, coche)
+    -- -1 es el servidor y 0 es él mismo. Lo que empieza por $ son datos de otras apps.
+    if type(texto) ~= 'string' or not coche or coche <= 0 or #texto > 256 or string.sub(texto, 1, 1) == '$' then return end
+    chat.n = chat.n + 1
+    chat.mensajes[#chat.mensajes + 1] = { n = chat.n, quien = tostring(intentar(ac.getDriverName, coche) or ''), texto = texto }
+    if #chat.mensajes > 12 then table.remove(chat.mensajes, 1) end
+    espera = 0
+  end)
+end
+
+local function pasoChat(dt)
+  chat.espera = chat.espera - dt
+  if chat.espera > 0 then return end
+  chat.espera = 0.3
+  if not io.fileExists(RUTA_CHAT) then return end
+  local texto = io.load(RUTA_CHAT)
+  local orden = texto and #texto > 0 and intentar(JSON.parse, texto)
+  if type(orden) ~= 'table' or not orden.id or orden.id == chat.ultima then return end
+  chat.ultima = orden.id
+  -- Un mensaje de hace rato, de antes de entrar en la sesión, ya no viene a cuento.
+  if os.time() - (tonumber(orden.id) or 0) > 15 then return end
+  if type(orden.texto) ~= 'string' or #orden.texto == 0 or #orden.texto > 300 then return end
+  if not enLinea() or not ac.sendChatMessage then
+    chat.enviado = { id = orden.id, error = 'Aquí no hay a quién escribir: no estás en línea.' }
+  else
+    ac.sendChatMessage(orden.texto)
+    chat.enviado = { id = orden.id }
+  end
+  espera = 0
+end
+
 local function leerOrden()
   if not io.fileExists(RUTA_ORDEN) then return nil end
   local texto = io.load(RUTA_ORDEN)
@@ -235,7 +275,8 @@ local function paso(dt)
   io.save(RUTA_ESTADO, JSON.stringify({
     coche = ac.getCarID(0), nombre = ac.getCarName(0), pista = ac.getTrackID(),
     editable = puede, impuesto = impuesto, ajustes = ajustes(), respuesta = respuesta,
-    parada = parada.respuesta, skin = skin.respuesta, boxes = tiemposDeBoxes()
+    parada = parada.respuesta, skin = skin.respuesta, boxes = tiemposDeBoxes(),
+    chat = { sesion = chat.sesion, en_linea = enLinea(), yo = tostring(intentar(ac.getDriverName, 0) or ''), enviado = chat.enviado, mensajes = chat.mensajes }
   }), true)
 end
 
@@ -253,6 +294,13 @@ function script.update(dt)
     ac.log('Spotter IA, skin: ' .. tostring(falloSkin))
     if skin.ultima then skin.respuesta = { id = skin.ultima, error = 'ha fallado al cambiar las texturas' } end
     skin.espera = 5
+    espera = 0
+  end
+  local bienChat, falloChat = pcall(pasoChat, dt)
+  if not bienChat then
+    ac.log('Spotter IA, chat: ' .. tostring(falloChat))
+    if chat.ultima then chat.enviado = { id = chat.ultima, error = 'Ha fallado al escribir en el chat.' } end
+    chat.espera = 5
     espera = 0
   end
   local bien, fallo = pcall(paso, dt)

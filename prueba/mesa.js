@@ -4,7 +4,17 @@ const mesaPedir = datos => enviar("/api/revision", {que: "radio", ...datos}).the
 const mesaMezcla = (k, papel, v) => { clearTimeout(Mesa.espera); const p = Mesa.pendiente ||= {}; (p[k] ||= {})[papel] = v; Mesa.espera = setTimeout(() => { const d = Mesa.pendiente; Mesa.pendiente = null; mesaPedir({ajuste: d}); }, 300); };
 const mesaLado = v => v === 0 ? "Centro" : `${Math.abs(v)} % ${v < 0 ? "izquierda" : "derecha"}`;
 
+const chatPedir = datos => enviar("/api/revision", {que: "chat", ...datos});
+function pintarChat(c) {
+  cambio("chatLengua", [c.lenguas, IDIOMA], s => s.replaceChildren(...Object.entries(c.lenguas).map(([v, t]) => { const o = document.createElement("option"); o.value = v; t = T(t); o.textContent = t[0].toUpperCase() + t.slice(1); return o; })));
+  for (const [id, k] of [["chatLengua", "lengua"], ["chatLeer", "leer"]]) { const x = $(id); if (x !== document.activeElement) x.value = c[k]; x.onchange = () => chatPedir({ajuste: {[k]: x.value}}); }
+  const a = $("chatActivo"); a.checked = c.activo; a.onchange = () => chatPedir({ajuste: {activo: a.checked}}); document.querySelectorAll("[data-chat]").forEach(b => { b.disabled = !c.puede || !c.activo; b.onclick = () => chatPedir({rapido: b.dataset.chat}); });
+  poner("chatPuede", !c.jugando ? "Funciona en iRacing y en Assetto Corsa. En iRacing solo escribe: el juego no deja leer lo que contestan." : !c.puede ? "En este juego no puedo escribir en el chat." : c.lee ? "En este juego escribo y también te leo lo que te digan." : "En este juego escribo, pero no puedo leer lo que te contesten.");
+  cambio("chatLista", [c.historia, IDIOMA], l => l.replaceChildren(...(c.historia.length ? c.historia.map(h => { const g = el("div", null, "globo" + (h.yo ? " yo" : "")), q = document.createElement("small"), t = document.createElement("div"); q.textContent = h.yo ? `${T("Tú")} → ${h.numero ? "#" + h.numero + " " : ""}${h.quien || T("todos")}` : h.quien; t.textContent = h.texto; g.append(q, t); if (h.dicho && h.dicho !== h.texto) { const d = document.createElement("small"); d.textContent = h.dicho; g.append(d); } return g; }) : [el("p", "Aquí saldrá lo que mandes y lo que te escriban.", "nota")])));
+}
+
 function pintarMesa(m) {
+  pintarChat(m.chat);
   cambio("mesaFilas", [m.papeles, m.voces, m.aparatos, IDIOMA], c => c.replaceChildren(...Object.entries(m.papeles).map(([k, nombre]) => {
     const f = el("div", null, "canal"), n = el("b", nombre), voz = document.createElement("select"), vol = document.createElement("input"), lado = document.createElement("input"), sale = document.createElement("select"), oir = el("button", "Oír", "boton"), v1 = document.createElement("b"), v2 = document.createElement("b"), campo = (t, x, v) => { const l = el("label", null, "canalCampo"), s = el("span", t); l.append(s, x); if (v) l.append(v); return l; };
     f.dataset.papel = k; const opciones_ = (s, l) => s.replaceChildren(...l.map(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = T(t); return o; }));

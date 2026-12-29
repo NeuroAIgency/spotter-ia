@@ -92,6 +92,10 @@ namespace SpotterIA
             Accion("DondePierdoTiempo", "conduccion");
             Accion("CuentaAtras", "cuenta");
             Accion("DictarNotas", "dictar");
+            Accion("ChatPerdona", "chat_perdon");
+            Accion("ChatGracias", "chat_gracias");
+            Accion("ChatPuedesPasar", "chat_pasa");
+            Accion("ChatEntroEnBoxes", "chat_boxes");
             Accion("QueLeToco", "setup");
             Accion("CrearReglaje", "setup_crear");
             Accion("AplicarReglaje", "setup_aplicar");

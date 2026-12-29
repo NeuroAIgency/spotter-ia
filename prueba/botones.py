@@ -31,6 +31,10 @@ ACCIONES = {
     "parada_modo": ("¿Quién prepara la parada?", "Cambia entre la IA y tú"),
     "cuenta": ("Rally: cuenta atrás", "Diez segundos con el copiloto, para salir tú cuando quieras"),
     "dictar": ("Rally: dictar notas", "Empieza o termina. Mientras, el botón de hablar apunta la nota donde lo pulses"),
+    "chat_perdon": ("Chat: perdona", "Se lo escribe al que tengas más cerca, en su idioma"),
+    "chat_gracias": ("Chat: gracias", "Al que tengas más cerca"),
+    "chat_pasa": ("Chat: puedes pasar", "Al de detrás"),
+    "chat_boxes": ("Chat: entro en boxes", "Al de detrás"),
     "entrenador": ("Entrenador curva a curva", "En práctica, te corrige al salir de cada curva"),
     "conduccion": ("¿Dónde pierdo tiempo?", "Lo piensa ChatGPT con tus últimas vueltas"),
     "setup": ("¿Qué le toco al coche?", "Cambios para lo que más falla, con lo medido"),
@@ -45,6 +49,7 @@ ACCIONES = {
 GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repetir", "silencio", "avisos", "clip", "caja")),
           ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "paradas", "parte")),
           ("Parada en boxes", ("parada_poner", "parada_gomas", "parada_sin_gomas", "litros_mas", "litros_menos", "puesto_salida", "parada_modo")),
+          ("Chat del juego", ("chat_perdon", "chat_gracias", "chat_pasa", "chat_boxes")),
           ("Rally", ("cuenta", "dictar")),
           ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_mejor", "setup_modo")))
 GRUPO = {accion: grupo for grupo, acciones in GRUPOS for accion in acciones}

@@ -26,10 +26,12 @@ import permisos
 import skins
 import sobre_juego
 import acrally
+import actores
 import ajustes
 import banco
 import botones
 import casillas
+import chat
 import clonar
 import compartir
 import comentarios
@@ -54,7 +56,7 @@ PAGINA = spotter.BASE / "panel.html"
 PADRE = int(os.environ.get("SPOTTER_PADRE", 0))
 TOKEN = os.environ.get("SPOTTER_TOKEN") or secrets.token_urlsafe(24)
 FICHA = spotter.DATOS / "motor.txt"
-ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE, "capturas": "ms-settings:gaming-gamedvr", "skins": skins.WEB}
+ENLACES = {"permiso": clonar.WEB_PERMISO, "clave": clonar.WEB_CLAVE, "capturas": "ms-settings:gaming-gamedvr", "skins": skins.WEB, "actores": "https://spotter-ia.github.io/#actores"}
 
 
 DICHO = re.compile(r"^((?:Ingeniero|Spotter|Informe de la carrera|Informe del tramo)(?: \([\d.,]+ s\))?: )(.*)$", re.S)
@@ -673,6 +675,22 @@ def revisar(datos):
         return {}
     if datos.get("que") == "radio":
         return de_la_radio(datos)
+    if datos.get("que") == "actores":
+        a = actores.ACTUAL.en(spotter.CARPETA_VOCES)
+        if datos.get("hacer") == "parar":
+            a.parar = True
+        elif datos.get("hacer") == "quitar":
+            en_marcha(a.quitar)
+        elif datos.get("hacer") == "bajar" and not a.fase:
+            a.fase = "bajando"
+            en_marcha(a.instalar)
+        return {}
+    if datos.get("que") == "chat":
+        if isinstance(datos.get("ajuste"), dict):
+            spotter.CHAT.poner(datos["ajuste"])
+        if datos.get("rapido") in chat.RAPIDOS:
+            spotter.ORDENES.put("chat_" + datos["rapido"])
+        return {}
     if datos.get("que") == "rally":
         return del_rally(datos)
     if datos.get("que") == "probados":
@@ -826,7 +844,7 @@ def resumen_simple():
                  NoMolestarActivo=int(spotter.SILENCIO.is_set()), ParadaAutomatica=int(spotter.PARADA.automatica))
     b = spotter.LECTOR.banco
     datos["Banco"] = int(bool(b))
-    if b and spotter.LECTOR.datos:
+    if b and (spotter.LECTOR.datos or {}).get("NewData"):
         # Con el modo de prueba, también lo que daría el juego: lo lee el dashboard de prueba.
         n = spotter.LECTOR.datos["NewData"]
         datos.update({"T_" + k: round(simhub.segundos(v), 3) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else round(v, 3) if isinstance(v, float) else int(v) if isinstance(v, bool) else v for k, v in n.items() if v is not None and not isinstance(v, (list, dict))})
@@ -1180,8 +1198,10 @@ def estado(pestana):
         r["sobre_juego"] = {"puesto": sobre_juego.puesto(spotter.DATOS), "fuerza": ajustes.leer(spotter.DATOS / "sobre_juego.txt", "normal")}
     if pestana == "copiloto":
         r["copiloto"] = {**spotter.COPILOTO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "reacciones": spotter.EMOCIONES.estado(), "calidad": voces.calidad(), "academia": spotter.RALLY.academia(), "personajes": list(personalidades.COPILOTOS), "epoca": spotter.RADIO.a["epoca"], "epocas": sonido.EPOCAS}
+    if pestana == "ingeniero":
+        r["actores"] = actores.ACTUAL.en(spotter.CARPETA_VOCES).estado()
     if pestana == "mesa":
-        r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1]}
+        r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1], "chat": spotter.CHAT.estado(spotter.LECTOR)}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
                         "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}

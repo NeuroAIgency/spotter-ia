@@ -103,7 +103,7 @@ class Reglaje:
     def limpiar(self):
         """Una orden de otro día no debe aplicarse sola al abrir el juego."""
         if self.carpeta:
-            for archivo in ("orden.json", "parada.json"):
+            for archivo in ("orden.json", "parada.json", "chat.json"):
                 (self.carpeta / archivo).unlink(missing_ok=True)
 
     # --- conexión con la app de Assetto Corsa -----------------------------------

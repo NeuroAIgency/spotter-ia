@@ -175,6 +175,7 @@
   .pieza{display:grid;grid-template-columns:1fr 140px;gap:8px;align-items:center;padding:5px 0}.pieza span{overflow-wrap:anywhere}.pieza select{padding:6px 8px;font-size:15px}.pieza input{grid-column:2}
   #equipoLienzo{display:block;width:100%;height:min(56vh,560px);margin-top:10px;border-radius:10px;background:radial-gradient(ellipse at 50% 78%,#2b333d,#11151a 70%);cursor:grab;touch-action:none}
   #plantillaLienzo{display:block;width:100%;height:min(72vh,820px);border-radius:10px;background:#11151a;cursor:pointer;touch-action:none}#plantillaMandos{align-content:start}.tintaRally{width:34px;height:34px;padding:0;border:1px solid var(--linea);border-radius:8px;cursor:pointer}#plantillaColor input[type=color]{width:52px;height:34px}#plantillaColor>.boton{margin-top:8px}
+  .barraFina{height:8px;border-radius:4px;background:var(--alto);overflow:hidden;margin-top:10px}.barraFina[hidden]{display:none}.barraFina i{display:block;height:100%;width:0;background:var(--acento,#ffb000);transition:width .4s}.globo{max-width:85%;padding:8px 12px;border-radius:12px;background:var(--alto);margin-top:8px;overflow-wrap:anywhere}.globo.yo{margin-left:auto;border:1px solid var(--linea);background:none}.globo small{display:block;color:var(--suave)}
   #equipoMirar .boton{padding:6px 11px;font-size:15px}#equipoMirar .nota{margin-left:auto}#equipoMensaje{min-height:18px;margin-top:8px}
   @media(max-width:900px){#equipoMandos,#equipoVista{grid-column:span 12}#equipoVista{position:static;order:-1}}
   .pastilla{transition:color .4s}
@@ -458,6 +459,9 @@
           <span class="nota" id="frases"></span></div></div>
       <div class="caja c5"><h2>Voz</h2><select id="vozSel" aria-label="Voz"></select>
         <label class="marca"><input type="checkbox" id="efecto">Sonido de radio</label>
+        <div id="actores"><h3>Voces con actores</h3><p id="actoresQue">Suenan a persona: se tensan si hay peligro y se emocionan si ganas. Son una descarga aparte y necesitan tarjeta gráfica.</p>
+          <div class="barraFina" id="actoresBarra" hidden><i></i></div><p class="nota" id="actoresDice" role="status" style="margin-top:6px"></p>
+          <div class="fila"><button class="boton" id="actoresBajar">Descargar</button><button class="boton fantasma" id="actoresOir">Oírlas antes</button><button class="boton fantasma" id="actoresQuitar" hidden>Quitarlas</button></div></div>
         <h2 style="margin-top:18px">Cuánto habla por su cuenta</h2>
         <select id="nivelSel" aria-label="Cuánto habla">
           <option value="mudo">Nada: solo cuando le pregunto</option>
@@ -508,6 +512,13 @@
     <div class="rejilla">
       <div class="caja c12"><h2>Quién habla por la radio</h2><p style="max-width:85ch">Cada uno con su voz, su volumen y su sitio. Si pones al spotter a un lado y al ingeniero al otro, sabrás quién es sin escuchar qué dice.</p><p id="mesaMensaje" class="aviso" role="status"></p><div id="mesaFilas"></div>
         <label class="marca"><input type="checkbox" id="mesaMono">Todo en mono, igual por los dos lados</label></div>
+      <div class="caja c12"><h2>Chat con los demás pilotos</h2><p style="max-width:85ch">Mantén el botón de hablar y dilo en tu idioma: «dile al de delante que me deje pasar, que va doblado». El ingeniero lo traduce, te lee lo que va a mandar y lo escribe. Si te arrepientes, pulsa Callar o vuelve a hablar antes de que diga «Enviado».</p><p class="nota" id="chatPuede" style="margin-top:6px"></p>
+        <div class="rejilla" style="margin-top:12px"><div class="c5"><label class="marca" style="margin-top:0"><input type="checkbox" id="chatActivo">Escribir en el chat por mí</label>
+          <label class="campo"><span>Escribe en</span><select id="chatLengua"></select></label>
+          <label class="campo"><span>Contarme</span><select id="chatLeer"><option value="mios">Los que van conmigo</option><option value="todos">Todos los mensajes</option><option value="nada">Ninguno</option></select></label>
+          <div class="fila"><button class="boton" data-chat="perdon">Perdona</button><button class="boton" data-chat="gracias">Gracias</button><button class="boton" data-chat="pasa">Puedes pasar</button><button class="boton" data-chat="boxes">Entro en boxes</button></div>
+          <p class="nota" style="margin-top:8px">Estos cuatro también van a los botones del volante, y no gastan ChatGPT. Los insultos no los manda.</p></div>
+        <div class="c7" id="chatLista"></div></div></div>
       <div class="caja c5"><h2>Cómo suena la emisora</h2><p class="nota" id="mesaSinRadio">Para el ingeniero hace falta tener marcado «Sonido de radio», en la pestaña Ingeniero.</p>
         <label class="campo"><span>Tipo</span><select id="mesaEmisora"></select></label>
         <label class="campo"><span>Efectos</span><span class="deslizar"><input type="range" id="mesaEfectos" min="0" max="100" step="5"><b id="mesaEfectosValor"></b></span></label>
@@ -842,6 +853,12 @@ function filasDeCambios(cambios) {
   return filas;
 }
 const SUPERFICIE_RALLY = {Tarmac: "Asfalto", Gravel: "Tierra", Snow: "Nieve"};
+function pintarActores(a) {
+  const va = !!a.fase, b = $("actoresBajar"), q = $("actoresQuitar"); $("actoresBarra").hidden = a.fase !== "bajando"; $("actoresBarra").firstElementChild.style.width = a.hecho + "%";
+  poner("actoresDice", a.fase === "bajando" ? `Descargando: ${a.hecho} %` : a.fase === "probando" ? "Probando si tu tarjeta gráfica puede con ellas..." : a.fallo || (a.listo ? `Listas: ${a.nombres.join(", ")}. Elígelas arriba o en la pestaña Radio.` : `Ocupan unos ${String(a.gigas).replace(".", ",")} GB.`)); $("actoresDice").className = a.fallo && !va ? "aviso" : "nota";
+  b.hidden = a.listo; b.textContent = T(va ? "Parar" : a.fallo ? "Probar otra vez" : "Descargar"); b.disabled = a.fase === "probando"; b.onclick = () => enviar("/api/revision", {que: "actores", hacer: va ? "parar" : "bajar"}); $("actoresOir").onclick = () => enviar("/api/accion", {que: "enlace", cual: "actores"});
+  q.hidden = !a.listo; if (!q.dataset.seguro) q.textContent = T("Quitarlas"); q.onclick = () => { if (!q.dataset.seguro) { q.dataset.seguro = 1; q.textContent = T("¿Seguro? Pulsa otra vez"); setTimeout(() => { q.dataset.seguro = ""; }, 4000); return; } q.dataset.seguro = ""; enviar("/api/revision", {que: "actores", hacer: "quitar"}); };
+}
 function pintarCoche(c) {
   pintarAqui(c.aqui);
   const a = c.analisis, eq = a.equilibrio_del_coche;
@@ -924,6 +941,7 @@ function pintar(e) {
   pintarCarrera(e.carrera); pintarTramo(e.carrera, e.coche.analisis.donde_mas_pierde || []); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
   pintarPlan(e.plan, e.carrera); if (pestana === "carrera") pintarEsquema(e.esquema);
   if (e.ciego) pintarCiego(e.ciego, e.coche);
+  if (e.actores) pintarActores(e.actores);
   if (e.evolucion) pintarReglajes(e.evolucion, e.coche.aqui);
   $("paradaCaja").hidden = !e.carrera; $("paradaAuto").checked = e.parada.automatica;
   poner("paradaPuesta", e.parada.puesta ? `${e.parada.disponible ? "Puesto en el juego" : "Apuntado (ponlo tú en el juego)"}: ${e.parada.puesta}.` : e.parada.falta_app ? "Para cambiar la parada tiene que estar la app Spotter IA dentro de Assetto Corsa. Vuelve a abrir INSTALAR.bat." : e.parada.disponible ? "Aún no hay parada puesta en el juego." : "En este juego la parada la tienes que poner tú.");
