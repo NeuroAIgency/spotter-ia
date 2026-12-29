@@ -21,7 +21,7 @@ while falta:
     paginas.append(p)
 def guarda(nombre, pid, propias, **mas):
     d, f = t.crear(paginas=[pid], propias=propias, dorsal="27", nombre="Hidrx", **mas); q = d["Screens"][1]; q.update(InGameScreen=True, IdleScreen=True); d["Screens"] = [q]; f.update(Title=nombre, ScreenCount=1.0, InGameScreensIndexs=[0], IdleScreensIndexs=[0], MainPreviewIndex=0); d["Metadata"] = f; d["Id"] = "00000000-0000-0000-0000-%012d" % (abs(hash(nombre)) % 10**12)
-    e = c / "DashTemplates" / nombre; e.mkdir(exist_ok=True); s._escribir(e / (nombre + ".djson"), d); s._escribir(e / (nombre + ".djson.metadata"), f)
+    e = c / "DashTemplates" / nombre; e.mkdir(exist_ok=True); t._imagenes(e, d, {f"pag_{x}.jpg": (Path("media") / f"pag_{x}.jpg").read_bytes() for x in mas.get("por_pagina") or {}}, nombre); s._escribir(e / (nombre + ".djson"), d); s._escribir(e / (nombre + ".djson.metadata"), f)
 for i, p in enumerate(paginas): guarda(f"Prueba W{i}", "m1", k.limpiar([{"id": "m1", "nombre": "x", "piezas": p}]), paradas_solas=False, tema=list(t.TEMAS)[i % 7], cambio=list(t.CAMBIOS)[i % 4])
 # Pedir una página: el archivo pagina.txt hace de ingeniero.
 with open(D / "app" / "inmersion.py", "a", encoding="utf-8") as f: f.write("""
@@ -37,10 +37,12 @@ d["Screens"] = d["Screens"][1:]
 for q in d["Screens"]: q.update(InGameScreen=True, IdleScreen=True)
 f.update(Title="Prueba Paginas", ScreenCount=3.0, InGameScreensIndexs=[0, 1, 2], IdleScreensIndexs=[0, 1, 2], MainPreviewIndex=0); d["Metadata"] = f; d["Id"] = "00000000-0000-0000-0000-000000003636"
 e = c / "DashTemplates" / "Prueba Paginas"; e.mkdir(exist_ok=True); t._imagenes(e, d, {x.name: x.read_bytes() for x in Path("media").glob("sim_*.png")}); (e / (t.NOMBRE + ".djson.ressources")).replace(e / "Prueba Paginas.djson.ressources"); s._escribir(e / "Prueba Paginas.djson", d); s._escribir(e / "Prueba Paginas.djson.metadata", f)
-t.poner_prueba(D, paginas=["carrera", "coche"], propias=[], paradas_solas=False)
+PP = t.ajustes_por_pagina({"carrera": {"fondo": "aurora"}, "coche": {"fondo": "t_carbono", "tema": "vino", "color": "#ff2d8a"}}, t.PAGINAS)
+for n in ("pag_carrera.jpg", "pag_coche.jpg"): t.guardar_pieza(D, n, (Path("media") / n).read_bytes())
+t.poner_prueba(D, paginas=["carrera", "coche"], propias=[], paradas_solas=False, por_pagina=PP)
 # El modo de prueba, encendido solo al arrancar el motor.
 x = v.read_text(encoding="utf-8"); a = "    try:\n        spotter.escuchar(oido, boca)"; assert x.count(a) == 1; v.write_text(x.replace(a, "    en_marcha(lambda: (time.sleep(25), spotter.empezar_prueba('carrera')))\n" + a), encoding="utf-8")
-guarda("Prueba Rally", "rally", [], paradas_solas=False); guarda("Prueba Paradas", "carrera", []); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
+guarda("Prueba Rally", "rally", [], paradas_solas=False); guarda("Prueba Paradas", "carrera", [], por_pagina={"carrera": PP["carrera"]}); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
 Path("paginas.txt").write_text("\n".join([f"Prueba W{i}" for i in range(len(paginas))] + ["Prueba Paradas", "Prueba Carrera", "Prueba Resistencia"])); print("Spotter paginas", len(paginas))
 s._escribir(c / "OverlayLayouts" / "Prueba.olayout", {"OverlayLayoutParts": [{"DashboardName": f"DashTemplates\\{n}\\{n}.djson", "Left": x, "Top": 20.0, "Width": 500.0, "Height": 300.0, "Placed": True, "Transparent": False} for n, x in (("Prueba Paradas", 10.0), ("Prueba Resistencia", 515.0))], "AutoMode": 1})
 for f in (c / "PluginsData" / "Common").glob("DashStudioSettings*.json"):
