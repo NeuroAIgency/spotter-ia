@@ -85,6 +85,7 @@ class Reglaje:
         self.archivo_base = Path(archivo_modo).with_name("reglaje_base.json")
         self.usadas = {}        # lo que movió la última propuesta, para no insistir en lo mismo si no funcionó
         self.propuesta = None   # {"cambios": [...], "texto": str, "aplicable": bool}
+        self._visto = None      # el último reglaje que se ha podido leer: ((coche, pista), lo que devuelve lleva())
         self.orden = None       # lo que se ha mandado al juego y aún no ha contestado
         self.ultimo = None      # lo último aplicado, para deshacer
         self.bloqueado = lambda: ""   # con una prueba a ciegas en marcha, por qué no se puede tocar nada
@@ -292,21 +293,76 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             raise ValueError("Entra en Assetto Corsa con ese coche, ve a boxes y vuelve a darle.")
         if coche["coche"] != d["coche"]:
             raise ValueError(f"Ese reglaje es para {d['coche_nombre'] or d['coche']}, y ahora llevas otro coche.")
+        cuantos = self._hacia(coche, d["ajustes"])
+        if not cuantos:
+            raise ValueError("Ya llevas ese mismo reglaje.")
+        self.usadas = {}
+        return cuantos
+
+    # --- los que ya ha probado ------------------------------------------------------------
+    def _hacia(self, coche, valores, busca=()):
+        """Deja propuesto lo que hay que cambiar para acabar con esos valores. Devuelve cuántos cambios son."""
         cambios = []
         for a in self._editables(coche):
-            if a["name"] not in d["ajustes"]:
+            if a["name"] not in valores:
                 continue
-            valor = min(a["max"], max(a["min"], d["ajustes"][a["name"]]))
+            valor = min(a["max"], max(a["min"], valores[a["name"]]))
             valor = min(a["max"], a["min"] + round((valor - a["min"]) / a["step"]) * a["step"])
             if abs(valor - a["value"]) > 1e-6:
                 cambios.append({"name": a["name"], "nombre": nombre_humano(a["name"], a["label"]), "antes": a["value"], "value": valor, "por": "", "area": area(a["name"]), "de": self._ver(a, a["value"]), "a": self._ver(a, valor)})
         if not cambios:
-            raise ValueError("Ya llevas ese mismo reglaje.")
+            return 0
         orden = [n for n, _ in AREAS] + ["otros"]
         cambios.sort(key=lambda c: orden.index(c["area"]))
-        self.usadas = {}
-        self.propuesta = {"aplicable": True, "cambios": cambios, "texto": self.contar(cambios), "detalle": self.detallar(cambios), "coche": coche["coche"], "pista": coche["pista"], "hora": time.time()}
+        self.propuesta = {"aplicable": True, "cambios": cambios, "texto": self.contar(cambios), "detalle": self.detallar(cambios), "coche": coche["coche"], "pista": coche["pista"], "hora": time.time(), "busca": list(busca)}
         return len({c["nombre"] for c in cambios})
+
+    def lleva(self):
+        """(valores, ficha para enseñar) del reglaje que lleva ahora, o None si no se puede leer.
+        En pista el juego puede no dar los ajustes: vale lo último que se vio en boxes con ese coche y en ese circuito."""
+        coche, app = self.coche(), self.app()
+        if not coche:
+            return self._visto[1] if app and self._visto and self._visto[0] == (app.get("coche"), app.get("pista")) else None
+        orden = [n for n, _ in AREAS] + ["otros"]
+        ficha = {nombre_humano(a["name"], a["label"]): (area(a["name"]), self._ver(a, a["value"])) for a in self._editables(coche)}
+        self._visto = ((coche["coche"], coche["pista"]), (self._valores(coche), sorted(([zona, nombre, valor] for nombre, (zona, valor) in ficha.items()), key=lambda f: orden.index(f[0]))))
+        return self._visto[1]
+
+    def volver_a(self, valores):
+        """Propone un reglaje guardado. Lo que ese coche no tenga, no se toca."""
+        coche = self.coche()
+        if self.bloqueado():
+            raise ValueError(self.bloqueado())
+        if not coche:
+            raise ValueError("Entra en Assetto Corsa con ese coche, ve a boxes y vuelve a darle.")
+        self.usadas = {}
+        return self._hacia(coche, valores)
+
+    def corregir(self, bueno, medido, gomas, malas):
+        """El siguiente paso cuando el último no ha funcionado: se parte del mejor que hay y se prueba otra cosa, sin tocar lo que ya se vio que empeora.
+        Devuelve (cuántos cambios respecto a lo que lleva, si además de volver prueba algo nuevo)."""
+        coche = self.coche()
+        if not coche or self.bloqueado():
+            return 0, False
+        partida = [{**a, "value": bueno.get(a["name"], a["value"])} for a in self._editables(coche)]
+        plan = taller.calcular([a for a in partida if a["name"] not in malas], medido, gomas, [], False, bueno)
+        nuevos = self._en_pasos(plan["cambios"], partida)
+        self.usadas = plan["usadas"]
+        return self._hacia(coche, {**bueno, **nuevos}, plan["busca"] if nuevos else ()), bool(nuevos)
+
+    @staticmethod
+    def _en_pasos(cambios, ajustes_):
+        """{ajuste: valor} de lo que pide el taller, con la rueda de al lado igual."""
+        por, r = {a["name"]: a for a in ajustes_}, {}
+        for c in cambios:
+            nombre, pasos = c.get("ajuste"), c.get("pasos")
+            if nombre not in por or not isinstance(pasos, (int, float)):
+                continue
+            for x in [nombre] + ([nombre[:-3] + PAREJAS[nombre[-3:]]] if nombre[-3:] in PAREJAS else []):
+                if x in por:
+                    a = por[x]
+                    r[x] = max(a["min"], min(a["max"], a["value"] + max(-TOPE, min(TOPE, round(pasos))) * a["step"]))
+        return {k: v for k, v in r.items() if abs(v - por[k]["value"]) > 1e-9}
 
     @staticmethod
     def _ver(a, valor):

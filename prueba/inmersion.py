@@ -16,7 +16,7 @@ ESPERA_MAXIMA = 150
 VUELTAS_DE_CLASIFICACION = 3   # salir, la buena y volver
 PARA_LA_IA = """
 PREPARAR. Si te pide preparar el coche para clasificación o carrera, comprobar los sistemas, cambiar la página del dashboard o que le avises cuando pueda salir, contesta con una
-frase muy corta y añade una última línea: PREPARAR: {"coche": "clasificacion" o "carrera", "sistemas": true, "dashboard": "nombre de la página", "avisar": true}. Pon solo lo que haya pedido. Lo hace el programa
+frase muy corta y añade una última línea: PREPARAR: {"coche": "clasificacion" o "carrera", "sistemas": true, "dashboard": "nombre de la página", "avisar": true, "mejor_reglaje": true}. "mejor_reglaje" es ponerle el reglaje que mejor le ha ido en este circuito, de los que ya ha probado. Pon solo lo que haya pedido. Lo hace el programa
 y lo cuenta él: no digas que ya está hecho. Preparar el coche es solo la gasolina; si pide reglaje, eso es lo de SINTOMAS.
 """
 TIPOS = {"clasificacion": r"clasific|qualy|quali|vuelta r[aá]pida", "carrera": r"carrera|race"}
@@ -57,7 +57,7 @@ def separar(texto):
         r["coche"] = d["coche"]
     if isinstance(d.get("dashboard"), str) and d["dashboard"].strip():
         r["dashboard"] = d["dashboard"].strip()[:40]
-    r.update({k: True for k in ("sistemas", "avisar") if d.get(k) is True})
+    r.update({k: True for k in ("sistemas", "avisar", "mejor_reglaje") if d.get(k) is True})
     return (texto[:m.start()] + texto[m.end():]).strip(), r or None
 
 

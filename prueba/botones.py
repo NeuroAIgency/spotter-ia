@@ -37,6 +37,7 @@ ACCIONES = {
     "setup_crear": ("Créame un reglaje", "Repasa todo: equilibrio en cada tipo de curva, caídas y presiones"),
     "setup_aplicar": ("Aplicar los cambios", "Pone en el juego lo que ha propuesto"),
     "setup_deshacer": ("Deshacer los cambios", "Vuelve a como estaba antes"),
+    "setup_mejor": ("¿Qué reglaje fue mejor aquí?", "El que más ha corrido con este coche en este circuito"),
     "setup_modo": ("¿Quién ajusta el coche?", "Cambia entre la IA y tú"),
 }
 
@@ -45,7 +46,7 @@ GRUPOS = (("Radio", ("hablar", "volumen_mas", "volumen_menos", "callar", "repeti
           ("Preguntas", ("gasolina", "neumaticos", "rivales", "estrategia", "paradas", "parte")),
           ("Parada en boxes", ("parada_poner", "parada_gomas", "parada_sin_gomas", "litros_mas", "litros_menos", "puesto_salida", "parada_modo")),
           ("Rally", ("cuenta", "dictar")),
-          ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_modo")))
+          ("Coche y conducción", ("entrenador", "conduccion", "setup", "setup_crear", "setup_aplicar", "setup_deshacer", "setup_mejor", "setup_modo")))
 GRUPO = {accion: grupo for grupo, acciones in GRUPOS for accion in acciones}
 
 

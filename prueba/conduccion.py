@@ -364,14 +364,14 @@ class Conduccion:
         (a, _), *_ = np.linalg.lstsq(matriz, x["giro"][vale], rcond=None)
         return a if abs(a) > 1e-9 else None
 
-    def equilibrio(self):
+    def equilibrio(self, cuantas=5):
         """Grados de más que giran las ruedas respecto a lo que pide la curva: positivo subvira, negativo sobrevira."""
         # En rally se va de lado aposta: el volante no dice si el coche subvira o sobrevira.
         a = self._volante_por_metro() if self.vueltas and not self.rally else None
         if a is None:
             return {}
         grupos = {}
-        for vuelta in self.vueltas[-5:]:
+        for vuelta in self.vueltas[-cuantas:]:
             c = vuelta.crudo
             curvatura, lateral = self._giro_real(c)
             sobra = (c["giro"] / a - curvatura) * BATALLA * 57.3 * np.sign(curvatura)

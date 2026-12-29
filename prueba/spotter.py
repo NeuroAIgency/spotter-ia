@@ -38,6 +38,7 @@ import parada
 import percance
 import personalidades
 import piloto
+import probados
 import radio as sonido_de_radio
 import rally
 import rapidas
@@ -90,6 +91,7 @@ SILENCIO = threading.Event()
 CONDUCCION = conduccion.Conduccion(DATOS / "tramos")
 PILOTO = piloto.Piloto(DATOS / "piloto.db")
 RALLY = rally.Rally(PILOTO._sql, PILOTO._cambiar)
+PROBADOS = probados.Probados(PILOTO._sql, PILOTO._cambiar)
 ENTRENADOR = threading.Event()
 ULTIMA_CURVA = {"texto": ""}
 RUTA, CUENTA = ruta.Ruta(), ruta.Cuenta()
@@ -206,6 +208,8 @@ def datos_para_la_ia():
     if analisis:
         datos["conduccion"] = analisis
     datos["piloto"] = {**PILOTO.para_la_ia(LECTOR), **CARACTER.para_la_ia(PILOTO.perfil())}
+    if PILOTO.actual and not LECTOR.banco:
+        datos.update(PROBADOS.para_la_ia(PILOTO.actual["clave"][1:4], PILOTO.escrito, LECTOR.rally))
     if LECTOR.jugando():
         datos.update(FIABLE.para_la_ia(LECTOR.rally))
         if FIABLE.como("gasolina") == "tirones":
@@ -286,6 +290,7 @@ class Avisos:
         self.vueltas_sin_hablar = 0
         self.parada_boxes, self.parada_clave = False, None
         self.vueltas_hechas, self.boxes_de = None, None
+        self.llegada, self.llegada_en = None, 0.0   # el sitio del que ya se ha dicho qué reglaje fue mejor
         self.saludado, self.sitio, self.por_despedir, self.fuera_desde = False, None, None, None
         self.hay = threading.Event()
 
@@ -398,6 +403,7 @@ class Avisos:
             dicho = CIEGO.vuelta(vuelta.tiempo)
             if dicho:
                 COMENTARISTA.encolar(3, dicho)
+        self.seguir_probados(lector, vuelta, time.monotonic())
         if any(tipo == "record" for tipo, _ in novedades):
             CARACTER.pasa("record", time.monotonic())
             CLIPS.suceso("record", time.monotonic())
@@ -423,6 +429,27 @@ class Avisos:
             self.vueltas_sin_hablar = 0
             ORDENES.put("repaso")
         self.en_boxes = boxes
+
+    def seguir_probados(self, lector, vuelta, ahora):
+        """Cada vuelta, a la cuenta del reglaje que lleva. Al llegar a un sitio, cuál fue mejor ahí."""
+        if lector.banco or not PILOTO.actual or not lector.jugando():
+            return
+        clave = PILOTO.actual["clave"][1:4]
+        if clave != self.llegada:
+            if self.llegada_en == 0.0 or self.pendiente_de != clave:
+                self.llegada_en, self.pendiente_de = ahora, clave
+            elif ahora - self.llegada_en > 9:   # la app del juego tarda un poco en contar qué lleva
+                self.llegada = clave
+                if not SILENCIO.is_set() and nivel_comentarios() in ("normal", "charlatan") and ((lector.datos["NewData"].get("SpeedKmh") or 0) < 60):
+                    texto = que_reglaje_fue_mejor(preguntado=False)
+                    if texto:
+                        COMENTARISTA.encolar(2, texto)
+        if vuelta and vuelta.valida and not CIEGO.activa:
+            r = apuntar_en_su_reglaje(lector, clave, vuelta)
+            if r:
+                en_segundo_plano(contar_reglaje, r, en_carrera(lector))
+
+    pendiente_de = None
 
     def entrenar(self):
         curva = CONDUCCION.entrenar() if ENTRENADOR.is_set() else None
@@ -1001,6 +1028,111 @@ def poner_parada(deseo):
     return " ".join(x for x in (PARADA.poner(deseo, LECTOR), pega) if x)
 
 
+# --- los reglajes probados ------------------------------------------------------------------
+MEDIDO = {}      # {reglaje: cómo iba el coche con él}, de esta sesión
+EMPEORAN = set() # ajustes que ya se ha visto que empeoran aquí
+
+
+def en_assetto(lector):
+    return (lector.datos.get("GameName") or "").lower() == "assettocorsa"
+
+
+def apuntar_en_su_reglaje(lector, clave, vuelta):
+    """Qué reglaje llevaba en esa vuelta: el que se lee del juego o, si no se puede, lo último que haya apuntado hoy."""
+    if clave != PROBADOS.clave:
+        MEDIDO.clear()
+        EMPEORAN.clear()
+    lleva = REGLAJE.lleva() if en_assetto(lector) else None
+    n, ficha = lector.datos["NewData"], ()
+    if lleva:
+        valores, ficha = lleva
+        marca, antes = probados.huella(valores), PROBADOS.uno(PROBADOS.puesto) if PROBADOS.puesto else None
+        texto = de = ""
+        if antes and antes["valores"]:
+            viejo = {f[1]: f[2] for f in json.loads(antes["ficha"] or "[]")}
+            texto = "; ".join(f"{nombre}, de {viejo[nombre]} a {valor}" for _, nombre, valor in ficha if nombre in viejo and viejo[nombre] != valor)[:600]
+        if REGLAJE.ultimo and all(abs(valores.get(h["name"], 1e9) - h["ahora"]) < 1e-6 for h in REGLAJE.ultimo["hechos"]):
+            de = "ingeniero"
+    else:
+        f = PILOTO._sql("SELECT id, texto FROM reglajes WHERE juego=? AND coche=? AND circuito=? AND hora > ? ORDER BY id DESC LIMIT 1", *clave, time.time() - 7200)
+        valores, marca, texto, de = None, f"v{f[0]['id']}" if f else f"s{PILOTO.actual['id']}", f[0]["texto"] if f else "", ""
+    r = PROBADOS.vuelta(clave, marca, valores, texto, de, vuelta, n, list(CONDUCCION.curvas), lector.rally, ficha=ficha)
+    if len(PROBADOS.tanda) >= 2 and not lector.rally:
+        MEDIDO[PROBADOS.puesto] = CONDUCCION.equilibrio(min(5, len(PROBADOS.tanda)))
+    return r
+
+
+def contar_reglaje(r, carrera):
+    """Lo que ha salido de comparar los dos últimos, y qué se hace ahora. En carrera se calla: queda en pantalla."""
+    r["siguiente"] = "" if carrera or LECTOR.rally or not en_assetto(LECTOR) else siguiente_paso(r)
+    if carrera or SILENCIO.is_set() or nivel_comentarios() == "mudo":
+        return
+    decir_y_apuntar(" ".join(x for x in (probados.frase(r), r["siguiente"]) if x))
+
+
+def siguiente_paso(r):
+    nuevo, mejor = PROBADOS.uno(r["nuevo"]), PROBADOS.mejor(*PROBADOS.clave)
+    if not nuevo or not nuevo["valores"]:
+        return ""
+    if r["como"] == "mejor":
+        EMPEORAN.clear()
+        if mejor and mejor["id"] != r["nuevo"] and mejor["mas"] == 0:
+            return f"Va a mejor, pero el {mejor['numero']} sigue siendo el más rápido de aquí. Di «ponme el mejor reglaje» si lo quieres."
+        texto = REGLAJE.preparar([], False, MEDIDO.get(r["nuevo"]), CONDUCCION.gomas())
+        return f"Me lo guardo. Y aún queda por mejorar. {texto}" if REGLAJE.propuesta and REGLAJE.propuesta["hora"] > time.time() - 5 else "Me lo guardo. Yo no tocaría nada más."
+    # No ha funcionado: lo que se movió respecto al bueno queda descartado, y se parte otra vez de él.
+    bueno = mejor if mejor and mejor["valores"] else PROBADOS.uno(r["antes"])
+    if not bueno or not bueno["valores"]:
+        return ""
+    EMPEORAN.update(k for k, v in nuevo["valores"].items() if abs(v - bueno["valores"].get(k, v)) > 1e-6)
+    if PROBADOS.fallos >= probados.SIN_MEJORAR:
+        cuantos = REGLAJE._hacia(REGLAJE.coche(), bueno["valores"]) if REGLAJE.coche() else 0
+        texto = "Llevamos dos intentos sin ganar nada, así que aquí este coche ya está cerca de lo que da."
+        return texto + (" Vuelve al mejor que tienes. " + aplicar_o_avisar() if cuantos else " Quédate con el que llevas.")
+    cuantos, algo = REGLAJE.corregir(bueno["valores"], MEDIDO.get(bueno["id"]) or MEDIDO.get(r["nuevo"]), CONDUCCION.gomas(), EMPEORAN)
+    if not cuantos:
+        return "Ya llevas el mejor que tenemos."
+    return ("Lo corrijo: parto del que mejor iba y pruebo otra cosa. " if algo else "Lo mejor es volver al que mejor iba. ") + aplicar_o_avisar()
+
+
+def aplicar_o_avisar():
+    return f"{REGLAJE.propuesta['texto']} " + (REGLAJE.aplicar() if REGLAJE.automatico else "Ponlo tú, o dale a aplicar y lo pongo yo.")
+
+
+def que_reglaje_fue_mejor(preguntado=True):
+    """El mejor de este circuito con este coche, dicho para la radio."""
+    if not PILOTO.actual:
+        return "Sal a pista primero, que sepa qué coche llevas y dónde." if preguntado else ""
+    clave = PILOTO.actual["clave"][1:4]
+    m, lleva = PROBADOS.mejor(*clave, LECTOR.rally), REGLAJE.lleva() if en_assetto(LECTOR) else None
+    if m:
+        puesto, pista = bool(lleva) and probados.huella(lleva[0]) == m["huella"], (LECTOR.datos["NewData"].get("RoadTemperature") or 0) if LECTOR.jugando() else 0
+        texto = probados.al_llegar(m, puesto, clave[2], simhub.hablado, piloto.memoria.hace(time.time() - m["hora"]), pista, bool(m["valores"] and lleva and not en_carrera(LECTOR)))
+        return texto + (f" Lo que llevaba: {m['texto']}." if not m["valores"] and m["texto"] else "")
+    otro = PROBADOS.de_otro_circuito(*clave) if not LECTOR.rally else None
+    if otro:
+        return f"En {clave[2]} aún no hemos afinado este coche. El que más hemos trabajado es el de {otro[2]}, pero cada circuito pide lo suyo: solo sirve para empezar."
+    return "Aquí todavía no he medido ningún reglaje con este coche. Da tres vueltas limpias con cada uno y te digo cuál va mejor." if preguntado else ""
+
+
+def poner_reglaje(cual=None):
+    """Uno guardado, tal como estaba. Sin decir cuál, el mejor de aquí."""
+    if cual is None and not PILOTO.actual:
+        raise ValueError("Sal a pista primero, que sepa qué coche llevas y dónde.")
+    m = PROBADOS.uno(cual) if cual else PROBADOS.mejor(*PILOTO.actual["clave"][1:4], LECTOR.rally)
+    if not m:
+        raise ValueError("Aquí todavía no he medido ningún reglaje con este coche. Da tres vueltas limpias con cada uno y te digo cuál va mejor.")
+    if not m["valores"]:
+        raise ValueError("Ese reglaje no lo puedo poner yo: en este juego solo sé lo que se cambió." + (f" Era: {m['texto']}." if m["texto"] else ""))
+    if PILOTO.actual and (PILOTO.actual["clave"][2] != m.get("coche", PILOTO.actual["clave"][2])):
+        raise ValueError("Ese reglaje es de otro coche.")
+    if en_carrera(LECTOR):
+        raise ValueError("En carrera no se puede cambiar el reglaje.")
+    if not REGLAJE.volver_a(m["valores"]):
+        return "Ya lo llevas puesto."
+    return f"{REGLAJE.propuesta['texto']} {REGLAJE.aplicar()}"
+
+
 # --- modo de prueba -------------------------------------------------------------------------
 _ANTES_DE_PROBAR = {}
 
@@ -1071,6 +1203,11 @@ def preparar(tareas):
         dicho.append(puesta or f"Pon {litros} litros en el menú del juego: aquí no puedo tocarlos yo.")
         if litros and tareas["coche"] == "clasificacion":
             dicho.append("Es para tres vueltas: salir, la buena y volver.")
+    if tareas.get("mejor_reglaje"):
+        try:
+            dicho.append(poner_reglaje())
+        except ValueError as e:
+            dicho.append(str(e))
     if tareas.get("sistemas"):
         dicho.append(inmersion.sistemas(LECTOR, FIABLE))
     if tareas.get("dashboard"):
@@ -1182,6 +1319,11 @@ def responder(boca, pregunta, crear=False):
         try:
             if CIEGO.activa and CIEGO.p["fase"] == "nota" and ciego.nota_de(pregunta):
                 texto = CIEGO.puntuar(ciego.nota_de(pregunta))
+            elif idioma.codigo() == "es" and not crear and probados.PIDE_MEJOR.search(pregunta) and not reglaje.pide_completo(pregunta):
+                try:
+                    texto = poner_reglaje() if probados.PIDE_PONERLO.search(pregunta) else que_reglaje_fue_mejor()
+                except ValueError as e:
+                    texto = str(e)
             elif caja.lo_pide(pregunta):
                 texto = "Guardada. La tienes en la pestaña Telemetría." if CAJA.guardar() else "Todavía no tengo nada que guardar: sal a pista."
             elif momentos.lo_pide(pregunta):
@@ -1335,6 +1477,8 @@ def ejecutar(accion):
         decir(None, REGLAJE.aplicar())
     elif accion == "setup_deshacer":
         decir(None, REGLAJE.deshacer())
+    elif accion == "setup_mejor":
+        decir_y_apuntar(que_reglaje_fue_mejor())
     elif accion == "setup_modo":
         REGLAJE.poner_modo(not REGLAJE.automatico)
         decir(None, "Vale, los cambios del coche los pongo yo." if REGLAJE.automatico
@@ -1367,6 +1511,8 @@ def seguir_reglaje():
         time.sleep(1)
         try:
             puesto = REGLAJE.propuesta["detalle"] if REGLAJE.propuesta else ""
+            if LECTOR.jugando():
+                REGLAJE.lleva()   # para saber en pista con cuál ha salido
             texto = REGLAJE.novedades() or CIEGO.seguir()
             if texto and texto.startswith("Hecho") and puesto:
                 PILOTO.anotar_reglaje(puesto)

@@ -45,7 +45,7 @@ namespace SpotterIA
             this.AttachDelegate("Volumen", () => Motor.Numero("Volumen"));
             this.AttachDelegate("Record", () => Motor.Dato("Record"));
             this.AttachDelegate("ParadaPuesta", () => Motor.Dato("ParadaPuesta"));
-            foreach (string dato in new[] { "ReglajePropuesto", "Plan", "Curva", "DondePierdes", "Plan1", "Plan2", "Plan3", "Plan4", "RallyNota", "RallySimbolo", "RallySiguiente" })
+            foreach (string dato in new[] { "ReglajePropuesto", "MejorReglaje", "Plan", "Curva", "DondePierdes", "Plan1", "Plan2", "Plan3", "Plan4", "RallyNota", "RallySimbolo", "RallySiguiente" })
             {
                 string cual = dato;
                 this.AttachDelegate(cual, () => Motor.Dato(cual));
@@ -96,6 +96,7 @@ namespace SpotterIA
             Accion("CrearReglaje", "setup_crear");
             Accion("AplicarReglaje", "setup_aplicar");
             Accion("DeshacerReglaje", "setup_deshacer");
+            Accion("MejorReglajeAqui", "setup_mejor");
             Accion("QuienAjusta", "setup_modo");
             Accion("GuardarClip", "clip");
             Accion("GuardarCaja", "caja");

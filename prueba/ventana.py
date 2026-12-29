@@ -37,6 +37,7 @@ import idioma
 import informe
 import inmersion
 import personalidades
+import probados
 import radio as sonido
 import rapidas
 from rivales import clave_de
@@ -500,6 +501,33 @@ def del_rally(datos):
     return {}
 
 
+def los_probados(clave=None):
+    """Los reglajes medidos de un coche en un circuito (el de ahora, si no se dice otro), con lo que lleva puesto al lado."""
+    p, actual = spotter.PROBADOS, spotter.PILOTO.actual
+    aqui = tuple(actual["clave"][1:4]) if actual and spotter.LECTOR.jugando() and not spotter.LECTOR.banco else None
+    clave = clave or aqui
+    lleva = spotter.REGLAJE.lleva() if spotter.LECTOR.jugando() and spotter.en_assetto(spotter.LECTOR) else None
+    marca, escrito = probados.huella(lleva[0]) if lleva else "", spotter.PILOTO.escrito
+    lista = [{**{k: x[k] for k in ("id", "numero", "hora", "mas", "vueltas", "pista", "texto", "de", "vale", "ficha")}, "ritmo": escrito(x["ritmo"]), "mejor_vuelta": escrito(x["mejor_vuelta"]), "puesto": bool(marca) and x["huella"] == marca, "se_puede": bool(x["valores"])}
+             for x in (p.de(*clave) if clave else [])]
+    u = p.ultima if p.clave and clave == tuple(p.clave) else None
+    numero = {x["id"]: x["numero"] for x in lista}
+    return {"clave": clave, "aqui": aqui, "lista": lista, "ultima": u and {**u, "frase": probados.frase(u), "antes": numero.get(u["antes"]), "nuevo": numero.get(u["nuevo"]), "ritmo_antes": escrito(u["ritmo_antes"]), "ritmo_nuevo": escrito(u["ritmo_nuevo"])},
+            "faltan": max(0, probados.MINIMO[False] - len(p.tanda)) if aqui and clave == aqui and p.anterior and (p.anterior, p.puesto) not in p.opinado else 0, "conectado": bool(lleva),
+            "sitios": [{**s, "mejor": s["mejor"] and {**s["mejor"], "ritmo": escrito(s["mejor"]["ritmo"])}} for s in p.sitios()]}
+
+
+def de_los_probados(datos):
+    if datos.get("poner"):
+        texto = spotter.poner_reglaje(int(datos["poner"]))
+        en_marcha(lambda: spotter.decir_y_apuntar(texto))
+        return {"dicho": texto}
+    if datos.get("borrar"):
+        spotter.PROBADOS.borrar(datos["borrar"])
+    c = datos.get("de")
+    return los_probados(tuple(str(x) for x in c)) if isinstance(c, list) and len(c) == 3 else {}
+
+
 def del_banco(datos):
     """Los mandos del modo de prueba."""
     if "empezar" in datos:
@@ -640,6 +668,8 @@ def revisar(datos):
         return de_la_radio(datos)
     if datos.get("que") == "rally":
         return del_rally(datos)
+    if datos.get("que") == "probados":
+        return de_los_probados(datos)
     if datos.get("que") == "banco":
         return del_banco(datos)
     if datos.get("que") == "caracter":
@@ -778,6 +808,8 @@ def resumen_simple():
     datos.update({"Nota" + f["id"].capitalize(): f["nota"] or 0 for f in perfil["facetas"]})
     datos["Record"] = spotter.PILOTO.record_actual() or ""
     datos["ParadaPuesta"] = spotter.PARADA.estado(spotter.LECTOR)["puesta"]
+    m = spotter.PROBADOS.mejor(*spotter.PILOTO.actual["clave"][1:4]) if spotter.PILOTO.actual and spotter.LECTOR.jugando() and not spotter.LECTOR.banco else None
+    datos["MejorReglaje"] = f"Reglaje {m['numero']}: {spotter.PILOTO.escrito(m['ritmo'])}" if m else ""
     datos["ReglajePropuesto"] = (spotter.REGLAJE.propuesta or {}).get("detalle", "")
     datos.update(datos_de_carrera(plan))
     datos.update(esquema_para_simhub(time.monotonic()))
@@ -793,7 +825,7 @@ def resumen_simple():
         datos.update({"T_" + k: round(simhub.segundos(v), 3) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else round(v, 3) if isinstance(v, float) else int(v) if isinstance(v, bool) else v for k, v in n.items() if v is not None and not isinstance(v, (list, dict))})
         delta = spotter.CONDUCCION.delta()
         datos.update(T_Fuel_LitersPerLap=spotter.LECTOR.consumo or 0, T_Fuel_RemainingLaps=round((n.get("Fuel") or 0) / spotter.LECTOR.consumo, 2) if spotter.LECTOR.consumo else 0, T_SessionBestLiveDeltaSeconds=delta or 0, T_AllTimeBestLiveDeltaSeconds=delta or 0)
-    for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "Plan", "Curva", "DondePierdes"):
+    for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "MejorReglaje", "Plan", "Curva", "DondePierdes"):
         datos[clave] = idioma.t(datos[clave])
     return "\n".join(f"{k}={' '.join(str(v).split())}" for k, v in datos.items())
 
@@ -1134,6 +1166,7 @@ def estado(pestana):
     if pestana == "coche":
         r["ciego"] = spotter.CIEGO.estado(spotter.PILOTO.escrito)
         r["evolucion"] = spotter.PILOTO.evolucion_de_reglajes()
+        r["probados"] = los_probados()
     if pestana == "ingeniero":
         r["clips"] = spotter.CLIPS.estado()
         r["caracter"] = spotter.CARACTER.a
@@ -1172,7 +1205,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/caja.js", "/skins.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)

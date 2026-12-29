@@ -286,7 +286,7 @@ def paradas(h, x, y, w, alto, tocar=True):
 
 
 for ident, nombre, ejemplo, de in (("plan", "Plan del ingeniero", "Paramos al final de la vuelta 12. Repostamos 21. Gomas: no hace falta cambiarlos.", "Plan"), ("donde_pierdes", "Dónde más pierdes", "Curva 5: 0,3 s, frenas 12 metros antes", "DondePierdes"),
-                                   ("entrenador", "Entrenador", "Curva 5: aceleras 46 metros tarde.", "Curva"), ("reglaje", "Reglaje propuesto", "Baja un punto la barra delantera.", "ReglajePropuesto"), ("parada_puesta", "Parada puesta en el juego", "Cuatro gomas y 32 litros", "ParadaPuesta"),
+                                   ("entrenador", "Entrenador", "Curva 5: aceleras 46 metros tarde.", "Curva"), ("reglaje", "Reglaje propuesto", "Baja un punto la barra delantera.", "ReglajePropuesto"), ("mejor_reglaje", "Mejor reglaje aquí", "Reglaje 2: 1:47.483", "MejorReglaje"), ("parada_puesta", "Parada puesta en el juego", "Cuatro gomas y 32 litros", "ParadaPuesta"),
                                    ("ultima_frase", "Lo último que ha dicho", "Coche detrás a ocho décimas.", "UltimaFrase")):
     frase(ident, nombre, ejemplo, de)
 _parar = f"isnull({S % 'HayQueParar'},0)>0"

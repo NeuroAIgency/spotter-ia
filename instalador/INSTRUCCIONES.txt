@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.37beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.38beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -360,6 +360,19 @@ REACCIONES (pestaña Copiloto)
    Elige cuántas quieres y el humor: sin bromas, con gracia o negro. Con "Oír una" las pruebas.
    "Voces más naturales" mejora todas las voces, pero tardan el doble en contestar. Hay ocho voces nuevas para elegir.
 
+EL MEJOR REGLAJE DE CADA CIRCUITO (pestaña Coche)
+   Cada vuelta limpia se apunta al reglaje que llevas. En Assetto Corsa se leen sus valores, así que valen también los que pongas tú.
+   1. Da al menos tres vueltas limpias con uno, cambia y da otras tres. Cuando la diferencia está clara te dice si mejora, cuánto por
+      vuelta y dónde: curvas lentas, medias, rápidas o rectas. Si no está claro, espera hasta siete vueltas antes de decir que da igual.
+   2. Si mejora, lo guarda y propone el siguiente paso. Si empeora, lo corrige: vuelve al bueno y prueba otra cosa, sin tocar lo que ya
+      se vio que iba a peor. Tras dos intentos sin ganar nada, para y te deja el mejor.
+   3. El ganador se queda guardado para ese coche en ese circuito, con todos sus valores.
+   Al llegar a un circuito te dice cuál fue mejor. También puedes preguntar "¿qué reglaje fue mejor aquí?" o pedir "ponme el mejor
+   reglaje". En la pantalla están todos, con su ritmo y sus valores, y el botón Ponérmelo.
+   El ritmo es la media de tus vueltas limpias, descontando la gasolina. El calor del asfalto no se descuenta: si cambia mucho, avisa.
+   En carrera compara, pero se calla y no toca nada. En los demás juegos no puede leer el reglaje: apunta tú cada cambio en "Apuntar
+   cambio" y te dirá cuál fue mejor, pero no puede ponerlo él.
+
 EL MAPA Y EL COCHE POR DENTRO (pestaña Carrera)
    MAPA: todos los coches en su sitio. Pulsa uno para ver su distancia, sus tiempos y sus paradas. El círculo de puntos es donde
    volverías a la pista si pararas ahora, con gomas o sin ellas: verde si está libre, naranja si hay alguien cerca, rojo si hay tráfico.
@@ -396,7 +409,7 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    Dash Studio. Ahí, los widgets de rivales y el mapa salen vacíos: esos SimHub los saca del juego.
    TUS PROPIAS PÁGINAS
    Pulsa "Página nueva" y elige con qué empiezas, o "Cambiar esta a mi gusto" en una de las de siempre: se hace una copia.
-   Hay 109 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
+   Hay 110 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
    Arrástralo para moverlo, tira de su esquina para cambiar el tamaño y quítalo con la equis. También con el teclado: flechas,
    mayúsculas con flechas y Supr. Caben ocho páginas tuyas con 24 widgets cada una. En "Páginas y su orden" eliges cuáles salen.
    Lo que cambias se guarda como borrador; en SimHub no se ve hasta que pulsas "Guardar los cambios".
