@@ -5,7 +5,7 @@ cmd /k ""%~f0""
 exit /b
 
 :inicio
-title Spotter con IA v30122026.47beta
+title Spotter con IA v30122026.48beta
 cd /d "%~dp0"
 set "DEST=%LOCALAPPDATA%\SpotterIA"
 set "SPOTTER_DATOS=%DEST%"
@@ -22,7 +22,7 @@ set "PATH=%DEST%\codex;%SystemRoot%\System32;%PATH%"
 echo.
 echo      ____
 echo   __/____\____
-echo  ^|_o_______o__^|=     SPOTTER CON IA  v30122026.47beta
+echo  ^|_o_______o__^|=     SPOTTER CON IA  v30122026.48beta
 echo.
 echo La primera vez tarda de 10 a 20 minutos. Actualizar, de 1 a 3.
 echo NO CIERRES ESTA VENTANA. Mientras el coche corra o los numeros

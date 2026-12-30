@@ -739,7 +739,10 @@ def revisar(datos):
         ajustes.guardar_json(spotter.DATOS / "tablero_borrador.json", eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"}))
         return {}
     if datos.get("que") == "calculadora":
-        cuentas = calculadora.calcular(datos)
+        try:
+            cuentas = calculadora.calcular(datos)
+        except ValueError as e:
+            return {"error": str(e)}   # le falta un dato: no es un fallo que apuntar
         spotter.CUENTAS.apuntar(datos)
         return {"cuentas": cuentas}
     if datos.get("que") == "clips":
@@ -1264,6 +1267,7 @@ def estado(pestana, bruto=False):
     if pestana == "telemetria" and bruto and spotter.LECTOR.datos:   # la lista entera, solo si la ha desplegado
         pares = {}
         plano(spotter.LECTOR.datos, "", pares)
+        pares.update(spotter.LECTOR.mas.todo() if not spotter.LECTOR.banco else {})
         r["telemetria"] = pares
     return r
 

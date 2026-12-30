@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.47beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.48beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -471,6 +471,19 @@ LLUVIA (sola, no hay que activar nada)
       Le Mans Ultimate, rFactor 2, Assetto Corsa Competizione e iRacing dan la lluvia y lo mojada que está la pista
       Assetto Corsa los da con Custom Shaders Patch y nuestra app; Automobilista 2, solo la lluvia
       En los demás juegos el dato no existe: dile "está lloviendo" y lo tiene en cuenta hasta que le digas que ya no
+
+LE MANS ULTIMATE AL COMPLETO (pestaña Telemetría)
+   Lee la memoria del propio juego, además de lo que da SimHub. No hay que activar nada. Sale una caja con:
+      Ajustes del volante   Control de tracción, deslizamiento y corte, ABS, mapa motor, migración de frenada y barras
+      Energía               Energía virtual y lo que gastas por vuelta. En los híbridos, batería y motor eléctrico
+      Límites de pista      Los puntos que llevas y con cuántos te sancionan. El ingeniero te avisa desde la mitad
+      Gomas por dentro      Compuesto, temperatura ideal, carcasa, capa interior, carga y altura de cada rueda
+      Lluvia                La previsión de la sesión. En carrera, si dan lluvia, te lo dice al empezar
+      Desgaste y parada     Discos de freno, aerodinámica perdida, suspensión y lo que tardará la parada
+   El color de las gomas sale de la temperatura ideal de ese compuesto, no de una general.
+   En "Todos los datos, uno a uno" están los de su memoria, con el nombre que les da el juego: busca "LMU".
+   El ingeniero también los sabe: pregúntale por la batería, por los límites de pista o si va a llover.
+   Para el dashboard hay widgets nuevos en el grupo "Le Mans Ultimate".
 
 CAJA NEGRA (pestaña Telemetría)
    Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.

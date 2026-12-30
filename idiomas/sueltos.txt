@@ -2065,3 +2065,62 @@ Sal con el {0#} por ciento de energía y {1#} litros.|Start with {0#} percent of
 Sal con {0#} litros.|Start with {0#} litres.|Sai com {0#} litros.|Pars avec {0#} litres.|Parti con {0#} litri.|Starte mit {0#} Litern.
 Una parada, entre la vuelta {0#} y la {1#}.|One stop, between lap {0#} and lap {1#}.|Uma paragem, entre a volta {0#} e a {1#}.|Un arrêt, entre le tour {0#} et le {1#}.|Una sosta, tra il giro {0#} e il {1#}.|Ein Stopp, zwischen Runde {0#} und {1#}.
 {0#} paradas: la primera, entre la vuelta {1#} y la {2#}.|{0#} stops: the first, between lap {1#} and lap {2#}.|{0#} paragens: a primeira, entre a volta {1#} e a {2#}.|{0#} arrêts : le premier, entre le tour {1#} et le {2#}.|{0#} soste: la prima, tra il giro {1#} e il {2#}.|{0#} Stopps: der erste zwischen Runde {1#} und {2#}.
+Ajustes del volante|Wheel settings|Ajustes do volante|Réglages au volant|Regolazioni sul volante|Einstellungen am Lenkrad
+Energía y límites de pista|Energy and track limits|Energia e limites de pista|Énergie et limites de piste|Energia e limiti di pista|Energie und Streckenbegrenzung
+Gomas por dentro|Inside the tyres|Pneus por dentro|Les pneus de l'intérieur|Gomme all'interno|Reifen von innen
+Probabilidad de lluvia en esta sesión|Chance of rain this session|Probabilidade de chuva nesta sessão|Risque de pluie pendant cette session|Probabilità di pioggia in questa sessione|Regenrisiko in dieser Session
+Desgaste y parada|Wear and pit stop|Desgaste e paragem|Usure et arrêt|Usura e sosta|Verschleiß und Boxenstopp
+Control de tracción|Traction control|Controlo de tração|Antipatinage|Controllo di trazione|Traktionskontrolle
+TC, deslizamiento|TC slip|TC, deslizamento|TC, glissement|TC, slittamento|TC Schlupf
+TC, corte|TC cut|TC, corte|TC, coupure|TC, taglio|TC Eingriff
+Migración de frenada|Brake migration|Migração de travagem|Migration de freinage|Migrazione di frenata|Bremsmigration
+Barra delantera|Front anti-roll bar|Barra dianteira|Barre avant|Barra anteriore|Stabilisator vorn
+Barra trasera|Rear anti-roll bar|Barra traseira|Barre arrière|Barra posteriore|Stabilisator hinten
+Energía virtual|Virtual energy|Energia virtual|Énergie virtuelle|Energia virtuale|Virtuelle Energie
+Energía por vuelta|Energy per lap|Energia por volta|Énergie par tour|Energia al giro|Energie pro Runde
+Motor eléctrico|Electric motor|Motor elétrico|Moteur électrique|Motore elettrico|Elektromotor
+en espera|idle|em espera|en attente|in attesa|bereit
+empuja|deploying|empurra|pousse|spinge|schiebt
+recupera|recovering|recupera|récupère|recupera|rekuperiert
+Recupera|Recovering|Recupera|Récupère|Recupera|Rekuperiert
+Recupera, kW|Regen, kW|Recupera, kW|Récup., kW|Recupera, kW|Rekup., kW
+Límites de pista|Track limits|Limites de pista|Limites de piste|Limiti di pista|Streckenlimits
+Avisos de límites|Limit warnings|Avisos de limites|Alertes de limites|Avvisi sui limiti|Limit-Verstöße
+Agarre de la pista|Track grip|Aderência da pista|Adhérence de la piste|Aderenza della pista|Streckengrip
+verde|green|verde|verte|verde|grün
+bajo|low|baixa|faible|bassa|niedrig
+alto|high|alta|élevée|alta|hoch
+saturado|saturated|saturada|saturée|satura|gesättigt
+blando|soft|macio|tendre|morbida|weich
+duro|hard|duro|dur|dura|hart
+lluvia|wet|chuva|pluie|pioggia|Regen
+Del. izq.|FL|Diant. esq.|Av. g.|Ant. sx|VL
+Del. der.|FR|Diant. dir.|Av. d.|Ant. dx|VR
+Tras. izq.|RL|Tras. esq.|Arr. g.|Post. sx|HL
+Tras. der.|RR|Tras. dir.|Arr. d.|Post. dx|HR
+Compuesto|Compound|Composto|Gomme|Mescola|Mischung
+Ideal|Ideal|Ideal|Idéale|Ideale|Ideal
+Carcasa|Carcass|Carcaça|Carcasse|Carcassa|Karkasse
+Capa interior|Inner layer|Camada interior|Couche interne|Strato interno|Innenschicht
+Carga|Load|Carga|Charge|Carico|Last
+Altura|Ride height|Altura|Hauteur|Altezza|Bodenfreiheit
+Inicio|Start|Início|Début|Inizio|Start
+Primer cuarto|First quarter|Primeiro quarto|Premier quart|Primo quarto|Erstes Viertel
+Mitad|Halfway|Metade|Moitié|Metà|Hälfte
+Último tercio|Last third|Último terço|Dernier tiers|Ultimo terzo|Letztes Drittel
+Final|End|Final|Fin|Fine|Ende
+Aerodinámica perdida|Aero lost|Aerodinâmica perdida|Aéro perdue|Aerodinamica persa|Aero verloren
+Disco de freno|Brake disc|Disco de travão|Disque de frein|Disco freno|Bremsscheibe
+Suspensión dañada|Suspension damage|Suspensão danificada|Suspension abîmée|Sospensione danneggiata|Fahrwerksschaden
+Parada prevista por el juego|Stop estimated by the game|Paragem prevista pelo jogo|Arrêt estimé par le jeu|Sosta stimata dal gioco|Vom Spiel geschätzter Stopp
+De ellos, reparando|Of which repairs|Dos quais, a reparar|Dont réparations|Di cui riparazioni|Davon Reparatur
+Ojo con los límites de pista: llevas {0} de {1}.|Watch the track limits: you're at {0} of {1}.|Atenção aos limites de pista: tens {0} de {1}.|Attention aux limites de piste : tu en es à {0} sur {1}.|Occhio ai limiti di pista: sei a {0} su {1}.|Achte auf die Streckenlimits: Du bist bei {0} von {1}.
+Te lo han apuntado: {0} de {1} en límites de pista.|That one counted: {0} of {1} on track limits.|Apontaram-ta: {0} de {1} em limites de pista.|Celle-là est comptée : {0} sur {1} en limites de piste.|Te l'hanno segnato: {0} su {1} nei limiti di pista.|Das wurde gezählt: {0} von {1} bei den Streckenlimits.
+Límites de pista: {0} de {1}. Una más y nos sancionan.|Track limits: {0} of {1}. One more and we get a penalty.|Limites de pista: {0} de {1}. Mais uma e somos penalizados.|Limites de piste : {0} sur {1}. Encore une et c'est la pénalité.|Limiti di pista: {0} su {1}. Un'altra e ci penalizzano.|Streckenlimits: {0} von {1}. Noch einer und wir kriegen eine Strafe.
+Ni una salida más. Estás a {0} de {1} en límites de pista.|No more going wide. You're at {0} of {1} on track limits.|Nem mais uma saída. Estás a {0} de {1} em limites de pista.|Plus une seule sortie. Tu es à {0} sur {1} en limites de piste.|Nemmeno un'uscita in più. Sei a {0} su {1} nei limiti di pista.|Kein Ausritt mehr. Du bist bei {0} von {1} bei den Streckenlimits.
+Dan lluvia {0}, un {1#} por ciento. Tenlo en cuenta para las gomas.|Rain is forecast {0}, {1#} percent. Keep it in mind for the tyres.|Dão chuva {0}, {1#} por cento. Tem isso em conta para os pneus.|On annonce de la pluie {0}, {1#} pour cent. Penses-y pour les pneus.|Danno pioggia {0}, {1#} per cento. Tienine conto per le gomme.|Regen ist gemeldet {0}, {1#} Prozent. Denk bei den Reifen daran.
+al empezar|at the start|no início|au début|all'inizio|zu Beginn
+al primer cuarto|a quarter of the way in|ao primeiro quarto|au premier quart|al primo quarto|nach einem Viertel
+hacia la mitad|around halfway|a meio|vers la moitié|verso metà|etwa zur Hälfte
+en el último tercio|in the last third|no último terço|dans le dernier tiers|nell'ultimo terzo|im letzten Drittel
+al final|at the end|no final|à la fin|alla fine|am Ende

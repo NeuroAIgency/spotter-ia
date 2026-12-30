@@ -604,7 +604,7 @@ class Avisos:
         CUENTAS.aprender(lector, CARRERA, ahora, lambda: PARADA.perdida(lector, {"litros": 40})[0])
         if ((lector.datos or {}).get("GameName") or "").lower() == "assettocorsa":
             lector.clima.de_la_app(REGLAJE.app())
-        sucesos = sucesos + lector.clima.seguir(lector, ahora)
+        sucesos = sucesos + lector.clima.seguir(lector, ahora) + (lector.mas.sucesos(lector.datos, ahora, (lector.clima.lluvia or 0) >= 0.03) if not lector.banco else [])
         CONDUCCION.poner_mojada(lector.clima.mojada)
         sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
         if PERCANCE.activo and not antes:

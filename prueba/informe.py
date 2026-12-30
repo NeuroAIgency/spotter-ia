@@ -14,8 +14,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-VERSION = "47"                 # el número con el que se comparan y se publican: los programas ya instalados solo entienden este
-NOMBRE = "v30122026.47beta"    # lo que se enseña: fecha, número y si es beta o final
+VERSION = "48"                 # el número con el que se comparan y se publican: los programas ya instalados solo entienden este
+NOMBRE = "v30122026.48beta"    # lo que se enseña: fecha, número y si es beta o final
 BUZON = "https://spotter-ia-buzon.ivanpn98.workers.dev/v1/aviso"
 CABE = 1_250_000  # lo que admite el buzón por aviso
 MAXIMO = 1_000_000

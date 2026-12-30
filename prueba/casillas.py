@@ -11,7 +11,7 @@ COLUMNAS, FILAS, HUECO, IZQ, TECHO = 12, 6, 8, 12, 24
 CASILLA_X, CASILLA_Y = (ANCHO - 2 * IZQ + HUECO) / COLUMNAS, (380 + HUECO) / FILAS
 MAX_PAGINAS, MAX_WIDGETS = 8, 24
 UNA_PAGINA = re.compile(r"m[0-9a-z]{1,8}")
-GRUPOS = {"carrera": "Carrera", "tiempos": "Tiempos", "coche": "Coche", "ruedas": "Ruedas", "rivales": "Rivales", "ingeniero": "Ingeniero", "botones": "Botones", "adorno": "Adorno"}
+GRUPOS = {"carrera": "Carrera", "tiempos": "Tiempos", "coche": "Coche", "ruedas": "Ruedas", "rivales": "Rivales", "ingeniero": "Ingeniero", "botones": "Botones", "lmu": "Le Mans Ultimate", "adorno": "Adorno"}
 WIDGETS = {}
 
 
@@ -154,6 +154,18 @@ def _(h, x, y, w, alto):
         h.rect(x0, y + 8, an, todo, CARRIL, 4)
         js = f"Math.max(0,Math.min(100,$prop('DataCorePlugin.GameData.NewData.{de}')||0))/100*{todo:.1f}"
         _mueve(h.rect(x0, y + 8 + todo * (1 - ejemplo / 100), an, todo * ejemplo / 100, color, 4), Top=f"{y + 8 + todo:.1f}-{js}", Height=js)
+
+
+# --- lo que solo da Le Mans Ultimate ---------------------------------------------------------------
+L = "[DataCorePlugin.GameRawData.PlayerNativeTelemetry.%s]"
+_energia = f"isnull({L % 'mVirtualEnergy'},0)*if(isnull({L % 'mVirtualEnergy'},0)<=1.5,100,1)"
+dato("lmu_energia", "lmu", "Energía virtual", "62 %", f"if({_energia}>0,format({_energia},'0')+' %','-')", 3, 2, "acento")
+barra("lmu_energia_barra", "lmu", "Energía virtual", 62, _energia, "acento")
+for ident, nombre, ejemplo, de in (("lmu_tc_desliza", "TC, deslizamiento", "4", "mTCSlip"), ("lmu_tc_corte", "TC, corte", "5", "mTCCut"), ("lmu_migracion", "Migración de frenada", "2", "mMigration"), ("lmu_barra_del", "Barra delantera", "3", "mFrontAntiSway"), ("lmu_barra_tras", "Barra trasera", "2", "mRearAntiSway")):
+    dato(ident, "lmu", nombre, ejemplo, f"if(isnull({L % (de + 'Max')},0)>0,format({L % de},'0'),'-')")
+dato("lmu_limites", "lmu", "Avisos de límites", "2", f"format(isnull({L % 'mTrackLimitsSteps'},0),'0')", 2, 1, None, f"if(isnull({L % 'mTrackLimitsSteps'},0)>0,'#FF{ROJO}','#FF{CLARO}')")
+dato("lmu_recupera", "lmu", "Recupera, kW", "120", n(L % "mRegen"))
+dato("lmu_motor", "lmu", "Motor eléctrico", "78°", n(L % "mElectricBoostMotorTemperature", "0", "°"))
 
 
 # --- ruedas --------------------------------------------------------------------------------------

@@ -126,9 +126,10 @@ class Lector:
                         valor = self._en_bruto(conexion, donde)
                         if valor is not None:   # ese juego, o esa versión, no lo da
                             self.sanciones[nombre] = valor
-                toca = self.mas.siguiente(self.datos.get("GameName")) if self.jugando() else None
-                if toca:
-                    self.mas.recibir(toca[0], self._en_bruto(conexion, toca[1]))
+                if self.jugando():
+                    toca = None if self.mas.leer(self.datos.get("GameName")) else self.mas.siguiente(self.datos.get("GameName"))
+                    if toca:
+                        self.mas.recibir(toca[0], self._en_bruto(conexion, toca[1]))
                     self.mas.seguir(self.datos)
                 toca = self.clima.siguiente(self.datos.get("GameName")) if self.jugando() else None
                 if toca:
@@ -310,6 +311,7 @@ class Lector:
             "tiempo_que_hace": self.clima.para_la_ia(n),
             "combustible": self._combustible(n, distancia),
             "energia_virtual": self.mas.resumen() if lmu.es(g.get("GameName")) else None,
+            "solo_en_le_mans_ultimate": self.mas.para_la_ia(n.get("SessionTypeName")) if lmu.es(g.get("GameName")) else None,
             "neumaticos": self._neumaticos(g, n),
             "danos": self._danos(g, n),
         }

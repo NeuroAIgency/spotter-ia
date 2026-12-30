@@ -62,6 +62,12 @@ SUCESOS = {
         "Oye, respira. Suelta los hombros y haz una vuelta tranquila, sin mirar el tiempo.", "Te noto mucha tensión. Frena un poco antes, manos suaves, y el tiempo vendrá solo.", "Calma. Una curva detrás de otra. Olvida lo que ha pasado.")),
     "calmado": (1, "Se había puesto nervioso y ya vuelve a conducir limpio", (), (
         "Eso es. Ya estás otra vez en tu sitio.", "Mucho mejor. Así, suave.")),
+    "limites_de_pista": (3, "Se ha salido de los límites de pista y va sumando puntos: al llegar al máximo, sanción", ("puntos", "maximo"), (
+        "Ojo con los límites de pista: llevas {puntos} de {maximo}.", "Te lo han apuntado: {puntos} de {maximo} en límites de pista.")),
+    "limites_a_punto": (3, "Una salida más de los límites de pista y le sancionan", ("puntos", "maximo"), (
+        "Límites de pista: {puntos} de {maximo}. Una más y nos sancionan.", "Ni una salida más. Estás a {puntos} de {maximo} en límites de pista.")),
+    "dan_lluvia": (3, "La previsión da lluvia para esta carrera", ("cuando", "porcentaje"), (
+        "Dan lluvia {cuando}, un {porcentaje} por ciento. Tenlo en cuenta para las gomas.",)),
     "tiempo_de_agua": (3, "Empieza la sesión en mojado o lloviendo. Díselo y que salga con cuidado", ("pista",), (
         "Ojo, que hoy toca agua: la pista está {pista}. Frena antes y suave, y nada de pianos.", "Pista {pista}. Las primeras curvas, a tantear.")),
     "empieza_a_llover": (3, "Acaba de empezar a llover", (), (
