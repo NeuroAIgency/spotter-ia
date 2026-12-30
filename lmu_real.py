@@ -10,6 +10,9 @@ L.arrancar(cb); time.sleep(75)
 try:   # un clip desde el programa abierto, como con el boton Probar
     import urllib.request, json; puerto, token = (D / "motor.txt").read_text().split(); urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{puerto}/api/revision", json.dumps({"que": "clips", "probar": True}).encode(), {"X-Token": token, "Content-Type": "application/json"}), timeout=10).read()
 except Exception as e: print("Spotter lmu clip FALLA", repr(e))
+try:
+    r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{puerto}/api/revision", json.dumps({"que": "calculadora", "limite": "energia", "largo": "60", "unidad": "minutos", "vuelta": "1:52,0", "litros": "2,8", "energia": "4,2", "margen": "1", "formacion": True}).encode(), {"X-Token": token, "Content-Type": "application/json"}), timeout=10).read(); c = json.loads(r)["cuentas"]; print("Spotter lmu calculadora", c["vueltas"], "vueltas", c["litros"], "litros", c["paradas"], "parada", c["relacion"], "| energia que lee", L.mas.queda, L.mas.gastos)
+except Exception as e: print("Spotter lmu calculadora FALLA", repr(e))
 time.sleep(20)
 for v in visto: print("Spotter lmu", v[1:])
 print("Spotter lmu tiempo", agua, L.clima.valores, L.clima._estado, L._sitio); print("Spotter lmu averias", dicho); print("Spotter lmu resumen", L.resumen() if L.jugando() else L.estado); print("Spotter lmu plan", C.plan); sys.stdout.flush(); os._exit(0)
