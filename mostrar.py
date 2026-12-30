@@ -39,7 +39,8 @@ f.update(Title="Prueba Paginas", ScreenCount=3.0, InGameScreensIndexs=[0, 1, 2],
 e = c / "DashTemplates" / "Prueba Paginas"; e.mkdir(exist_ok=True); t._imagenes(e, d, {x.name: x.read_bytes() for x in Path("media").glob("sim_*.png")}); (e / (t.NOMBRE + ".djson.ressources")).replace(e / "Prueba Paginas.djson.ressources"); s._escribir(e / "Prueba Paginas.djson", d); s._escribir(e / "Prueba Paginas.djson.metadata", f)
 PP = t.ajustes_por_pagina({"carrera": {"fondo": "aurora"}, "coche": {"fondo": "t_carbono", "tema": "vino", "color": "#ff2d8a"}}, t.PAGINAS)
 for n in ("pag_carrera.jpg", "pag_coche.jpg"): t.guardar_pieza(D, n, (Path("media") / n).read_bytes())
-t.poner_prueba(D, paginas=["carrera", "coche"], propias=[], paradas_solas=False, por_pagina=PP)
+V = k.limpiar([{"id": f"m{i}", "nombre": k.PLANTILLAS[x][0], "piezas": k.PLANTILLAS[x][1]} for i, x in enumerate(k.VOLANTE)])
+t.poner_prueba(D, paginas=["m0", "carrera"], propias=V, paradas_solas=False, por_pagina={"carrera": PP["carrera"], **t.ajustes_por_pagina({"m0": k.ASPECTOS["volante"]["pagina"]}, {"m0"})})
 # El modo de prueba, encendido solo al arrancar el motor.
 x = v.read_text(encoding="utf-8"); a = "    try:\n        spotter.escuchar(oido, boca)"; assert x.count(a) == 1; v.write_text(x.replace(a, "    en_marcha(lambda: (time.sleep(25), spotter.empezar_prueba('carrera')))\n" + a), encoding="utf-8")
 guarda("Prueba Rally", "rally", [], paradas_solas=False); guarda("Prueba Paradas", "carrera", [], por_pagina={"carrera": PP["carrera"]}); guarda("Prueba Carrera", "carrera", [], paradas_solas=False, tema="azul"); guarda("Prueba Resistencia", "m1", [{"id": "m1", "nombre": "x", "piezas": k.PLANTILLAS["resistencia"][1]}], paradas_solas=False)
