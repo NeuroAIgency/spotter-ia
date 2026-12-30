@@ -10,6 +10,8 @@ with sync_playwright() as p:
         q = b.new_page(viewport={"width": 800, "height": 480}); q.goto("http://127.0.0.1:8888/Dash#" + urllib.parse.quote(n)); time.sleep(7); q.screenshot(path=rf"C:\fotos\p{i:02d}.png")
         if n == "Prueba Paradas": q.mouse.click(300, 160); time.sleep(1); q.screenshot(path=r"C:\fotos\toque.png")
         q.close()
+    for n in ("V0", "V1", "V2", "A0", "A1", "A2", "A3"):
+        q = b.new_page(viewport={"width": 800, "height": 480}); q.goto("http://127.0.0.1:8888/Dash#" + urllib.parse.quote("Prueba " + n)); time.sleep(7); q.screenshot(path=rf"C:\fotos\vol_{n}.png"); q.close()
     q = b.new_page(viewport={"width": 800, "height": 480}); q.goto("http://127.0.0.1:8888/Dash#" + urllib.parse.quote("Spotter IA - Prueba")); time.sleep(9)
     for i in range(4): q.screenshot(path=rf"C:\\fotos\\banco_{i}.png"); time.sleep(2.5)
     q.close()
