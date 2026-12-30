@@ -7,6 +7,7 @@ import threading
 import time
 import traceback
 
+import clima
 import lmu
 import tramo
 
@@ -66,6 +67,7 @@ class Lector:
         self.consumo = None
         self.giro = None
         self.sanciones, self._sanciones_en = {}, 0.0
+        self.clima = clima.Clima()   # si llueve y cómo está la pista
         self.mas = lmu.Mas()   # lo que solo da Le Mans Ultimate
         self._sitio = {}       # de los datos que cambian de sitio según la versión de SimHub, dónde estaba
         self.posicion = 0.0  # tal como la da el juego, sin alinear con el contador
@@ -128,6 +130,9 @@ class Lector:
                 if toca:
                     self.mas.recibir(toca[0], self._en_bruto(conexion, toca[1]))
                     self.mas.seguir(self.datos)
+                toca = self.clima.siguiente(self.datos.get("GameName")) if self.jugando() else None
+                if toca:
+                    self.clima.recibir(self.datos.get("GameName"), toca[0], self._en_bruto(conexion, toca[1]))
                 if self.jugando() and time.monotonic() - self._otros_en >= 0.5:
                     self.actualizar_rivales()
                 al_recibir(self)
@@ -302,6 +307,7 @@ class Lector:
             "bandera": n.get("Flag_Name"),
             "temperatura_aire": round(n.get("AirTemperature") or 0) or None,
             "temperatura_pista": round(n.get("RoadTemperature") or 0) or None,
+            "tiempo_que_hace": self.clima.para_la_ia(n),
             "combustible": self._combustible(n, distancia),
             "energia_virtual": self.mas.resumen() if lmu.es(g.get("GameName")) else None,
             "neumaticos": self._neumaticos(g, n),
@@ -322,7 +328,7 @@ class Lector:
             "frente_a_su_mejor_tiempo": tramo.en_palabras(t.diferencia) if t.diferencia is not None else None,
             "veces_recolocado_en_la_pista": t.recolocado or None,
             "sin_datos": "este juego no da el tiempo ni la distancia del tramo" if t.sin_datos else None,
-            "combustible_que_queda": round(n.get("Fuel") or 0, 1) or None, "temperatura_aire": round(n.get("AirTemperature") or 0) or None,
+            "combustible_que_queda": round(n.get("Fuel") or 0, 1) or None, "temperatura_aire": round(n.get("AirTemperature") or 0) or None, "tiempo_que_hace": self.clima.para_la_ia(n),
             "neumaticos": neumaticos if any(isinstance(r, dict) for r in neumaticos.values()) else None, "danos": self._danos(g, n)})
 
     def _combustible(self, n, distancia):

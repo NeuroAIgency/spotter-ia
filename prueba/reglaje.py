@@ -175,7 +175,7 @@ class Reglaje:
             (self.carpeta / "orden.json").unlink(missing_ok=True)
 
     # --- propuestas -------------------------------------------------------------
-    def para_la_ia(self, crear=False, carrera=False, rally=False):
+    def para_la_ia(self, crear=False, carrera=False, rally=False, mojado=False):
         texto = f"""
 REGLAJE. Los cambios del coche no los decides tú: los calcula el programa con la telemetría y con lo que diga el piloto, y los cuenta él
 después de tu frase. Tú solo traduces lo que nota. Si se queja de cómo va el coche, o pide un reglaje o que le cambies algo, di en una o
@@ -196,6 +196,8 @@ Si lo que cuenta es un fallo suyo de conducción, o no pide tocar el coche, no p
             texto += f"Lo último que se le puso al coche, y ya lleva: {self.ultimo['detalle']}.\n"
         if rally:
             texto += 'Es rally: los baches, los saltos y las roderas también van como {"que": "pianos"}. Pregúntale por la superficie si no la sabes.\n'
+        if mojado:
+            texto += 'La pista está mojada. Si pide un reglaje, o que lo prepare para la lluvia, añade {"que": "falta_apoyo"} y dile que en mojado también ayudan las gomas de lluvia y frenar antes.\n'
         if carrera:
             texto += "Está en carrera: el reglaje no se puede cambiar hasta que acabe. Avísale de que será para después.\n"
         return texto

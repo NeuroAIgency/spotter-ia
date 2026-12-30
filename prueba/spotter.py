@@ -130,6 +130,17 @@ def pedir_video():
     return CLIPS.reciente(time.monotonic()) or CLIPS.guardar(time.monotonic())
 
 
+def guardar_clip(paciencia=8):
+    """Lo que hay que contestarle. Si tarda (el grabador de otro programa), se le dice en cuanto se sepa."""
+    dicho, tarde = queue.Queue(), threading.Event()
+    CLIPS.pedir(time.monotonic(), lambda texto: decir_y_apuntar(texto) if tarde.is_set() else dicho.put(texto))
+    try:
+        return dicho.get(timeout=paciencia)
+    except queue.Empty:
+        tarde.set()
+        return "Le he dado a guardar. Miro si aparece el vídeo."
+
+
 RADIO = sonido_de_radio.Radio(DATOS / "radio.json")
 voces.emisora = RADIO.filtrar
 COMISARIO, RECUERDOS = detalles.Comisario(), detalles.Recuerdos(PILOTO._sql)
@@ -588,6 +599,10 @@ class Avisos:
             if not lector.banco:
                 CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
         CLIPS.seguir(ahora)
+        if ((lector.datos or {}).get("GameName") or "").lower() == "assettocorsa":
+            lector.clima.de_la_app(REGLAJE.app())
+        sucesos = sucesos + lector.clima.seguir(lector, ahora)
+        CONDUCCION.poner_mojada(lector.clima.mojada)
         sucesos, aviso = PERCANCE.seguir(lector, sucesos, ahora, CONDUCCION.velocidad_normal(), simhub.segundos(datos.get("BestLapTime")) or simhub.segundos(datos.get("LastLapTime")))
         if PERCANCE.activo and not antes:
             CAJA.suceso(next((s["tipo"] for s in sucesos if s["tipo"] in caja.MOTIVOS), ""), ahora, PERCANCE.impacto)
@@ -1388,6 +1403,7 @@ def nuevo_turno():
 
 def atender(boca, pregunta):
     """Las órdenes de boxes se cumplen al momento; lo demás lo piensa la IA."""
+    LECTOR.clima.escuchar(pregunta)   # si cuenta que llueve y el juego no lo da, se queda con ello
     if COPILOTO.dictando and LECTOR.rally:
         MENSAJE["pregunta"] = ""
         return dictar(pregunta)
@@ -1454,7 +1470,7 @@ def pensar(pregunta, crear, vigente, el_copiloto=False):
         for recuerdo in recuerdos[:3]:
             PILOTO.recordar(recuerdo)
         return texto
-    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA + (caracter.DISCUTIR if CARACTER.a["discutir"] else "")) + inmersion.PARA_LA_IA + CHAT.para_la_ia(LECTOR)
+    pedido = f"Pregunta del piloto: {pregunta}\n" + REGLAJE.para_la_ia(crear, en_carrera(LECTOR), LECTOR.rally, LECTOR.clima.mojada) + MEMORIA + ("" if LECTOR.rally else EDITAR_PARADA + (caracter.DISCUTIR if CARACTER.a["discutir"] else "")) + inmersion.PARA_LA_IA + CHAT.para_la_ia(LECTOR)
     contestado, mensaje = chat.separar(preguntar_a_codex(pedido, vigente=vigente, quien="ingeniero"))
     if mensaje:
         if not vigente():
@@ -1493,7 +1509,7 @@ def responder(boca, pregunta, crear=False):
             elif caja.lo_pide(pregunta):
                 texto = "Guardada. La tienes en la pestaña Telemetría." if CAJA.guardar() else "Todavía no tengo nada que guardar: sal a pista."
             elif momentos.lo_pide(pregunta):
-                texto = "Hecho, le he dado a guardar." if CLIPS.guardar(time.monotonic()) else "Los clips están sin activar. Se eligen en la pestaña Ingeniero, y si no tienes grabador, sirve el de Windows."
+                texto = guardar_clip()
             else:
                 texto = pensar(pregunta, crear or reglaje.pide_completo(pregunta), vigente, el_copiloto)
         except nube.Fallo as e:
@@ -1570,7 +1586,7 @@ def pulsar(accion):
         COMENTARISTA.vaciar()
         CALLAR.set()
     elif accion == "clip":
-        CLIPS.guardar(time.monotonic())
+        en_segundo_plano(lambda: decir_y_apuntar(guardar_clip()))
     elif accion == "caja":
         CAJA.guardar()
     elif accion == "paradas":

@@ -1,24 +1,29 @@
-"""Guardar en vídeo los mejores momentos: pulsa por el piloto la tecla de «guardar lo último» de su grabador.
+"""Guardar en vídeo los mejores momentos.
 
-El programa no graba nada. Lo hace NVIDIA, AMD o Windows, que ya llevan los últimos segundos en memoria si la repetición está activada."""
+Lo graba el programa (grabadora.py) o, si el piloto lo prefiere, su grabador de siempre: entonces solo le pulsa la tecla de «guardar lo último»."""
 import ctypes
 import os
 import re
 import sys
 import threading
 import time
+import unicodedata
 from pathlib import Path
 
 import ajustes
+import grabadora
 
-PROGRAMAS = {"no": "", "nvidia": "alt+f10", "amd": "ctrl+shift+s", "windows": "win+alt+g", "otro": ""}
+PROGRAMAS = {"no": "", "propio": "", "nvidia": "alt+f10", "amd": "ctrl+shift+s", "windows": "win+alt+g", "otro": ""}
 CUANDO = {"doble": "Dos adelantamientos seguidos", "adelantamiento": "Cualquier adelantamiento", "record": "Récord personal", "podio": "Acabar en el podio", "golpe": "Un golpe fuerte"}
 DE_SERIE = {"programa": "no", "tecla": "", "cuando": ["doble", "record", "podio"]}
 SEGUIDOS = 30     # segundos entre dos adelantamientos para que sean uno doble
 COLETA = 8        # lo que se espera antes de guardar, para que salga también lo que pasa después
 DESCANSO = 45     # entre un clip y otro
 SUELTAS = {"ctrl": 0x11, "control": 0x11, "alt": 0x12, "shift": 0x10, "mayus": 0x10, "mayús": 0x10, "win": 0x5B, "windows": 0x5B}
-LO_PIDE = re.compile(r"\b(guarda|graba|save|salva|enregistre|sauvegarde|speicher|grav)\w*\b.{0,30}\b(clip|jugada|repetici[oó]n|[uú]ltimo minuto|v[ií]deo|video|replay|last minute|lance|action|azione|szene)\b", re.I)
+# Sin tildes: así vale lo mismo «guárdame» que «guarda».
+LO_PIDE = re.compile(r"\b(guarda|graba|save|record|salva|registra|enregistre|sauvegarde|speicher|nimm|grav)\w*\b.{0,30}\b(clip|jugada|repeticion|repeticao|ultimo minuto|minuto final|video|replay|last minute|lance|action|azione|szene|derniere minute|letzte minute)\b", re.I)
+ENCENDIDO = "No estaba grabando. Lo enciendo ahora: a partir de aquí tengo siempre el último minuto, y te lo guardo cuando me lo pidas."
+PROPONE = "No ha aparecido ningún vídeo: tu grabador no tiene la repetición activada. En Clips, elige Spotter IA y lo grabo yo."
 
 
 def instalado():
@@ -104,15 +109,29 @@ class Momentos:
         self.ajuste = {**DE_SERIE, **{k: v for k, v in g.items() if k in DE_SERIE}}
         self._adelantos, self._pendiente, self._ultimo, self.guardados, self.error = [], None, -1e9, 0, ""
         self.instalado = instalado()
+        self.propia = grabadora.Grabadora(self._videos)
 
     @property
     def activo(self):
-        return bool(self.tecla)
+        return self.con_la_propia or bool(self.tecla)
+
+    @property
+    def con_la_propia(self):
+        return self.ajuste["programa"] == "propio"
+
+    def vigilar(self, corriendo):
+        """En su hilo: la nuestra graba mientras se corre, y solo si se ha elegido."""
+        while True:
+            try:
+                self.propia.seguir(self.con_la_propia, corriendo(), time.monotonic())
+            except OSError as e:
+                self.error = f"No he podido abrir el grabador: {e}"
+            time.sleep(1)
 
     @property
     def tecla(self):
         p = self.ajuste["programa"]
-        return "" if p == "no" else self.ajuste["tecla"] or PROGRAMAS.get(p, "")
+        return "" if p in ("no", "propio") else self.ajuste["tecla"] or PROGRAMAS.get(p, "")
 
     def poner(self, datos):
         nuevo = dict(self.ajuste)
@@ -149,24 +168,50 @@ class Momentos:
     def reciente(self, ahora):
         return self.activo and ahora - self._ultimo < 20
 
-    def guardar(self, ahora):
-        """No bloquea: lo llama el bucle que vigila la pista."""
+    def guardar(self, ahora, contar=None):
+        """No bloquea: lo llama el bucle que vigila la pista. Con «contar», dice cómo ha quedado."""
         if not self.activo:
             return False
         self._ultimo, self._pendiente = ahora, None
-        threading.Thread(target=self._guardar, daemon=True).start()
+        threading.Thread(target=self._con_la_propia if self.con_la_propia else self._guardar, args=(contar,), daemon=True).start()
         return True
 
-    def _guardar(self):
+    def pedir(self, ahora, contar):
+        """Lo pide el piloto, con el botón o hablando: siempre se le contesta. Si no había nada elegido, se enciende el nuestro."""
+        if not self.activo:
+            self.poner({"programa": "propio"})
+            return contar(ENCENDIDO)
+        self.guardar(ahora, contar)
+
+    def _con_la_propia(self, contar):
+        desde = time.time()
+        self.aviso = "Guardando el vídeo..."
+        try:
+            ruta, dura, suena = self.propia.guardar()
+        except (RuntimeError, OSError) as e:
+            self.aviso, self.error = "", str(e)
+            print("Clip:", e)
+            return contar and contar(str(e))
+        self.guardados, self.error, self.video = self.guardados + 1, "", str(ruta)
+        self.aviso = f"Vídeo guardado: {ruta.name}"
+        print(f"Clip guardado: {ruta} ({dura} s{'' if suena else ', sin sonido'}).")
+        self.al_guardar(desde, ruta)
+        if contar:
+            contar("Guardado, pero solo veo la pantalla en negro. Pon el juego en ventana sin bordes." if self.propia.negro
+                   else "Guardado. Lo tienes en tu carpeta Vídeos, dentro de Spotter IA.")
+
+    def _guardar(self, contar=None):
         try:
             desde = time.time()
             self._apretar(teclas(self.tecla))
             self.guardados, self.error, self.aviso = self.guardados + 1, "", "Tecla pulsada. Espero a ver si aparece el vídeo..."
             print(f"Clip: he pulsado {self.tecla} para guardar lo último.")
-            self._esperar(desde)
+            salio = self._esperar(desde)
         except (ValueError, RuntimeError, OSError) as e:
-            self.error = str(e)
+            self.error, salio = str(e), False
             print("Clip:", e)
+        if contar:
+            contar("Guardado." if salio else PROPONE)
 
     def _esperar(self, desde):
         """Mira si el grabador ha dejado de verdad un vídeo, y espera a que termine de escribirlo."""
@@ -177,14 +222,16 @@ class Momentos:
             if visto and visto == antes and visto[1] > 0:
                 self.video, self.aviso = str(visto[0]), f"Vídeo guardado: {visto[0].name}"
                 print(f"Clip guardado: {visto[0].name}")
-                return self.al_guardar(desde, visto[0])
+                self.al_guardar(desde, visto[0])
+                return True
             antes = visto
-        self.aviso = "No veo ningún vídeo nuevo en tu carpeta Vídeos. Mira que tu grabador tenga la repetición activada. Si los guarda en otra carpeta, puede estar allí."
+        self.aviso = "No veo ningún vídeo nuevo en tu carpeta Vídeos. Mira que tu grabador tenga la repetición activada. Si los guarda en otra carpeta, puede estar allí. O elige «Spotter IA» y lo grabo yo."
         print("Clip: no ha aparecido ningún vídeo nuevo.")
+        return False
 
     def estado(self):
-        return {**self.ajuste, "de_serie": PROGRAMAS.get(self.ajuste["programa"], ""), "todas": CUANDO, "guardados": self.guardados, "error": self.error, "instalado": self.instalado, "aviso": self.aviso, "video": bool(self.video)}
+        return {**self.ajuste, "de_serie": PROGRAMAS.get(self.ajuste["programa"], ""), "todas": CUANDO, "guardados": self.guardados, "error": self.error, "instalado": self.instalado, "aviso": self.aviso, "video": bool(self.video), "propia": self.propia.estado()}
 
 
 def lo_pide(texto):
-    return bool(LO_PIDE.search(texto or ""))
+    return bool(LO_PIDE.search("".join(c for c in unicodedata.normalize("NFD", texto or "") if not unicodedata.combining(c))))

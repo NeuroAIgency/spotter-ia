@@ -1543,6 +1543,7 @@ def al_dia():
     PLUGIN["viejo"] = bool(PADRE) and ACTUALIZADOR.plugin_viejo()
     PLUGIN["error"] = ajustes.leer(spotter.DATOS / "plugin_error.txt").lstrip("\ufeff") if PLUGIN["viejo"] else ""
     threading.Thread(target=ACTUALIZADOR.vigilar, args=(spotter.LECTOR.jugando,), daemon=True).start()
+    threading.Thread(target=spotter.CLIPS.vigilar, args=(lambda: spotter.LECTOR.jugando() and not spotter.LECTOR.banco,), daemon=True).start()
 
 
 def apuntar_todo():

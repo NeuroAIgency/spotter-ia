@@ -62,6 +62,20 @@ SUCESOS = {
         "Oye, respira. Suelta los hombros y haz una vuelta tranquila, sin mirar el tiempo.", "Te noto mucha tensión. Frena un poco antes, manos suaves, y el tiempo vendrá solo.", "Calma. Una curva detrás de otra. Olvida lo que ha pasado.")),
     "calmado": (1, "Se había puesto nervioso y ya vuelve a conducir limpio", (), (
         "Eso es. Ya estás otra vez en tu sitio.", "Mucho mejor. Así, suave.")),
+    "tiempo_de_agua": (3, "Empieza la sesión en mojado o lloviendo. Díselo y que salga con cuidado", ("pista",), (
+        "Ojo, que hoy toca agua: la pista está {pista}. Frena antes y suave, y nada de pianos.", "Pista {pista}. Las primeras curvas, a tantear.")),
+    "empieza_a_llover": (3, "Acaba de empezar a llover", (), (
+        "Empieza a llover. Frena un poco antes y dime cómo la notas.", "Caen gotas. Suave con el gas, que esto cambia rápido.")),
+    "arrecia": (3, "Llueve bastante más que antes", (), (
+        "Está cayendo fuerte. Cuidado con los charcos y con el aquaplaning.", "Aprieta la lluvia. Fuera de los pianos, y frenadas con margen.")),
+    "deja_de_llover": (2, "Ha dejado de llover, pero la pista sigue mojada", (), (
+        "Ya no llueve. La pista tarda en secarse: busca el carril bueno.", "Ha parado de llover. Sigue con cuidado, que aún hay agua.")),
+    "se_seca": (2, "La pista se está secando", (), (
+        "La pista se seca. Ve atento al carril seco, que ahí hay tiempo.", "Esto se está secando. Vigila las gomas, que sufren en seco.")),
+    "gomas_de_seco": (3, "La pista está mojada y lleva gomas de seco. Dile que valore entrar a por las de lluvia", (), (
+        "Vamos con gomas de seco y la pista está mojada. Si esto sigue así, entramos a por las de lluvia. Tú dirás.",)),
+    "gomas_de_agua": (3, "La pista está seca y lleva gomas de lluvia, que se van a deshacer. Dile que valore cambiarlas", (), (
+        "La pista ya está seca y llevamos las de lluvia. Se van a deshacer: piensa en cambiarlas.",)),
     # Rally: poco y corto, que el copiloto va cantando notas.
     "tramo_parcial": (1, "Rally: va por un punto del tramo (por ejemplo, la mitad) y se compara con su mejor tiempo", ("punto", "diferencia"), (
         "{punto}: {diferencia}.",)),

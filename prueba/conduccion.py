@@ -94,6 +94,7 @@ class Conduccion:
         self.clave = clave
         self.vueltas = []
         self.mejor = None       # con la que se compara
+        self.mojada = False     # en mojado solo se compara con vueltas en mojado
         self.de_siempre = None  # su mejor vuelta válida, también de otros días
         self.de_hoy, self.hoy = None, 0
         self.curvas = []
@@ -330,7 +331,8 @@ class Conduccion:
             if self.de_hoy is None or vuelta.tiempo < self.de_hoy.tiempo:
                 self.de_hoy = vuelta
             antigua = self.de_siempre
-            if vuelta.valida and (antigua is None or vuelta.tiempo < antigua.tiempo):
+            vuelta.mojada = self.mojada
+            if vuelta.valida and not self.mojada and (antigua is None or vuelta.tiempo < antigua.tiempo):
                 self.de_siempre = vuelta
                 self._guardar(m, vuelta)
             self._guardar_ultima(vuelta, antigua if vuelta is self.de_siempre else None)
@@ -341,9 +343,22 @@ class Conduccion:
             self._cache = None
         return vuelta
 
+    def poner_mojada(self, si):
+        """Al mojarse la pista, su mejor vuelta en seco deja de valer para corregirle, y al secarse, la de mojado."""
+        if si == self.mojada or self.rally:
+            return
+        with self.cerrojo:
+            self.mojada, self.de_hoy, self.hoy = si, None, 0
+            self.vueltas = [v for v in self.vueltas if getattr(v, "mojada", False) == si]
+            self.mejor = None if si else self.de_siempre
+            self.curvas = buscar_curvas(self.mejor) if self.mejor else self.curvas
+            self._cache = None
+
     def _referencia(self):
         """Su mejor vuelta de siempre, salvo que hoy no se le acerque ni de lejos: con lluvia, compararse con ella no enseña nada."""
         s, h = self.de_siempre, self.de_hoy
+        if self.mojada:
+            return h
         if s is None or h.tiempo < s.tiempo or self.hoy >= 3 and h.tiempo > OTRO_DIA * s.tiempo:
             return h
         return s

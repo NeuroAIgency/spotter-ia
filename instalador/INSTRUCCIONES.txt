@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v29122026.45beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.46beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -285,14 +285,19 @@ LO QUE RECUERDA
 
 
 CLIPS DE LOS MEJORES MOMENTOS (pestaña Ingeniero). Es opcional y viene apagado: si no eliges nada, no se graba nada.
-   Cuando pasa algo bueno, pulsa por ti la tecla de "guardar lo último" de tu grabador, unos segundos después para que salga entero.
-   Quien graba es el otro programa: ahí se activa la repetición y se elige cuánto guarda (pon 1 minuto) y en qué carpeta.
+   Elige "Spotter IA" y graba él solo, sin instalar ni activar nada. Mientras corres lleva en la memoria el último minuto de la
+   pantalla del juego, con su sonido. Al disco solo va lo que se guarda: queda en Vídeos, en la carpeta "Spotter IA". Cada minuto
+   ocupa entre 50 y 250 MB. Los vídeos no se borran solos.
+   Graba el monitor entero donde está el juego, con lo que haya encima. Si sale en negro, pon el juego en ventana sin bordes.
+   Si prefieres tu grabador de siempre, el programa le pulsa la tecla de "guardar lo último" unos segundos después de que pase.
+   Entonces quien graba es ese otro programa: ahí se activa la repetición y se elige cuánto guarda (pon 1 minuto) y dónde.
       NVIDIA    La app de NVIDIA, repetición instantánea. Tecla Alt+F10
       AMD       AMD Software, repetición instantánea. Comprueba allí cuál es la tecla
       Windows   Si no tienes ninguno. Viene con Windows y es gratis. Tecla Win+Alt+G
       Otro      Cualquiera con una tecla para guardar la repetición, como OBS
    Tú eliges cuándo: dos adelantamientos seguidos en menos de 30 segundos, cualquier adelantamiento, récord, podio o un golpe.
-   También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el clip". Deja 45 segundos entre clips.
+   También con un botón (pestaña Botones, "Guardar lo último en vídeo") o diciéndole "guarda el último minuto". Deja 45 segundos
+   entre clips. Cuando se lo pides tú, te contesta si se ha guardado. Si no habías elegido nada, enciende el suyo y te lo dice.
    Pulsa "Probar" con el juego abierto: te dice si ha aparecido el vídeo en tu carpeta Vídeos. Si tu grabador usa otra, no lo verá.
 
 LA RADIO (pestaña Radio)
@@ -448,6 +453,14 @@ LOS DATOS EN DIRECTO (pestaña Telemetría)
    El coche       Se colorea por donde te han dado, y sale una línea roja si tienes a alguien al lado.
    Lo demás       Marcha, pedales, volante, agua y aceite, fuerzas, ayudas, reparto de frenada, aire, asfalto y bandera.
    Lo que no hace falta para correr está plegado: "Más datos del coche" y "Todos los datos, uno a uno", con buscador.
+
+LLUVIA (sola, no hay que activar nada)
+   El ingeniero sabe si llueve y cómo está la pista: seca, húmeda, mojada o muy mojada. Te avisa al empezar si toca agua, cuando
+   empieza a llover, si aprieta, si para y si la pista se seca. También si llevas gomas de seco en mojado, o al revés.
+   En mojado no te compara con tus vueltas en seco. Lo ves en la pestaña Telemetría, en "Pista".
+      Le Mans Ultimate, rFactor 2, Assetto Corsa Competizione e iRacing dan la lluvia y lo mojada que está la pista
+      Assetto Corsa los da con Custom Shaders Patch y nuestra app; Automobilista 2, solo la lluvia
+      En los demás juegos el dato no existe: dile "está lloviendo" y lo tiene en cuenta hasta que le digas que ya no
 
 CAJA NEGRA (pestaña Telemetría)
    Guarda siempre en memoria los últimos 2, 5 o 10 minutos: velocidad, pedales, marcha, puesto, distancias y lo que os habéis dicho.

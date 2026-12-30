@@ -238,6 +238,17 @@ local function pasoChat(dt)
   espera = 0
 end
 
+-- La lluvia la pone Custom Shaders Patch. Sin él, o con el tiempo seco, estos datos no están.
+local function tiempoQueHace()
+  local sim = intentar(ac.getSim)
+  if not sim then return nil end
+  local lluvia = intentar(function () return sim.rainIntensity end)
+  local moja = intentar(function () return sim.rainWetness end)
+  local agua = intentar(function () return sim.rainWater end)
+  if type(lluvia) ~= 'number' then return nil end
+  return { lluvia = lluvia, mojado = math.max(tonumber(moja) or 0, tonumber(agua) or 0) }
+end
+
 local function leerOrden()
   if not io.fileExists(RUTA_ORDEN) then return nil end
   local texto = io.load(RUTA_ORDEN)
@@ -275,7 +286,7 @@ local function paso(dt)
   io.save(RUTA_ESTADO, JSON.stringify({
     coche = ac.getCarID(0), nombre = ac.getCarName(0), pista = ac.getTrackID(),
     editable = puede, impuesto = impuesto, ajustes = ajustes(), respuesta = respuesta,
-    parada = parada.respuesta, skin = skin.respuesta, boxes = tiemposDeBoxes(),
+    parada = parada.respuesta, skin = skin.respuesta, boxes = tiemposDeBoxes(), tiempo = tiempoQueHace(),
     chat = { sesion = chat.sesion, en_linea = enLinea(), yo = tostring(intentar(ac.getDriverName, 0) or ''), enviado = chat.enviado, mensajes = chat.mensajes }
   }), true)
 end

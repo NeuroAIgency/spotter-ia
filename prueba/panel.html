@@ -67,6 +67,7 @@
   .mTermos{display:flex;justify-content:space-evenly;gap:10px}.mTermo{display:grid;justify-items:center;text-align:center;min-width:0}.mTermo[hidden]{display:none}.mTermo svg{width:62px}.mTermo rect{transition:y .4s,height .4s,fill .3s}.mTermo b{font:700 24px/1.2 var(--num)}.mTermo span{color:var(--suave);font-size:13px}.mTermo small{font-size:12px;min-height:17px}
   .mFuerzas{display:block;width:100%;max-width:190px}.mCoche{display:block;width:100%;max-width:150px;margin:0 auto}.mLado{transition:opacity .15s}#dirG{display:grid;justify-items:center;gap:6px}
   .mAyudas{display:flex;flex-wrap:wrap;gap:8px}.mAyudas>div{background:var(--alto);border-radius:9px;padding:6px 14px;border:1px solid transparent}.mAyudas>div[hidden]{display:none}.mAyudas small{display:block;color:var(--suave);font-size:12px}.mAyudas b{font:700 22px var(--num)}.mAyudas .actua{border-color:var(--ambar)}.mAyudas .actua b{color:var(--ambar)}#dirReparto{margin-top:14px}#dirReparto[hidden]{display:none}#dirRepartoBarra{height:14px;border-radius:4px;background:#256abf;margin-top:6px;overflow:hidden}#dirRepartoBarra i{display:block;height:100%;width:var(--p);background:var(--ambar);border-right:3px solid var(--panel);transition:width .3s}#dirReparto .fila b{color:var(--texto);font:600 15px var(--num)}
+  #dirTiempo{display:grid;grid-template-columns:42px 1fr;column-gap:10px;align-items:center;margin-top:10px}#dirTiempo[hidden]{display:none}#dirTiempo .dAgua{grid-row:1/3;height:42px;border-radius:4px;border:1px solid #465364;background:#1c232d;position:relative;overflow:hidden}#dirTiempo .dAgua i{position:absolute;left:0;right:0;bottom:0;height:var(--p,0%);background:#2f7dff;border-top:2px solid #9cc7ff}
   #dirBandera{display:flex;align-items:center;gap:10px;margin-top:10px}#dirBandera[hidden]{display:none}#dirBandera i{width:42px;height:28px;border-radius:4px;border:1px solid #465364}
   #dirTablero{display:grid;gap:12px;grid-template-columns:minmax(250px,3fr) minmax(430px,6fr) minmax(290px,3.6fr);align-items:start}#dirTablero[hidden],#dirMas[hidden]{display:none}.dCol{display:grid;gap:12px;min-width:0}
   #dirRuedas{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,150px) minmax(0,1fr);gap:18px 12px;align-items:center;margin:6px 0 14px}#dirRuedas .mCoche{grid-area:1/2/3/3}#dirCuenta{display:grid;gap:14px}
@@ -336,7 +337,7 @@
       <div class="dCol">
       <div class="caja dTanque"><h2>Gasolina</h2><div id="dirTanque"></div></div>
       <div class="caja dMotor" id="dirMotorCaja"><h2>Motor</h2><div class="mTermos" id="dirMotor"></div></div>
-      <div class="caja dPista" id="dirPistaCaja"><h2>Pista</h2><div class="mTermos" id="dirPista"></div><div id="dirBandera" hidden><i></i><b></b></div></div>
+      <div class="caja dPista" id="dirPistaCaja"><h2>Pista</h2><div class="mTermos" id="dirPista"></div><div id="dirTiempo" hidden><div class="dAgua"><i></i></div><b></b><span class="nota"></span></div><div id="dirBandera" hidden><i></i><b></b></div></div>
       </div>
     </div>
     <div class="caja" id="cajaNegra" style="margin-top:12px"><div class="fila" style="margin:0;justify-content:space-between"><h2 style="margin:0">Caja negra</h2><span class="nota" id="cajaGrabando"></span></div>
@@ -553,10 +554,11 @@
             <p class="nota" style="margin-top:8px">La gasolina la pone él solo en Assetto Corsa, con su app. En los demás juegos te dice cuánta.</p></div>
         </div></div>
       <div class="caja c12"><h2>Clips de los mejores momentos</h2>
-        <p style="max-width:80ch">Cuando pasa algo bueno, se guarda en vídeo el último minuto. También con un botón del volante o diciéndole «guarda el clip». Es opcional: si no eliges nada, no se graba nada.</p>
-        <div class="fila"><select id="clipPrograma" aria-label="Con qué grabas" style="width:auto"><option value="no">No guardar clips</option><option value="nvidia">NVIDIA</option><option value="amd">AMD</option><option value="windows">Windows (ya lo tienes)</option><option value="otro">Otro programa</option></select></div><p class="nota" id="clipConsejo" style="margin-top:8px"></p>
+        <p style="max-width:80ch">Cuando pasa algo bueno, se guarda en vídeo el último minuto. También con un botón del volante o diciéndole «guarda el último minuto». Es opcional: si no eliges nada, no se graba nada.</p>
+        <div class="fila"><select id="clipPrograma" aria-label="Con qué grabas" style="width:auto"><option value="no">No guardar clips</option><option value="propio">Spotter IA (recomendado)</option><option value="nvidia">NVIDIA</option><option value="amd">AMD</option><option value="windows">Windows (ya lo tienes)</option><option value="otro">Otro programa</option></select></div><p class="nota" id="clipConsejo" style="margin-top:8px"></p>
         <div id="clipMas" hidden><p id="clipPasos" style="margin-top:10px;max-width:80ch"></p>
-          <div class="fila"><label class="nota" for="clipTecla">Tecla para guardar</label><input type="text" id="clipTecla" placeholder="alt+f10" maxlength="24" style="width:150px"><button class="boton" id="clipProbar">Probar</button><button class="boton" id="clipAbrir" hidden>Abrir la configuración de Windows</button></div>
+          <p id="clipEstado" class="nota" style="margin-top:8px" hidden></p>
+          <div class="fila"><span id="clipTeclaCaja"><label class="nota" for="clipTecla">Tecla para guardar</label> <input type="text" id="clipTecla" placeholder="alt+f10" maxlength="24" style="width:150px"></span><button class="boton" id="clipProbar">Probar</button><button class="boton" id="clipAbrir" hidden>Abrir la configuración de Windows</button></div>
           <div id="clipCuando" style="margin-top:6px"></div></div>
         <p class="nota" id="clipMensaje" role="status" style="margin-top:8px"></p><button class="boton" id="clipVer" hidden>Ver el último vídeo</button></div>
       <div class="caja c12"><h2>Sonido</h2>
