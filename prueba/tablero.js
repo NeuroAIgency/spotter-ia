@@ -12,8 +12,8 @@ function piezaDeTablero(p) {
   if (mueve.length) { e.mueve = mueve.map(([k, b]) => [k, new Function(b.Formula.Expression)]); Tablero.moviles.push(e); }
   if (tipo === "TextItem") {
     const t = document.createElement("span"); t.textContent = p.Text; t.style.cssText = p.TextWrapping === 2 ? "" : "white-space:nowrap"; e.append(t);
-    e.style.cssText += `display:flex;overflow:hidden;font:${{Bold: 700}[p.FontWeight] || 400} ${p.FontSize}px/1.25 "Segoe UI",system-ui,sans-serif;color:${color(p.TextColor)};align-items:${p.VerticalAlignment ? "center" : "flex-start"};justify-content:${["flex-start", "center", "flex-end"][p.HorizontalAlignment]};text-align:${["left", "center", "right"][p.HorizontalAlignment]}`;
-  } else if (tipo === "RectangleItem") e.style.cssText += `background:${color(p.BackgroundColor)};border-radius:${p.BorderStyle?.RadiusTopLeft || 0}px`;
+    e.style.cssText += `display:flex;overflow:hidden;font:${{Bold: 700}[p.FontWeight] || 400} ${p.FontSize}px/${Tablero.datos?.familias[p.Font] ? "normal" : 1.25} ${Tablero.datos?.familias[p.Font] ? `letra_${Tablero.datos.familias[p.Font]},` : ""}"Segoe UI",system-ui,sans-serif;color:${color(p.TextColor)};align-items:${p.VerticalAlignment ? "center" : "flex-start"};justify-content:${["flex-start", "center", "flex-end"][p.HorizontalAlignment]};text-align:${["left", "center", "right"][p.HorizontalAlignment]}`;
+  } else if (tipo === "RectangleItem") e.style.cssText += `background:${color(p.BackgroundColor)};border-radius:${p.BorderStyle?.RadiusTopLeft || 0}px;box-sizing:border-box` + (p.BorderStyle?.BorderColor ? `;border:0 solid ${color(p.BorderStyle.BorderColor)};border-width:${["Top", "Right", "Bottom", "Left"].map(k => (p.BorderStyle["Border" + k] || 0) + "px").join(" ")}` : "");
   else if (tipo === "GradientItem") { const g = p.Color.LinearGradientBrush, q = g["LinearGradientBrush.GradientStops"].GradientStop.map(s => color(s["@Color"])); e.style.background = `linear-gradient(${g["@StartPoint"] === "0.5,1" ? "to top" : "to bottom"},${q.join(",")})`; }
   else if (tipo === "ImageItem" && p.Image.startsWith("sim_")) { const m = p.Image.match(/^sim_(horquilla|c\d)(i?)$/); e.append(lienzoSimbolo(m ? m[1] : p.Image.slice(4), !!(m && m[2]), p.Width)); }
   else if (tipo === "ImageItem" && p.Image.startsWith("pag_")) { const h = hojaDeFondo(p.Image.slice(4)), l = document.createElement("canvas"); l.width = h.width; l.height = h.height; l.getContext("2d").drawImage(h, 0, 0); l.style.cssText = "display:block;width:100%;height:100%"; e.append(l); }
@@ -120,11 +120,11 @@ function moverTablero() {
 
 async function pedirTablero() {
   const e = {...Tablero.elegido}; for (const k of [...Dorsales.DE_PARTE.flatMap(k => [k, k + "_nombre"]), "fondo_vel", "fondo_brillo", "fondo_cuantas", "fondo_cola", "fondo_grosor", "fondo_sentido", "fondo_a", "fondo_b"]) delete e[k];   // se ven en directo, sin pedir nada
-  const q = new URLSearchParams({...e, animado: e.animado ? 1 : 0, reloj_espera: e.reloj_espera ? 1 : 0, juego_espera: e.juego_espera ? 1 : 0, paradas_solas: e.paradas_solas ? 1 : 0, paginas: e.paginas.join(","), propias: JSON.stringify(e.propias), por_pagina: JSON.stringify(e.por_pagina)}).toString(); if (q === Tablero.firma) return; Tablero.firma = q;
-  const r = await fetch("/api/tablero?" + q, {headers: {"X-Token": TOKEN}}); if (r.ok && Tablero.firma === q) { Tablero.panel = await r.json(); verPagina(Tablero.pagina); }
+  const q = JSON.stringify(e); if (q === Tablero.firma) return; Tablero.firma = q;
+  const r = await fetch("/api/tablero", {method: "POST", headers: {"X-Token": TOKEN}, body: q}); if (r.ok && Tablero.firma === q) { Tablero.panel = await r.json(); verPagina(Tablero.pagina); }
 }
 
-const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", ...Dorsales.DE_PARTE.flatMap(k => [k, k + "_nombre"]), "franja", "sitio_nombre", "reloj_espera", "juego_espera", "logo_espera", "texto_espera", "texto2_espera", "fondo", "fondo_vel", "fondo_brillo", "fondo_cuantas", "fondo_cola", "fondo_grosor", "fondo_sentido", "fondo_a", "fondo_b", "por_pagina", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas"];
+const DE_TABLERO = ["color", "color2", "nombre", "dorsal", "letra_dorsal", "letra_nombre", ...Dorsales.DE_PARTE.flatMap(k => [k, k + "_nombre"]), "franja", "sitio_nombre", "reloj_espera", "juego_espera", "logo_espera", "texto_espera", "texto2_espera", "fondo", "fondo_vel", "fondo_brillo", "fondo_cuantas", "fondo_cola", "fondo_grosor", "fondo_sentido", "fondo_a", "fondo_b", "por_pagina", "animado", "paginas", "propias", "tema", "color_texto", "cambio", "cambio_a", "cambio_color", "paradas_solas", "aspecto"];
 function pintarTablero(t) { Tablero.datos = t;
   if (t.simbolos) simbolosNuevos(...t.simbolos);
   if (!Tablero.elegido) Tablero.elegido = Object.fromEntries(DE_TABLERO.map(k => [k, structuredClone((t.borrador || t)[k])]));
@@ -140,7 +140,7 @@ function pintarTablero(t) { Tablero.datos = t;
     const b = document.createElement("button"), s = document.createElement("span"); s.textContent = muestra; b.append(s); b.style.fontFamily = `letra_${l}`; b.title = T(n); b.setAttribute("aria-label", T(n)); b.className = l === e[k] ? "activo" : ""; b.setAttribute("aria-pressed", l === e[k]); b.onclick = () => deEspera(k, l); return b; })));
   pintarMiniaturas(t);
   if (Tablero.cargadas === 2) pintarMuestras(t);
-  pintarParte(t); pintarFondoDePagina(t);
+  pintarParte(t); pintarFondoDePagina(t); Aspecto.pintar(t);
   $("tableroAnimado").disabled = e.fondo === "liso"; $("tableroAnimado").checked = e.animado; $("tableroAnimado").onchange = x => { Tablero.pagina = 0; tocar("animado", x.target.checked); };
   poner("tableroPoner", t.puesto ? distinto ? "Guardar los cambios" : "Volver a ponerlo" : "Ponerlo en SimHub"); $("tableroQuitar").hidden = !t.puesto; $("tableroPoner").classList.toggle("principal", !t.puesto || distinto);
   $("tableroMovil").hidden = !t.direccion; poner("tableroDireccion", t.direccion);
@@ -150,7 +150,7 @@ function pintarTablero(t) { Tablero.datos = t;
 }
 
 addEventListener("DOMContentLoaded", () => {
-  const mandar = async (boton, datos, bien) => { boton.disabled = true; try { const r = await enviar("/api/revision", {que: "tablero", ...datos}), x = await r.json().catch(() => ({})); poner("tableroMensaje", x.error || bien); $("tableroMensaje").className = x.error ? "aviso" : "ok"; } finally { boton.disabled = false; } };
+  const mandar = async (boton, datos, bien) => { boton.disabled = true; try { const r = await enviar("/api/revision", {que: "tablero", ...datos}), x = await r.json().catch(() => ({})); poner("tableroMensaje", x.error || (x.letras ? "Puesto. Lleva letras nuevas: cierra SimHub y vuelve a abrirlo para que las coja." : bien)); $("tableroMensaje").className = x.error ? "aviso" : "ok"; } finally { boton.disabled = false; } };
   $("tableroPoner").onclick = async e => {
     const b = e.target; b.disabled = true; $("tableroMensaje").className = "nota";
     try { if (Tablero.elegido.propias.some(p => p.piezas.some(z => z[0] === "nota_rally"))) await mandarSimbolos(); await mandarPaginas(); await mandarFondo(p => poner("tableroMensaje", `Dibujando el fondo: ${Math.round(p * 100)} %`)); } catch (x) { poner("tableroMensaje", x.message); $("tableroMensaje").className = "aviso"; b.disabled = false; return; }

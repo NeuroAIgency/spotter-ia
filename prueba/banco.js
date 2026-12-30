@@ -23,6 +23,7 @@ const banDe = p => Banco.datos?.coches[Math.round(p) - 1], banYo = () => (Banco.
 const FUNCIONES = {
   isnull: (a, b) => a === null || a === undefined || a === "" ? b : a, if: (c, a, b) => c ? a : b, max: Math.max, min: Math.min, abs: Math.abs, format: conForma, now: () => 0, blink: (_, ms, c) => !!c && Math.floor(performance.now() / ms) % 2 === 0,
   timespantoseconds: v => +v || 0, secondstotimespan: v => v, getplayerleaderboardposition: banYo, getopponentleaderboardposition_aheadbehind: n => { const p = banYo() + n; return banDe(p) ? p : 0; }, drivername: p => banDe(p)?.nombre || "", driverposition: p => banDe(p)?.puesto || 0, driverclassposition: p => banDe(p)?.puesto || 0,
+  getbestlapopponentleaderboardposition: () => { const c = (Banco.datos?.coches || []).map((x, i) => [x.mejor || Infinity, i + 1]).sort((a, b) => a[0] - b[0])[0]; return c && c[0] < Infinity ? c[1] : 0; },
   driverisplayer: p => !!banDe(p)?.yo, driveriscarinpitlane: p => !!banDe(p)?.boxes, driverbestlap: p => banDe(p)?.mejor || 0, driverlastlap: p => banDe(p)?.ultima || 0, driverrelativegaptoplayer: p => banDe(p)?.hueco || 0};
 const FBanco = new Proxy(FUNCIONES, {get: (o, k) => o[k] || (() => null)}), PBanco = k => { const v = Banco.datos?.props[k]; return v === undefined ? null : v; };
 

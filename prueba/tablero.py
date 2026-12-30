@@ -32,7 +32,12 @@ DE_FONDO = {"fondo_vel": (100, 50, 200), "fondo_brillo": (100, 30, 160), "fondo_
 SENTIDOS = {"ambos": "A los dos lados", "izquierda": "Hacia la izquierda", "derecha": "Hacia la derecha"}
 LOGOS = {"no": "Sin logo", "marca": "Spotter IA", "suyo": "Tu logo"}
 # Cada página puede tener lo suyo. Vacío es lo general. «oscuro» y «cajas» van en tanto por ciento.
-DE_PAGINA = {"fondo": "", "foto": "", "tema": "", "color": "", "color2": "", "color_texto": "", "oscuro": 45, "cajas": 85}
+DE_PAGINA = {"fondo": "", "foto": "", "tema": "", "color": "", "color2": "", "color_texto": "", "oscuro": 45, "cajas": 85, "radio": True, "estilo": {}}
+# Cómo son las cajas. Se elige para todas las páginas, para una o para un solo widget: lo que no se toca se hereda de lo de encima.
+FORMAS = {"llena": "Llena", "marco": "Marco con título", "cristal": "Marco y relleno", "linea": "Raya debajo", "suelta": "Sin caja"}
+LETRAS_DE_DATOS = ("cuadrada", "estrecha", "cartel", "ancha", "futuro", "espacio", "digital", "velocidad", "deporte", "clasica", "bloque", "plantilla", "corte", "circuito", "pixel", "comic")
+MEDIDAS_DE_CAJA = {"esquinas": (8, 0, 40), "grosor": (2, 1, 8), "tam": (100, 60, 130)}
+COLORES_DE_CAJA = {"numero": "Números", "titulo": "Títulos", "borde": "Borde", "caja": "Relleno", "acento": "Destacado"}
 MOVIMIENTOS = {"brillo": "Brillo que pasa", "giro": "Se balancea", "latido": "Late", "flota": "Flota", "motor": "Vibra como un motor", "fallo": "Interferencias", "quieto": "Quieto"}
 # Solo con el estilo «3D real»: el número gira en el espacio.
 MOVIMIENTOS_3D = {"vuelta": "Vuelta completa", "peonza": "Peonza", "voltereta": "Voltereta", "orbita": "Cámara en órbita", "cifras": "Cifra a cifra", "ola": "Ola", "caida": "Cae y rebota", "acercar": "Se acerca y se aleja"}
@@ -84,13 +89,22 @@ def ajustes_de_espera(d):
             **{k: d.get(k) in (True, 1, "1") for k in ("reloj_espera", "juego_espera")}, **{k: " ".join(str(d.get(k) or "").split())[:n] for k, n in (("texto_espera", 48), ("texto2_espera", 220))}}
 
 
+def estilo_de_caja(d):
+    """Solo lo que se ha tocado, y solo si vale."""
+    d = d if isinstance(d, dict) else {}
+    r = {k: d[k] for k, posibles in (("forma", FORMAS), ("letra", ("normal", *LETRAS_DE_DATOS))) if isinstance(d.get(k), str) and d[k] in posibles}
+    r.update({k: _entre(d[k], *v) for k, v in MEDIDAS_DE_CAJA.items() if type(d.get(k)) in (int, float)})
+    r.update({k: d[k] for k in COLORES_DE_CAJA if es_color(d.get(k))})
+    return r
+
+
 def ajustes_por_pagina(x, paginas):
     """Lo que cada página lleva distinto. De la que está como todas no se guarda nada."""
     r = {}
     for cual, d in x.items() if isinstance(x, dict) else ():
         if cual not in paginas or not isinstance(d, dict):
             continue
-        q = {**DE_PAGINA, **{k: d[k] for k in ("color", "color2", "color_texto") if es_color(d.get(k))}, "oscuro": _entre(d.get("oscuro"), 45, 0, 90), "cajas": _entre(d.get("cajas"), 85, 30, 100)}
+        q = {**DE_PAGINA, **{k: d[k] for k in ("color", "color2", "color_texto") if es_color(d.get(k))}, "oscuro": _entre(d.get("oscuro"), 45, 0, 90), "cajas": _entre(d.get("cajas"), 85, 30, 100), "radio": d.get("radio") is not False, "estilo": estilo_de_caja(d.get("estilo"))}
         q["tema"] = d["tema"] if d.get("tema") in TEMAS else ""
         fondo, foto = d.get("fondo"), d.get("foto")
         q["foto"] = foto if isinstance(foto, str) and re.fullmatch(r"[a-z0-9]{4,12}", foto) else ""
@@ -117,6 +131,7 @@ class Hoja:
     def __init__(self, acento, puro=None, segundo=None, nombre="", dorsal=""):
         self.piezas, self.acento, self.puro, self.segundo, self._n = [], acento, puro or acento, segundo or acento, 0
         self.nombre, self.dorsal, self.sobre = nombre, dorsal, FONDO if _luz(self.puro) > .18 else "FFFFFF"
+        self.estilo, self.caja, self.luz_de_cambio, self.ya = {}, None, ("barra", "0>1", ROJO), "0>1"
 
     def _poner(self, tipo, x, y, w, h, ata=None, **mas):
         self._n += 1
@@ -126,7 +141,38 @@ class Hoja:
         self.piezas.append(pieza)
         return pieza
 
-    def rect(self, x, y, w, h, color=CAJA, radio=8, ver=None, a_la_vista=True):
+    def _con_forma(self, x, y, w, h, radio, relleno, ver, a_la_vista, fila=False):
+        """Una caja con la forma y los colores que se hayan elegido. fila: es una línea de una tabla, y no lleva marco propio."""
+        e, forma, suyo = self.estilo, self.estilo.get("forma", "llena"), self.estilo.get("caja", "")[1:].upper()
+        fondo = "00FFFFFF" if forma in ("linea", "suelta") else "FF" + (FONDO if forma == "marco" and not suyo else suyo or relleno)
+        p = self._poner("RectangleItem", x, y, w, h, {"Visible": ver} if ver else None, BackgroundColor="#" + fondo, IsRectangleItem=True, **({} if a_la_vista else {"Visible": False}))
+        p["Name"], r = f"Caja{self._n}", 0 if forma == "linea" else min(e.get("esquinas", radio), int(min(w, h) / 2))
+        borde = {k: r for k in ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight")} if r else {}
+        if not fila and forma in ("marco", "cristal", "linea"):
+            g = e.get("grosor", 2)
+            borde.update({"BorderColor": "#FF" + (e.get("borde") or "#" + CLARO)[1:].upper(), **{k: g for k in (("BorderBottom",) if forma == "linea" else ("BorderTop", "BorderBottom", "BorderLeft", "BorderRight"))}})
+        if borde:
+            p["BorderStyle"] = borde
+        return p
+
+    def en_el_borde(self, y):
+        """Si ese título va partiendo la raya de arriba de su caja."""
+        return bool(self.caja) and self.estilo.get("forma") in ("marco", "cristal") and 0 <= y - self.caja[1] <= 10
+
+    def muesca(self, texto):
+        x, y, w, _ = self.caja
+        letra = round(max(8, min(12, (w - 22) / (max(1, len(texto)) * .68))), 1)
+        an = min(w - 14, len(texto) * letra * .68 + 10)
+        self._poner("RectangleItem", round(x + (w - an) / 2, 1), y - 8, round(an, 1), 17, None, IsRectangleItem=True, BorderStyle={k: 4 for k in ("RadiusTopLeft", "RadiusTopRight", "RadiusBottomLeft", "RadiusBottomRight")},
+                    BackgroundColor="#FF" + self.estilo.get("caja", "#" + (FONDO if self.estilo["forma"] == "marco" else CAJA))[1:].upper())
+        borde = self.estilo.get("borde")
+        self.texto(x + 2, y - 9, w - 4, 18, texto, letra, SUAVE if self.estilo.get("titulo") or not borde else borde[1:].upper(), 1, None, True, dato=False)
+
+    def rect(self, x, y, w, h, color=CAJA, radio=8, ver=None, a_la_vista=True, fila=False):
+        if color == CAJA and radio:
+            self.caja = None if fila else (x, y, w, h)
+            if self.estilo:
+                return self._con_forma(x, y, w, h, radio, CAJA, ver, a_la_vista, fila)
         borde = {"BorderStyle": {"RadiusTopLeft": radio, "RadiusTopRight": radio, "RadiusBottomLeft": radio, "RadiusBottomRight": radio}} if radio else {}
         return self._poner("RectangleItem", x, y, w, h, {"Visible": ver} if ver else None, BackgroundColor="#FF" + color, IsRectangleItem=True, **borde, **({} if a_la_vista else {"Visible": False}))
 
@@ -134,19 +180,30 @@ class Hoja:
         """Un rectángulo de adorno, más o menos transparente (de 0 a 100) y girado."""
         return self._poner("RectangleItem", round(x, 1), y, w, h, None, BackgroundColor=f"#{round(tapa * 2.55):02X}{color}", IsRectangleItem=True, **({"Rotation": float(giro)} if giro else {}))
 
-    def texto(self, x, y, w, h, texto, letra, color=CLARO, lado=0, formula=None, gorda=False, ajusta=False, arriba=False, tinta=None, ver=None):
-        """lado: 0 izquierda, 1 centro, 2 derecha."""
+    def texto(self, x, y, w, h, texto, letra, color=CLARO, lado=0, formula=None, gorda=False, ajusta=False, arriba=False, tinta=None, ver=None, dato=True):
+        """lado: 0 izquierda, 1 centro, 2 derecha. Los datos (en negrita, y que no sean una frase) llevan la letra y el tamaño elegidos."""
+        familia, mas = "Segoe UI", {}
+        if gorda and dato and not ajusta and self.estilo:
+            m = LETRAS.get(self.estilo.get("letra"))
+            letra = round(letra * self.estilo.get("tam", 100) / 100, 1)
+            if m:   # al mismo ancho que la de siempre, para que quepa lo mismo
+                letra = round(letra * min(1.25, .575 / max(m["anchos"][c] for c in "0123456789")), 1)
+                letra = min(letra, round(h * .9 / m["alto"], 1))
+                familia, mas = m["familia"], {"FontWeight": "Black" if m["peso"] >= 850 else "Normal", **({"FontStyle": "Italic"} if m["cursiva"] else {})}
         ata = {k: v for k, v in (("Text", formula), ("TextColor", tinta), ("Visible", ver)) if v}
-        return self._poner("TextItem", x, y, w, h, ata, IsTextItem=True, Text=str(texto), Font="Segoe UI", FontSize=float(letra), TextColor="#FF" + color, BackgroundColor="#00FFFFFF",
-                           HorizontalAlignment=lado, VerticalAlignment=0 if arriba else 1, **({"FontWeight": "Bold"} if gorda else {}), **({"TextWrapping": 2} if ajusta else {}))
+        return self._poner("TextItem", x, y, w, h, ata, IsTextItem=True, Text=str(texto), Font=familia, FontSize=float(letra), TextColor="#FF" + color, BackgroundColor="#00FFFFFF",
+                           HorizontalAlignment=lado, VerticalAlignment=0 if arriba else 1, **(mas or ({"FontWeight": "Bold"} if gorda else {})), **({"TextWrapping": 2} if ajusta else {}))
 
     def titulo(self, x, y, w, texto, lado=0):
+        if self.en_el_borde(y):
+            return self.muesca(idioma.t(texto).upper())
         self.texto(x, y, w, 20, idioma.t(texto).upper(), 13, SUAVE, lado)
 
     def dato(self, x, y, w, h, titulo, ejemplo, formula, letra=40, color=CLARO, tinta=None):
         self.rect(x, y, w, h)
         self.titulo(x + 12, y + 7, w - 24, titulo)
-        self.texto(x + 12, y + 25, w - 24, h - 30, ejemplo, letra, color, 0, formula, True, tinta=tinta)
+        baja = 12 if self.en_el_borde(y + 7) else 25
+        self.texto(x + 12, y + baja, w - 24, h - baja - 5, ejemplo, letra, color, 1 if baja == 12 else 0, formula, True, tinta=tinta)
 
     def barra(self, x, y, w, h, valor, formula, color, tope=100, tope_formula=None):
         self._poner("LinearGaugeItem", x, y, w, h, {"Value": formula, **({"Maximum": tope_formula} if tope_formula else {})}, IsLinearGauge=True, GaugeOrientation=0, GaugeAlignment=0,
@@ -154,21 +211,23 @@ class Hoja:
 
     def boton(self, x, y, w, h, texto, accion):
         fuera, self.piezas = self.piezas, []
-        self.rect(0, 0, w, h, CARRIL)
+        self._con_forma(0, 0, w, h, 8, CARRIL, None, True) if self.estilo else self.rect(0, 0, w, h, CARRIL)
         self.texto(4, 0, w - 8, h, idioma.t(texto), 18, self.acento, 1, None, True, True)
         dentro, self.piezas = self.piezas, fuera
         self._poner("ButtonItem", x, y, w, h, SimulateKey=False, TriggerSimHubInputName="", TriggerAction="SpotterPlugin." + accion, PressedOpacity=60, BackgroundColor="#00FFFFFF", Childrens=dentro)
 
     # --- lo que se repite en todas las páginas --------------------------------------------------
-    def marco(self, cambio="barra", cambio_a=0, cambio_color=ROJO):
+    def marco(self, cambio="barra", cambio_a=0, cambio_color=ROJO, radio=True):
         rpm = f"isnull({J % 'Rpms'},0)/max(1,isnull({J % 'CarSettings_MaxRPM'},1))*100"
         # Cuándo cambiar: lo que diga SimHub para ese coche, o el tanto por ciento que se haya puesto a mano.
         ya = f"{rpm}>={cambio_a}" if cambio_a else f"isnull({J % 'CarSettings_RPMRedLineReached'},0)>0"
-        self.luz_de_cambio = (cambio, f"blink('spotter',70,{ya})", cambio_color)
+        self.luz_de_cambio, self.ya = (cambio, f"blink('spotter',70,{ya})", cambio_color), ya
         if cambio == "fondo":
             self.rect(0, 0, ANCHO, ALTO, cambio_color, 0, self.luz_de_cambio[1], False)
         self.barra(0, 0, ANCHO, 12, 78, rpm, self.acento)
         self.rect(0, 0, ANCHO, 12, cambio_color, 0, ya if cambio != "barra" else self.luz_de_cambio[1], False)
+        if not radio:
+            return
         # La radio.
         y = 414
         self.rect(0, y, ANCHO, ALTO - y, "11161C", 0)
@@ -256,7 +315,7 @@ def rivales(h):
         y, yo = 42 + i * 53, quien == 0
         cual = f"getopponentleaderboardposition_aheadbehind({quien})"
         esta = f"{cual}>0"
-        h.rect(12, y, 776, 48, "2B2410" if yo else CAJA, 8, esta)
+        h.rect(12, y, 776, 48, "2B2410" if yo else CAJA, 8, esta, fila=True)
         color, cerca = h.acento if yo else CLARO, f"abs(isnull(driverrelativegaptoplayer({cual}),99))<=1"
         h.texto(24, y, 60, 48, puesto, 26, color, 0, f"if({esta},isnull(driverposition({cual}),'-'),'')", True)
         h.texto(92, y, 300, 48, nombre, 22, color, 0, f"if({esta},isnull(drivername({cual}),'')+if(isnull(driveriscarinpitlane({cual}),false),'  ·  BOX',''),'')")
@@ -479,11 +538,29 @@ def crear_de_prueba(**eleccion):
     return panel, ficha
 
 
+def _letras_que_lleva(eleccion):
+    estilos = [eleccion.get("aspecto") or {}, *(p.get("estilo") or {} for p in (eleccion.get("por_pagina") or {}).values()), *(z[5] for p in eleccion.get("propias") or () for z in p["piezas"] if len(z) > 5)]
+    return {e["letra"] for e in estilos if e.get("letra") in LETRAS}
+
+
+def _poner_letras(simhub, eleccion):
+    """SimHub busca las letras en DashFonts y las lee al arrancar. Devuelve si ha hecho falta poner alguna."""
+    nuevas = False
+    for m in (LETRAS[k] for k in _letras_que_lleva(eleccion)):
+        destino = simhub / "DashFonts" / f"SpotterIA_{m['archivo']}"
+        if not destino.is_file():
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(Path(__file__).with_name(m["archivo"]), destino)
+            nuevas = True
+    return nuevas
+
+
 def poner_prueba(datos, **eleccion):
     carpeta, hechas = carpeta_de_simhub(datos) / "DashTemplates" / NOMBRE_PRUEBA, Path(datos) / "tablero"
     panel, ficha = crear_de_prueba(**eleccion)
     try:
         carpeta.mkdir(parents=True, exist_ok=True)
+        _poner_letras(carpeta_de_simhub(datos), eleccion)
         _imagenes(carpeta, panel, {**{x.name: x.read_bytes() for x in hechas.glob("sim_*.png")}, **fondos_de_pagina(hechas, eleccion.get("por_pagina"), eleccion.get("paginas"))}, NOMBRE_PRUEBA)
         _escribir(carpeta / (NOMBRE_PRUEBA + ".djson"), panel)
         _escribir(carpeta / (NOMBRE_PRUEBA + ".djson.metadata"), ficha)
@@ -497,12 +574,30 @@ def _con_fondo(piezas, cual, cajas):
     h._poner("ImageItem", 0, 0, ANCHO, ALTO, None, Image="pag_" + cual, AutoSize=False, BackgroundColor="#00FFFFFF")
     h.piezas[0]["Name"] = "FondoDeLaPagina"
     for p in piezas:
-        if p["$type"].startswith(MODELO + "RectangleItem") and p["BackgroundColor"] in ("#FF" + CAJA, "#FF11161C"):
+        if p["$type"].startswith(MODELO + "RectangleItem") and (p["BackgroundColor"] in ("#FF" + CAJA, "#FF11161C") or p["Name"].startswith("Caja") and p["BackgroundColor"].startswith("#FF")):
             p["BackgroundColor"] = f"#{round(cajas * 2.55):02X}{p['BackgroundColor'][3:]}"
     return h.piezas + piezas
 
 
-def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), por_pagina=None, tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, **de_espera):
+def _tenir(piezas, estilo):
+    """Los números, los títulos y lo destacado, del color elegido. También dentro de las fórmulas."""
+    nuevos = {a: estilo[k][1:].upper() for a, k in ((CLARO, "numero"), (SUAVE, "titulo")) if k in estilo}
+    if not nuevos:
+        return piezas
+    return json.loads(re.sub(r"(?<=#FF)(?:" + "|".join(nuevos) + r")\b", lambda m: nuevos[m.group()], json.dumps(piezas)))
+
+
+def con_estilo(h, estilo, dibujar):
+    """Dibuja algo con ese estilo y deja la hoja como estaba."""
+    antes, fuera, h.piezas, h.caja = (h.estilo, h.acento), h.piezas, [], None
+    h.estilo = estilo
+    if "acento" in estilo:
+        h.acento = _legible(estilo["acento"][1:].upper(), CAJA)
+    dibujar()
+    (h.estilo, h.acento), h.piezas = antes, fuera + _tenir(h.piezas, estilo)
+
+
+def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), por_pagina=None, tema="noche", color_texto="#" + CLARO, cambio="barra", cambio_a=0, cambio_color="#" + ROJO, paradas_solas=True, aspecto=None, **de_espera):
     import casillas   # usa las medidas y los colores de aquí
     puro, segundo, propias = color[1:].upper(), color2[1:].upper(), {p["id"]: p for p in propias}
     paginas = [p for p in dict.fromkeys(paginas or PAGINAS) if p in PAGINAS or p in propias] or ["carrera"]
@@ -515,11 +610,12 @@ def crear(color="#ffb000", color2="#2f6fd0", paginas=None, propias=(), por_pagin
         if cual == "espera":
             espera(h, **de_espera)
         else:
-            h.marco(cambio, cambio_a, cambio_color[1:].upper())
+            con_radio, suyas = suyo["radio"] or cual not in propias, {**(aspecto or {}), **suyo["estilo"]}
+            h.marco(cambio, cambio_a, cambio_color[1:].upper(), con_radio)
             if cual in propias:
-                casillas.pagina(h, propias[cual]["piezas"])
+                casillas.pagina(h, propias[cual]["piezas"], suyas, con_radio)
             else:
-                DIBUJOS[cual](h)
+                con_estilo(h, suyas, lambda: DIBUJOS[cual](h))
             if paradas_solas and cual != "rally":
                 aviso_de_paradas(h)
             h.avisos()
@@ -597,7 +693,7 @@ def _imagenes(carpeta, panel, imagenes, nombre=NOMBRE):
 
 
 def poner(datos, **eleccion):
-    """Escribe el dashboard en la carpeta de SimHub, con las piezas que ya ha mandado la pantalla."""
+    """Escribe el dashboard en la carpeta de SimHub, con las piezas que ya ha mandado la pantalla. Devuelve si hay que reiniciar SimHub para que coja letras nuevas."""
     simhub = carpeta_de_simhub(datos)
     carpeta = simhub / "DashTemplates" / NOMBRE
     hechas, videos, imagenes = Path(datos) / "tablero", carpeta / "Videos", {}
@@ -616,6 +712,7 @@ def poner(datos, **eleccion):
     panel, ficha = crear(**eleccion)
     try:
         carpeta.mkdir(parents=True, exist_ok=True)
+        letras = _poner_letras(simhub, eleccion)
         _imagenes(carpeta, panel, imagenes)
         nuevos = {}
         if eleccion.get("video") and eleccion.get("animado", True):
@@ -637,6 +734,7 @@ def poner(datos, **eleccion):
         for vieja in hechas.glob("foto_*.jpg"):   # fotos de fondos que ya no están
             if vieja.name not in en_uso:
                 vieja.unlink(missing_ok=True)
+        return letras
     except PermissionError:
         raise RuntimeError("Windows no me deja escribir en la carpeta de SimHub.") from None
 

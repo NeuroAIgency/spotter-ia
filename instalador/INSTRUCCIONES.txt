@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.49beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.50beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -518,10 +518,24 @@ EL DASHBOARD DE SPOTTER IA (pestaña Dashboard)
    Dash Studio. Ahí, los widgets de rivales y el mapa salen vacíos: esos SimHub los saca del juego.
    TUS PROPIAS PÁGINAS
    Pulsa "Página nueva" y elige con qué empiezas, o "Cambiar esta a mi gusto" en una de las de siempre: se hace una copia.
-   Hay 110 widgets en ocho grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
+   Hay más de 120 widgets en nueve grupos: carrera, tiempos, coche, ruedas, rivales, ingeniero, botones y adorno. Pulsa uno y se coloca solo.
    Arrástralo para moverlo, tira de su esquina para cambiar el tamaño y quítalo con la equis. También con el teclado: flechas,
    mayúsculas con flechas y Supr. Caben ocho páginas tuyas con 24 widgets cada una. En "Páginas y su orden" eliges cuáles salen.
    Lo que cambias se guarda como borrador; en SimHub no se ve hasta que pulsas "Guardar los cambios".
+   PÁGINAS DE VOLANTE DE CARRERAS
+   El botón "Páginas de volante de carreras" te añade tres de golpe, a toda la pantalla: Volante (ruedas, marcha, tiempos, TC, reparto,
+   mapa motor y gasolina), Relativo (quién va cerca, con sus tiempos, y la vuelta rápida) y Mapa de pista. Son tuyas: cámbialas enteras
+   o widget a widget. La caja de la marcha se pone del color de la luz de cambio al tocar subir, en ámbar con el limitador y en rojo con
+   el motor apagado. "TC cut" y "TC slip" solo los da Le Mans Ultimate; en los demás juegos sale un guion.
+   FORMA, LETRA Y COLORES DE LAS CAJAS
+   Debajo de la vista previa. Primero eliges qué cambias: todas las páginas, solo la que estás viendo o solo un widget (tócalo en la
+   vista previa). Lo de un widget manda sobre lo de su página, y lo de la página sobre lo de todas.
+   Hay siete aspectos hechos y, si quieres afinar: cinco formas (llena, marco con título, marco y relleno, raya debajo o sin caja),
+   esquinas, grosor de la raya, tamaño de los números, 17 letras y cinco colores (números, títulos, borde, relleno y destacado). La
+   equis de cada color lo devuelve a como estaba. Para cambiar un widget de una página de las de siempre, pulsa antes "Cambiar esta a
+   mi gusto".
+   Si eliges una letra nueva, al ponerlo en SimHub te pedirá cerrarlo y volver a abrirlo.
+   En tus páginas puedes quitar la franja del ingeniero de abajo: los widgets crecen y ocupan ese sitio.
    LUZ DE CAMBIO DE MARCHA
    Elige qué parpadea al subir marcha: la barra de arriba, los bordes o toda la pantalla, y de qué color. Lo hace en el punto que
    SimHub tenga para tu coche, o desde el tanto por ciento de revoluciones que pongas.

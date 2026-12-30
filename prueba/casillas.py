@@ -5,19 +5,21 @@ La lista la lee también la pantalla del programa, que es donde se colocan."""
 import re
 
 import idioma
-from tablero import ANCHO, AVANCE, AZUL, CAJA, CARRIL, CLARO, FONDO, J, C, P, ROJO, RELOJ, RUEDAS, S, SUAVE, VERDE, _mueve, _tiempo
+from tablero import ALTO, ANCHO, AVANCE, AZUL, CAJA, CARRIL, CLARO, FONDO, J, C, P, ROJO, RELOJ, RUEDAS, S, SUAVE, VERDE, _mueve, _tiempo, con_estilo, estilo_de_caja
 
 COLUMNAS, FILAS, HUECO, IZQ, TECHO = 12, 6, 8, 12, 24
 CASILLA_X, CASILLA_Y = (ANCHO - 2 * IZQ + HUECO) / COLUMNAS, (380 + HUECO) / FILAS
+CASILLA_Y_SOLA = (ALTO - TECHO - 12 + HUECO) / FILAS   # sin la franja de la radio, las casillas son más altas
 MAX_PAGINAS, MAX_WIDGETS = 8, 24
 UNA_PAGINA = re.compile(r"m[0-9a-z]{1,8}")
 GRUPOS = {"carrera": "Carrera", "tiempos": "Tiempos", "coche": "Coche", "ruedas": "Ruedas", "rivales": "Rivales", "ingeniero": "Ingeniero", "botones": "Botones", "lmu": "Le Mans Ultimate", "adorno": "Adorno"}
 WIDGETS = {}
 
 
-def sitio(x, y, w, h):
+def sitio(x, y, w, h, con_radio=True):
     """De casillas a puntos."""
-    return round(IZQ + x * CASILLA_X, 1), round(TECHO + y * CASILLA_Y, 1), round(w * CASILLA_X - HUECO, 1), round(h * CASILLA_Y - HUECO, 1)
+    cy = CASILLA_Y if con_radio else CASILLA_Y_SOLA
+    return round(IZQ + x * CASILLA_X, 1), round(TECHO + y * cy, 1), round(w * CASILLA_X - HUECO, 1), round(h * cy - HUECO, 1)
 
 
 def widget(ident, grupo, nombre, w, h, minimo=(1, 1)):
@@ -35,6 +37,9 @@ def _letra(texto, w, h, tope=150):
 def _rotulo(h, x, y, w, titulo, tope, lado=0):
     """El título de una caja, más pequeño si en ese idioma no cabe. Devuelve su letra."""
     texto = idioma.t(titulo).upper()
+    if h.en_el_borde(y):
+        h.muesca(texto)
+        return 0
     t = round(max(8, min(tope, w / (len(texto) * .66))), 1)
     h.texto(x, y, w, tope + 6, texto, t, SUAVE, lado)
     return tope
@@ -56,9 +61,9 @@ def dato(ident, grupo, nombre, ejemplo, formula, w=2, h=1, color=None, tinta=Non
 def barra(ident, grupo, nombre, valor, formula, color, w=4, h=1, tope=100, tope_formula=None):
     def dibuja(hoja, x, y, an, al):
         hoja.rect(x, y, an, al)
-        _rotulo(hoja, x + 10, y + 5, an - 20, nombre, 12)
-        alto = max(8, min(60, al - 36))
-        hoja.barra(x + 10, y + 26 + (al - 34 - alto) / 2, an - 20, alto, valor, formula, hoja.acento if color == "acento" else color, tope, tope_formula)
+        baja = 26 if _rotulo(hoja, x + 10, y + 5, an - 20, nombre, 12) else 14
+        alto = max(8, min(60, al - baja - 10))
+        hoja.barra(x + 10, y + baja + (al - baja - 8 - alto) / 2, an - 20, alto, valor, formula, hoja.acento if color == "acento" else color, tope, tope_formula)
     WIDGETS[ident] = {"grupo": grupo, "nombre": nombre, "w": w, "h": h, "min": (2, 1), "dibuja": dibuja}
 
 
@@ -161,8 +166,8 @@ L = "[DataCorePlugin.GameRawData.PlayerNativeTelemetry.%s]"
 _energia = f"isnull({L % 'mVirtualEnergy'},0)*if(isnull({L % 'mVirtualEnergy'},0)<=1.5,100,1)"
 dato("lmu_energia", "lmu", "Energía virtual", "62 %", f"if({_energia}>0,format({_energia},'0')+' %','-')", 3, 2, "acento")
 barra("lmu_energia_barra", "lmu", "Energía virtual", 62, _energia, "acento")
-for ident, nombre, ejemplo, de in (("lmu_tc_desliza", "TC, deslizamiento", "4", "mTCSlip"), ("lmu_tc_corte", "TC, corte", "5", "mTCCut"), ("lmu_migracion", "Migración de frenada", "2", "mMigration"), ("lmu_barra_del", "Barra delantera", "3", "mFrontAntiSway"), ("lmu_barra_tras", "Barra trasera", "2", "mRearAntiSway")):
-    dato(ident, "lmu", nombre, ejemplo, f"if(isnull({L % (de + 'Max')},0)>0,format({L % de},'0'),'-')")
+for ident, nombre, ejemplo, de, titulo in (("lmu_tc_desliza", "TC, deslizamiento", "4", "mTCSlip", "TC slip"), ("lmu_tc_corte", "TC, corte", "5", "mTCCut", "TC cut"), ("lmu_migracion", "Migración de frenada", "2", "mMigration", None), ("lmu_barra_del", "Barra delantera", "3", "mFrontAntiSway", None), ("lmu_barra_tras", "Barra trasera", "2", "mRearAntiSway", None)):
+    dato(ident, "lmu", nombre, ejemplo, f"if(isnull({L % (de + 'Max')},0)>0,format({L % de},'0'),'-')", titulo=titulo)
 dato("lmu_limites", "lmu", "Avisos de límites", "2", f"format(isnull({L % 'mTrackLimitsSteps'},0),'0')", 2, 1, None, f"if(isnull({L % 'mTrackLimitsSteps'},0)>0,'#FF{ROJO}','#FF{CLARO}')")
 dato("lmu_recupera", "lmu", "Recupera, kW", "120", n(L % "mRegen"))
 dato("lmu_motor", "lmu", "Motor eléctrico", "78°", n(L % "mElectricBoostMotorTemperature", "0", "°"))
@@ -222,7 +227,7 @@ def _(h, x, y, w, alto):
     for i, (quien, puesto, nombre, hueco) in enumerate(filas):
         cual, y0, yo = f"getopponentleaderboardposition_aheadbehind({quien})", y + i * (al + 4), quien == 0
         esta, color, letra = f"{cual}>0", h.acento if yo else CLARO, min(24, al * .5)
-        h.rect(x, y0, w, al, CARRIL if yo else CAJA, 6, esta)
+        h.rect(x, y0, w, al, CARRIL if yo else CAJA, 6, esta, fila=True)
         h.texto(x + 10, y0, 44, al, puesto, letra, color, 0, f"if({esta},isnull(driverposition({cual}),'-'),'')", True)
         h.texto(x + 54, y0, w - 150, al, idioma.t(nombre) if yo else nombre, letra * .86, color, 0, f"if({esta},isnull(drivername({cual}),''),'')")
         if not yo:
@@ -237,7 +242,7 @@ def _(h, x, y, w, alto):
         y0, letra = y + i * (al + 3), min(22, al * .52)
         esta, yo = f"isnull(drivername({i + 1}),'')<>''", f"isnull(driverisplayer({i + 1}),false)"
         tinta = f"if({yo},'#FF{h.acento}','#FF{CLARO}')"
-        h.rect(x, y0, w, al, CAJA, 6, esta)
+        h.rect(x, y0, w, al, CAJA, 6, esta, fila=True)
         h.texto(x + 8, y0, 34, al, i + 1, letra, h.acento if i == 3 else CLARO, 0, f"if({esta},'{i + 1}','')", True, tinta=tinta)
         h.texto(x + 44, y0, w - 146, al, todos[i], letra * .88, h.acento if i == 3 else CLARO, 0, f"isnull(drivername({i + 1}),'')", tinta=tinta)
         h.texto(x + w - 104, y0, 96, al, f"1:{47.6 + i * .145:.3f}", letra * .84, SUAVE, 2, f"if({esta},{_tiempo(f'driverbestlap({i + 1})')},'')")
@@ -339,6 +344,143 @@ for accion, nombre in (("HablarUnToque", "Hablar"), ("Callar", "Callar"), ("Repe
     WIDGETS["b_" + accion] = {"grupo": "botones", "nombre": nombre, "w": 3, "h": 1, "min": (1, 1), "dibuja": lambda h, x, y, w, alto, a=accion, t=nombre: h.boton(x, y, w, alto, t, a)}
 
 
+# --- como las pantallas de los volantes de verdad ------------------------------------------------------
+AMARILLO = "FFE11A"
+
+
+def _varios(h, x, y, w, alto, trozos):
+    """Varios datos en una caja, cada uno con su letrero debajo. trozos: [(letrero, ejemplo, fórmula, cuánto ocupa)]"""
+    todo, x0 = sum(t[3] for t in trozos), x + 8
+    for nombre, ejemplo, formula, parte in trozos:
+        an, texto, pie = (w - 16) * parte / todo, idioma.t(nombre).upper(), 12 if alto > 48 else 9
+        h.texto(x0, y + 5, an, alto - pie - 10, ejemplo, _letra(ejemplo, an - 6, (alto - pie - 10) * 1.1, 70), CLARO, 1, formula, True)
+        h.texto(x0, y + alto - pie - 7, an, pie + 4, texto, round(max(8, min(pie, an / (len(texto) * .66))), 1), SUAVE, 1)
+        x0 += an
+
+
+@widget("sesion", "carrera", "Sesión: tiempo, puesto, vuelta y hora", 5, 1, (4, 1))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    _varios(h, x, y, w, alto, [("Queda", "24:10", "if(timespantoseconds(isnull({0},secondstotimespan(0)))>0,format({0},if(timespantoseconds({0})>=3600,'h\\\\:mm','mm\\\\:ss')),'-')".format(J % "SessionTimeLeft"), 5),
+                               ("Puesto", "4/22", f"if(isnull({J % 'Position'},0)>0,format({J % 'Position'},'0')+'/'+format(isnull({J % 'OpponentsCount'},0),'0'),'-')", 5), ("Vuelta", "7", n(J % "CurrentLap"), 3), ("Hora", "21:45", "format([DataCorePlugin.CurrentDateTime],'HH:mm')", 5)])
+
+
+@widget("combustible", "coche", "Combustible: litros, media y vueltas", 5, 1, (3, 1))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    if h.estilo.get("forma") in ("marco", "cristal"):
+        _rotulo(h, x + 6, y + 4, w - 12, "Gasolina", 12)
+    _varios(h, x, y, w, alto, [("Litros", "22.3", n(J % "Fuel", "0.0", siempre=True), 4), ("Media", "2.90", n(C % "Fuel_LitersPerLap", "0.00"), 4), ("Vueltas", "7.6", f"if({_quedan}>0,format({_quedan},'0.0'),'-')", 4)])
+
+
+@widget("tiempos_bloque", "tiempos", "Tiempos: prevista, última y mejor", 4, 4, (3, 2))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    arriba = 10 if _rotulo(h, x + 6, y + 4, w - 12, "Tiempos", 12, 1) == 0 else 24
+    al = (alto - arriba - 6) / 3
+    for i, (nombre, ejemplo, dato_, color, tinta) in enumerate((("Prevista", "1:47.420", P % "EstimatedLapTime", AMARILLO, None), ("Última", "1:48.320", J % "LastLapTime", CLARO, None), ("Mejor", "1:47.600", J % "BestLapTime", CLARO, None))):
+        y0, pie = y + arriba + i * al, 13 if al > 44 else 0
+        h.texto(x + 10, y0, w - 20, al - pie, ejemplo, _letra("0:00.000", w - 20, (al - pie) * 1.12, 60), color, 2, _tiempo(dato_), True, tinta=tinta)
+        if pie:
+            h.texto(x + 10, y0 + al - pie - 3, w - 20, 16, idioma.t(nombre).upper(), 11, SUAVE, 2)
+
+
+@widget("ruedas_bloque", "ruedas", "Ruedas: presión, temperatura, goma y freno", 5, 4, (4, 3))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    arriba = 12 if _rotulo(h, x + 6, y + 4, w - 12, "Ruedas", 12, 1) == 0 else 24
+    an, al = (w - 12) / 2, (alto - arriba - 6) / 2
+    h.rect(x + w / 2 - .5, y + arriba, 1, alto - arriba - 8, CARRIL, 0)
+    h.rect(x + 8, y + arriba + al, w - 16, 1, CARRIL, 0)
+    for i, (rueda, _nombre, temp, presion, goma, freno) in enumerate(RUEDAS):
+        izq, delante = i % 2 == 0, i < 2
+        x0, y0 = x + 6 + (i % 2) * an, y + arriba + (i // 2) * al
+        t, p, g, f = (f"isnull({J % (d + rueda)},0)" for d in ("TyreTemperature", "TyrePressure", "TyreWear", "BrakeTemperature"))
+        gordo = al * .44
+        yp, yd = (y0 + 2, y0 + 2 + gordo) if delante else (y0 + al - gordo - 2, y0 + 4)
+        h.texto(x0 + 4, yp, an - 8, gordo, f"{presion}", _letra("00.0", an - 16, gordo * 1.2, 48), CLARO, 1, n(J % ("TyrePressure" + rueda), "0.0"), True)
+        # La goma, dibujada: su color es la temperatura; al lado, el disco.
+        hd, wg = al - gordo - 10, min(26, an * .16)
+        cx = x0 + an / 2
+        gx, dx = (cx - wg / 2 - 4, cx + wg / 2 + 1) if izq else (cx - wg / 2 + 4, cx - wg / 2 - 4)
+        tinta = lambda v, frio, caliente: f"if({v}<=0,'#FF{CARRIL}',if({v}<{frio},'#FF{AZUL}',if({v}>{caliente},'#FF{ROJO}','#FF{VERDE}')))"
+        for px, pw, v, limites, color in ((gx, wg, t, (70, 105), VERDE), (dx, 5, f, (200, 750), VERDE)):
+            q = h.rect(round(px, 1), yd, pw, hd, color, 4 if pw > 6 else 2)
+            q["Bindings"] = {"BackgroundColor": {"Formula": {"Expression": tinta(v, *limites)}, "Mode": 2, "TargetPropertyName": "BackgroundColor"}}
+        lado = (an - wg) / 2 - 12
+        chica = max(10, min(17, hd * .42, lado / 2.75))
+        fuera_, dentro_ = (x0 + 1, cx + wg / 2 + 9) if izq else (cx + wg / 2 + 8, x0 + 1)
+        for yy, texto, formula in ((yd, f"{temp}°", n(J % ("TyreTemperature" + rueda), "0", "°")), (yd + hd / 2, f"{goma} %", n(J % ("TyreWear" + rueda), "0", " %"))):
+            h.texto(fuera_, yy, lado, hd / 2, texto, chica, CLARO, 2 if izq else 0, formula, True)
+        h.texto(dentro_, yd, lado, hd, f"{freno}°", chica, SUAVE, 0 if izq else 2, n(J % ("BrakeTemperature" + rueda), "0", "°"), True)
+
+
+@widget("marcha_bloque", "carrera", "Marcha que cambia de color", 3, 5, (2, 2))
+def _(h, x, y, w, alto):
+    """Se llena de color al tocar cambiar, con el limitador y con el contacto quitado: se ve sin mirar."""
+    parado = f"(isnull({J % 'EngineIgnitionOn'},1)<=0 && isnull({J % 'Rpms'},0)<50)"
+    limita = f"isnull({J % 'PitLimiterOn'},0)>0"
+    h.rect(x, y, w, alto)
+    r = min(h.estilo.get("esquinas", 8), 40)
+    for ver, color in ((h.ya, h.luz_de_cambio[2]), (limita, "FFB000"), (parado, "E0141E")):
+        h.rect(x, y, w, alto, color, r, ver, False)
+    arriba, no = alto * .68, f"if({parado},0,1)"
+    h.texto(x, y, w, arriba, "4", _letra("4", w, arriba * 1.15, 230), CLARO, 1, f"isnull({J % 'Gear'},'N')", True, ver=f"{no}=1")
+    h.texto(x, y + arriba - 4, w, alto - arriba, "187", _letra("1874", w, (alto - arriba) * .9, 60), CLARO, 1, f"format(isnull({J % 'SpeedLocal'},0),'0')", True, ver=f"{no}=1")
+    for i, palabra in enumerate(("Motor", "apagado")):
+        t = idioma.t(palabra).upper()
+        h.texto(x, y + alto * (.22 + .24 * i), w, alto * .24, t, _letra(t, w - 10, alto * .22, 60), "FFFFFF", 1, None, True, ver=parado)["Visible"] = False
+
+
+@widget("testigos", "coche", "Testigos: limitador, TC, ABS y DRS", 4, 1, (3, 1))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    an = (w - 16 - 3 * 6) / 4
+    for i, (texto, de, color) in enumerate((("PIT", "PitLimiterOn", "FFB000"), ("TC", "TCActive", AZUL), ("ABS", "ABSActive", "FF7A18"), ("DRS", "DRSEnabled", VERDE))):
+        x0, si = x + 8 + i * (an + 6), f"isnull({J % de},0)>0"
+        q = h.rect(x0, y + 8, an, alto - 16, CARRIL, 6)
+        q["Bindings"] = {"BackgroundColor": {"Formula": {"Expression": f"if({si},'#FF{color}','#FF{CARRIL}')"}, "Mode": 2, "TargetPropertyName": "BackgroundColor"}}
+        if i == 1:
+            q["BackgroundColor"] = "#FF" + color
+        h.texto(x0, y + 8, an, alto - 16, texto, _letra("ABS", an - 8, alto - 16, 22), FONDO if i == 1 else SUAVE, 1, None, True, tinta=f"if({si},'#FF{FONDO}','#FF{SUAVE}')", dato=False)
+
+
+@widget("exterior", "carrera", "Aire y asfalto", 3, 1, (2, 1))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    _varios(h, x, y, w, alto, [("Aire", "24°", n(J % "AirTemperature", "0", "°"), 1), ("Asfalto", "31°", n(J % "RoadTemperature", "0", "°"), 1)])
+
+
+@widget("relativo", "rivales", "Relativo: quién va cerca, con sus tiempos", 9, 5, (6, 3))
+def _(h, x, y, w, alto):
+    h.rect(x, y, w, alto)
+    baja = _rotulo(h, x + 6, y + 4, w - 12, "Relativo", 12, 1) == 0
+    pie, cab = 30, 28 if baja else 40
+    columnas = [("Piloto", 48, w * .40 - 48, 0), ("En pista", w * .40, w * .16, 2), ("Mejor", w * .57, w * .20, 2), ("Última", w * .78, w * .22 - 10, 2)]
+    for nombre, dx, an, lado in columnas:
+        h.texto(x + dx, y + cab - 18, an, 16, idioma.t(nombre).upper(), 11, SUAVE, lado)
+    caben = max(3, min(7, int((alto - cab - pie - 8) // 26)))
+    al, medio = (alto - cab - pie - 8) / caben, (caben - 1) // 2
+    ultimas, mejores = ("1:48.000", "1:48.100", "1:48.200", "1:48.320", "1:48.400", "1:48.500", "1:49.100"), ("1:47.000", "1:47.100", "1:47.200", "1:47.600", "1:47.400", "1:47.500", "1:48.300")
+    for i, (quien, puesto, nombre, hueco) in enumerate(g for g in GENTE if -(caben - 1 - medio) <= g[0] <= medio):
+        cual, y0, yo, letra = f"getopponentleaderboardposition_aheadbehind({quien})", y + cab + i * al, quien == 0, min(20, al * .58)
+        esta, color = f"{cual}>0", h.acento if yo else CLARO
+        if i % 2 == 0:
+            h.rect(x + 6, y0, w - 12, al, CARRIL, 3)["BackgroundColor"] = "#70" + CARRIL
+        h.rect(x + 10, y0 + 2, 30, al - 4, h.acento if yo else SUAVE, 5, esta)
+        h.texto(x + 10, y0, 30, al, puesto, min(17, al * .56), FONDO, 1, f"if({esta},isnull(driverposition({cual}),'-'),'')", True, dato=False)
+        celdas = ((idioma.t(nombre) if yo else nombre, f"if({esta},isnull(drivername({cual}),''),'')"), (hueco or "0.0", f"if({esta},format(isnull(driverrelativegaptoplayer({cual}),0),'+0.0;-0.0;0.0'),'')"),
+                  (mejores[quien + 3], f"if({esta},{_tiempo(f'driverbestlap({cual})')},'')"), (ultimas[quien + 3], f"if({esta},{_tiempo(f'driverlastlap({cual})')},'')"))
+        for (_n, dx, an, lado), (ejemplo, formula) in zip(columnas, celdas):
+            h.texto(x + dx, y0, an, al, ejemplo, round(min(letra, an / (8 * .58)) if dx > 48 else letra, 1), color, lado, formula, True)
+    # La vuelta más rápida de la sesión.
+    y0, rapido = y + alto - pie - 4, "getbestlapopponentleaderboardposition()"
+    h.rect(x + 6, y0, w - 12, pie - 2, "8E1FB8", max(3, min(h.estilo.get("esquinas", 8), 14) - 4))
+    h.texto(x + 14, y0, w * .28, pie - 2, idioma.t("Vuelta rápida"), 12, "FFFFFF", 0)
+    h.texto(x + w * .30, y0, w * .38, pie - 2, "Rossi", 16, "FFFFFF", 0, f"if({rapido}>0,isnull(drivername({rapido}),''),'')", True, dato=False)
+    h.texto(x + w * .68, y0, w * .32 - 16, pie - 2, "1:47.000", 17, "FFFFFF", 2, f"if({rapido}>0,{_tiempo(f'driverbestlap({rapido})')},'')", True, dato=False)
+
+
 # --- adorno --------------------------------------------------------------------------------------
 @widget("dorsal", "adorno", "Tu dorsal", 3, 2)
 def _(h, x, y, w, alto):
@@ -387,7 +529,22 @@ def _(h, x, y, w, alto):
     h.texto(dx, y + alto * .78, an, alto * .18, idioma.t("Izquierda 5, abre"), max(11, min(20, alto * .11)), SUAVE, 0, f"isnull({S % 'RallySiguiente'},'')")
 
 
+_AZULADO, _ROJIZO, _VERDOSO = ({"numero": k, "borde": k} for k in ("#37c8f5", "#ff3b3b", "#4be01c"))
+_ABAJO = [["tc", 0, 5, 1, 1, _AZULADO], ["lmu_tc_corte", 1, 5, 1, 1, _AZULADO], ["lmu_tc_desliza", 2, 5, 1, 1, _AZULADO], ["reparto", 3, 5, 2, 1, _ROJIZO], ["mapa_motor", 5, 5, 2, 1, _VERDOSO], ["combustible", 7, 5, 5, 1]]
+_LADO = [["marcha_bloque", 9, 0, 3, 4], ["exterior", 9, 4, 3, 1]]
+# Aspectos hechos: cómo quedan las cajas de una vez. Los colores son el punto de partida, y luego se cambian.
+ASPECTOS = {"casa": {"nombre": "El de siempre", "estilo": {}},
+            "volante": {"nombre": "Volante de carreras", "estilo": {"forma": "marco", "esquinas": 14, "grosor": 2, "letra": "normal"}, "pagina": {"estilo": {"forma": "marco", "esquinas": 14, "grosor": 2}, "tema": "negro", "radio": False}},
+            "neon": {"nombre": "Neón", "estilo": {"forma": "marco", "esquinas": 6, "grosor": 3, "letra": "futuro", "borde": "#ff2f7a", "titulo": "#4dff1f"}},
+            "clasico": {"nombre": "Digital", "estilo": {"forma": "linea", "grosor": 3, "letra": "digital", "borde": "#ffb000"}},
+            "limpio": {"nombre": "Limpio", "estilo": {"forma": "suelta", "letra": "estrecha", "tam": 115}},
+            "bloques": {"nombre": "Bloques", "estilo": {"forma": "llena", "esquinas": 0, "letra": "cartel"}},
+            "cristal": {"nombre": "Cristal", "estilo": {"forma": "cristal", "esquinas": 18, "grosor": 1, "borde": "#5d7388", "letra": "cuadrada"}}}
+VOLANTE = ("volante", "volante_relativo", "volante_mapa")
 PLANTILLAS = {
+    "volante": ("Volante", [["testigos", 0, 0, 4, 1], ["ruedas_bloque", 0, 1, 4, 4], ["marcha_bloque", 4, 0, 3, 4], ["exterior", 4, 4, 3, 1], ["sesion", 7, 0, 5, 1], ["tiempos_bloque", 7, 1, 5, 4], *_ABAJO]),
+    "volante_relativo": ("Relativo", [["relativo", 0, 0, 9, 5], *_LADO, *_ABAJO]),
+    "volante_mapa": ("Mapa de pista", [["mapa", 0, 0, 9, 4], ["sesion", 0, 4, 9, 1], *_LADO, *_ABAJO]),
     "vacia": ("En blanco", []),
     "sprint": ("Carrera corta", [["luces", 0, 0, 12, 1], ["puesto", 0, 1, 3, 2], ["vuelta", 0, 3, 3, 2], ["marcha_velocidad", 3, 1, 6, 4], ["delante", 9, 1, 3, 2], ["detras", 9, 3, 3, 2], ["delta_barra", 0, 5, 12, 1]]),
     "resistencia": ("Resistencia", [["paradas", 0, 0, 12, 3], ["gasolina", 0, 3, 2, 2], ["gasolina_vueltas", 2, 3, 2, 2], ["marcha_velocidad", 4, 3, 4, 3], ["goma_desgaste", 8, 3, 4, 3], ["tiempo_queda", 0, 5, 4, 1]]),
@@ -414,22 +571,27 @@ def limpiar(paginas):
             continue
         ocupadas, piezas = set(), []
         for z in p.get("piezas") if isinstance(p.get("piezas"), list) else []:
-            if not isinstance(z, list) or len(z) != 5 or z[0] not in WIDGETS or not all(type(v) is int for v in z[1:]) or len(piezas) == MAX_WIDGETS:
+            if not isinstance(z, list) or len(z) not in (5, 6) or z[0] not in WIDGETS or not all(type(v) is int for v in z[1:5]) or len(piezas) == MAX_WIDGETS:
                 continue
-            _, x, y, w, h = z
+            _, x, y, w, h = z[:5]
             suyas = {(a, b) for a in range(x, x + w) for b in range(y, y + h)} if 0 < w <= COLUMNAS and 0 < h <= FILAS else set()
             if suyas and x >= 0 and y >= 0 and x + w <= COLUMNAS and y + h <= FILAS and not suyas & ocupadas:
                 ocupadas |= suyas
-                piezas.append(list(z))
+                suyo = estilo_de_caja(z[5]) if len(z) == 6 else {}
+                piezas.append([*z[:5], suyo] if suyo else z[:5])
         buenas.append({"id": ident, "nombre": " ".join(str(p.get("nombre") or "").split())[:16] or idioma.t("Mi página"), "piezas": piezas})
     return buenas
 
 
-def pagina(h, piezas):
-    for cual, *hueco in piezas:
-        WIDGETS[cual]["dibuja"](h, *sitio(*hueco))
+def pagina(h, piezas, estilo=None, con_radio=True):
+    """estilo: el de la página. Cada widget puede llevar encima el suyo; si solo cambia los números, lo destacado va con ellos."""
+    for cual, x, y, w, alto, *suyo in piezas:
+        suyo = suyo[0] if suyo else {}
+        if "numero" in suyo and "acento" not in suyo:
+            suyo = {**suyo, "acento": suyo["numero"]}
+        con_estilo(h, {**(estilo or {}), **suyo}, lambda: WIDGETS[cual]["dibuja"](h, *sitio(x, y, w, alto, con_radio)))
 
 
 def catalogo():
     """Para el editor: qué widgets hay y cómo son de grandes."""
-    return {"grupos": GRUPOS, "widgets": {k: {c: v[c] for c in ("grupo", "nombre", "w", "h", "min")} for k, v in WIDGETS.items()}, "plantillas": {k: {"nombre": a, "piezas": b} for k, (a, b) in PLANTILLAS.items()}, "columnas": COLUMNAS, "filas": FILAS}
+    return {"grupos": GRUPOS, "widgets": {k: {c: v[c] for c in ("grupo", "nombre", "w", "h", "min")} for k, v in WIDGETS.items()}, "plantillas": {k: {"nombre": a, "piezas": b, **(ASPECTOS["volante"]["pagina"] if k in VOLANTE else {})} for k, (a, b) in PLANTILLAS.items()}, "columnas": COLUMNAS, "filas": FILAS, "alto": [380 + HUECO, ALTO - TECHO - 12 + HUECO], "aspectos": ASPECTOS, "volante": VOLANTE}

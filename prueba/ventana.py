@@ -573,6 +573,12 @@ COMO_TIEMPO = ("Time", "TimeLeft")
 TEXTOS_DEL_PLUGIN = ("Plan", "Plan1", "Plan2", "Plan3", "Plan4", "RallyNota", "RallySiguiente", "UltimaFrase", "Curva")
 
 
+def prevista(n, delta):
+    """La vuelta que saldría a este ritmo: tu mejor vuelta y lo que le llevas."""
+    mejor = simhub.segundos(n.get("BestLapTime")) or 0
+    return round(mejor + (delta or 0), 3) if mejor else 0
+
+
 def propiedades_de_prueba():
     """Lo que leería el dashboard en SimHub, con sus mismos nombres. Los tiempos, en segundos."""
     lector = spotter.LECTOR
@@ -582,7 +588,7 @@ def propiedades_de_prueba():
     p = {"DataCorePlugin.GameData.NewData." + k: simhub.segundos(v) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else v for k, v in n.items() if not isinstance(v, (list, dict))}
     p.update({"DataCorePlugin.Computed.Fuel_LitersPerLap": lector.consumo or 0, "DataCorePlugin.Computed.Fuel_RemainingLaps": (n.get("Fuel") or 0) / lector.consumo if lector.consumo else 0})
     delta = spotter.CONDUCCION.delta()
-    p.update({"PersistantTrackerPlugin.SessionBestLiveDeltaSeconds": delta, "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds": delta})
+    p.update({"PersistantTrackerPlugin.SessionBestLiveDeltaSeconds": delta, "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds": delta, "PersistantTrackerPlugin.EstimatedLapTime": prevista(n, delta)})
     for linea in resumen_simple().split("\n"):
         k, _, v = linea.partition("=")
         p["SpotterPlugin." + k] = float(v) if re.fullmatch(r"-?\d+(\.\d+)?", v) and k not in TEXTOS_DEL_PLUGIN else v
@@ -697,9 +703,10 @@ def revisar(datos):
             tablero.poner_prueba(spotter.DATOS, **eleccion_de_tablero(**{k: v for k, v in datos.items() if k not in ("que", "de_prueba")}))
         else:
             eleccion = eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"})
-            tablero.poner(spotter.DATOS, **eleccion)
+            letras = tablero.poner(spotter.DATOS, **eleccion)
             ajustes.guardar_json(spotter.DATOS / "tablero.json", eleccion)
             (spotter.DATOS / "tablero_borrador.json").unlink(missing_ok=True)
+            return {"letras": letras}
         return {}
     if datos.get("que") == "radio":
         return de_la_radio(datos)
@@ -886,7 +893,7 @@ def resumen_simple():
         n = spotter.LECTOR.datos["NewData"]
         datos.update({"T_" + k: round(simhub.segundos(v), 3) if isinstance(v, str) and k.endswith(COMO_TIEMPO) else round(v, 3) if isinstance(v, float) else int(v) if isinstance(v, bool) else v for k, v in n.items() if v is not None and not isinstance(v, (list, dict))})
         delta = spotter.CONDUCCION.delta()
-        datos.update(T_Fuel_LitersPerLap=spotter.LECTOR.consumo or 0, T_Fuel_RemainingLaps=round((n.get("Fuel") or 0) / spotter.LECTOR.consumo, 2) if spotter.LECTOR.consumo else 0, T_SessionBestLiveDeltaSeconds=delta or 0, T_AllTimeBestLiveDeltaSeconds=delta or 0)
+        datos.update(T_Fuel_LitersPerLap=spotter.LECTOR.consumo or 0, T_Fuel_RemainingLaps=round((n.get("Fuel") or 0) / spotter.LECTOR.consumo, 2) if spotter.LECTOR.consumo else 0, T_SessionBestLiveDeltaSeconds=delta or 0, T_AllTimeBestLiveDeltaSeconds=delta or 0, T_EstimatedLapTime=prevista(n, delta))
     for clave in ("Datos", "ParadaPuesta", "ReglajePropuesto", "MejorReglaje", "Plan", "Curva", "DondePierdes"):
         datos[clave] = idioma.t(datos[clave])
     return "\n".join(f"{k}={' '.join(str(v).split())}" for k, v in datos.items())
@@ -1060,7 +1067,7 @@ def eleccion_de_tablero(color=None, color2=None, nombre=None, dorsal=None, anima
             "dorsal": limpio((e.get("dorsal") or "") if dorsal is None else dorsal, 3), "animado": animado not in (False, "0"),
             **{k: mas[k] if mas.get(k) in posibles else next(iter(posibles)) for k, posibles in (("letra_dorsal", tablero.LETRAS), ("letra_nombre", tablero.LETRAS), ("fondo", tablero.FONDOS), ("tema", tablero.TEMAS))},
             **tablero.ajustes_de_espera(mas), "por_pagina": tablero.ajustes_por_pagina(por_pagina, {*tablero.PAGINAS, *(x["id"] for x in propias)}),
-            "cambio": mas["cambio"] if mas.get("cambio") in tablero.CAMBIOS else "barra", "cambio_a": a if 60 <= a <= 99 else 0, "paradas_solas": paradas_solas not in (False, "0"), "propias": propias,
+            "cambio": mas["cambio"] if mas.get("cambio") in tablero.CAMBIOS else "barra", "cambio_a": a if 60 <= a <= 99 else 0, "paradas_solas": paradas_solas not in (False, "0"), "propias": propias, "aspecto": tablero.estilo_de_caja(mas.get("aspecto")),
             **{k: mas[k] if tablero.es_color(mas.get(k)) else "#" + serie for k, serie in (("cambio_color", tablero.ROJO), ("color_texto", tablero.CLARO))},
             "paginas": suyas or list(tablero.PAGINAS)}
 
@@ -1251,7 +1258,7 @@ def estado(pestana, bruto=False):
         r["mesa"] = {**spotter.RADIO.estado(), "voces": voces.lista(spotter.CARPETA_VOCES), "aparatos": list(spotter.AUDIO.listas["salida"]), "con_radio": spotter.leer_voz()[1], "chat": spotter.CHAT.estado(spotter.LECTOR)}
     if pestana == "tablero":
         r["tablero"] = {**eleccion_de_tablero(**ajustes.leer_json(spotter.DATOS / "tablero.json", {}, dict)), "borrador": eleccion_de_tablero(**b) if (b := ajustes.leer_json(spotter.DATOS / "tablero_borrador.json", {}, dict)) else None, "puesto": tablero.puesto(spotter.DATOS), "todas": tablero.PAGINAS, "direccion": tablero.direccion(),
-                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "materiales": tablero.MATERIALES, "franjas": tablero.FRANJAS, "sitios": tablero.SITIOS, "sentidos": tablero.SENTIDOS, "logos": tablero.LOGOS, "de_pagina": tablero.DE_PAGINA, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "catalogo": casillas.catalogo()}
+                        "letras": {k: m["nombre"] for k, m in tablero.LETRAS.items()}, "familias": {m["familia"]: k for k, m in tablero.LETRAS.items()}, "estilos": tablero.ESTILOS, "texturas": tablero.TEXTURAS, "movimientos": tablero.MOVIMIENTOS, "movimientos3d": tablero.MOVIMIENTOS_3D, "materiales": tablero.MATERIALES, "franjas": tablero.FRANJAS, "sitios": tablero.SITIOS, "sentidos": tablero.SENTIDOS, "logos": tablero.LOGOS, "de_pagina": tablero.DE_PAGINA, "fondos": tablero.FONDOS, "de_luz": list(tablero.DE_LUZ), "simbolos": [spotter.COPILOTO.simbolos, simbolos.estado()], "temas": tablero.TEMAS, "cambios": tablero.CAMBIOS, "formas": tablero.FORMAS, "medidas_de_caja": tablero.MEDIDAS_DE_CAJA, "colores_de_caja": tablero.COLORES_DE_CAJA, "letras_de_datos": tablero.LETRAS_DE_DATOS, "catalogo": casillas.catalogo()}
     if pestana == "piloto":
         r["rally"] = spotter.RALLY.perfil()
         r["relacion"] = spotter.CARACTER.estado(spotter.PILOTO.perfil())
@@ -1280,7 +1287,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/calculadora.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/piezas.js", "/muneco.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/aspecto.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/calculadora.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/piezas.js", "/muneco.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):
@@ -1496,6 +1503,8 @@ class Peticion(BaseHTTPRequestHandler):
             datos = json.loads(self.rfile.read(min(largo, 8_000_000)) or b"{}")
         except ValueError:
             return self._responder(400)
+        if self.path == "/api/tablero" and self._autorizada(self.headers.get("X-Token")) and isinstance(datos, dict):
+            return self._responder(200, json.dumps(tablero.crear(**eleccion_de_tablero(**datos))[0]).encode("utf-8"))
         if self.path == "/api/adios" and self._autorizada(datos.get("t")):
             self.server.adios = time.monotonic()
             return self._responder(204)
