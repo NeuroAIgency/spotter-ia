@@ -30,6 +30,7 @@ import acrally
 import actores
 import ajustes
 import banco
+import calculadora
 import botones
 import casillas
 import chat
@@ -737,6 +738,10 @@ def revisar(datos):
     if datos.get("que") == "tablero_borrador":   # lo que se está cambiando y aún no está en SimHub
         ajustes.guardar_json(spotter.DATOS / "tablero_borrador.json", eleccion_de_tablero(**{k: v for k, v in datos.items() if k != "que"}))
         return {}
+    if datos.get("que") == "calculadora":
+        cuentas = calculadora.calcular(datos)
+        spotter.CUENTAS.apuntar(datos)
+        return {"cuentas": cuentas}
     if datos.get("que") == "clips":
         if datos.get("ver"):
             return abrir_archivo(spotter.CLIPS.video)
@@ -1226,6 +1231,7 @@ def estado(pestana, bruto=False):
     if pestana == "carrera":
         r["mapa_vivo"] = mapa_vivo()
         r["esquema"] = esquema()
+        r["calculadora"] = spotter.CUENTAS.estado()
     if pestana == "coche":
         r["ciego"] = spotter.CIEGO.estado(spotter.PILOTO.escrito)
         r["evolucion"] = spotter.PILOTO.evolucion_de_reglajes()
@@ -1270,7 +1276,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/calculadora.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):

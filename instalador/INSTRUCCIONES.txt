@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.46beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.47beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -124,6 +124,16 @@ ESQUEMA DE PARADAS (pestaña Carrera, abajo)
    Pulsa "Hacer este" y ese pasa a ser el plan: la IA te avisa en esa vuelta y, si lo tienes activado, deja puesta la parada.
    Si te lo saltas o ya no llega la gasolina, vuelve a mandar el plan del ingeniero.
    Los tiempos son una estimación. Lo que frenan las gomas gastadas se mide con 6 vueltas seguidas; hasta entonces lo avisa.
+
+CALCULADORA DE COMBUSTIBLE (pestaña Carrera, debajo de los datos). También sin el juego abierto, para preparar la carrera.
+   Pones lo que dura y te dice con cuánto salir, cuántas paradas hacen falta, entre qué vueltas parar y cuánto poner en cada una.
+   Se rellena sola: a las dos vueltas limpias ya sabe tu ritmo y tu gasto con ese coche en ese circuito, y lo recuerda para otro día.
+   En mojado lo guarda aparte. También puedes escribir tus números a mano.
+      Le Mans Ultimate   Los Hypercar y los LMGT3 paran por la energía virtual, aunque quede gasolina. Te da también el "Fuel Ratio"
+                         del garaje: los litros por cada 1 % de energía. Los LMP2, LMP3 y GTE paran por el depósito
+      Los demás juegos   Por el depósito
+   Te dice también cuánto tendrías que ahorrar por vuelta para quitarte una parada, y si compensa.
+   Por radio, antes de la carrera: "¿Cuánta gasolina necesito para una carrera de 45 minutos?"
 
 EDITAR LA PARADA EN DIRECTO
    Pídeselo como a un ingeniero, mientras conduces:

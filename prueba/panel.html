@@ -50,6 +50,11 @@
   #plan{font-size:15px}
   #plan .medio{display:block;margin-bottom:4px}
   .alerta{color:var(--rojo)}.ok{color:var(--verde)}.aviso{color:var(--ambar)}
+  #calcCaja{margin-top:12px}.calc{display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:14px 28px}.calcDatos{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-content:start}.calcDatos label,.calcDatos .calcDura{display:flex;flex-direction:column;gap:4px;min-width:0}.calcDatos label[hidden]{display:none}.calcDatos .marca{flex-direction:row;margin:0}.calcDatos .ancho{grid-column:1/-1}.calcDatos label>span,.calcDura label{color:var(--suave);font-size:13px}.calcDatos i{font-style:normal}.calcDatos input[type=text],.calcDatos select{width:100%;min-width:0}.calcDatos small{color:var(--suave);font-size:12px}.junto{display:grid;grid-template-columns:62px 1fr;gap:6px}
+  .calcCifras{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.calcCifras span{display:block;color:var(--suave);font-size:13px}.calcCifras b{display:block;font:700 34px/1.15 var(--num)}.calcCifras small{color:var(--suave);font-size:13px}
+  #calcBarra{display:flex;gap:3px;margin:16px 0 10px}#calcBarra>div{flex:1 1 0;min-width:0;padding:7px 10px;border-radius:6px;color:#fff;overflow:hidden}#calcBarra .igual{background:#256abf}#calcBarra .nuevas{background:#8f5f00}#calcBarra b,#calcBarra span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#calcBarra b{font:600 15px var(--num)}#calcBarra span{font-size:13px}
+  #calcLista{list-style:none;margin:0 0 10px;padding:0}#calcLista li{display:grid;grid-template-columns:84px 1.4fr 1.4fr;gap:4px 14px;padding:6px 0;border-bottom:1px solid var(--alto)}#calcLista li.nota{display:block}.calcCuentas p{margin-top:8px;max-width:75ch}
+  @media(max-width:860px){.calc{grid-template-columns:1fr}.calcCifras b{font-size:26px}#calcLista li{grid-template-columns:1fr}}
   #radioCaja{margin-top:12px}#previa{padding:22px 24px}
   #registro{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:7px}
   #registro .dicho{display:grid;grid-template-columns:76px 1fr;gap:10px;font-size:15px;line-height:1.45}
@@ -307,6 +312,24 @@
         <div id="coche3d"></div><p class="nota" id="coche3dQuien" style="margin-bottom:6px"></p><div class="par"><span>Motor</span><b id="coche3dMotor">–</b></div><div class="par"><span>Daños</span><b id="coche3dDanos">–</b></div></div>
       <div class="caja c12 deCircuito" id="esquemaCaja" hidden><h2>Esquema de paradas</h2><div id="planes"></div><div class="fila nota" id="planesLeyenda"></div></div>
     </div>
+    <div class="caja" id="calcCaja"><h2>Calculadora de combustible</h2>
+      <div class="calc"><div class="calcDatos">
+        <label id="calcSitioFila" class="ancho" hidden><span>Datos de</span><select id="calcSitio"></select></label>
+        <label class="ancho"><span>Qué te hace parar</span><select id="calc_limite"><option value="energia">La energía virtual (Hypercar y LMGT3)</option><option value="deposito">El depósito (LMP2, LMP3, GTE y otros juegos)</option></select></label>
+        <div class="calcDura"><label for="calc_largo">Duración</label><span class="junto"><input type="text" inputmode="decimal" id="calc_largo" maxlength="6"><select id="calc_unidad" aria-label="Minutos, horas o vueltas"><option value="minutos">minutos</option><option value="horas">horas</option><option value="vueltas">vueltas</option></select></span></div>
+        <label><span>Tu vuelta</span><input type="text" id="calc_vuelta" placeholder="1:47,6" maxlength="8"><small id="calcVueltaNota" hidden>No hace falta</small></label>
+        <label><span>Gasolina por vuelta (<i data-calcunidad>L</i>)</span><input type="text" inputmode="decimal" id="calc_litros" placeholder="2,8" maxlength="6"></label>
+        <label id="calcEnergiaFila"><span>Energía por vuelta (%)</span><input type="text" inputmode="decimal" id="calc_energia" placeholder="4,2" maxlength="6"></label>
+        <label><span>Depósito (<i data-calcunidad>L</i>)</span><input type="text" inputmode="decimal" id="calc_deposito" placeholder="100" maxlength="6"></label>
+        <label><span>Pierdes al parar (s)</span><input type="text" inputmode="decimal" id="calc_parada" maxlength="5"></label>
+        <label><span>Margen (vueltas)</span><input type="text" inputmode="decimal" id="calc_margen" maxlength="4"></label>
+        <label class="marca ancho"><input type="checkbox" id="calc_formacion">Hay vuelta de formación</label></div>
+      <div class="calcCuentas"><p id="calcFalta" class="nota" role="status"></p><div id="calcSale" hidden>
+        <div class="calcCifras"><div><span>Sales con</span><b id="calcSalir"></b><small id="calcSalirNota"></small></div><div><span>Paradas</span><b id="calcParadas"></b><small id="calcParadasNota"></small></div><div><span>En total</span><b id="calcTotal"></b><small id="calcTotalNota"></small></div></div>
+        <div id="calcBarra"></div><ol id="calcLista"></ol>
+        <p id="calcRelacionFila">Proporción de gasolina en el garaje: <b id="calcRelacion"></b> <span class="nota">Es «Fuel Ratio», los litros por cada 1 % de energía.</span></p>
+        <p id="calcAhorroFila"><span id="calcAhorro"></span></p></div></div></div>
+      <p class="nota" style="margin-top:10px;max-width:90ch">La vuelta de formación cuenta como una entera. Si corres con coches más rápidos, puede caer una vuelta más: para eso está el margen.</p></div>
     <div class="caja" id="radioCaja"><h2>Radio</h2>
       <p class="nota" id="sinRadio">Aquí verás lo que os decís. Mantén el botón de hablar y pregúntale algo.</p>
       <div id="registro" aria-live="polite"></div>
@@ -720,6 +743,7 @@
 <script src="/dorsales.js"></script>
 <script src="/probados.js"></script><script src="/banco.js"></script><script src="/coche3d.js"></script><script src="/mapavivo.js"></script><script src="/vestir.js"></script><script src="/tablero.js"></script><script src="/editor.js"></script><script src="/simbolos.js"></script><script src="/copiloto.js"></script><script src="/academia.js"></script><script src="/mesa.js"></script><script src="/caracter.js"></script>
 <script src="/momentos.js"></script>
+<script src="/calculadora.js"></script>
 <script src="/medidores.js"></script><script src="/caja.js"></script>
 <script src="/skins.js"></script>
 <script src="/ciego.js"></script>
@@ -1012,7 +1036,7 @@ function pintar(e) {
   $("conexion").classList.toggle("bien", e.leyendo); $("conexion").classList.toggle("mal", e.conexion.startsWith("no encuentro"));
   poner("tecla", e.boton || "(sin asignar)");
   pintarCarrera(e.carrera); pintarTramo(e.carrera, e.coche.analisis.donde_mas_pierde || []); pintarVecinos(e.rivales); pintarPrevia(e.previa, e);
-  pintarPlan(e.plan, e.carrera); if (pestana === "carrera") pintarEsquema(e.esquema);
+  pintarPlan(e.plan, e.carrera); if (pestana === "carrera") { pintarEsquema(e.esquema); pintarCalculadora(e.calculadora); }
   if (e.ciego) pintarCiego(e.ciego, e.coche);
   if (e.actores) pintarActores(e.actores);
   if (e.evolucion) pintarReglajes(e.evolucion, e.coche.aqui);

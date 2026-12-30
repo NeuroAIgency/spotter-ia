@@ -23,6 +23,7 @@ import audio
 import banco
 import botones
 import caja
+import calculadora
 import caracter
 import chat
 import ciego
@@ -114,6 +115,7 @@ CHAT = chat.Chat(DATOS / "chat.json", REGLAJE)
 REGLAJE.bloqueado = lambda: ciego.EN_PRUEBA if CIEGO.activa else ""
 PILOTO.a_ciegas = lambda: CIEGO.activa
 CLIPS = momentos.Momentos(DATOS / "clips.json")
+CUENTAS = calculadora.Memoria(DATOS / "calculadora.json")
 FIABLE = fiable.Fiable(DATOS / "juegos.json")
 LECTOR.limpiar = FIABLE.limpiar
 RALLY_AC = acrally.Completar(DATOS / "tramos_rally.json")
@@ -599,6 +601,7 @@ class Avisos:
             if not lector.banco:
                 CLIPS.suceso(s["tipo"], ahora, s["datos"].get("posicion"))
         CLIPS.seguir(ahora)
+        CUENTAS.aprender(lector, CARRERA, ahora, lambda: PARADA.perdida(lector, {"litros": 40})[0])
         if ((lector.datos or {}).get("GameName") or "").lower() == "assettocorsa":
             lector.clima.de_la_app(REGLAJE.app())
         sucesos = sucesos + lector.clima.seguir(lector, ahora)
@@ -1508,6 +1511,12 @@ def responder(boca, pregunta, crear=False):
                     texto = str(e)
             elif caja.lo_pide(pregunta):
                 texto = "Guardada. La tienes en la pestaña Telemetría." if CAJA.guardar() else "Todavía no tengo nada que guardar: sal a pista."
+            elif calculadora.lo_pide(pregunta) and CUENTAS.actual and not en_carrera(LECTOR):
+                pide = CUENTAS.con_lo_medido(*calculadora.lo_pide(pregunta))
+                try:
+                    texto = calculadora.en_palabras(pide, calculadora.calcular(pide))
+                except ValueError as e:
+                    texto = str(e)
             elif momentos.lo_pide(pregunta):
                 texto = guardar_clip()
             else:
