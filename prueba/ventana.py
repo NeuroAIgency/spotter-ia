@@ -1280,7 +1280,7 @@ def idioma_js():
     return cabeza.encode("utf-8") + (spotter.BASE / "idioma.js").read_bytes()
 
 
-ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/calculadora.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
+ESTATICOS = ("/piloto.js", "/rivales.js", "/estrategia.js", "/reglajes.js", "/probados.js", "/fondos.js", "/video.js", "/numero3d.js", "/dorsales.js", "/vestir.js", "/tablero.js", "/editor.js", "/simbolos.js", "/copiloto.js", "/academia.js", "/mesa.js", "/caracter.js", "/banco.js", "/coche3d.js", "/mapavivo.js", "/momentos.js", "/calculadora.js", "/ciego.js", "/medidores.js", "/caja.js", "/skins.js", "/capas.js", "/piezas.js", "/muneco.js", "/plantilla.js", "/esquema.js", "/sesiones.js", "/bola.js", "/vida.js", "/pintor.js", "/equipo.js", "/marca.js", "/estilos.js")
 
 
 def plantilla_de_rally(q):
@@ -1290,12 +1290,21 @@ def plantilla_de_rally(q):
     return p.read_bytes() if p else None
 
 
+def piezas_de_lmu(q):
+    if not q["c"].startswith(skins_lmu.DELANTE):
+        return b"{}"
+    if q.get("v", "").isdigit():   # la pantalla cuenta cómo le ha ido: si una plantilla no se entiende, aquí se ve
+        print(f"Plantilla {q['c'][4:]}: {q['v']} piezas, {int(q.get('b') or 0)} con nombre, {'con' if q.get('s') == '1' else 'sin'} silueta")
+    return json.dumps(SKINS.lmu.piezas(q["c"])).encode()
+
+
 TALLER = equipo.Taller(spotter.DATOS, spotter.REGLAJE)
 SKINS = skins.Skins(spotter.DATOS, TALLER)
 DEL_EQUIPO = {"/api/skinfoto": lambda q: SKINS.foto(q["id"], q["n"]),
               "/api/coche": lambda q: TALLER.geometria(q["c"]), "/api/textura": lambda q: TALLER.textura(q["c"], q["n"], q.get("s", "")),
               "/api/silueta": lambda q: silueta.leer(TALLER, q["c"], spotter.DATOS / "coches3d"),
               "/api/plantilla": plantilla_de_rally,
+              "/api/piezas": piezas_de_lmu,
               "/api/imagen": lambda q: TALLER.imagen(q["id"])}
 
 

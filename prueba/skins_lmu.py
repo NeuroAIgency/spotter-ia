@@ -19,7 +19,7 @@ DELANTE = "lmu:"
 STEAM = "2399420"
 PINTURA, REGIONES = "customskin.tga", "customskin_region.tga"
 LADO = 4096
-VERSION = 2            # si cambia lo que se saca de una plantilla, se vuelve a sacar
+VERSION = 3            # si cambia lo que se saca de una plantilla, se vuelve a sacar
 # El color de cada acabado en el mapa. Al elegir el material en el juego, se elige para uno de estos.
 ACABADOS = {"pintura": (0, 0, 0), "carbono": (255, 0, 0), "uno": (0, 255, 0), "dos": (0, 0, 255), "pegatina": (255, 255, 255)}
 ORDEN = tuple(ACABADOS)
@@ -32,6 +32,20 @@ ALAMBRE = re.compile(r"wire|\buvw?\b|_uv\b", re.I)
 MASCARA = re.compile(r"^\s*ma(?:sk|ks)\b", re.I)
 GRUPO = re.compile(r"^\s*regions?\s*$", re.I)
 REGION = re.compile(r"^\s*region\s*\d+\s*$", re.I)
+
+
+PIEZAS = json.loads(Path(__file__).with_name("lmu_piezas.json").read_text(encoding="utf-8"))
+_SOBRA = re.compile(r"template|lmgt3|lmp2|lmp3|gte|gt3|hyper|wec|elms|evo|20\d\d|[^a-z0-9]")
+
+
+def _parecido(plantilla, nombre):
+    """(si es el mismo coche, si coincide la clase, si coincide lo de evo, lo cerca que está el año). Los coches repiten despiece de un año a otro, salvo que cambien de versión."""
+    a, b = plantilla.lower(), nombre.lower()
+    c, e = (_SOBRA.sub("", t).replace("tr010", "gr010").replace("porschersr", "porsche911rsr") for t in (a, b))
+    if not (c == e or len(min(c, e, key=len)) >= 8 and (c.startswith(e) or e.startswith(c))):
+        return 0, 0, 0, 0
+    ano = lambda t: int(m[0]) if (m := re.search(r"20\d\d", t)) else 2025
+    return 1, int(("gte" in a) == ("gte" in b)), int(("evo" in a) == ("evo" in b)), -abs(ano(a) - ano(b))
 
 
 def nombre_de(archivo):
@@ -71,8 +85,35 @@ def a_medida(x, lado):
     return x[f][:, c]
 
 
+def solo_lineas(color, tapa):
+    """Cuánto de línea tiene cada punto, de 0 a 255. La malla puede venir sobre transparente, sobre negro o sobre blanco."""
+    if tapa.mean() < 0.6:
+        x = tapa * 255
+    else:
+        c = color.astype(np.int16)
+        muestra = (c[::16, ::16].reshape(-1, 3) // 8).astype(np.int32)
+        clave = muestra[:, 0] * 1024 + muestra[:, 1] * 32 + muestra[:, 2]
+        comun = np.bincount(clave).argmax()
+        fondo = np.array([comun // 1024, comun // 32 % 32, comun % 32], np.int16) * 8 + 4
+        x = np.clip(np.abs(c - fondo).max(axis=2).astype(np.float32) - 8, 0, None) * tapa
+    fuerte = np.percentile(x[x > 12], 80) if (x > 12).any() else 255   # las finas llegan muy flojas: se suben todas igual
+    return np.clip(x * (255 / max(20.0, float(fuerte))), 0, 255).astype(np.uint8)
+
+
+def silueta(capas, lineas):
+    """Dónde hay carrocería, según la capa que tapa el resto de la hoja; o None si no la trae o no cuadra con la malla."""
+    malla = lineas[::4, ::4] > 60
+    if not malla.any():
+        return None
+    for tapa in capas:
+        for dentro in (tapa <= 0.5, tapa > 0.5):   # hay plantillas que tapan el fondo y otras que marcan el coche
+            if 0.15 < dentro[::4, ::4].mean() < 0.9 and dentro[::4, ::4][malla].mean() > 0.93:
+                return dentro
+    return None
+
+
 def desmontar(archivo):
-    """De una plantilla: (líneas del despiece, acabado de cada punto, dibujo de lo que trae, dónde lo hay, niveles)."""
+    """De una plantilla: (líneas del despiece, dónde hay carrocería o None, acabado de cada punto, dibujo de lo que trae, dónde lo hay, niveles)."""
     p = psd.Psd(Path(archivo).read_bytes())
     capas = p.capas
     grupo = next((c for c in capas if c.grupo and GRUPO.search(c.nombre)), None)
@@ -86,7 +127,9 @@ def desmontar(archivo):
     pintado = p.pintar(alambre)
     if pintado is None:
         raise psd.NoVale("No encuentro el despiece en la plantilla de este coche.")
-    lineas = np.dstack([pintado[0], (pintado[1] * 255).astype(np.uint8)])
+    lineas = solo_lineas(*pintado)
+    tapaderas = [q[1] for c in capas if lisa(c) and MASCARA.search(c.nombre) and (q := p.pintar(c)) is not None]
+    dentro = silueta(tapaderas, lineas)
     acabado = np.zeros((p.alto, p.ancho), np.uint8)   # sin nada dicho, pintura
     for r in regiones:
         q = p.pintar(r)
@@ -102,7 +145,7 @@ def desmontar(archivo):
     # Los niveles van aparte: se aplican al final también a lo que pinte el piloto.
     niveles = next((c.ajuste[3:5] for c in contenido if isinstance(c.ajuste, tuple) and c.visible), (0, 255))
     color, tapa = p.componer([c for c in contenido if not c.ajuste])
-    return lineas, acabado, np.clip(color, 0, 255).astype(np.uint8), tapa > 0.5, niveles
+    return lineas, dentro, acabado, np.clip(color, 0, 255).astype(np.uint8), tapa > 0.5, niveles
 
 
 class SkinsLmu:
@@ -152,15 +195,15 @@ class SkinsLmu:
             try:
                 with np.load(hecho) as z:
                     if np.array_equal(z["firma"], firma):
-                        return {k: z[k] for k in ("lineas", "acabado", "color", "hay", "niveles")}
+                        return {k: z[k] for k in ("lineas", "dentro", "acabado", "color", "hay", "niveles")}
             except (OSError, ValueError, KeyError, EOFError):
                 pass
             try:
-                lineas, acabado, color, hay, niveles = desmontar(archivo)
+                lineas, dentro, acabado, color, hay, niveles = desmontar(archivo)
             except (struct.error, IndexError, zlib.error, MemoryError):
                 raise psd.NoVale("La plantilla de ese coche está dañada. En Steam, comprueba los archivos del juego.") from None
             fijo = hay & ((acabado == ORDEN.index("carbono")) | (acabado == ORDEN.index("pegatina")))
-            r = {"lineas": a_medida(lineas, 2048), "acabado": a_medida(acabado, LADO), "color": a_medida(color * fijo[..., None], LADO), "hay": a_medida(fijo, LADO), "niveles": np.array(niveles, np.int64)}
+            r = {"lineas": a_medida(lineas, LADO), "dentro": a_medida(dentro, LADO) if dentro is not None else np.zeros((1, 1), bool), "acabado": a_medida(acabado, LADO), "color": a_medida(color * fijo[..., None], LADO), "hay": a_medida(fijo, LADO), "niveles": np.array(niveles, np.int64)}
             self.guardadas.mkdir(parents=True, exist_ok=True)
             temporal = hecho.with_suffix(".tmp.npz")
             np.savez_compressed(temporal, firma=firma, **r)
@@ -168,8 +211,19 @@ class SkinsLmu:
             return r
 
     def plantilla(self, coche):
-        """El despiece, en PNG."""
-        return png(self._abrir(coche)["lineas"])
+        """El despiece, en PNG: en el rojo, las líneas; en el verde, dónde hay carrocería; en el azul, si eso último se sabe."""
+        t = self._abrir(coche)
+        sabe = t["dentro"].shape == t["lineas"].shape
+        verde = t["dentro"].astype(np.uint8) * 255 if sabe else np.zeros_like(t["lineas"])
+        return png(np.dstack([t["lineas"], verde, np.full_like(verde, 255 if sabe else 0)]))
+
+    def piezas(self, coche):
+        """Cómo se llama cada pieza: {frente, piezas: [[clave, x, y, lado]]} en milésimas de la hoja, o vacío si no conocemos esa plantilla."""
+        archivo = self._archivo(coche)
+        mejor = max(PIEZAS, key=lambda n: _parecido(archivo.stem, n))
+        if _parecido(archivo.stem, mejor)[0] == 0:
+            return {}
+        return {**PIEZAS[mejor], "cuerpo": "gt" if archivo.stem.split("_")[1:2] and archivo.stem.split("_")[1].upper() in ("GT3", "GTE") else "prototipo"}
 
     def guardar(self, coche, nombre, lado, cuerpo, conservar):
         """cuerpo: la pintura en RGBA. En la transparencia va el acabado que se haya elegido para esa pieza: 255, el de la plantilla; 254, 253..., los de ORDEN."""

@@ -5,7 +5,7 @@ const Plantilla = (() => {
   const lienzo = (w, h = w) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }, L = () => $("plantillaLienzo"), decir = (t, clase = "nota") => { poner("plantillaMensaje", t || " "); $("plantillaMensaje").className = clase; };
   const boton = (t, al, clase = "boton") => { const b = el("button", t, clase); b.type = "button"; b.onclick = al; return b; };
   const nuevoDiseno = () => ({nombre: "", placas: true, simetria: true, parejas: {}, base: Equipo.datos.colores[0], piezas: {}, elementos: []});
-  const guardar = () => Equipo.guardarRally(coche, d), cambia = hacer => { hacer(); guardar(); repintar(); };
+  const guardar = () => Equipo.guardarRally(coche, d), cambia = hacer => { hacer(); guardar(); cambiado = true; repintar(); };
 
   // --- las piezas: todo lo que no es fondo, junto por donde se toca -------------------------------------------
   function trocear(imagen) {
@@ -26,6 +26,51 @@ const Plantilla = (() => {
       islas.push({area: n, x0, x1, y0, y1, id: `${Math.round(sx / n / 8)}_${Math.round(sy / n / 8)}`});
     }
     lineas = lienzo(N); lineas.getContext("2d").putImageData(new ImageData(luz, N, N), 0, 0);
+  }
+  // Las de Le Mans Ultimate llegan ya limpias: en el rojo, las líneas; en el verde, dónde hay carrocería, si la plantilla lo dice (lo dice el azul).
+  function trocearLmu(imagen) {
+    const cuenta = L => { const c = lienzo(L), g = c.getContext("2d", {willReadFrequently: true}); g.imageSmoothingQuality = "high"; g.drawImage(imagen, 0, 0, L, L); const p = g.getImageData(0, 0, L, L).data, raya = new Uint8Array(L * L), dentro = p[2] > 127 ? new Uint8Array(L * L) : null; for (let i = 0, k = 0; i < raya.length; i++, k += 4) { raya[i] = p[k]; if (dentro) dentro[i] = p[k + 1]; } return {...Piezas.separar(raya, dentro, L, N), silueta: !!dentro}; };
+    let r = cuenta(imagen.width); if (!r.silueta && (r.cuantas > 1500 || r.cuantas < 5) && imagen.width > 2048) { const s = cuenta(2048); if (r.cuantas < 5 || s.cuantas < r.cuantas) r = s; }
+    mapa = r.mapa; islas = [null, ...Array.from({length: r.cuantas}, () => ({area: 0, x0: N, x1: 0, y0: N, y1: 0, sx: 0, sy: 0}))];
+    for (let i = 0; i < mapa.length; i++) { const z = islas[mapa[i]]; if (!z) continue; const x = i % N, y = (i - x) / N; z.area++; z.sx += x; z.sy += y; if (x < z.x0) z.x0 = x; if (x > z.x1) z.x1 = x; if (y < z.y0) z.y0 = y; if (y > z.y1) z.y1 = y; }
+    const vistas = new Set(); islas.forEach(z => { if (!z) return; z.id = `${Math.round(z.sx / z.area / 8)}_${Math.round(z.sy / z.area / 8)}`; while (vistas.has(z.id)) z.id += "b"; vistas.add(z.id); });
+    const c = lienzo(N), g = c.getContext("2d", {willReadFrequently: true}); g.imageSmoothingQuality = "high"; g.drawImage(imagen, 0, 0, N, N); const b = g.getImageData(0, 0, N, N), p = b.data; for (let k = 0; k < p.length; k += 4) { p[k + 3] = Math.min(255, p[k] * 1.5); p[k] = p[k + 1] = p[k + 2] = 255; }
+    lineas = lienzo(N); lineas.getContext("2d").putImageData(b, 0, 0); return r;
+  }
+  // --- cómo se llama cada una ---------------------------------------------------------------------------------
+  const NOMBRES = {splitter: "Splitter", parachoques_del: "Parachoques delantero", morro: "Morro", capo: "Capó", aleta_del: "Aleta delantera", banda_parabrisas: "Banda del parabrisas", parabrisas: "Marco del parabrisas", superior: "Capó, techo y maletero", techo: "Techo", cabina: "Cabina", toma: "Toma de aire", puerta: "Puerta", lateral: "Lateral: puerta y aleta trasera", costado: "Costado", faldon: "Faldón", retrovisor: "Retrovisor",
+    aleta_tras: "Aleta trasera", motor: "Tapa del motor", maletero: "Maletero", parachoques_tras: "Parachoques trasero", aleta_tiburon: "Aleta de tiburón", aleron: "Alerón", aleron_lado: "Placa del alerón", soporte_aleron: "Soporte del alerón"}, ORDEN = Object.keys(NOMBRES), LADOS = {d: "lado derecho", i: "lado izquierdo"};
+  let guia = null, reparto = [], sobre = 0, muneco, cambiado = true;
+  const nombreDe = n => { const z = islas[n]; if (!z) return ""; const l = z.nombres || []; if (!l.length) return T("Otra pieza"); const de = new Map(); l.forEach(([k, s]) => de.set(k, (de.get(k) || "") + s)); const lados = new Set([...de.values()].map(s => /d/.test(s) && /i/.test(s) ? "" : s[0] || "")), t = [...de.keys()].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b)).map(k => T(NOMBRES[k]));
+    return (t.length > 3 ? `${t.slice(0, 3).join(" + ")} +${t.length - 3}` : t.join(" + ")) + (z.numero ? ` ${z.numero}` : "") + (lados.size === 1 && [...lados][0] ? `, ${T(LADOS[[...lados][0]])}` : ""); };
+  function nombrar(datos) {
+    guia = null; if (!datos?.piezas) return; let bien = 0; const pone = [];
+    for (const [k, x, y, l] of datos.piezas) { const px = Math.round(x / 1000 * N), py = Math.round(y / 1000 * N); let n = 0; for (let r = 0; r <= 16 && !n; r += 2) for (let a = 0; a < 12 && !n; a++) n = enPieza((px + r * Math.cos(a * Math.PI / 6)) / N, (py + r * Math.sin(a * Math.PI / 6)) / N); if (n) { bien++; pone.push([n, k, l, px, py]); } }
+    // Si muchos nombres caen en el fondo, el despiece no es el que conocemos: mejor ninguno que uno falso.
+    if (bien < .6 * datos.piezas.length) return; pone.forEach(([n, k, l, x, y]) => { const z = islas[n]; z.nombres ||= []; if (!z.nombres.some(q => q[0] === k && q[1] === l)) z.nombres.push([k, l, x, y]); }); guia = {cuerpo: datos.cuerpo, frente: datos.frente, bien};
+    const con = (k, l) => islas.map((z, n) => n).filter(n => n && islas[n].nombres?.some(q => q[0] === k && q[1] === l)).sort((a, b) => islas[b].area - islas[a].area);
+    ORDEN.forEach(k => ["", "d", "i"].forEach(l => con(k, l).forEach((n, j) => { if (j) islas[n].numero = j + 1; })));   // tres costados del mismo lado: 1, 2 y 3, de mayor a menor
+    ORDEN.forEach(k => { const D = con(k, "d"), I = con(k, "i"); D.forEach((a, j) => { const b = I[j]; if (!b || a === b || gemelas.get(a)?.[0] === b || (d.parejas || {})[islas[a].id] !== undefined || Math.abs(islas[a].area - islas[b].area) > .15 * islas[a].area) return; const t = datos.frente === "abajo" ? 0 : 1; gemelas.set(a, [b, t]); gemelas.set(b, [a, t]); }); });
+  }
+  // Si la plantilla trae varias partes en una sola pieza, a cada una le toca lo que tiene más cerca: así un dorsal en la puerta sale en la puerta.
+  function trozos(z, n) {
+    const l = z.nombres || [], C = l.map(() => l.length > 1 ? [N, N, 0, 0] : [z.x0, z.y0, z.x1, z.y1]);
+    if (l.length > 1) for (let y = z.y0; y <= z.y1; y++) for (let x = z.x0; x <= z.x1; x++) { if (mapa[y * N + x] !== n) continue; let j = 0, cerca = Infinity; l.forEach((q, i) => { const e = (q[2] - x) ** 2 + (q[3] - y) ** 2; if (e < cerca) { cerca = e; j = i; } }); const c = C[j]; if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; }
+    return l.flatMap(([clave, lado], i) => C[i][2] < C[i][0] ? [] : [{clave, lado, n, area: z.area, caja: [C[i][0] / N, C[i][1] / N, (C[i][2] + 1) / N, (C[i][3] + 1) / N]}]);
+  }
+  function pintarGuia() {
+    $("plantillaGuia").hidden = !guia; if (!guia) return; if (muneco === undefined) try { muneco = Muneco.montar($("munecoLienzo"), {encima: (k, ev) => encima(reparto[k] || 0, ev, $("munecoLienzo")), tocar: k => { const n = reparto[k]; if (!n) return k && decir("Esa parte no la he reconocido en la plantilla de este coche."); decir(""); elegir(n, false); }}); } catch (e) { console.error(e); muneco = null; }
+    $("munecoCaja").hidden = !muneco; if (muneco) { muneco.despiece(mapa, N); reparto = Muneco.repartir(muneco, guia.cuerpo, guia.frente, islas.flatMap((z, n) => z ? trozos(z, n) : [])); }
+    const lista = islas.map((z, n) => n).filter(n => n && islas[n].nombres).sort((a, b) => ORDEN.indexOf(islas[a].nombres[0][0]) - ORDEN.indexOf(islas[b].nombres[0][0]) || islas[a].nombres[0][1].localeCompare(islas[b].nombres[0][1]) || (islas[a].numero || 1) - (islas[b].numero || 1));
+    $("plantillaPiezas").replaceChildren(...lista.map(n => { const b = boton("", () => elegir(pieza === n ? 0 : n, true), "piezaLmu"); b.textContent = nombreDe(n); b.dataset.n = n; b.onpointerenter = () => encima(n); b.onpointerleave = () => encima(0); return b; })); marcarGuia();
+  }
+  function marcarGuia() {
+    if (!guia) return; document.querySelectorAll(".piezaLmu").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === pieza)); const g = gemela(pieza)?.[0];
+    muneco?.marcar(reparto.flatMap((n, k) => n && (n === pieza || n === sobre) ? [[k, n === pieza ? 1 : .6]] : n && n === g ? [[k, .35]] : []));
+  }
+  function elegir(n, girar) { pieza = n; elegido = null; mandos(); repintar(); marcarGuia(); if (n && girar && muneco) { const k = reparto.findIndex((q, k) => q === n && Muneco.PANELES[k] === islas[n].nombres?.[0][0]), otra = k > 0 ? k : reparto.indexOf(n); if (otra > 0) muneco.mirar(otra); } }
+  function encima(n, ev, donde) {
+    if (n !== sobre) { sobre = n; repintar(); marcarGuia(); } const g = $("plantillaGlobo"); if (!n || !ev || !guia) { g.hidden = true; return; } const c = g.parentElement.getBoundingClientRect(); g.hidden = false; g.textContent = nombreDe(n); g.style.left = Math.min(c.width - g.offsetWidth - 6, ev.clientX - c.left + 14) + "px"; g.style.top = ev.clientY - c.top + 14 + "px";
   }
   // --- la simetría: qué pieza es la del otro lado ------------------------------------------------------------
   // Las ocho maneras de colocar una pieza sobre otra: primero las que la voltean, que es como suele venir el otro costado.
@@ -78,7 +123,8 @@ const Plantilla = (() => {
   function repintar() {
     if (pendiente || !mapa || pestana !== "equipo") return; pendiente = true;
     requestAnimationFrame(() => {
-      pendiente = false; if (!mapa) return; const l = L(), r = l.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); if (!r.width) return; l.width = Math.round(r.width * k); l.height = Math.round(r.height * k); const g = l.getContext("2d"), v = vista(); g.clearRect(0, 0, l.width, l.height); g.imageSmoothingQuality = "high"; g.drawImage(componer(2048), v.x, v.y, v.a, v.a);
+      pendiente = false; if (!mapa) return; const l = L(), r = l.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); if (!r.width) return; l.width = Math.round(r.width * k); l.height = Math.round(r.height * k); const g = l.getContext("2d"), v = vista(); g.clearRect(0, 0, l.width, l.height); g.imageSmoothingQuality = "high"; const hecho = componer(2048); g.drawImage(hecho, v.x, v.y, v.a, v.a); if (guia && muneco && cambiado) { cambiado = false; muneco.pintura(hecho, n => (n && d.piezas[islas[n].id]) || d.base); }
+      if (guia) [[pieza, .34], [gemela(pieza)?.[0], .18], [sobre, .26]].forEach(([n, a]) => { if (!n) return; const m = deMascara(n), t = lienzo(m.w, m.h), q = t.getContext("2d"), z = v.a / N; q.drawImage(m.c, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#ffb000"; q.fillRect(0, 0, m.w, m.h); g.globalAlpha = a; g.drawImage(t, v.x + m.x * z, v.y + m.y * z, m.w * z, m.h * z); g.globalAlpha = 1; });
       if (verLineas) { g.globalAlpha = .38; g.globalCompositeOperation = "difference"; g.drawImage(lineas, v.x, v.y, v.a, v.a); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; }
       g.strokeStyle = "#ffb000"; g.lineWidth = 2 * k; g.setLineDash([7 * k, 5 * k]); const x = d.elementos.find(x => x.id === elegido);
       if (x) [x, copia(x)].filter(Boolean).forEach((x, k_) => { if (k_) g.globalAlpha = .55; const i = Equipo.dibujo(x); if (i) { const w = x.ancho * v.a, h = w * i.height / i.width; g.save(); g.translate(v.x + x.x * v.a, v.y + x.y * v.a); g.rotate(x.giro * Math.PI / 180); g.strokeRect(-w / 2, -h / 2, w, h); g.restore(); } g.globalAlpha = 1; });
@@ -95,7 +141,7 @@ const Plantilla = (() => {
     const e = Equipo.datos, x = d.elementos.find(x => x.id === elegido), i = pieza && islas[pieza]; $("plantillaNombre").value = d.nombre; $("plantillaPlacas").checked = d.placas; $("plantillaSimetria").checked = !!d.simetria;
     const muestras = el("div", null, "fila"); [...new Set([...e.colores, "#ffffff", "#101418"])].forEach(c => { const b = boton("", () => { color = c; pintarPieza(); }, "tintaRally"); b.style.background = c; b.ariaLabel = T("Color") + " " + c; muestras.append(b); });
     const uno = el("input"); uno.type = "color"; uno.ariaLabel = T("Otro color"); uno.value = color || e.colores[1]; uno.oninput = () => { color = uno.value; pintarPieza(false); }; muestras.append(uno);
-    const caja = [el("p", i ? "Elige de qué color va esa pieza." : "Toca una pieza del dibujo para darle color. Sin elegir ninguna, el color es el de todo el coche.", "nota"), muestras, boton("Reparte mis colores", repartir), ...(i && d.piezas[i.id] ? [boton("Quitarle el color", () => { cambia(() => { delete d.piezas[i.id]; const g = gemela(pieza); if (g) delete d.piezas[islas[g[0]].id]; }); mandos(); }, "boton fantasma")] : []), ...(i && d.simetria ? [dePareja(i)] : []), ...(i && esLmu() ? [campo("Acabado", deAcabado(i)), el("p", "Si es cromo, mate o vinilo, se elige en el juego para cada opción.", "nota")] : [])];
+    const caja = [...(i && guia ? [Object.assign(el("p", null, "medio"), {textContent: nombreDe(pieza)})] : []), el("p", i ? "Elige de qué color va esa pieza." : "Toca una pieza del dibujo para darle color. Sin elegir ninguna, el color es el de todo el coche.", "nota"), muestras, boton("Reparte mis colores", repartir), ...(i && d.piezas[i.id] ? [boton("Quitarle el color", () => { cambia(() => { delete d.piezas[i.id]; const g = gemela(pieza); if (g) delete d.piezas[islas[g[0]].id]; }); mandos(); }, "boton fantasma")] : []), ...(i && d.simetria ? [dePareja(i)] : []), ...(i && esLmu() ? [campo("Acabado", deAcabado(i)), el("p", "Si es cromo, mate o vinilo, se elige en el juego para cada opción.", "nota")] : [])];
     $("plantillaColor").replaceChildren(...caja);
     $("plantillaElementos").replaceChildren(...(x ? [deElemento(x)] : [el("p", d.elementos.length ? "Toca una en el dibujo o en la lista de la derecha para cambiarla." : "Añade algo y arrástralo por el dibujo.", "nota")])); capas();
   }
@@ -131,10 +177,12 @@ const Plantilla = (() => {
 
   // --- abrir un coche ---------------------------------------------------------------------------------------------------
   async function abrir(c) {
-    const mio = ++turno; coche = c; mapa = null; mascaras.clear(); pieza = 0; elegido = null; zoom = 1; cx = cy = .5; d = {...nuevoDiseno(), ...(Equipo.deRally(c) ? {simetria: false, ...Equipo.deRally(c)} : {})}; buscando = 0; decir(esLmu() ? "Abriendo la plantilla. La primera vez de cada coche tarda unos segundos..." : "Abriendo la plantilla..."); $("plantillaPlacasTexto").textContent = T(esLmu() ? "Conservar el carbono y las placas de la plantilla" : "Que el juego añada sus placas y dorsales"); $("plantillaCrear").disabled = true;
+    const mio = ++turno; coche = c; mapa = null; guia = null; sobre = 0; $("plantillaGuia").hidden = true; mascaras.clear(); pieza = 0; elegido = null; zoom = 1; cx = cy = .5; d = {...nuevoDiseno(), ...(Equipo.deRally(c) ? {simetria: false, ...Equipo.deRally(c)} : {})}; buscando = 0; decir(esLmu() ? "Abriendo la plantilla. La primera vez de cada coche tarda unos segundos..." : "Abriendo la plantilla..."); $("plantillaPlacasTexto").textContent = T(esLmu() ? "Conservar el carbono y las placas de la plantilla" : "Que el juego añada sus placas y dorsales"); $("plantillaCrear").disabled = true;
     try {
       const r = await fetch("/api/plantilla?c=" + encodeURIComponent(c), {headers: {"X-Token": TOKEN}}); if (r.status === 404) throw Error("No encuentro la plantilla de este coche en el juego. Las bajadas sí se las puedo poner."); if (!r.ok) throw Error((await r.json()).error); const i = await createImageBitmap(await r.blob(), {premultiplyAlpha: "none"}); if (mio !== turno) return;
-      trocear(i); if (islas.length < 2) throw Error("No entiendo la plantilla de este coche."); emparejar(); decir(""); $("plantillaCrear").disabled = false; mandos(); repintar();
+      const partes = esLmu() ? trocearLmu(i) : trocear(i); if (islas.length < 2) throw Error("No entiendo la plantilla de este coche."); emparejar(); decir(""); guia = null;
+      if (partes) { const p = await (await fetch("/api/piezas?c=" + encodeURIComponent(c), {headers: {"X-Token": TOKEN}})).json().catch(() => ({})); if (mio !== turno) return; nombrar(p); if (!guia) decir("Aún no conozco los nombres de las piezas de este coche. Puedes pintarlas igual."); fetch(`/api/piezas?c=${encodeURIComponent(c)}&v=${partes.cuantas}&b=${guia ? guia.bien : 0}&s=${partes.silueta ? 1 : 0}`, {headers: {"X-Token": TOKEN}}).catch(() => {}); }
+      cambiado = true; pintarGuia(); $("plantillaCrear").disabled = false; mandos(); repintar();
     } catch (e) { if (mio === turno) { mapa = null; decir(e.message, "aviso"); L().getContext("2d").clearRect(0, 0, 9999, 9999); $("plantillaColor").replaceChildren(); $("plantillaElementos").replaceChildren(); capas(); } }
   }
   async function crear() {
@@ -153,8 +201,8 @@ const Plantilla = (() => {
     // Si coge la copia, pasa a ser ella la que manda: así se puede retocar desde cualquiera de los dos lados.
     const debajo = p => { for (const e of d.elementos.filter(e => !e.oculto && !e.fijo).reverse()) { if (toca(p, e)) return e; const c = copia(e); if (c && toca(p, c)) return Object.assign(e, {x: c.x, y: c.y, giro: c.giro, espejo: c.espejo}); } };
     l.onpointerdown = ev => { if (!mapa) return; l.setPointerCapture(ev.pointerId); movido = false; const p = en(ev), e = debajo(p); if (e) { lleva_ = [e, e.x - p[0], e.y - p[1]]; if (elegido !== e.id) { elegido = e.id; pieza = 0; mandos(); repintar(); } } else mueve = [ev.clientX, ev.clientY, cx, cy, p]; };
-    l.onpointermove = ev => { if (!mapa) return; if (lleva_) { const p = en(ev); movido = true; lleva_[0].x = Math.max(0, Math.min(1, p[0] + lleva_[1])); lleva_[0].y = Math.max(0, Math.min(1, p[1] + lleva_[2])); repintar(); } else if (mueve) { const dx = ev.clientX - mueve[0], dy = ev.clientY - mueve[1]; movido = movido || Math.hypot(dx, dy) > 4; if (movido) { const k = l.width / l.getBoundingClientRect().width / vista().a; cx = Math.max(0, Math.min(1, mueve[2] - dx * k)); cy = Math.max(0, Math.min(1, mueve[3] - dy * k)); repintar(); } } };
-    l.onpointerup = l.onpointercancel = () => { if (lleva_ && movido) guardar(); if (mueve && !movido) { const [x, y] = mueve[4], n = x >= 0 && y >= 0 && x < 1 && y < 1 ? mapa[Math.floor(y * N) * N + Math.floor(x * N)] : 0; if (buscando && n) { const de = buscando; buscando = 0; pieza = de; if (n !== de) { const a = silueta(de), b = silueta(n); let t = [0, 0]; VUELTAS.forEach((M, k) => { const e = encaja(a, b, M); if (e > t[0] + .015) t = [e, k]; }); dePareja(islas[de]).fijar([islas[n].id, t[1]]); } else { mandos(); repintar(); } lleva_ = mueve = null; return; } pieza = n === pieza ? 0 : n; elegido = null; mandos(); repintar(); } lleva_ = mueve = null; };
+    l.onpointerleave = () => encima(0); l.onpointermove = ev => { if (!mapa) return; if (!lleva_ && !mueve && guia) { const [x, y] = en(ev); encima(x >= 0 && y >= 0 && x < 1 && y < 1 ? enPieza(x, y) : 0, ev); } if (lleva_) { const p = en(ev); movido = true; lleva_[0].x = Math.max(0, Math.min(1, p[0] + lleva_[1])); lleva_[0].y = Math.max(0, Math.min(1, p[1] + lleva_[2])); cambiado = true; repintar(); } else if (mueve) { const dx = ev.clientX - mueve[0], dy = ev.clientY - mueve[1]; movido = movido || Math.hypot(dx, dy) > 4; if (movido) { const k = l.width / l.getBoundingClientRect().width / vista().a; cx = Math.max(0, Math.min(1, mueve[2] - dx * k)); cy = Math.max(0, Math.min(1, mueve[3] - dy * k)); repintar(); } } };
+    l.onpointerup = l.onpointercancel = () => { if (lleva_ && movido) guardar(); if (mueve && !movido) { const [x, y] = mueve[4], n = x >= 0 && y >= 0 && x < 1 && y < 1 ? mapa[Math.floor(y * N) * N + Math.floor(x * N)] : 0; if (buscando && n) { const de = buscando; buscando = 0; pieza = de; if (n !== de) { const a = silueta(de), b = silueta(n); let t = [0, 0]; VUELTAS.forEach((M, k) => { const e = encaja(a, b, M); if (e > t[0] + .015) t = [e, k]; }); dePareja(islas[de]).fijar([islas[n].id, t[1]]); } else { mandos(); repintar(); } lleva_ = mueve = null; return; } elegir(n === pieza ? 0 : n, true); } lleva_ = mueve = null; };
     l.addEventListener("wheel", ev => { if (!mapa) return; ev.preventDefault(); const a = en(ev); zoom = Math.max(1, Math.min(8, zoom * Math.exp(-ev.deltaY * .0015))); const b = en(ev); cx = Math.max(0, Math.min(1, cx + a[0] - b[0])); cy = Math.max(0, Math.min(1, cy + a[1] - b[1])); repintar(); }, {passive: false}); addEventListener("resize", repintar);
   }
 
@@ -167,5 +215,5 @@ const Plantilla = (() => {
     $("plantillaCoche").onchange = ev => abrir(ev.target.value); $("plantillaNombre").oninput = ev => { d.nombre = ev.target.value; guardar(); }; $("plantillaPlacas").onchange = ev => { d.placas = ev.target.checked; guardar(); }; $("plantillaSimetria").onchange = ev => { d.simetria = ev.target.checked; guardar(); mandos(); repintar(); }; $("plantillaLineas").onchange = ev => { verLineas = ev.target.checked; repintar(); }; $("plantillaCrear").onclick = crear;
     $("plantillaDorsal").onclick = () => mapa && anadir({tipo: "dorsal", placa: "redonda", color: "#14171c", colorPlaca: "#ffffff"}); $("plantillaTexto").onclick = () => mapa && anadir({tipo: "texto", texto: "Texto"}); $("plantillaMarca").onclick = () => mapa && anadir({tipo: "marca", forma: "completo"}); $("plantillaImagen").onclick = () => mapa && Equipo.pedirImagen((id, nombre) => anadir({tipo: "imagen", img: id, ...(nombre ? {nombre: nombre.slice(0, 30)} : {})})); raton();
   });
-  return {pintar, repintar, capas, get mapa() { return mapa; }, get islas() { return islas; }, get gemelas() { return gemelas; }, copia, componer, get datos() { return d; }};
+  return {pintar, repintar, capas, get mapa() { return mapa; }, get islas() { return islas; }, get gemelas() { return gemelas; }, copia, componer, get datos() { return d; }, get guia() { return guia; }, nombreDe, elegir, get muneco() { return muneco; }, get reparto() { return reparto; }};
 })();

@@ -1,4 +1,4 @@
-﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.48beta)
+﻿SPOTTER CON IA - INSTRUCCIONES (v30122026.49beta)
 Los tiempos son aproximados y dependen de tu conexión y tu PC.
 
 
@@ -658,6 +658,13 @@ MIS FOTOS Y LA LISTA DE LO QUE LLEVA PUESTO
 LE MANS ULTIMATE (pestaña Equipo, abajo)
    Se pinta sobre la plantilla que trae el juego, igual que en Assetto Corsa Rally: colores por pieza, dorsales, textos, logos y simetría.
    Cada pieza puede llevar otro acabado: carbono, opción 1 u opción 2. Qué material es cada opción se elige en el juego.
+   Las piezas llevan su nombre: puerta, capó, aleta, alerón... Lo ves al pasar el ratón por encima y en la lista de la derecha, donde
+   también puedes elegirlas.
+   Encima hay un coche en 3D para situarte: toca una parte y se marca en la plantilla, o elige una pieza y el coche se gira para
+   enseñártela. Arrástralo para darle la vuelta. Es una guía nuestra, no el modelo del juego (viene cifrado y no se puede leer): la
+   forma no es la de tu coche y los dibujos caen aproximados. Para ver el resultado de verdad, el showroom.
+   Hay coches con varias partes en una sola pieza (techo y puertas, por ejemplo): al darles color cambian juntas. Si un coche es tan
+   nuevo que no conozco sus piezas, salen sin nombre pero se pintan igual.
    Al crearla, entra en el showroom con ese coche y pulsa Reload. El juego solo tiene un hueco para la skin propia: la nueva ocupa el
    sitio de la anterior, y la que tuvieras antes de usar Spotter IA se guarda en UserData\Liveries\Backups.
    Para que la vean los demás hay que subirla desde el juego a tu equipo, y eso pide su suscripción RaceControl Pro.

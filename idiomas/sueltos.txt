@@ -2124,3 +2124,35 @@ al primer cuarto|a quarter of the way in|ao primeiro quarto|au premier quart|al 
 hacia la mitad|around halfway|a meio|vers la moitié|verso metà|etwa zur Hälfte
 en el último tercio|in the last third|no último terço|dans le dernier tiers|nell'ultimo terzo|im letzten Drittel
 al final|at the end|no final|à la fin|alla fine|am Ende
+Splitter|Splitter|Splitter|Splitter|Splitter|Splitter
+Parachoques delantero|Front bumper|Para-choques dianteiro|Pare-chocs avant|Paraurti anteriore|Frontstoßstange
+Morro|Nose|Nariz|Nez|Muso|Nase
+Capó|Bonnet|Capô|Capot|Cofano|Motorhaube
+Aleta delantera|Front wing panel|Guarda-lamas dianteiro|Aile avant|Parafango anteriore|Vorderer Kotflügel
+Banda del parabrisas|Windscreen banner|Faixa do para-brisas|Bandeau de pare-brise|Fascia parabrezza|Scheibenstreifen
+Marco del parabrisas|Windscreen frame|Moldura do para-brisas|Cadre du pare-brise|Cornice del parabrezza|Scheibenrahmen
+Capó, techo y maletero|Bonnet, roof and boot|Capô, tejadilho e mala|Capot, toit et coffre|Cofano, tetto e bagagliaio|Motorhaube, Dach und Heckklappe
+Techo|Roof|Tejadilho|Toit|Tetto|Dach
+Cabina|Cockpit|Habitáculo|Habitacle|Abitacolo|Cockpit
+Toma de aire|Air intake|Entrada de ar|Prise d'air|Presa d'aria|Lufteinlass
+Puerta|Door|Porta|Porte|Portiera|Tür
+Lateral: puerta y aleta trasera|Side: door and rear wing panel|Lateral: porta e guarda-lamas traseiro|Flanc : porte et aile arrière|Fiancata: portiera e parafango posteriore|Seite: Tür und hinterer Kotflügel
+Costado|Side panel|Painel lateral|Flanc|Fiancata|Seitenteil
+Faldón|Side skirt|Saia lateral|Bas de caisse|Minigonna|Seitenschweller
+Retrovisor|Mirror|Retrovisor|Rétroviseur|Specchietto|Außenspiegel
+Aleta trasera|Rear wing panel|Guarda-lamas traseiro|Aile arrière|Parafango posteriore|Hinterer Kotflügel
+Tapa del motor|Engine cover|Tampa do motor|Capot moteur|Cofano motore|Motorabdeckung
+Maletero|Boot lid|Tampa da mala|Coffre|Bagagliaio|Heckklappe
+Parachoques trasero|Rear bumper|Para-choques traseiro|Pare-chocs arrière|Paraurti posteriore|Heckstoßstange
+Aleta de tiburón|Shark fin|Barbatana de tubarão|Aileron de requin|Pinna di squalo|Haifischflosse
+Alerón|Rear wing|Asa traseira|Aileron|Alettone|Heckflügel
+Placa del alerón|Wing endplate|Placa lateral da asa|Dérive d'aileron|Paratia dell'alettone|Flügel-Endplatte
+Soporte del alerón|Wing support|Suporte da asa|Support d'aileron|Supporto dell'alettone|Flügelhalter
+lado derecho|right side|lado direito|côté droit|lato destro|rechts
+lado izquierdo|left side|lado esquerdo|côté gauche|lato sinistro|links
+Otra pieza|Another piece|Outra peça|Autre pièce|Altro pezzo|Anderes Teil
+El coche en 3D. Toca una parte para elegirla.|The car in 3D. Click a part to select it.|O carro em 3D. Toca numa parte para a escolher.|La voiture en 3D. Touche une partie pour la choisir.|L'auto in 3D. Tocca una parte per sceglierla.|Das Auto in 3D. Klick auf ein Teil, um es auszuwählen.
+Esa parte no la he reconocido en la plantilla de este coche.|I couldn't find that part in this car's template.|Não reconheci essa parte no modelo deste carro.|Je n'ai pas reconnu cette partie dans le gabarit de cette voiture.|Non ho riconosciuto quella parte nel modello di quest'auto.|Dieses Teil habe ich in der Vorlage dieses Autos nicht erkannt.
+Aún no conozco los nombres de las piezas de este coche. Puedes pintarlas igual.|I don't know the names of this car's parts yet. You can still paint them.|Ainda não conheço os nomes das peças deste carro. Podes pintá-las na mesma.|Je ne connais pas encore le nom des pièces de cette voiture. Tu peux les peindre quand même.|Non conosco ancora i nomi dei pezzi di quest'auto. Puoi dipingerli lo stesso.|Die Namen der Teile dieses Autos kenne ich noch nicht. Bemalen kannst du sie trotzdem.
+Tócalo para elegir una parte y arrástralo para girarlo. Es una guía nuestra, no el modelo del juego: la forma no es la de tu coche y los dibujos caen aproximados. Para verlo de verdad, usa el showroom del juego.|Click it to select a part and drag it to turn it. It's our own guide, not the game's model: the shape isn't your car's and artwork lands approximately. To see the real thing, use the game's showroom.|Toca-lhe para escolher uma parte e arrasta-o para o rodar. É um guia nosso, não o modelo do jogo: a forma não é a do teu carro e os desenhos ficam aproximados. Para veres a sério, usa o showroom do jogo.|Touche-la pour choisir une partie et fais-la glisser pour la tourner. C'est notre propre guide, pas le modèle du jeu : la forme n'est pas celle de ta voiture et les dessins tombent à peu près. Pour la voir en vrai, utilise le showroom du jeu.|Toccala per scegliere una parte e trascinala per girarla. È una guida nostra, non il modello del gioco: la forma non è quella della tua auto e i disegni cadono in modo approssimativo. Per vederla davvero, usa lo showroom del gioco.|Klick darauf, um ein Teil auszuwählen, und zieh, um es zu drehen. Es ist unsere eigene Orientierungshilfe, nicht das Modell des Spiels: Die Form ist nicht die deines Autos und Motive sitzen nur ungefähr. Wie es wirklich aussieht, siehst du im Showroom des Spiels.
+De estos juegos no puedo leer el coche en 3D, así que se pinta sobre su plantilla: la carrocería desmontada y en plano. Toca una pieza y elige su color. Con la rueda te acercas. En Le Mans Ultimate, cada pieza lleva su nombre y tienes un coche en 3D para saber cuál es.|I can't read these games' cars in 3D, so you paint on their template: the bodywork taken apart and laid flat. Click a piece and choose its colour. Use the wheel to zoom in. In Le Mans Ultimate each piece has its name, and there's a 3D car to show you which one it is.|Destes jogos não consigo ler o carro em 3D, por isso pinta-se sobre o modelo: a carroçaria desmontada e plana. Toca numa peça e escolhe a cor. Com a roda aproximas. No Le Mans Ultimate, cada peça tem o seu nome e tens um carro em 3D para saberes qual é.|Je ne peux pas lire la voiture de ces jeux en 3D, alors on peint sur leur gabarit : la carrosserie démontée et à plat. Touche une pièce et choisis sa couleur. La molette rapproche. Dans Le Mans Ultimate, chaque pièce a son nom et une voiture en 3D te montre laquelle c'est.|Di questi giochi non posso leggere l'auto in 3D, quindi si dipinge sul loro modello: la carrozzeria smontata e in piano. Tocca un pezzo e scegli il colore. Con la rotella ti avvicini. In Le Mans Ultimate ogni pezzo ha il suo nome e c'è un'auto in 3D per capire qual è.|Die Autos dieser Spiele kann ich nicht in 3D lesen, deshalb bemalst du ihre Vorlage: die Karosserie zerlegt und flach. Klick auf ein Teil und wähl seine Farbe. Mit dem Mausrad zoomst du. In Le Mans Ultimate hat jedes Teil seinen Namen, und ein 3D-Auto zeigt dir, welches es ist.
