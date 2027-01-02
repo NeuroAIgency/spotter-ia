@@ -42,11 +42,14 @@ jobs:
           python primero.py
           & "$s\SimHubWPF.exe" -exit; Start-Sleep 12; Get-Process SimHubWPF -ErrorAction SilentlyContinue | Stop-Process -Force
           & $py mostrar.py
+          & $py -m pip install -q pillow; & $py ensayo.py
           Start-Process "$s\SimHubWPF.exe" -WorkingDirectory $s; Start-Sleep 150
           Get-Process WWAHost,CloudExperienceHost*,UserOOBEBroker,msoobe,oobe* -ErrorAction SilentlyContinue | ForEach-Object { "quito $($_.Name)"; $_ | Stop-Process -Force }; Start-Sleep 4
+          python ensayo_foto.py
           python fotos.py
           & $py voz.py
           & $py copi_real.py
+          & $py grabadas_real.py
           & $py graba_real.py
           python -c "import pyautogui as p,time; p.FAILSAFE=False; p.click(169,250); time.sleep(8); p.screenshot(r'C:\fotos\simhub.png')"
           & $py chat_real.py (Get-Command python).Source; Start-Sleep 3; "Spotter motor tras cerrar: $(@(Get-Process tts-server -ErrorAction SilentlyContinue).Count)"
